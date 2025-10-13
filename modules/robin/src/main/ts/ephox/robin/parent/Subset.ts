@@ -1,4 +1,4 @@
-import type { Universe } from "@ephox/boss";
+import type { Universe } from "avada-ephox-boss";
 import { Arr, Fun, Optional } from "avada-ephox-katamari";
 
 interface SubsetAncestors<E> {

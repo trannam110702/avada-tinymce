@@ -6,7 +6,7 @@ import {
   Logger,
   Mouse,
   Step,
-} from "@ephox/agar";
+} from "avada-ephox-agar";
 import { UnitTest } from "@ephox/bedrock-client";
 import { Fun } from "avada-ephox-katamari";
 import { Focus } from "@ephox/sugar";

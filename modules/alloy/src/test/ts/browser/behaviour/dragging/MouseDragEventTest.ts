@@ -5,7 +5,7 @@ import {
   NamedChain,
   type TestStore,
   UiFinder,
-} from "@ephox/agar";
+} from "avada-ephox-agar";
 import { UnitTest } from "@ephox/bedrock-client";
 import { Result } from "avada-ephox-katamari";
 import { Css, type SugarElement } from "@ephox/sugar";

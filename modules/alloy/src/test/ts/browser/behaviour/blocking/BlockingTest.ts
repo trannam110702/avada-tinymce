@@ -6,7 +6,7 @@ import {
   Step,
   type TestStore,
   UiFinder,
-} from "@ephox/agar";
+} from "avada-ephox-agar";
 import { Assert, UnitTest } from "@ephox/bedrock-client";
 import { Fun } from "avada-ephox-katamari";
 import type { SugarElement } from "@ephox/sugar";

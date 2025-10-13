@@ -1,4 +1,4 @@
-import type { Universe } from "@ephox/boss";
+import type { Universe } from "avada-ephox-boss";
 import { Arr, Fun } from "avada-ephox-katamari";
 
 const eq = <E, D>(universe: Universe<E, D>, e1: E): ((e2: E) => boolean) => {

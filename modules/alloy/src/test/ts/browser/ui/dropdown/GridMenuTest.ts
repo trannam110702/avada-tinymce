@@ -7,7 +7,7 @@ import {
   NamedChain,
   type StructAssert,
   UiFinder,
-} from "@ephox/agar";
+} from "avada-ephox-agar";
 import { UnitTest } from "@ephox/bedrock-client";
 import { Arr } from "avada-ephox-katamari";
 import type { SugarElement } from "@ephox/sugar";

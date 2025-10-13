@@ -1,4 +1,4 @@
-import { FocusTools, type TestStore } from "@ephox/agar";
+import { FocusTools, type TestStore } from "avada-ephox-agar";
 import { context, describe, it } from "@ephox/bedrock-client";
 import { Fun } from "avada-ephox-katamari";
 import { SugarDocument, type SugarElement } from "@ephox/sugar";

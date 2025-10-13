@@ -1,4 +1,4 @@
-import type { Universe } from "@ephox/boss";
+import type { Universe } from "avada-ephox-boss";
 import { Arr, Optional } from "avada-ephox-katamari";
 
 export interface Group<E> {

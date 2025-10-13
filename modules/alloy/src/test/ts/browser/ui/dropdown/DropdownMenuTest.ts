@@ -9,7 +9,7 @@ import {
   Touch,
   UiFinder,
   Waiter,
-} from "@ephox/agar";
+} from "avada-ephox-agar";
 import { UnitTest } from "@ephox/bedrock-client";
 import { Arr, Fun, Future, Obj, Optional, Result } from "avada-ephox-katamari";
 

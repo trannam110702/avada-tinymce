@@ -1,4 +1,4 @@
-import { Chain, Guard, NamedChain } from "@ephox/agar";
+import { Chain, Guard, NamedChain } from "avada-ephox-agar";
 import { UnitTest } from "@ephox/bedrock-client";
 import { Optional, Result } from "avada-ephox-katamari";
 import { Css, Scroll, SugarPosition } from "@ephox/sugar";

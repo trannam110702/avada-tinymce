@@ -1,4 +1,4 @@
-import { ApproxStructure, Assertions, Step } from "@ephox/agar";
+import { ApproxStructure, Assertions, Step } from "avada-ephox-agar";
 import { UnitTest } from "@ephox/bedrock-client";
 import { Arr, Fun } from "avada-ephox-katamari";
 

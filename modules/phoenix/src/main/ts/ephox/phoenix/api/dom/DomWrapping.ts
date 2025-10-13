@@ -1,4 +1,4 @@
-import { DomUniverse } from "@ephox/boss";
+import { DomUniverse } from "avada-ephox-boss";
 import type { Optional } from "avada-ephox-katamari";
 import type { SugarElement } from "@ephox/sugar";
 

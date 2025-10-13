@@ -4,7 +4,7 @@ import {
   type StructAssert,
   type TestStore,
   UiFinder,
-} from "@ephox/agar";
+} from "avada-ephox-agar";
 import { beforeEach, describe, it } from "@ephox/bedrock-client";
 import { Arr } from "avada-ephox-katamari";
 import type { SugarElement } from "@ephox/sugar";

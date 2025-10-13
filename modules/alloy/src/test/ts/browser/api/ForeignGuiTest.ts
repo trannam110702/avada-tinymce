@@ -5,7 +5,7 @@ import {
   Mouse,
   Pipeline,
   Step,
-} from "@ephox/agar";
+} from "avada-ephox-agar";
 import { UnitTest } from "@ephox/bedrock-client";
 import { Optional } from "avada-ephox-katamari";
 import {

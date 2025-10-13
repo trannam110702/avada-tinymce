@@ -1,4 +1,4 @@
-import type { Universe } from "@ephox/boss";
+import type { Universe } from "avada-ephox-boss";
 import { Arr, Fun, Optional, Optionals } from "avada-ephox-katamari";
 
 import type { WordDecisionItem } from "../words/WordDecision";

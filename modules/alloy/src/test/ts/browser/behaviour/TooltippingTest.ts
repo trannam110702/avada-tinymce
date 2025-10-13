@@ -8,7 +8,7 @@ import {
   type StructAssert,
   UiFinder,
   Waiter,
-} from "@ephox/agar";
+} from "avada-ephox-agar";
 import { describe, it } from "@ephox/bedrock-client";
 import { Fun, Result } from "avada-ephox-katamari";
 import { SelectorFind } from "@ephox/sugar";

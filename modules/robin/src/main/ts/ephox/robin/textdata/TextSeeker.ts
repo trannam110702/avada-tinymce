@@ -1,4 +1,4 @@
-import type { Universe } from "@ephox/boss";
+import type { Universe } from "avada-ephox-boss";
 import { Adt, Optional } from "avada-ephox-katamari";
 import {
   Descent,

@@ -1,4 +1,4 @@
-import type { Universe } from "@ephox/boss";
+import type { Universe } from "avada-ephox-boss";
 import { Optional } from "avada-ephox-katamari";
 
 import * as Spot from "../api/data/Spot";

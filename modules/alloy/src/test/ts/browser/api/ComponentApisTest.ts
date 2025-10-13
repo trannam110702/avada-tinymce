@@ -1,4 +1,4 @@
-import { Step, GeneralSteps, Logger, Assertions } from "@ephox/agar";
+import { Step, GeneralSteps, Logger, Assertions } from "avada-ephox-agar";
 import { UnitTest } from "@ephox/bedrock-client";
 import { Fun } from "avada-ephox-katamari";
 

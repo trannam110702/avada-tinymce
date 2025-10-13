@@ -1,4 +1,4 @@
-import type { Universe } from "@ephox/boss";
+import type { Universe } from "avada-ephox-boss";
 import { Optional } from "avada-ephox-katamari";
 
 import type { Direction } from "../api/data/Types";

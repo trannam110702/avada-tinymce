@@ -1,4 +1,4 @@
-import type { Universe } from "@ephox/boss";
+import type { Universe } from "avada-ephox-boss";
 import { Contracts, Fun, Optional } from "avada-ephox-katamari";
 import { Gather, Spot, type SpotPoint } from "@ephox/phoenix";
 

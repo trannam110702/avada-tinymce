@@ -1,4 +1,4 @@
-import { Chain, Guard, NamedChain, Touch, UiFinder } from "@ephox/agar";
+import { Chain, Guard, NamedChain, Touch, UiFinder } from "avada-ephox-agar";
 import { UnitTest } from "@ephox/bedrock-client";
 import { Fun, Optional, Result } from "avada-ephox-katamari";
 import { PlatformDetection } from "@ephox/sand";

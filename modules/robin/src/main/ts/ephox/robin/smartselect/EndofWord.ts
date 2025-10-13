@@ -1,4 +1,4 @@
-import type { Universe } from "@ephox/boss";
+import type { Universe } from "avada-ephox-boss";
 import { Arr, Optional, Unicode } from "avada-ephox-katamari";
 
 import { WordRange } from "../data/WordRange";

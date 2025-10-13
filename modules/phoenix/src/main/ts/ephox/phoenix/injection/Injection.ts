@@ -1,4 +1,4 @@
-import type { Universe } from "@ephox/boss";
+import type { Universe } from "avada-ephox-boss";
 import { Fun } from "avada-ephox-katamari";
 
 import { InjectPosition } from "../api/data/InjectPosition";

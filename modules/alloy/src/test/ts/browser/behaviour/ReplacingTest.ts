@@ -6,7 +6,7 @@ import {
   UiFinder,
   Chain,
   Log,
-} from "@ephox/agar";
+} from "avada-ephox-agar";
 import { Assert, UnitTest } from "@ephox/bedrock-client";
 import { Arr, Optional } from "avada-ephox-katamari";
 import { Compare, SugarBody } from "@ephox/sugar";

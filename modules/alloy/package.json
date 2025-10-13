@@ -9,7 +9,7 @@
     "@ephox/sugar": "^10.0.0"
   },
   "devDependencies": {
-    "@ephox/agar": "^9.0.0"
+    "avada-ephox-agar": "^9.0.0"
   },
   "sideEffects": false,
   "files": [

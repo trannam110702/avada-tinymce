@@ -1,4 +1,4 @@
-import type { Universe } from "@ephox/boss";
+import type { Universe } from "avada-ephox-boss";
 import type { Optional } from "avada-ephox-katamari";
 
 export interface WordDecisionItem<E> {

@@ -1,4 +1,4 @@
-import { Assertions, Chain, NamedChain, UiFinder } from "@ephox/agar";
+import { Assertions, Chain, NamedChain, UiFinder } from "avada-ephox-agar";
 import { UnitTest } from "@ephox/bedrock-client";
 import { Arr, Result } from "avada-ephox-katamari";
 import { Attribute, Class, Compare, Truncate } from "@ephox/sugar";

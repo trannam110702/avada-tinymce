@@ -6,7 +6,7 @@ import {
   Mouse,
   Step,
   type StructAssert,
-} from "@ephox/agar";
+} from "avada-ephox-agar";
 import { UnitTest } from "@ephox/bedrock-client";
 import { Objects } from "@ephox/boulder";
 import { Arr, Obj } from "avada-ephox-katamari";

@@ -1,4 +1,4 @@
-import type { Universe } from "@ephox/boss";
+import type { Universe } from "avada-ephox-boss";
 import { Arr } from "avada-ephox-katamari";
 import { PositionArray, type PRange } from "@ephox/polaris";
 

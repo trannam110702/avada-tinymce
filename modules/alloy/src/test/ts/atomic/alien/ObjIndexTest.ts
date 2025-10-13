@@ -1,4 +1,4 @@
-import { Logger } from "@ephox/agar";
+import { Logger } from "avada-ephox-agar";
 import { Assert, UnitTest } from "@ephox/bedrock-client";
 import { Obj } from "avada-ephox-katamari";
 
