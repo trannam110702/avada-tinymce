@@ -1,6 +1,6 @@
 import { Assert, UnitTest } from "@ephox/bedrock-client";
 import { Fun } from "avada-ephox-katamari";
-import { Pattern } from "@ephox/polaris";
+import { Pattern } from "avada-ephox-polaris";
 import { SugarElement } from "avada-ephox-sugar";
 
 import * as DomSearch from "ephox/phoenix/api/dom/DomSearch";

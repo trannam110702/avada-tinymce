@@ -1,10 +1,13 @@
-import type { StructureProcessor } from '@ephox/boulder';
+import type { StructureProcessor } from "avada-ephox-boulder";
 
-import type * as Behaviour from '../../api/behaviour/Behaviour';
-import type { AlloyComponent } from '../../api/component/ComponentApi';
+import type * as Behaviour from "../../api/behaviour/Behaviour";
+import type { AlloyComponent } from "../../api/component/ComponentApi";
 
-export interface ReceivingBehaviour extends Behaviour.AlloyBehaviour<ReceivingConfigSpec, ReceivingConfig> {
-  config: (config: ReceivingConfigSpec) => Behaviour.NamedConfiguredBehaviour<ReceivingConfigSpec, ReceivingConfig>;
+export interface ReceivingBehaviour
+  extends Behaviour.AlloyBehaviour<ReceivingConfigSpec, ReceivingConfig> {
+  config: (
+    config: ReceivingConfigSpec
+  ) => Behaviour.NamedConfiguredBehaviour<ReceivingConfigSpec, ReceivingConfig>;
 }
 
 export interface ReceivingChannelSpec {
@@ -19,12 +22,12 @@ export interface ReceivingChannel {
 
 export interface ReceivingConfig extends Behaviour.BehaviourConfigDetail {
   channels: {
-    [ key: string ]: ReceivingChannel;
+    [key: string]: ReceivingChannel;
   };
 }
 
 export interface ReceivingConfigSpec extends Behaviour.BehaviourConfigSpec {
   channels: {
-    [ key: string]: ReceivingChannelSpec;
+    [key: string]: ReceivingChannelSpec;
   };
 }

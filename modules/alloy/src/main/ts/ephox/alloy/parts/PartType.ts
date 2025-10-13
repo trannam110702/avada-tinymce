@@ -5,7 +5,7 @@ import {
   type StructureProcessor,
   StructureSchema,
   ValueType,
-} from "@ephox/boulder";
+} from "avada-ephox-boulder";
 import { Adt, Fun, Id, Optional } from "avada-ephox-katamari";
 
 import type { SimpleOrSketchSpec } from "../api/component/SpecTypes";

@@ -1,4 +1,4 @@
-import { StructureSchema, ValueType } from "@ephox/boulder";
+import { StructureSchema, ValueType } from "avada-ephox-boulder";
 import type { Result } from "avada-ephox-katamari";
 
 import {

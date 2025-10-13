@@ -1,4 +1,4 @@
-import { Objects } from "@ephox/boulder";
+import { Objects } from "avada-ephox-boulder";
 import { Arr, Obj, type Optional, Result } from "avada-ephox-katamari";
 
 import * as ObjIndex from "../alien/ObjIndex";

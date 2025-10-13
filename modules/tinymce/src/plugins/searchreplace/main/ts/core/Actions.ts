@@ -1,5 +1,5 @@
 import type { Cell } from "avada-ephox-katamari";
-import { Pattern as PolarisPattern } from "@ephox/polaris";
+import { Pattern as PolarisPattern } from "avada-ephox-polaris";
 
 import type DOMUtils from "tinymce/core/api/dom/DOMUtils";
 import type Editor from "tinymce/core/api/Editor";

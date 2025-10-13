@@ -1,4 +1,8 @@
-import { type FieldProcessor, FieldSchema, ValueType } from "@ephox/boulder";
+import {
+  type FieldProcessor,
+  FieldSchema,
+  ValueType,
+} from "avada-ephox-boulder";
 import { Optional } from "avada-ephox-katamari";
 
 import * as Boxes from "../../alien/Boxes";

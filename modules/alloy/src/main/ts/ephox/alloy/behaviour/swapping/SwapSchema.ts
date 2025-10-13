@@ -1,6 +1,3 @@
-import { FieldSchema } from '@ephox/boulder';
+import { FieldSchema } from "avada-ephox-boulder";
 
-export default [
-  FieldSchema.required('alpha'),
-  FieldSchema.required('omega')
-];
+export default [FieldSchema.required("alpha"), FieldSchema.required("omega")];

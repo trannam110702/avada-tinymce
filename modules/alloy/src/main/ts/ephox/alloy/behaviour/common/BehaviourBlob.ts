@@ -2,7 +2,7 @@ import {
   type FieldProcessor,
   FieldSchema,
   StructureSchema,
-} from "@ephox/boulder";
+} from "avada-ephox-boulder";
 import { Arr, Fun, Obj, type Optional } from "avada-ephox-katamari";
 
 import {

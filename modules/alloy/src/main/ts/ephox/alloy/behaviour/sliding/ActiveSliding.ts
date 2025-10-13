@@ -1,4 +1,4 @@
-import { Objects } from "@ephox/boulder";
+import { Objects } from "avada-ephox-boulder";
 import { Css, type EventArgs } from "avada-ephox-sugar";
 
 import * as AlloyEvents from "../../api/events/AlloyEvents";

@@ -8,7 +8,7 @@ import {
   type TooltippingTypes,
 } from "avada-ephox-alloy";
 import { before, beforeEach, describe, it } from "@ephox/bedrock-client";
-import { ValueType } from "@ephox/boulder";
+import { ValueType } from "avada-ephox-boulder";
 import type { DialogManager } from "avada-ephox-bridge";
 import { Fun, Optional, Result } from "avada-ephox-katamari";
 import { SugarBody } from "avada-ephox-sugar";

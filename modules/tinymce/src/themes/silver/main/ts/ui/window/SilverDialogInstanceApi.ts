@@ -9,7 +9,7 @@ import {
   Representing,
   TabSection,
 } from "avada-ephox-alloy";
-import { StructureSchema } from "@ephox/boulder";
+import { StructureSchema } from "avada-ephox-boulder";
 import type { Dialog, DialogManager } from "avada-ephox-bridge";
 import { type Cell, Merger, Obj, Optional, Type } from "avada-ephox-katamari";
 

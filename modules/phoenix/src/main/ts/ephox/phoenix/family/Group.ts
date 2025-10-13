@@ -1,6 +1,6 @@
 import type { Universe } from "avada-ephox-boss";
 import { Arr } from "avada-ephox-katamari";
-import { Arrays, Splitting } from "@ephox/polaris";
+import { Arrays, Splitting } from "avada-ephox-polaris";
 
 import type { TypedItem } from "../api/data/TypedItem";
 import * as Extract from "../api/general/Extract";

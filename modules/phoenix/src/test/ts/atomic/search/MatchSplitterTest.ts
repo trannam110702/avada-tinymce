@@ -1,7 +1,7 @@
 import { Assert, describe, it } from "@ephox/bedrock-client";
 import { Gene, TestUniverse, TextGene } from "avada-ephox-boss";
 import { Arr, Optional } from "avada-ephox-katamari";
-import { PositionArray, type PRange } from "@ephox/polaris";
+import { PositionArray, type PRange } from "avada-ephox-polaris";
 
 import * as Spot from "ephox/phoenix/api/data/Spot";
 import * as MatchSplitter from "ephox/phoenix/search/MatchSplitter";

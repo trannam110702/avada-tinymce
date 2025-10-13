@@ -14,7 +14,7 @@ import {
   Tabstopping,
   type UiSketcher,
 } from "avada-ephox-alloy";
-import { FieldSchema, StructureSchema } from "@ephox/boulder";
+import { FieldSchema, StructureSchema } from "avada-ephox-boulder";
 import { Toolbar } from "avada-ephox-bridge";
 import { Arr, Fun, Optional } from "avada-ephox-katamari";
 import { Compare, type EventArgs, SelectorFind } from "avada-ephox-sugar";

@@ -1,4 +1,4 @@
-import { FieldSchema } from "@ephox/boulder";
+import { FieldSchema } from "avada-ephox-boulder";
 import { Fun } from "avada-ephox-katamari";
 
 import * as SketchBehaviours from "../../api/component/SketchBehaviours";

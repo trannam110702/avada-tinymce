@@ -1,6 +1,6 @@
-import { FieldSchema } from '@ephox/boulder';
+import { FieldSchema } from "avada-ephox-boulder";
 
 export default [
-  FieldSchema.required('onPinch'),
-  FieldSchema.required('onPunch')
+  FieldSchema.required("onPinch"),
+  FieldSchema.required("onPunch"),
 ];

@@ -14,7 +14,7 @@ import {
   Tooltipping,
   type UiSketcher,
 } from "avada-ephox-alloy";
-import { FieldSchema } from "@ephox/boulder";
+import { FieldSchema } from "avada-ephox-boulder";
 import { Arr, Id, Optional } from "avada-ephox-katamari";
 
 import type { UiFactoryBackstageProviders } from "../../backstage/Backstage";

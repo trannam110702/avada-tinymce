@@ -1,6 +1,6 @@
 import { Logger } from "avada-ephox-agar";
 import { Assert, UnitTest } from "@ephox/bedrock-client";
-import { FieldSchema, Objects } from "@ephox/boulder";
+import { FieldSchema, Objects } from "avada-ephox-boulder";
 import { Fun, Obj } from "avada-ephox-katamari";
 
 import * as AlloyParts from "ephox/alloy/parts/AlloyParts";

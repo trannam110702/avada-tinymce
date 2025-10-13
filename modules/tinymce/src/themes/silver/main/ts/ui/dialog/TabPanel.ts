@@ -16,7 +16,7 @@ import {
   TabSection as AlloyTabSection,
   Tabstopping,
 } from "avada-ephox-alloy";
-import { Objects } from "@ephox/boulder";
+import { Objects } from "avada-ephox-boulder";
 import type { Dialog } from "avada-ephox-bridge";
 import { Arr, Cell, Fun, Merger, Optional } from "avada-ephox-katamari";
 

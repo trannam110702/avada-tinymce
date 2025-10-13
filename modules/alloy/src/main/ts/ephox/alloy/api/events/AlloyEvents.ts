@@ -1,4 +1,4 @@
-import { Objects } from "@ephox/boulder";
+import { Objects } from "avada-ephox-boulder";
 import { Fun } from "avada-ephox-katamari";
 import { TransformFind } from "avada-ephox-sugar";
 

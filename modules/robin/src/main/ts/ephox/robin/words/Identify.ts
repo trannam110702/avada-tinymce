@@ -1,5 +1,5 @@
 import { Arr, Fun, Optional } from "avada-ephox-katamari";
-import { Words } from "@ephox/polaris";
+import { Words } from "avada-ephox-polaris";
 
 import { WordScope } from "../data/WordScope";
 import * as WordSanitiser from "../util/WordSanitiser";

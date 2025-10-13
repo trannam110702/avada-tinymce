@@ -1,4 +1,4 @@
-import { FieldSchema, Objects, StructureSchema } from "@ephox/boulder";
+import { FieldSchema, Objects, StructureSchema } from "avada-ephox-boulder";
 import { Fun } from "avada-ephox-katamari";
 
 import * as CommonBehaviour from "../../behaviour/common/Behaviour";

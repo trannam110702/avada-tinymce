@@ -1,5 +1,5 @@
 {
-  "name": "@ephox/boulder",
+  "name": "avada-ephox-boulder",
   "version": "8.0.0",
   "description": "Basic javascript object validation",
   "dependencies": {

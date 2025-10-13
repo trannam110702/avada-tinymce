@@ -1,6 +1,6 @@
 import { FocusTools, Keyboard, Keys } from "avada-ephox-agar";
 import { UnitTest } from "@ephox/bedrock-client";
-import { Objects } from "@ephox/boulder";
+import { Objects } from "avada-ephox-boulder";
 import { Arr } from "avada-ephox-katamari";
 
 import * as Behaviour from "ephox/alloy/api/behaviour/Behaviour";

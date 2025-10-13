@@ -17,7 +17,7 @@ import {
   type SelectionAnchorSpec,
   SystemEvents,
 } from "avada-ephox-alloy";
-import { type StructureProcessor, StructureSchema } from "@ephox/boulder";
+import { type StructureProcessor, StructureSchema } from "avada-ephox-boulder";
 import { type Dialog, DialogManager } from "avada-ephox-bridge";
 import { Optional, Singleton, Type } from "avada-ephox-katamari";
 import {

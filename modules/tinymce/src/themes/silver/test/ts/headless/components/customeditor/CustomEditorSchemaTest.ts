@@ -1,5 +1,5 @@
 import { describe, it } from "@ephox/bedrock-client";
-import { StructureSchema } from "@ephox/boulder";
+import { StructureSchema } from "avada-ephox-boulder";
 import { Dialog } from "avada-ephox-bridge";
 import { Fun } from "avada-ephox-katamari";
 import { assert } from "chai";

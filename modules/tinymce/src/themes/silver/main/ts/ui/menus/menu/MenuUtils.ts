@@ -1,5 +1,5 @@
 import type { ItemTypes, MenuTypes } from "avada-ephox-alloy";
-import { StructureSchema } from "@ephox/boulder";
+import { StructureSchema } from "avada-ephox-boulder";
 import type { InlineContent, Menu, Toolbar } from "avada-ephox-bridge";
 import { Arr, Optional } from "avada-ephox-katamari";
 

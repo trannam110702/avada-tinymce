@@ -1,5 +1,5 @@
 import { type TieredData, TieredMenu } from "avada-ephox-alloy";
-import { Objects } from "@ephox/boulder";
+import { Objects } from "avada-ephox-boulder";
 import { Id, Merger, Obj, Optional } from "avada-ephox-katamari";
 
 import type { UiFactoryBackstage } from "tinymce/themes/silver/backstage/Backstage";

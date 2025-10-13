@@ -1,4 +1,4 @@
-import { StructureSchema, FieldSchema } from "@ephox/boulder";
+import { StructureSchema, FieldSchema } from "avada-ephox-boulder";
 import { Arr, Optional, Results, Obj } from "avada-ephox-katamari";
 import { DefaultAvatar } from "avada-tinymce-persona";
 

@@ -1,7 +1,7 @@
 import type { Universe } from "avada-ephox-boss";
 import { Arr, Optional } from "avada-ephox-katamari";
 import { Spot, type SpotRange } from "@ephox/phoenix";
-import { PositionArray } from "@ephox/polaris";
+import { PositionArray } from "avada-ephox-polaris";
 
 interface TextdataGet<E> {
   readonly list: SpotRange<E>[];

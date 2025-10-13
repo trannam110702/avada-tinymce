@@ -1,4 +1,4 @@
-import { FieldSchema, StructureSchema } from "@ephox/boulder";
+import { FieldSchema, StructureSchema } from "avada-ephox-boulder";
 import { Throttler } from "avada-ephox-katamari";
 
 import type { AlloyComponent } from "../../api/component/ComponentApi";

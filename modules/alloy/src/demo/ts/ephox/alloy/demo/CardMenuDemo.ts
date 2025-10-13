@@ -1,4 +1,4 @@
-import { Objects } from "@ephox/boulder";
+import { Objects } from "avada-ephox-boulder";
 import { Optional } from "avada-ephox-katamari";
 import { Class, SelectorFind, SugarElement, Width } from "avada-ephox-sugar";
 

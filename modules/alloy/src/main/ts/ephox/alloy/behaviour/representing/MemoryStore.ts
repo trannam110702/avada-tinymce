@@ -1,23 +1,40 @@
-import { FieldSchema } from '@ephox/boulder';
+import { FieldSchema } from "avada-ephox-boulder";
 
-import type { AlloyComponent } from '../../api/component/ComponentApi';
-import * as Fields from '../../data/Fields';
+import type { AlloyComponent } from "../../api/component/ComponentApi";
+import * as Fields from "../../data/Fields";
 
-import type { MemoryRepresentingState, MemoryStoreConfig, RepresentingConfig } from './RepresentingTypes';
-import { memory } from './RepresentState';
+import type {
+  MemoryRepresentingState,
+  MemoryStoreConfig,
+  RepresentingConfig,
+} from "./RepresentingTypes";
+import { memory } from "./RepresentState";
 
 interface MemoryRepresentingConfig extends RepresentingConfig {
   store: MemoryStoreConfig;
 }
 
-const setValue = (component: AlloyComponent, repConfig: MemoryRepresentingConfig, repState: MemoryRepresentingState, data: any) => {
+const setValue = (
+  component: AlloyComponent,
+  repConfig: MemoryRepresentingConfig,
+  repState: MemoryRepresentingState,
+  data: any
+) => {
   repState.set(data);
   repConfig.onSetValue(component, data);
 };
 
-const getValue = (component: AlloyComponent, repConfig: MemoryRepresentingConfig, repState: MemoryRepresentingState) => repState.get();
+const getValue = (
+  component: AlloyComponent,
+  repConfig: MemoryRepresentingConfig,
+  repState: MemoryRepresentingState
+) => repState.get();
 
-const onLoad = (component: AlloyComponent, repConfig: MemoryRepresentingConfig, repState: MemoryRepresentingState) => {
+const onLoad = (
+  component: AlloyComponent,
+  repConfig: MemoryRepresentingConfig,
+  repState: MemoryRepresentingState
+) => {
   repConfig.store.initialValue.each((initVal) => {
     if (repState.isNotSet()) {
       repState.set(initVal);
@@ -25,17 +42,21 @@ const onLoad = (component: AlloyComponent, repConfig: MemoryRepresentingConfig, 
   });
 };
 
-const onUnload = (component: AlloyComponent, repConfig: MemoryRepresentingConfig, repState: MemoryRepresentingState) => {
+const onUnload = (
+  component: AlloyComponent,
+  repConfig: MemoryRepresentingConfig,
+  repState: MemoryRepresentingState
+) => {
   repState.clear();
 };
 
 export default [
-  FieldSchema.option('initialValue'),
-  Fields.output('manager', {
+  FieldSchema.option("initialValue"),
+  Fields.output("manager", {
     setValue,
     getValue,
     onLoad,
     onUnload,
-    state: memory
-  })
+    state: memory,
+  }),
 ];

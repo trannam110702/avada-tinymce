@@ -1,14 +1,14 @@
-import type { FieldProcessor } from '@ephox/boulder';
+import type { FieldProcessor } from "avada-ephox-boulder";
 
-import DragStarting from '../../dragging/dragndrop/DragStarting';
-import Dropping from '../../dragging/dragndrop/Dropping';
+import DragStarting from "../../dragging/dragndrop/DragStarting";
+import Dropping from "../../dragging/dragndrop/Dropping";
 
 const ex: {
   drag: FieldProcessor[];
   drop: FieldProcessor[];
 } = {
   drag: DragStarting,
-  drop: Dropping
+  drop: Dropping,
 };
 
 export default ex;

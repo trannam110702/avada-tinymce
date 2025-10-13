@@ -1,5 +1,5 @@
 import { Fun, Optional } from "avada-ephox-katamari";
-import { Pattern, Search } from "@ephox/polaris";
+import { Pattern, Search } from "avada-ephox-polaris";
 
 const wordstart = new RegExp(Pattern.wordbreak() + "+", "g");
 

@@ -1,6 +1,6 @@
 import type { Universe } from "avada-ephox-boss";
 import { Arr, Optional } from "avada-ephox-katamari";
-import { Pattern, PositionArray, Search } from "@ephox/polaris";
+import { Pattern, PositionArray, Search } from "avada-ephox-polaris";
 
 import { NamedPattern } from "../api/data/NamedPattern";
 import * as Spot from "../api/data/Spot";

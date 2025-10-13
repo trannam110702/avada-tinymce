@@ -1,20 +1,19 @@
-import type { FieldProcessor } from '@ephox/boulder';
+import type { FieldProcessor } from "avada-ephox-boulder";
 
-import * as ComponentSchema from '../../core/ComponentSchema';
+import * as ComponentSchema from "../../core/ComponentSchema";
 
-import type { BodyComponent, BodyComponentSpec } from './BodyComponent';
+import type { BodyComponent, BodyComponentSpec } from "./BodyComponent";
 
 export interface BarSpec {
-  type: 'bar';
+  type: "bar";
   items: BodyComponentSpec[];
 }
 
 export interface Bar {
-  type: 'bar';
+  type: "bar";
   items: BodyComponent[];
 }
 
-export const createBarFields = (itemsField: FieldProcessor): FieldProcessor[] => [
-  ComponentSchema.type,
-  itemsField
-];
+export const createBarFields = (
+  itemsField: FieldProcessor
+): FieldProcessor[] => [ComponentSchema.type, itemsField];

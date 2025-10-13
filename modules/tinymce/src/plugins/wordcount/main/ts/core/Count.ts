@@ -1,5 +1,5 @@
 import { Fun } from "avada-ephox-katamari";
-import { Words } from "@ephox/polaris";
+import { Words } from "avada-ephox-polaris";
 
 import type Schema from "tinymce/core/api/html/Schema";
 

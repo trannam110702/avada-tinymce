@@ -22,7 +22,7 @@
   "dependencies": {
     "avada-ephox-boss": "^7.0.0",
     "avada-ephox-katamari": "^10.0.0",
-    "@ephox/polaris": "^7.0.0",
+    "avada-ephox-polaris": "^7.0.0",
     "avada-ephox-sugar": "^10.0.0"
   },
   "devDependencies": {

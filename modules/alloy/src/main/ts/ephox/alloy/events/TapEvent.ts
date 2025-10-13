@@ -1,4 +1,4 @@
-import { Objects } from "@ephox/boulder";
+import { Objects } from "avada-ephox-boulder";
 import { Cell, Obj, Optional, Singleton } from "avada-ephox-katamari";
 import { Compare, type EventArgs, type SugarElement } from "avada-ephox-sugar";
 

@@ -1,5 +1,5 @@
 {
-  "name": "@ephox/polaris",
+  "name": "avada-ephox-polaris",
   "description": "This project does data manipulation on arrays and strings.",
   "version": "7.0.0",
   "repository": {

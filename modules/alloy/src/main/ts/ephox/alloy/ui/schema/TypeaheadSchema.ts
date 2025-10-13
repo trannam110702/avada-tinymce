@@ -1,4 +1,4 @@
-import { FieldSchema } from "@ephox/boulder";
+import { FieldSchema } from "avada-ephox-boulder";
 import { Cell, Fun, Optional } from "avada-ephox-katamari";
 import { Attribute } from "avada-ephox-sugar";
 

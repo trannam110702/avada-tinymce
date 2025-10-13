@@ -1,4 +1,4 @@
-import { FieldSchema, StructureSchema } from "@ephox/boulder";
+import { FieldSchema, StructureSchema } from "avada-ephox-boulder";
 import { Fun, Obj, Optional } from "avada-ephox-katamari";
 
 import { Composing } from "../../api/behaviour/Composing";

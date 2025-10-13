@@ -3,7 +3,7 @@ import {
   FieldSchema,
   StructureSchema,
   ValueType,
-} from "@ephox/boulder";
+} from "avada-ephox-boulder";
 import { Result } from "avada-ephox-katamari";
 
 export default [

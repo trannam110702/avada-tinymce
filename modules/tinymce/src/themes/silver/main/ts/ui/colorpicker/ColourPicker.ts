@@ -17,7 +17,7 @@ import {
   Sketcher,
   Slider,
 } from "avada-ephox-alloy";
-import { FieldSchema } from "@ephox/boulder";
+import { FieldSchema } from "avada-ephox-boulder";
 import { Arr, Cell, Fun } from "avada-ephox-katamari";
 
 import * as ColourEvents from "./ColourEvents";

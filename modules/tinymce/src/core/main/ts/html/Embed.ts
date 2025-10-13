@@ -1,5 +1,5 @@
 import { Arr, Optional, Strings, Type } from "avada-ephox-katamari";
-import { Url } from "@ephox/polaris";
+import { Url } from "avada-ephox-polaris";
 
 import AstNode from "../api/html/Node";
 

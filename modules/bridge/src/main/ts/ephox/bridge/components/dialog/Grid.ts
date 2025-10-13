@@ -1,23 +1,25 @@
-import { type FieldProcessor, FieldSchema } from '@ephox/boulder';
+import { type FieldProcessor, FieldSchema } from "avada-ephox-boulder";
 
-import * as ComponentSchema from '../../core/ComponentSchema';
+import * as ComponentSchema from "../../core/ComponentSchema";
 
-import type { BodyComponent, BodyComponentSpec } from './BodyComponent';
+import type { BodyComponent, BodyComponentSpec } from "./BodyComponent";
 
 export interface GridSpec {
-  type: 'grid';
+  type: "grid";
   columns: number;
   items: BodyComponentSpec[];
 }
 
 export interface Grid {
-  type: 'grid';
+  type: "grid";
   columns: number;
   items: BodyComponent[];
 }
 
-export const createGridFields = (itemsField: FieldProcessor): FieldProcessor[] => [
+export const createGridFields = (
+  itemsField: FieldProcessor
+): FieldProcessor[] => [
   ComponentSchema.type,
-  FieldSchema.requiredNumber('columns'),
-  itemsField
+  FieldSchema.requiredNumber("columns"),
+  itemsField,
 ];

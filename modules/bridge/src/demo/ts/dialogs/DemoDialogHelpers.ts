@@ -1,4 +1,4 @@
-import { type StructureProcessor, StructureSchema } from "@ephox/boulder";
+import { type StructureProcessor, StructureSchema } from "avada-ephox-boulder";
 import { Cell, Fun, Merger } from "avada-ephox-katamari";
 
 import { DialogManager } from "../../../main/ts/ephox/bridge/api/DialogManager";

@@ -1,4 +1,4 @@
-import { StructureSchema } from "@ephox/boulder";
+import { StructureSchema } from "avada-ephox-boulder";
 import { InlineContent, type Toolbar } from "avada-ephox-bridge";
 import { Arr, Obj } from "avada-ephox-katamari";
 

@@ -16,7 +16,7 @@ import {
   SystemEvents,
   Tabstopping,
 } from "avada-ephox-alloy";
-import { StructureSchema } from "@ephox/boulder";
+import { StructureSchema } from "avada-ephox-boulder";
 import { Sidebar as BridgeSidebar } from "avada-ephox-bridge";
 import {
   Arr,

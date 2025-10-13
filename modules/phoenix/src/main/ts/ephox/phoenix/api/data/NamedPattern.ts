@@ -1,4 +1,4 @@
-import type { PRegExp } from '@ephox/polaris';
+import type { PRegExp } from "avada-ephox-polaris";
 
 export interface NamedPattern {
   word: string;
@@ -7,5 +7,5 @@ export interface NamedPattern {
 
 export const NamedPattern = (word: string, pattern: PRegExp): NamedPattern => ({
   word,
-  pattern
+  pattern,
 });

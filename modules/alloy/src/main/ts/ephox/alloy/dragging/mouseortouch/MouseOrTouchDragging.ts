@@ -1,4 +1,4 @@
-import type { FieldProcessor } from "@ephox/boulder";
+import type { FieldProcessor } from "avada-ephox-boulder";
 import type { EventArgs } from "avada-ephox-sugar";
 
 import type { AlloyComponent } from "../../api/component/ComponentApi";

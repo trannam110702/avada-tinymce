@@ -1,4 +1,4 @@
-import { StructureSchema, FieldSchema } from "@ephox/boulder";
+import { StructureSchema, FieldSchema } from "avada-ephox-boulder";
 import type { Result } from "avada-ephox-katamari";
 
 import * as ComponentSchema from "../../core/ComponentSchema";

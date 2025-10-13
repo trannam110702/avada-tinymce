@@ -1,4 +1,4 @@
-import type { StructureProcessor } from "@ephox/boulder";
+import type { StructureProcessor } from "avada-ephox-boulder";
 import { Arr, Optional, Type } from "avada-ephox-katamari";
 
 import { checkboxDataProcessor } from "../components/dialog/Checkbox";

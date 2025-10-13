@@ -3,7 +3,7 @@ import {
   type MementoRecord,
   Representing,
 } from "avada-ephox-alloy";
-import { FieldSchema, StructureSchema } from "@ephox/boulder";
+import { FieldSchema, StructureSchema } from "avada-ephox-boulder";
 import { Fun, type Optional } from "avada-ephox-katamari";
 import { Html, type SugarElement, Value } from "avada-ephox-sugar";
 

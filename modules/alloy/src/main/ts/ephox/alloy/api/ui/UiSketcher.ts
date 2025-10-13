@@ -1,4 +1,4 @@
-import type { FieldProcessor } from "@ephox/boulder";
+import type { FieldProcessor } from "avada-ephox-boulder";
 import { Obj } from "avada-ephox-katamari";
 
 import * as AlloyParts from "../../parts/AlloyParts";

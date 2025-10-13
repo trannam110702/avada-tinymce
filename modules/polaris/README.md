@@ -1,9 +1,9 @@
 # Description
 `polaris` is a project which provides data manipulation on arrays and strings.
 # Installation
-`polaris` is available as an `npm` package.  You can install it via the npm package `@ephox/polaris`
+`polaris` is available as an `npm` package.  You can install it via the npm package `avada-ephox-polaris`
 ## Install from npm
-`npm install @ephox/polaris`
+`npm install avada-ephox-polaris`
 
 # Usage
 `Arrays`: Provides utility functions for dealing with arrays.

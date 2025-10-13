@@ -2,7 +2,7 @@ import {
   type FieldProcessor,
   FieldSchema,
   StructureSchema,
-} from "@ephox/boulder";
+} from "avada-ephox-boulder";
 import type { Result } from "avada-ephox-katamari";
 
 import * as ComponentSchema from "../../core/ComponentSchema";

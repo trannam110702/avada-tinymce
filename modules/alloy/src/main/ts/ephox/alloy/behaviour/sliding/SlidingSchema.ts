@@ -1,4 +1,4 @@
-import { FieldSchema, StructureSchema } from "@ephox/boulder";
+import { FieldSchema, StructureSchema } from "avada-ephox-boulder";
 import { Height, type SugarElement, Width } from "avada-ephox-sugar";
 
 import * as Fields from "../../data/Fields";

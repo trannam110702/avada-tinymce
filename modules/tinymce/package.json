@@ -1,6 +1,6 @@
 {
   "name": "avada-tinymce",
-  "version": "8.2.0-alpha-4",
+  "version": "8.2.0-alpha-5",
   "repository": {
     "type": "git"
   },
@@ -22,6 +22,7 @@
     "dev": "rspack serve"
   },
   "dependencies": {
+    "avada-ephox-boulder": "^8.0.0",
     "avada-ephox-acid": "^7.0.0",
     "avada-ephox-agar": "^9.0.0",
     "avada-ephox-alloy": "^15.0.0",

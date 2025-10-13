@@ -1,4 +1,4 @@
-import { StructureSchema } from "@ephox/boulder";
+import { StructureSchema } from "avada-ephox-boulder";
 import { Arr, Fun, Optional, Optionals } from "avada-ephox-katamari";
 import { Css, SugarLocation } from "avada-ephox-sugar";
 

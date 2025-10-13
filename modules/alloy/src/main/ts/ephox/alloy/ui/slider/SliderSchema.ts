@@ -2,7 +2,7 @@ import {
   type FieldProcessor,
   FieldSchema,
   StructureSchema,
-} from "@ephox/boulder";
+} from "avada-ephox-boulder";
 import { Cell, Fun } from "avada-ephox-katamari";
 
 import { Keying } from "../../api/behaviour/Keying";

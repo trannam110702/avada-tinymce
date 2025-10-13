@@ -2,7 +2,7 @@ import {
   type FieldProcessor,
   FieldSchema,
   StructureSchema,
-} from "@ephox/boulder";
+} from "avada-ephox-boulder";
 import { Obj } from "avada-ephox-katamari";
 
 import * as FunctionAnnotator from "../../debugging/FunctionAnnotator";

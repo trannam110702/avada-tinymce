@@ -3,7 +3,7 @@ import {
   FieldSchema,
   StructureSchema,
   ValueType,
-} from "@ephox/boulder";
+} from "avada-ephox-boulder";
 import { Arr, type Optional, type Result } from "avada-ephox-katamari";
 
 import type { AlloyComponent } from "../api/component/ComponentApi";

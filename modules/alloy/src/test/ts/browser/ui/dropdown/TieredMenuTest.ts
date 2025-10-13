@@ -8,7 +8,7 @@ import {
   type StructAssert,
 } from "avada-ephox-agar";
 import { UnitTest } from "@ephox/bedrock-client";
-import { Objects } from "@ephox/boulder";
+import { Objects } from "avada-ephox-boulder";
 import { Arr, Obj } from "avada-ephox-katamari";
 import { Class } from "avada-ephox-sugar";
 

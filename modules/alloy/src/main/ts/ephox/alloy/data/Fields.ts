@@ -3,7 +3,7 @@ import {
   type FieldProcessor,
   FieldSchema,
   StructureSchema,
-} from "@ephox/boulder";
+} from "avada-ephox-boulder";
 import { Arr, Fun, Optional, Result } from "avada-ephox-katamari";
 
 import * as Debugging from "../debugging/Debugging";

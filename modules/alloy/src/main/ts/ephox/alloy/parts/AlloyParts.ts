@@ -5,7 +5,7 @@ import {
   Objects,
   StructureSchema,
   ValueType,
-} from "@ephox/boulder";
+} from "avada-ephox-boulder";
 import { Arr, Fun, Obj, Optional, type Result } from "avada-ephox-katamari";
 
 import type { AlloyComponent } from "../api/component/ComponentApi";

@@ -13,7 +13,7 @@ import {
   NativeEvents,
 } from "avada-ephox-alloy";
 import { describe, it } from "@ephox/bedrock-client";
-import { StructureSchema } from "@ephox/boulder";
+import { StructureSchema } from "avada-ephox-boulder";
 import { Dialog } from "avada-ephox-bridge";
 import {
   Class,

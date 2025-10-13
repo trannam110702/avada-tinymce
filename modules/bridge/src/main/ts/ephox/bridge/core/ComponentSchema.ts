@@ -3,7 +3,7 @@ import {
   type FieldProcessor,
   FieldSchema,
   ValueType,
-} from "@ephox/boulder";
+} from "avada-ephox-boulder";
 import { Fun, Id } from "avada-ephox-katamari";
 
 export const type = FieldSchema.requiredString("type");

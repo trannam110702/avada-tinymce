@@ -1,4 +1,4 @@
-import { Objects } from "@ephox/boulder";
+import { Objects } from "avada-ephox-boulder";
 import { Id, Obj, type Optional } from "avada-ephox-katamari";
 import type { SugarElement } from "avada-ephox-sugar";
 

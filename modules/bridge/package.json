@@ -13,7 +13,7 @@
     "lint": "eslint --max-warnings=0 src/**/*.ts"
   },
   "dependencies": {
-    "@ephox/boulder": "^8.0.0",
+    "avada-ephox-boulder": "^8.0.0",
     "avada-ephox-katamari": "^10.0.0"
   },
   "author": "Ephox Corporation DBA Tiny Technologies, Inc",

@@ -1,4 +1,4 @@
-import { FieldSchema, ValueType } from "@ephox/boulder";
+import { FieldSchema, ValueType } from "avada-ephox-boulder";
 import { Fun } from "avada-ephox-katamari";
 
 import AnchorSchema from "../../positioning/mode/AnchorSchema";

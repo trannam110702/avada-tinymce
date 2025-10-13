@@ -1,6 +1,6 @@
 import type { Universe } from "avada-ephox-boss";
 import { Arr, Optional } from "avada-ephox-katamari";
-import { Strings } from "@ephox/polaris";
+import { Strings } from "avada-ephox-polaris";
 
 import { TextSplit } from "../api/data/TextSplit";
 

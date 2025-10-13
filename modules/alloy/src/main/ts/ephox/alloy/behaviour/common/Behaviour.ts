@@ -3,7 +3,7 @@ import {
   FieldSchema,
   StructureSchema,
   type FieldProcessor,
-} from "@ephox/boulder";
+} from "avada-ephox-boulder";
 import { Fun, Obj, Optional, Optionals, Thunk } from "avada-ephox-katamari";
 
 import type { AlloyComponent } from "../../api/component/ComponentApi";

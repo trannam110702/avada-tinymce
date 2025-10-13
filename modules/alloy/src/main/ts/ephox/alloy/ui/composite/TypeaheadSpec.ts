@@ -1,4 +1,4 @@
-import { Objects } from "@ephox/boulder";
+import { Objects } from "avada-ephox-boulder";
 import { Arr, Fun, Merger, Obj, Optional } from "avada-ephox-katamari";
 import { Attribute, type EventArgs, Focus, Value } from "avada-ephox-sugar";
 

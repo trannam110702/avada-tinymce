@@ -1,4 +1,4 @@
-import { FieldSchema, Objects } from "@ephox/boulder";
+import { FieldSchema, Objects } from "avada-ephox-boulder";
 import { Arr } from "avada-ephox-katamari";
 import { Value } from "avada-ephox-sugar";
 

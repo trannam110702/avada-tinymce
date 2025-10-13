@@ -6,7 +6,7 @@ import {
   type MementoRecord,
   type SimpleOrSketchSpec,
 } from "avada-ephox-alloy";
-import { StructureSchema } from "@ephox/boulder";
+import { StructureSchema } from "avada-ephox-boulder";
 import { type InlineContent, Toolbar } from "avada-ephox-bridge";
 import { Arr, Fun, Optional, type Singleton } from "avada-ephox-katamari";
 

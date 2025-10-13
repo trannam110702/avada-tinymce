@@ -1,4 +1,4 @@
-import { FieldPresence, FieldSchema, ValueType } from "@ephox/boulder";
+import { FieldPresence, FieldSchema, ValueType } from "avada-ephox-boulder";
 import { Id } from "avada-ephox-katamari";
 
 import { events } from "../../ui/common/ButtonBase";

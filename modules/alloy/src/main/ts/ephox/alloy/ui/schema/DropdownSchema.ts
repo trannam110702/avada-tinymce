@@ -1,4 +1,4 @@
-import { FieldSchema } from "@ephox/boulder";
+import { FieldSchema } from "avada-ephox-boulder";
 import { Fun, Optional } from "avada-ephox-katamari";
 
 import { Coupling } from "../../api/behaviour/Coupling";

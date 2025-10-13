@@ -1,5 +1,5 @@
 import { Arr, Fun, Optional } from "avada-ephox-katamari";
-import { Arrays } from "@ephox/polaris";
+import { Arrays } from "avada-ephox-polaris";
 
 import * as Spot from "../api/data/Spot";
 import type { TypedItem } from "../api/data/TypedItem";

@@ -1,5 +1,5 @@
 import { type AlloySpec, VerticalDir } from "avada-ephox-alloy";
-import { StructureSchema } from "@ephox/boulder";
+import { StructureSchema } from "avada-ephox-boulder";
 import { Toolbar } from "avada-ephox-bridge";
 import {
   Arr,

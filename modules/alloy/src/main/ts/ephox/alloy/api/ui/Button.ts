@@ -1,4 +1,4 @@
-import { FieldSchema } from "@ephox/boulder";
+import { FieldSchema } from "avada-ephox-boulder";
 import { Obj } from "avada-ephox-katamari";
 
 import * as ButtonBase from "../../ui/common/ButtonBase";

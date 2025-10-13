@@ -14,7 +14,7 @@ import {
   Tabstopping,
   type UiSketcher,
 } from "avada-ephox-alloy";
-import { FieldSchema } from "@ephox/boulder";
+import { FieldSchema } from "avada-ephox-boulder";
 import type { View as BridgeView } from "avada-ephox-bridge";
 import { Arr, type Optional } from "avada-ephox-katamari";
 import { PlatformDetection } from "@ephox/sand";

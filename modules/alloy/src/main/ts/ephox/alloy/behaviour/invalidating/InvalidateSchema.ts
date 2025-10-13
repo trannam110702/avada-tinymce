@@ -1,4 +1,4 @@
-import { FieldSchema } from "@ephox/boulder";
+import { FieldSchema } from "avada-ephox-boulder";
 import { Optional } from "avada-ephox-katamari";
 
 import * as Fields from "../../data/Fields";

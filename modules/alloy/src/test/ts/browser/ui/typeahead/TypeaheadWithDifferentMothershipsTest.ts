@@ -9,7 +9,7 @@ import {
   UiFinder,
 } from "avada-ephox-agar";
 import { after, before, context, describe, it } from "@ephox/bedrock-client";
-import { Objects } from "@ephox/boulder";
+import { Objects } from "avada-ephox-boulder";
 import { Arr, Future, Optional, Result } from "avada-ephox-katamari";
 import { SugarDocument, Value } from "avada-ephox-sugar";
 

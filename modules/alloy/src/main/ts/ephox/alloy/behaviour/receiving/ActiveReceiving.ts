@@ -1,4 +1,4 @@
-import { StructureSchema } from "@ephox/boulder";
+import { StructureSchema } from "avada-ephox-boulder";
 import { Arr, Obj } from "avada-ephox-katamari";
 
 import * as AlloyEvents from "../../api/events/AlloyEvents";

@@ -2,7 +2,7 @@ import {
   FieldSchema,
   type StructureProcessor,
   StructureSchema,
-} from "@ephox/boulder";
+} from "avada-ephox-boulder";
 import { Arr } from "avada-ephox-katamari";
 
 import type { DialogData, DialogSpec } from "../components/dialog/Dialog";

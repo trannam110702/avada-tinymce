@@ -1,4 +1,4 @@
-import { type FieldProcessor, FieldSchema } from "@ephox/boulder";
+import { type FieldProcessor, FieldSchema } from "avada-ephox-boulder";
 import { Arr, Fun } from "avada-ephox-katamari";
 
 import {

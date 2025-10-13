@@ -1,4 +1,4 @@
-import { type FieldProcessor, FieldSchema } from "@ephox/boulder";
+import { type FieldProcessor, FieldSchema } from "avada-ephox-boulder";
 import type { EventArgs } from "avada-ephox-sugar";
 
 import * as AlloyEvents from "../../api/events/AlloyEvents";

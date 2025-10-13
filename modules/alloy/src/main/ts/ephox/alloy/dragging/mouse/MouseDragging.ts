@@ -1,4 +1,4 @@
-import type { FieldProcessor } from "@ephox/boulder";
+import type { FieldProcessor } from "avada-ephox-boulder";
 import { Optional } from "avada-ephox-katamari";
 import type { EventArgs } from "avada-ephox-sugar";
 

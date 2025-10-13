@@ -6,11 +6,11 @@ The API exposed by boulder will be constantly changing, but it should always be 
 
 # Installation
 
-`boulder` is available as an `npm` package. You can install it via the npm package `@ephox/boulder`
+`boulder` is available as an `npm` package. You can install it via the npm package `avada-ephox-boulder`
 
 ## Install from npm
 
-`npm install @ephox/boulder`
+`npm install avada-ephox-boulder`
 
 # Usage
 

@@ -1,4 +1,4 @@
-import { Objects } from "@ephox/boulder";
+import { Objects } from "avada-ephox-boulder";
 import { Obj } from "avada-ephox-katamari";
 
 import * as ActiveTransitioning from "../../behaviour/transitioning/ActiveTransitioning";

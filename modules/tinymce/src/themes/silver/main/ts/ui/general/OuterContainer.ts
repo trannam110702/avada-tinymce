@@ -11,7 +11,7 @@ import {
   Toolbar,
   type UiSketcher,
 } from "avada-ephox-alloy";
-import { FieldSchema } from "@ephox/boulder";
+import { FieldSchema } from "avada-ephox-boulder";
 import {
   Arr,
   Id,

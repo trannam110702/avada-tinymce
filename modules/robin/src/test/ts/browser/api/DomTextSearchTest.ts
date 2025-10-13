@@ -2,7 +2,7 @@ import { Assert, UnitTest } from "@ephox/bedrock-client";
 import { Fun, Unicode } from "avada-ephox-katamari";
 import { KAssert } from "avada-ephox-katamari-assertions";
 import { Spot } from "@ephox/phoenix";
-import { Pattern } from "@ephox/polaris";
+import { Pattern } from "avada-ephox-polaris";
 import {
   Compare,
   Html,

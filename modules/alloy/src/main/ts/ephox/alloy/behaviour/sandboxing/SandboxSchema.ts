@@ -1,15 +1,15 @@
-import { FieldSchema } from '@ephox/boulder';
+import { FieldSchema } from "avada-ephox-boulder";
 
-import * as Fields from '../../data/Fields';
+import * as Fields from "../../data/Fields";
 
 export default [
-  Fields.onHandler('onOpen'),
-  Fields.onHandler('onClose'),
+  Fields.onHandler("onOpen"),
+  Fields.onHandler("onClose"),
 
   // Maybe this should be optional
-  FieldSchema.required('isPartOf'),
+  FieldSchema.required("isPartOf"),
 
-  FieldSchema.required('getAttachPoint'),
+  FieldSchema.required("getAttachPoint"),
 
-  FieldSchema.defaulted('cloakVisibilityAttr', 'data-precloak-visibility')
+  FieldSchema.defaulted("cloakVisibilityAttr", "data-precloak-visibility"),
 ];

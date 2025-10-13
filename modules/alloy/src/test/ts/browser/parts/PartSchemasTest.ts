@@ -1,5 +1,5 @@
 import { Assert, UnitTest } from "@ephox/bedrock-client";
-import { StructureSchema } from "@ephox/boulder";
+import { StructureSchema } from "avada-ephox-boulder";
 import { Fun } from "avada-ephox-katamari";
 import * as fc from "fast-check";
 

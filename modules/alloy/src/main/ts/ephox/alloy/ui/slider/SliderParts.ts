@@ -1,4 +1,4 @@
-import { FieldSchema } from "@ephox/boulder";
+import { FieldSchema } from "avada-ephox-boulder";
 import { Cell, Fun } from "avada-ephox-katamari";
 import type { EventArgs, SugarPosition } from "avada-ephox-sugar";
 

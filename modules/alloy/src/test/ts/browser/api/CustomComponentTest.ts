@@ -1,6 +1,6 @@
 import { ApproxStructure, Assertions, Step } from "avada-ephox-agar";
 import { UnitTest } from "@ephox/bedrock-client";
-import { FieldSchema } from "@ephox/boulder";
+import { FieldSchema } from "avada-ephox-boulder";
 import { Cell, Fun, Obj } from "avada-ephox-katamari";
 
 import * as Behaviour from "ephox/alloy/api/behaviour/Behaviour";

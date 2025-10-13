@@ -1,4 +1,4 @@
-import { StructureSchema } from "@ephox/boulder";
+import { StructureSchema } from "avada-ephox-boulder";
 import { Arr, Cell, type Optional, Type } from "avada-ephox-katamari";
 import { type SugarElement, Traverse } from "avada-ephox-sugar";
 

@@ -1,4 +1,4 @@
-import { type FieldProcessor, FieldSchema } from "@ephox/boulder";
+import { type FieldProcessor, FieldSchema } from "avada-ephox-boulder";
 import { Fun, Obj, Type } from "avada-ephox-katamari";
 
 import * as AddEventsBehaviour from "../../api/behaviour/AddEventsBehaviour";
