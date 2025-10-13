@@ -1,56 +1,67 @@
-import { Arr, Fun, Type, Id } from '@ephox/katamari';
+import { Arr, Fun, Type, Id } from "@ephox/katamari";
 
-import * as EditorContent from '../content/EditorContent';
-import * as Deprecations from '../Deprecations';
-import * as NodeType from '../dom/NodeType';
-import * as EditorRemove from '../EditorRemove';
-import type { BlobInfoImagePair } from '../file/ImageScanner';
-import * as EditorFocus from '../focus/EditorFocus';
-import * as Render from '../init/Render';
-import type { LicenseKeyManager } from '../licensekey/LicenseKeyManager';
-import { type UserLookup, createUserLookup } from '../lookup/UserLookup';
-import * as EditableRoot from '../mode/EditableRoot';
-import type { NodeChange } from '../NodeChange';
-import { normalizeOptions } from '../options/NormalizeOptions';
-import type SelectionOverrides from '../SelectionOverrides';
-import type { UndoManager } from '../undo/UndoManagerTypes';
-import type Quirks from '../util/Quirks';
-import * as VisualAids from '../view/VisualAids';
+import * as EditorContent from "../content/EditorContent";
+import * as Deprecations from "../Deprecations";
+import * as NodeType from "../dom/NodeType";
+import * as EditorRemove from "../EditorRemove";
+import type { BlobInfoImagePair } from "../file/ImageScanner";
+import * as EditorFocus from "../focus/EditorFocus";
+import * as Render from "../init/Render";
+import type { LicenseKeyManager } from "../licensekey/LicenseKeyManager";
+import { type UserLookup, createUserLookup } from "../lookup/UserLookup";
+import * as EditableRoot from "../mode/EditableRoot";
+import type { NodeChange } from "../NodeChange";
+import { normalizeOptions } from "../options/NormalizeOptions";
+import type SelectionOverrides from "../SelectionOverrides";
+import type { UndoManager } from "../undo/UndoManagerTypes";
+import type Quirks from "../util/Quirks";
+import * as VisualAids from "../view/VisualAids";
 
-import AddOnManager from './AddOnManager';
-import type Annotator from './Annotator';
-import * as Commands from './commands/Commands';
-import DOMUtils from './dom/DOMUtils';
-import type { EventUtilsCallback } from './dom/EventUtils';
-import ScriptLoader from './dom/ScriptLoader';
-import type EditorSelection from './dom/Selection';
-import type DomSerializer from './dom/Serializer';
-import EditorCommands, { type ExecCommandArgs, type EditorCommandCallback } from './EditorCommands';
-import type EditorManager from './EditorManager';
-import EditorObservable from './EditorObservable';
-import { type BuiltInOptionType, type BuiltInOptionTypeMap, type Options as EditorOptions, create as createOptions } from './EditorOptions';
-import type { UploadResult, default as EditorUpload } from './EditorUpload';
-import Env from './Env';
-import type { SaveContentEvent } from './EventTypes';
-import type Formatter from './Formatter';
-import type DomParser from './html/DomParser';
-import type AstNode from './html/Node';
-import type Schema from './html/Schema';
-import { create as createMode, type EditorMode } from './Mode';
-import type { Model } from './ModelManager';
-import type NotificationManager from './NotificationManager';
-import * as Options from './Options';
-import type { NormalizedEditorOptions, RawEditorOptions } from './OptionTypes';
-import PluginManager, { type Plugin } from './PluginManager';
-import Shortcuts from './Shortcuts';
-import type { Theme } from './ThemeManager';
-import { registry } from './ui/Registry';
-import type { EditorUi } from './ui/Ui';
-import type { NativeEventMap, default as EventDispatcher } from './util/EventDispatcher';
-import I18n, { type TranslatedString, type Untranslated } from './util/I18n';
-import Tools from './util/Tools';
-import URI from './util/URI';
-import type WindowManager from './WindowManager';
+import AddOnManager from "./AddOnManager";
+import type Annotator from "./Annotator";
+import * as Commands from "./commands/Commands";
+import DOMUtils from "./dom/DOMUtils";
+import type { EventUtilsCallback } from "./dom/EventUtils";
+import ScriptLoader from "./dom/ScriptLoader";
+import type EditorSelection from "./dom/Selection";
+import type DomSerializer from "./dom/Serializer";
+import EditorCommands, {
+  type ExecCommandArgs,
+  type EditorCommandCallback,
+} from "./EditorCommands";
+import type EditorManager from "./EditorManager";
+import EditorObservable from "./EditorObservable";
+import {
+  type BuiltInOptionType,
+  type BuiltInOptionTypeMap,
+  type Options as EditorOptions,
+  create as createOptions,
+} from "./EditorOptions";
+import type { UploadResult, default as EditorUpload } from "./EditorUpload";
+import Env from "./Env";
+import type { SaveContentEvent } from "./EventTypes";
+import type Formatter from "./Formatter";
+import type DomParser from "./html/DomParser";
+import type AstNode from "./html/Node";
+import type Schema from "./html/Schema";
+import { create as createMode, type EditorMode } from "./Mode";
+import type { Model } from "./ModelManager";
+import type NotificationManager from "./NotificationManager";
+import * as Options from "./Options";
+import type { NormalizedEditorOptions, RawEditorOptions } from "./OptionTypes";
+import PluginManager, { type Plugin } from "./PluginManager";
+import Shortcuts from "./Shortcuts";
+import type { Theme } from "./ThemeManager";
+import { registry } from "./ui/Registry";
+import type { EditorUi } from "./ui/Ui";
+import type {
+  NativeEventMap,
+  default as EventDispatcher,
+} from "./util/EventDispatcher";
+import I18n, { type TranslatedString, type Untranslated } from "./util/I18n";
+import Tools from "./util/Tools";
+import URI from "./util/URI";
+import type WindowManager from "./WindowManager";
 
 /**
  * This class contains the core logic for a TinyMCE editor.
@@ -75,12 +86,17 @@ import type WindowManager from './WindowManager';
 export interface EditorConstructor {
   readonly prototype: Editor;
 
-  new (id: string, options: RawEditorOptions, editorManager: EditorManager): Editor;
+  new (
+    id: string,
+    options: RawEditorOptions,
+    editorManager: EditorManager
+  ): Editor;
 }
 
 // Shorten these names
 const DOM = DOMUtils.DOM;
-const extend = Tools.extend, each = Tools.each;
+const extend = Tools.extend,
+  each = Tools.each;
 
 /**
  * Include Editor API docs.
@@ -246,7 +262,7 @@ class Editor implements EditorObservable {
   public schema!: Schema;
   public selection!: EditorSelection;
   public serializer!: DomSerializer;
-  public startContent: string = '';
+  public startContent: string = "";
   public targetElm!: HTMLElement;
   public theme!: Theme;
   public model!: Model;
@@ -262,15 +278,15 @@ class Editor implements EditorObservable {
   public _editableRoot: boolean = true;
 
   // EditorObservable patches
-  public bindPendingEventDelegates!: EditorObservable['bindPendingEventDelegates'];
-  public toggleNativeEvent!: EditorObservable['toggleNativeEvent'];
-  public unbindAllNativeEvents!: EditorObservable['unbindAllNativeEvents'];
-  public fire!: EditorObservable['fire'];
-  public dispatch!: EditorObservable['dispatch'];
-  public on!: EditorObservable['on'];
-  public off!: EditorObservable['off'];
-  public once!: EditorObservable['once'];
-  public hasEventListeners!: EditorObservable['hasEventListeners'];
+  public bindPendingEventDelegates!: EditorObservable["bindPendingEventDelegates"];
+  public toggleNativeEvent!: EditorObservable["toggleNativeEvent"];
+  public unbindAllNativeEvents!: EditorObservable["unbindAllNativeEvents"];
+  public fire!: EditorObservable["fire"];
+  public dispatch!: EditorObservable["dispatch"];
+  public on!: EditorObservable["on"];
+  public off!: EditorObservable["off"];
+  public once!: EditorObservable["once"];
+  public hasEventListeners!: EditorObservable["hasEventListeners"];
 
   /**
    * Constructs a editor instance by id.
@@ -281,7 +297,11 @@ class Editor implements EditorObservable {
    * @param {Object} options Options for the editor.
    * @param {tinymce.EditorManager} editorManager EditorManager instance.
    */
-  public constructor(id: string, options: RawEditorOptions, editorManager: EditorManager) {
+  public constructor(
+    id: string,
+    options: RawEditorOptions,
+    editorManager: EditorManager
+  ) {
     this.editorManager = editorManager;
 
     // Patch in the EditorObservable functions
@@ -291,7 +311,10 @@ class Editor implements EditorObservable {
     this.id = id;
     this.editorUid = Id.uuidV4();
     this.hidden = false;
-    const normalizedOptions = normalizeOptions(editorManager.defaultOptions, options);
+    const normalizedOptions = normalizeOptions(
+      editorManager.defaultOptions,
+      options
+    );
 
     this.options = createOptions(self, normalizedOptions, options);
     Options.register(self);
@@ -300,17 +323,17 @@ class Editor implements EditorObservable {
 
     const getOption = this.options.get;
 
-    if (getOption('deprecation_warnings')) {
+    if (getOption("deprecation_warnings")) {
       Deprecations.logWarnings(options, normalizedOptions);
     }
 
-    const suffix = getOption('suffix');
+    const suffix = getOption("suffix");
     if (suffix) {
       editorManager.suffix = suffix;
     }
     this.suffix = editorManager.suffix;
 
-    const baseUrl = getOption('base_url');
+    const baseUrl = getOption("base_url");
     if (baseUrl) {
       editorManager._setBaseUrl(baseUrl);
     }
@@ -324,12 +347,12 @@ class Editor implements EditorObservable {
 
     ScriptLoader.ScriptLoader._setCrossOrigin((url) => {
       const crossOrigin = Options.getCrossOrigin(self);
-      return crossOrigin(url, 'script');
+      return crossOrigin(url, "script");
     });
 
     DOMUtils.DOM.styleSheetLoader._setCrossOrigin((url) => {
       const crossOrigin = Options.getCrossOrigin(self);
-      return crossOrigin(url, 'stylesheet');
+      return crossOrigin(url, "stylesheet");
     });
 
     const contentCssCors = Options.hasContentCssCors(self);
@@ -337,13 +360,13 @@ class Editor implements EditorObservable {
       DOMUtils.DOM.styleSheetLoader._setContentCssCors(contentCssCors);
     }
 
-    AddOnManager.languageLoad = getOption('language_load');
+    AddOnManager.languageLoad = getOption("language_load");
     AddOnManager.baseURL = editorManager.baseURL;
 
     this.setDirty(false);
 
     this.documentBaseURI = new URI(Options.getDocumentBaseUrl(self), {
-      base_uri: this.baseUri
+      base_uri: this.baseUri,
     });
     this.baseURI = this.baseUri;
     this.inline = Options.isInline(self);
@@ -353,9 +376,9 @@ class Editor implements EditorObservable {
     this.editorCommands = new EditorCommands(this);
     Commands.registerCommands(this);
 
-    const cacheSuffix = getOption('cache_suffix');
+    const cacheSuffix = getOption("cache_suffix");
     if (cacheSuffix) {
-      Env.cacheSuffix = cacheSuffix.replace(/^[\?\&]+/, '');
+      Env.cacheSuffix = cacheSuffix.replace(/^[\?\&]+/, "");
     }
 
     this.ui = {
@@ -364,20 +387,20 @@ class Editor implements EditorObservable {
       show: Fun.noop,
       hide: Fun.noop,
       setEnabled: Fun.noop,
-      isEnabled: Fun.always
+      isEnabled: Fun.always,
     };
 
     this.mode = createMode(self);
 
     // Lock certain properties to reduce misuse
-    Object.defineProperty(this, 'editorUid', {
+    Object.defineProperty(this, "editorUid", {
       writable: false,
       configurable: false,
       enumerable: true,
     });
 
     // Call setup
-    editorManager.dispatch('SetupEditor', { editor: this });
+    editorManager.dispatch("SetupEditor", { editor: this });
     const setupCallback = Options.getSetupCallback(self);
     if (Type.isFunction(setupCallback)) {
       setupCallback.call(self, self);
@@ -401,7 +424,7 @@ class Editor implements EditorObservable {
    * @param {Boolean} skipFocus Skip DOM focus. Just set is as the active editor.
    */
   public focus(skipFocus?: boolean): void {
-    this.execCommand('mceFocus', false, skipFocus);
+    this.execCommand("mceFocus", false, skipFocus);
   }
 
   /**
@@ -444,10 +467,22 @@ class Editor implements EditorObservable {
    * // Returns a specific config value from a specific editor instance by id
    * const someval2 = tinymce.get('my_editor').getParam('myvalue');
    */
-  public getParam <K extends BuiltInOptionType>(name: string, defaultVal: BuiltInOptionTypeMap[K], type: K): BuiltInOptionTypeMap[K];
-  public getParam <K extends keyof NormalizedEditorOptions>(name: K, defaultVal?: NormalizedEditorOptions[K], type?: BuiltInOptionType): NormalizedEditorOptions[K];
-  public getParam <T>(name: string, defaultVal: T, type?: BuiltInOptionType): T;
-  public getParam(name: string, defaultVal?: any, type?: BuiltInOptionType): any {
+  public getParam<K extends BuiltInOptionType>(
+    name: string,
+    defaultVal: BuiltInOptionTypeMap[K],
+    type: K
+  ): BuiltInOptionTypeMap[K];
+  public getParam<K extends keyof NormalizedEditorOptions>(
+    name: K,
+    defaultVal?: NormalizedEditorOptions[K],
+    type?: BuiltInOptionType
+  ): NormalizedEditorOptions[K];
+  public getParam<T>(name: string, defaultVal: T, type?: BuiltInOptionType): T;
+  public getParam(
+    name: string,
+    defaultVal?: any,
+    type?: BuiltInOptionType
+  ): any {
     const options = this.options;
 
     // To keep the legacy API we need to register the option if it's not already been registered
@@ -460,7 +495,9 @@ class Editor implements EditorObservable {
     }
 
     // Attempt to use the passed default value if nothing has been set already
-    return !options.isSet(name) && !Type.isUndefined(defaultVal) ? defaultVal : options.get(name);
+    return !options.isSet(name) && !Type.isUndefined(defaultVal)
+      ? defaultVal
+      : options.get(name);
   }
 
   /**
@@ -517,9 +554,20 @@ class Editor implements EditorObservable {
    *   }
    * });
    */
-  public addCommand<S>(name: string, callback: EditorCommandCallback<S>, scope: S): void;
-  public addCommand(name: string, callback: EditorCommandCallback<Editor>): void;
-  public addCommand(name: string, callback: EditorCommandCallback<any>, scope?: object): void {
+  public addCommand<S>(
+    name: string,
+    callback: EditorCommandCallback<S>,
+    scope: S
+  ): void;
+  public addCommand(
+    name: string,
+    callback: EditorCommandCallback<Editor>
+  ): void;
+  public addCommand(
+    name: string,
+    callback: EditorCommandCallback<any>,
+    scope?: object
+  ): void {
     /**
      * Callback function that gets called when a command is executed.
      *
@@ -540,9 +588,20 @@ class Editor implements EditorObservable {
    * @param {Function} callback Function to execute when the command state retrieval occurs.
    * @param {Object} scope Optional scope to execute the function in.
    */
-  public addQueryStateHandler<S>(name: string, callback: (this: S) => boolean, scope?: S): void;
-  public addQueryStateHandler(name: string, callback: (this: Editor) => boolean): void;
-  public addQueryStateHandler(name: string, callback: (this: any) => boolean, scope?: any): void {
+  public addQueryStateHandler<S>(
+    name: string,
+    callback: (this: S) => boolean,
+    scope?: S
+  ): void;
+  public addQueryStateHandler(
+    name: string,
+    callback: (this: Editor) => boolean
+  ): void;
+  public addQueryStateHandler(
+    name: string,
+    callback: (this: any) => boolean,
+    scope?: any
+  ): void {
     /**
      * Callback function that gets called when a queryCommandState is executed.
      *
@@ -561,9 +620,20 @@ class Editor implements EditorObservable {
    * @param {Function} callback Function to execute when the command value retrieval occurs.
    * @param {Object} scope Optional scope to execute the function in.
    */
-  public addQueryValueHandler<S>(name: string, callback: (this: S) => string, scope: S): void;
-  public addQueryValueHandler(name: string, callback: (this: Editor) => string): void;
-  public addQueryValueHandler(name: string, callback: (this: any) => string, scope?: any): void {
+  public addQueryValueHandler<S>(
+    name: string,
+    callback: (this: S) => string,
+    scope: S
+  ): void;
+  public addQueryValueHandler(
+    name: string,
+    callback: (this: Editor) => string
+  ): void;
+  public addQueryValueHandler(
+    name: string,
+    callback: (this: any) => string,
+    scope?: any
+  ): void {
     /**
      * Callback function that gets called when a queryCommandValue is executed.
      *
@@ -598,7 +668,12 @@ class Editor implements EditorObservable {
    *   editor.execCommand('mceInsertContent', false, 'Hello, World!');
    * });
    */
-  public addShortcut(pattern: string, desc: string, cmdFunc: string | [string, boolean, any] | (() => void), scope?: any): void {
+  public addShortcut(
+    pattern: string,
+    desc: string,
+    cmdFunc: string | [string, boolean, any] | (() => void),
+    scope?: any
+  ): void {
     this.shortcuts.add(pattern, desc, cmdFunc, scope);
   }
 
@@ -613,7 +688,12 @@ class Editor implements EditorObservable {
    * @param {Object} args Optional arguments object.
    * @return {Boolean} true or false if the command was supported or not.
    */
-  public execCommand(cmd: string, ui?: boolean, value?: any, args?: ExecCommandArgs): boolean {
+  public execCommand(
+    cmd: string,
+    ui?: boolean,
+    value?: any,
+    args?: ExecCommandArgs
+  ): boolean {
     return this.editorCommands.execCommand(cmd, ui, value, args);
   }
 
@@ -662,14 +742,14 @@ class Editor implements EditorObservable {
       self.hidden = false;
 
       if (self.inline) {
-        self.getBody().contentEditable = 'true';
+        self.getBody().contentEditable = "true";
       } else {
         DOM.show(self.getContainer());
         DOM.hide(self.id);
       }
 
       self.load();
-      self.dispatch('show');
+      self.dispatch("show");
     }
   }
 
@@ -686,7 +766,7 @@ class Editor implements EditorObservable {
       self.save();
 
       if (self.inline) {
-        self.getBody().contentEditable = 'false';
+        self.getBody().contentEditable = "false";
 
         // Make sure the editor gets blurred
         if (self === self.editorManager.focusedEditor) {
@@ -694,11 +774,11 @@ class Editor implements EditorObservable {
         }
       } else {
         DOM.hide(self.getContainer());
-        DOM.setStyle(self.id, 'display', self.orgDisplay);
+        DOM.setStyle(self.id, "display", self.orgDisplay);
       }
 
       self.hidden = true;
-      self.dispatch('hide');
+      self.dispatch("hide");
     }
   }
 
@@ -731,7 +811,29 @@ class Editor implements EditorObservable {
    * tinymce.activeEditor.setProgressState(true, 3000);
    */
   public setProgressState(state: boolean, time?: number): void {
-    this.dispatch('ProgressState', { state, time });
+    this.dispatch("ProgressState", { state, time });
+  }
+
+  /**
+   * Sets the AI progress state, this will display a custom AI throbber/progress for the editor.
+   * This is ideal for AI operations like content generation or analysis.
+   *
+   * @method setAiProgressState
+   * @param {Boolean} state Boolean state if the AI progress should be shown or hidden.
+   * @param {Number} time Optional time to wait before the progress gets shown.
+   * @return {Boolean} Same as the input state.
+   * @example
+   * // Show AI progress for the active editor
+   * tinymce.activeEditor.setAiProgressState(true);
+   *
+   * // Hide AI progress for the active editor
+   * tinymce.activeEditor.setAiProgressState(false);
+   *
+   * // Show AI progress after 1 second
+   * tinymce.activeEditor.setAiProgressState(true, 1000);
+   */
+  public setAiProgressState(state: boolean, time?: number): void {
+    this.dispatch("AiProgressState", { state, time });
   }
 
   /**
@@ -751,9 +853,11 @@ class Editor implements EditorObservable {
     }
 
     if (elm) {
-      const loadArgs: Partial<EditorContent.SetContentArgs> & { load: boolean } = {
+      const loadArgs: Partial<EditorContent.SetContentArgs> & {
+        load: boolean;
+      } = {
         ...args,
-        load: true
+        load: true,
       };
 
       const value = NodeType.isTextareaOrInput(elm) ? elm.value : elm.innerHTML;
@@ -761,9 +865,9 @@ class Editor implements EditorObservable {
       self.setContent(value, loadArgs);
 
       if (!loadArgs.no_events) {
-        self.dispatch('LoadContent', {
+        self.dispatch("LoadContent", {
           ...loadArgs,
-          element: elm
+          element: elm,
         });
       }
     }
@@ -783,25 +887,25 @@ class Editor implements EditorObservable {
     let elm: HTMLElement | null = self.getElement();
 
     if (!elm || !self.initialized || self.removed) {
-      return '';
+      return "";
     }
 
     const getArgs: Partial<EditorContent.GetContentArgs> = {
       ...args,
       save: true,
-      element: elm
+      element: elm,
     };
 
     let html = self.getContent(getArgs);
 
     const saveArgs = { ...getArgs, content: html } as SaveContentEvent;
     if (!saveArgs.no_events) {
-      self.dispatch('SaveContent', saveArgs);
+      self.dispatch("SaveContent", saveArgs);
     }
 
     // Always run this internal event
-    if (saveArgs.format === 'raw') {
-      self.dispatch('RawSaveContent', saveArgs);
+    if (saveArgs.format === "raw") {
+      self.dispatch("RawSaveContent", saveArgs);
     }
 
     html = saveArgs.content;
@@ -812,7 +916,7 @@ class Editor implements EditorObservable {
       }
 
       // Update hidden form element
-      const form = DOM.getParent(self.id, 'form');
+      const form = DOM.getParent(self.id, "form");
       if (form) {
         each(form.elements, (elm) => {
           if ((elm as any).name === self.id) {
@@ -855,8 +959,14 @@ class Editor implements EditorObservable {
    * // Sets the content of the activeEditor editor using the specified format
    * tinymce.activeEditor.setContent('<p>Some html</p>', { format: 'html' });
    */
-  public setContent(content: string | AstNode, args?: Partial<EditorContent.SetContentArgs>): void;
-  public setContent(content: EditorContent.Content, args?: Partial<EditorContent.SetContentArgs>): void {
+  public setContent(
+    content: string | AstNode,
+    args?: Partial<EditorContent.SetContentArgs>
+  ): void;
+  public setContent(
+    content: EditorContent.Content,
+    args?: Partial<EditorContent.SetContentArgs>
+  ): void {
     EditorContent.setContent(this, content, args);
   }
 
@@ -877,9 +987,13 @@ class Editor implements EditorObservable {
    * // Get content of a specific editor:
    * tinymce.get('content id').getContent()
    */
-  public getContent(args: { format: 'tree' } & Partial<EditorContent.GetContentArgs>): AstNode;
+  public getContent(
+    args: { format: "tree" } & Partial<EditorContent.GetContentArgs>
+  ): AstNode;
   public getContent(args?: Partial<EditorContent.GetContentArgs>): string;
-  public getContent(args?: Partial<EditorContent.GetContentArgs>): EditorContent.Content {
+  public getContent(
+    args?: Partial<EditorContent.GetContentArgs>
+  ): EditorContent.Content {
     return EditorContent.getContent(this, args);
   }
 
@@ -895,7 +1009,7 @@ class Editor implements EditorObservable {
       content = extend({ content }, args);
     }
 
-    this.execCommand('mceInsertContent', false, content);
+    this.execCommand("mceInsertContent", false, content);
   }
 
   /**
@@ -909,7 +1023,10 @@ class Editor implements EditorObservable {
     // Set the editor content
     if (initialContent === undefined) {
       // editor.startContent is generated by using the `raw` format, so we should set it the same way
-      EditorContent.setContent(this, this.startContent, { initial: true, format: 'raw' });
+      EditorContent.setContent(this, this.startContent, {
+        initial: true,
+        format: "raw",
+      });
     } else {
       EditorContent.setContent(this, initialContent, { initial: true });
     }
@@ -961,7 +1078,7 @@ class Editor implements EditorObservable {
     this.isNotDirty = !state;
 
     if (state && state !== oldState) {
-      this.dispatch('dirty');
+      this.dispatch("dirty");
     }
   }
 
@@ -976,7 +1093,8 @@ class Editor implements EditorObservable {
     const self = this;
 
     if (!self.container) {
-      self.container = self.editorContainer || DOM.get(self.id + '_parent') as HTMLElement;
+      self.container =
+        self.editorContainer || (DOM.get(self.id + "_parent") as HTMLElement);
     }
 
     return self.container;
@@ -1071,7 +1189,8 @@ class Editor implements EditorObservable {
    * @return {String} Converted URL string.
    */
   public convertURL(url: string, name: string, elm?: string | Element): string {
-    const self = this, getOption = self.options.get;
+    const self = this,
+      getOption = self.options.get;
 
     // Use callback instead
     const urlConverterCallback = Options.getUrlConverterCallback(self);
@@ -1081,27 +1200,32 @@ class Editor implements EditorObservable {
 
     // Don't convert link href since that's the CSS files that gets loaded into the editor also skip local file URLs
     if (
-      !getOption('convert_urls') ||
-      elm === 'link' ||
-      (Type.isObject(elm) && (elm as HTMLElement).nodeName === 'LINK') ||
-      url.indexOf('file:') === 0 ||
-      url.length === 0 ) {
+      !getOption("convert_urls") ||
+      elm === "link" ||
+      (Type.isObject(elm) && (elm as HTMLElement).nodeName === "LINK") ||
+      url.indexOf("file:") === 0 ||
+      url.length === 0
+    ) {
       return url;
     }
 
     const urlObject = new URI(url);
 
-    if (urlObject.protocol !== 'http' && urlObject.protocol !== 'https' && urlObject.protocol !== '') {
+    if (
+      urlObject.protocol !== "http" &&
+      urlObject.protocol !== "https" &&
+      urlObject.protocol !== ""
+    ) {
       return url;
     }
 
     // Convert to relative
-    if (getOption('relative_urls')) {
+    if (getOption("relative_urls")) {
       return self.documentBaseURI.toRelative(url);
     }
 
     // Convert to absolute
-    url = self.documentBaseURI.toAbsolute(url, getOption('remove_script_host'));
+    url = self.documentBaseURI.toAbsolute(url, getOption("remove_script_host"));
 
     return url;
   }

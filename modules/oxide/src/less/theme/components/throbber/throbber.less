@@ -3,6 +3,8 @@
 //
 
 @throbber-busy-background-color: fade(@background-color, 60);
+@throbber-ai-background-color: rgba(233, 229, 255, 1);
+@throbber-ai-spinner-color: rgba(128, 81, 255, 1);
 
 .tox {
   .tox-throbber {
@@ -19,5 +21,13 @@
     position: absolute;
     right: 0;
     top: 0;
+  }
+
+  .tox-throbber__busy-spinner--ai {
+    background-color: @throbber-ai-background-color;
+
+    .tox-spinner > div {
+      background-color: @throbber-ai-spinner-color;
+    }
   }
 }

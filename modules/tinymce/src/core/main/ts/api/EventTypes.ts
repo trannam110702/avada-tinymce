@@ -1,16 +1,16 @@
-import type { AutocompleterEventArgs } from '../autocomplete/AutocompleteTypes';
-import type { GetContentArgs, SetContentArgs } from '../content/ContentTypes';
-import type { FormatVars } from '../fmt/FormatTypes';
-import type { RangeLikeObject } from '../selection/RangeTypes';
-import type { UndoLevel } from '../undo/UndoManagerTypes';
+import type { AutocompleterEventArgs } from "../autocomplete/AutocompleteTypes";
+import type { GetContentArgs, SetContentArgs } from "../content/ContentTypes";
+import type { FormatVars } from "../fmt/FormatTypes";
+import type { RangeLikeObject } from "../selection/RangeTypes";
+import type { UndoLevel } from "../undo/UndoManagerTypes";
 
-import type { SetAttribEvent } from './dom/DOMUtils';
-import type Editor from './Editor';
-import type { ParserArgs } from './html/DomParser';
-import type { NotificationApi, NotificationSpec } from './NotificationManager';
-import type { Dialog } from './ui/Ui';
-import type { EditorEvent, NativeEventMap } from './util/EventDispatcher';
-import type { InstanceApi } from './WindowManager';
+import type { SetAttribEvent } from "./dom/DOMUtils";
+import type Editor from "./Editor";
+import type { ParserArgs } from "./html/DomParser";
+import type { NotificationApi, NotificationSpec } from "./NotificationManager";
+import type { Dialog } from "./ui/Ui";
+import type { EditorEvent, NativeEventMap } from "./util/EventDispatcher";
+import type { InstanceApi } from "./WindowManager";
 
 export interface ExecCommandEvent {
   command: string;
@@ -115,6 +115,15 @@ export interface AfterProgressStateEvent {
   state: boolean;
 }
 
+export interface AiProgressStateEvent {
+  state: boolean;
+  time?: number;
+}
+
+export interface AfterAiProgressStateEvent {
+  state: boolean;
+}
+
 export interface PlaceholderToggleEvent {
   state: boolean;
 }
@@ -178,7 +187,7 @@ export interface DisabledStateChangeEvent {
   readonly state: boolean;
 }
 
-export interface EditorEventMap extends Omit<NativeEventMap, 'blur' | 'focus'> {
+export interface EditorEventMap extends Omit<NativeEventMap, "blur" | "focus"> {
   activate: { relatedTarget: Editor | null };
   deactivate: { relatedTarget: Editor };
   focus: { blurredEditor: Editor | null };
@@ -187,9 +196,9 @@ export interface EditorEventMap extends Omit<NativeEventMap, 'blur' | 'focus'> {
   scroll: UIEvent;
   input: InputEvent;
   beforeinput: InputEvent;
-  detach: { };
-  remove: { };
-  init: { };
+  detach: {};
+  remove: {};
+  init: {};
   ScrollIntoView: ScrollIntoViewEvent;
   AfterScrollIntoView: ScrollIntoViewEvent;
   ObjectResized: ObjectResizeEvent;
@@ -197,7 +206,7 @@ export interface EditorEventMap extends Omit<NativeEventMap, 'blur' | 'focus'> {
   SwitchMode: SwitchModeEvent;
   ScrollWindow: Event;
   ResizeWindow: UIEvent;
-  SkinLoaded: { };
+  SkinLoaded: {};
   SkinLoadError: LoadErrorEvent;
   PluginLoadError: LoadErrorEvent;
   ModelLoadError: LoadErrorEvent;
@@ -210,7 +219,7 @@ export interface EditorEventMap extends Omit<NativeEventMap, 'blur' | 'focus'> {
   FormatApply: FormatEvent;
   FormatRemove: FormatEvent;
   ShowCaret: ShowCaretEvent;
-  SelectionChange: { };
+  SelectionChange: {};
   ObjectSelected: ObjectSelectedEvent;
   BeforeObjectSelected: ObjectSelectedEvent;
   GetSelectionRange: { range: Range };
@@ -223,14 +232,14 @@ export interface EditorEventMap extends Omit<NativeEventMap, 'blur' | 'focus'> {
   SaveContent: SaveContentEvent;
   RawSaveContent: SaveContentEvent;
   LoadContent: { load: boolean; element: HTMLElement };
-  PreviewFormats: { };
-  AfterPreviewFormats: { };
-  ScriptsLoaded: { };
-  PreInit: { };
-  PostRender: { };
+  PreviewFormats: {};
+  AfterPreviewFormats: {};
+  ScriptsLoaded: {};
+  PreInit: {};
+  PostRender: {};
   NewBlock: NewBlockEvent;
-  ClearUndos: { };
-  TypingUndo: { };
+  ClearUndos: {};
+  TypingUndo: {};
   Redo: UndoRedoEvent;
   Undo: UndoRedoEvent;
   BeforeAddUndo: AddUndoEvent;
@@ -240,15 +249,17 @@ export interface EditorEventMap extends Omit<NativeEventMap, 'blur' | 'focus'> {
   OpenWindow: WindowEvent<any>;
   ProgressState: ProgressStateEvent;
   AfterProgressState: AfterProgressStateEvent;
+  AiProgressState: AiProgressStateEvent;
+  AfterAiProgressState: AfterAiProgressStateEvent;
   PlaceholderToggle: PlaceholderToggleEvent;
   tap: TouchEvent;
   longpress: TouchEvent;
-  longpresscancel: { };
+  longpresscancel: {};
   PreProcess: PreProcessEvent;
   PostProcess: PostProcessEvent;
   AutocompleterStart: AutocompleterEventArgs;
   AutocompleterUpdate: AutocompleterEventArgs;
-  AutocompleterEnd: { };
+  AutocompleterEnd: {};
   PastePlainTextToggle: PastePlainTextToggleEvent;
   PastePreProcess: PastePreProcessEvent;
   PastePostProcess: PastePostProcessEvent;
@@ -256,9 +267,9 @@ export interface EditorEventMap extends Omit<NativeEventMap, 'blur' | 'focus'> {
   NewRow: NewTableRowEvent;
   NewCell: NewTableCellEvent;
   SetAttrib: SetAttribEvent;
-  hide: { };
-  show: { };
-  dirty: { };
+  hide: {};
+  show: {};
+  dirty: {};
   BeforeOpenNotification: BeforeOpenNotificationEvent;
   OpenNotification: OpenNotificationEvent;
 }

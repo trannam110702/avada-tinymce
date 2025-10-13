@@ -1,45 +1,79 @@
-import { type AlloyComponent, type AlloySpec, Behaviour, Blocking, Composing, DomFactory, Replacing, type SketchSpec } from '@ephox/alloy';
-import { Arr, Cell, Optional, Singleton, Type } from '@ephox/katamari';
-import { Attribute, Class, Css, Focus, SugarElement, SugarNode } from '@ephox/sugar';
+import {
+  type AlloyComponent,
+  type AlloySpec,
+  Behaviour,
+  Blocking,
+  Composing,
+  DomFactory,
+  Replacing,
+  type SketchSpec,
+} from "@ephox/alloy";
+import { Arr, Cell, Optional, Singleton, Type } from "@ephox/katamari";
+import {
+  Attribute,
+  Class,
+  Css,
+  Focus,
+  SugarElement,
+  SugarNode,
+} from "@ephox/sugar";
 
-import type { EventUtilsEvent } from 'tinymce/core/api/dom/EventUtils';
-import type Editor from 'tinymce/core/api/Editor';
-import type { ExecCommandEvent } from 'tinymce/core/api/EventTypes';
-import Delay from 'tinymce/core/api/util/Delay';
-import type { EditorEvent } from 'tinymce/core/api/util/EventDispatcher';
+import type { EventUtilsEvent } from "tinymce/core/api/dom/EventUtils";
+import type Editor from "tinymce/core/api/Editor";
+import type { ExecCommandEvent } from "tinymce/core/api/EventTypes";
+import Delay from "tinymce/core/api/util/Delay";
+import type { EditorEvent } from "tinymce/core/api/util/EventDispatcher";
 
-import * as Events from '../../api/Events';
-import type { UiFactoryBackstageProviders, UiFactoryBackstageShared } from '../../backstage/Backstage';
+import * as Events from "../../api/Events";
+import type {
+  UiFactoryBackstageProviders,
+  UiFactoryBackstageShared,
+} from "../../backstage/Backstage";
 
-const getBusySpec = (providerBackstage: UiFactoryBackstageProviders) => (_root: AlloyComponent, _behaviours: Behaviour.AlloyBehaviourRecord): AlloySpec => ({
-  dom: {
-    tag: 'div',
-    attributes: {
-      'aria-label': providerBackstage.translate('Loading...'),
-      'tabindex': '0'
+const getBusySpec =
+  (providerBackstage: UiFactoryBackstageProviders, isAi: boolean = false) =>
+  (
+    _root: AlloyComponent,
+    _behaviours: Behaviour.AlloyBehaviourRecord
+  ): AlloySpec => ({
+    dom: {
+      tag: "div",
+      attributes: {
+        "aria-label": providerBackstage.translate(
+          isAi ? "AI is processing..." : "Loading..."
+        ),
+        tabindex: "0",
+      },
+      classes: isAi
+        ? ["tox-throbber__busy-spinner", "tox-throbber__busy-spinner--ai"]
+        : ["tox-throbber__busy-spinner"],
     },
-    classes: [ 'tox-throbber__busy-spinner' ]
-  },
-  components: [
-    {
-      dom: DomFactory.fromHtml('<div class="tox-spinner"><div></div><div></div><div></div></div>')
-    }
-  ],
-});
+    components: [
+      {
+        dom: DomFactory.fromHtml(
+          '<div class="tox-spinner"><div></div><div></div><div></div></div>'
+        ),
+      },
+    ],
+  });
 
 const focusBusyComponent = (throbber: AlloyComponent): void =>
-  Composing.getCurrent(throbber).each((comp) => Focus.focus(comp.element, true));
+  Composing.getCurrent(throbber).each((comp) =>
+    Focus.focus(comp.element, true)
+  );
 
 // When the throbber is enabled, prevent the iframe from being part of the sequential keyboard navigation when Tabbing
 // TODO: TINY-7500 Only works for iframe mode at this stage
 const toggleEditorTabIndex = (editor: Editor, state: boolean) => {
-  const tabIndexAttr = 'tabindex';
+  const tabIndexAttr = "tabindex";
   const dataTabIndexAttr = `data-mce-${tabIndexAttr}`;
   Optional.from(editor.iframeElement)
     .map(SugarElement.fromDom)
     .each((iframe) => {
       if (state) {
-        Attribute.getOpt(iframe, tabIndexAttr).each((tabIndex) => Attribute.set(iframe, dataTabIndexAttr, tabIndex));
+        Attribute.getOpt(iframe, tabIndexAttr).each((tabIndex) =>
+          Attribute.set(iframe, dataTabIndexAttr, tabIndex)
+        );
         Attribute.set(iframe, tabIndexAttr, -1);
       } else {
         Attribute.remove(iframe, tabIndexAttr);
@@ -52,26 +86,34 @@ const toggleEditorTabIndex = (editor: Editor, state: boolean) => {
 };
 
 /*
-* If the throbber has been toggled on, only focus the throbber if the editor had focus as we don't to steal focus if it is on an input or dialog
-* If the throbber has been toggled off, only put focus back on the editor if the throbber had focus.
-* The next logical focus transition from the throbber is to put it back on the editor
-*/
-const toggleThrobber = (editor: Editor, comp: AlloyComponent, state: boolean, providerBackstage: UiFactoryBackstageProviders) => {
+ * If the throbber has been toggled on, only focus the throbber if the editor had focus as we don't to steal focus if it is on an input or dialog
+ * If the throbber has been toggled off, only put focus back on the editor if the throbber had focus.
+ * The next logical focus transition from the throbber is to put it back on the editor
+ */
+const toggleThrobber = (
+  editor: Editor,
+  comp: AlloyComponent,
+  state: boolean,
+  providerBackstage: UiFactoryBackstageProviders,
+  isAi: boolean = false
+) => {
   const element = comp.element;
   toggleEditorTabIndex(editor, state);
   if (state) {
-    Blocking.block(comp, getBusySpec(providerBackstage));
-    Css.remove(element, 'display');
-    Attribute.remove(element, 'aria-hidden');
+    Blocking.block(comp, getBusySpec(providerBackstage, isAi));
+    Css.remove(element, "display");
+    Attribute.remove(element, "aria-hidden");
     if (editor.hasFocus()) {
       focusBusyComponent(comp);
     }
   } else {
     // Get the focus of the busy component before it is removed from the DOM
-    const throbberFocus = Composing.getCurrent(comp).exists((busyComp) => Focus.hasFocus(busyComp.element));
+    const throbberFocus = Composing.getCurrent(comp).exists((busyComp) =>
+      Focus.hasFocus(busyComp.element)
+    );
     Blocking.unblock(comp);
-    Css.set(element, 'display', 'none');
-    Attribute.set(element, 'aria-hidden', 'true');
+    Css.set(element, "display", "none");
+    Attribute.set(element, "aria-hidden", "true");
     if (throbberFocus) {
       editor.focus();
     }
@@ -81,48 +123,64 @@ const toggleThrobber = (editor: Editor, comp: AlloyComponent, state: boolean, pr
 const renderThrobber = (spec: SketchSpec): AlloySpec => ({
   uid: spec.uid,
   dom: {
-    tag: 'div',
+    tag: "div",
     attributes: {
-      'aria-hidden': 'true'
+      "aria-hidden": "true",
     },
-    classes: [ 'tox-throbber' ],
+    classes: ["tox-throbber"],
     styles: {
-      display: 'none'
-    }
+      display: "none",
+    },
   },
   behaviours: Behaviour.derive([
     Replacing.config({}),
     Blocking.config({
-      focus: false
+      focus: false,
     }),
     Composing.config({
-      find: (comp) => Arr.head(comp.components())
-    })
+      find: (comp) => Arr.head(comp.components()),
+    }),
   ]),
-  components: [ ]
+  components: [],
 });
 
-const isFocusEvent = (event: EditorEvent<ExecCommandEvent> | EventUtilsEvent<FocusEvent>): event is EventUtilsEvent<FocusEvent> =>
-  event.type === 'focusin';
+const isFocusEvent = (
+  event: EditorEvent<ExecCommandEvent> | EventUtilsEvent<FocusEvent>
+): event is EventUtilsEvent<FocusEvent> => event.type === "focusin";
 
-const isPasteBinTarget = (event: EditorEvent<ExecCommandEvent> | EventUtilsEvent<FocusEvent>) => {
+const isPasteBinTarget = (
+  event: EditorEvent<ExecCommandEvent> | EventUtilsEvent<FocusEvent>
+) => {
   if (isFocusEvent(event)) {
-    const node = event.composed ? Arr.head(event.composedPath()) : Optional.from(event.target);
+    const node = event.composed
+      ? Arr.head(event.composedPath())
+      : Optional.from(event.target);
     return node
       .map(SugarElement.fromDom)
       .filter(SugarNode.isElement)
-      .exists((targetElm) => Class.has(targetElm, 'mce-pastebin'));
+      .exists((targetElm) => Class.has(targetElm, "mce-pastebin"));
   } else {
     return false;
   }
 };
 
-const setup = (editor: Editor, lazyThrobber: () => AlloyComponent, sharedBackstage: UiFactoryBackstageShared): void => {
+const setup = (
+  editor: Editor,
+  lazyThrobber: () => AlloyComponent,
+  sharedBackstage: UiFactoryBackstageShared
+): void => {
   const throbberState = Cell<boolean>(false);
+  const aiThrobberState = Cell<boolean>(false);
   const timer = Singleton.value<number>();
+  const aiTimer = Singleton.value<number>();
 
-  const stealFocus = (e: EditorEvent<ExecCommandEvent> | EventUtilsEvent<FocusEvent>) => {
-    if (throbberState.get() && !isPasteBinTarget(e)) {
+  const stealFocus = (
+    e: EditorEvent<ExecCommandEvent> | EventUtilsEvent<FocusEvent>
+  ) => {
+    if (
+      (throbberState.get() || aiThrobberState.get()) &&
+      !isPasteBinTarget(e)
+    ) {
       e.preventDefault();
       focusBusyComponent(lazyThrobber());
       editor.editorManager.setActive(editor);
@@ -131,40 +189,67 @@ const setup = (editor: Editor, lazyThrobber: () => AlloyComponent, sharedBacksta
 
   // TODO: TINY-7500 Only worrying about iframe mode at this stage since inline mode has a number of other issues
   if (!editor.inline) {
-    editor.on('PreInit', () => {
+    editor.on("PreInit", () => {
       // Cover focus when the editor is focused natively
-      editor.dom.bind(editor.getWin(), 'focusin', stealFocus);
+      editor.dom.bind(editor.getWin(), "focusin", stealFocus);
       // Cover stealing focus when editor.focus() is called
-      editor.on('BeforeExecCommand', (e) => {
+      editor.on("BeforeExecCommand", (e) => {
         // If skipFocus is specified as true in the command, don't focus the Throbber
-        if (e.command.toLowerCase() === 'mcefocus' && e.value !== true) {
+        if (e.command.toLowerCase() === "mcefocus" && e.value !== true) {
           stealFocus(e);
         }
       });
     });
   }
 
-  const toggle = (state: boolean) => {
-    if (state !== throbberState.get()) {
-      throbberState.set(state);
-      toggleThrobber(editor, lazyThrobber(), state, sharedBackstage.providers);
-      Events.fireAfterProgressState(editor, state);
+  const toggle = (state: boolean, isAi: boolean = false) => {
+    const currentState = isAi ? aiThrobberState : throbberState;
+    if (state !== currentState.get()) {
+      currentState.set(state);
+      toggleThrobber(
+        editor,
+        lazyThrobber(),
+        state,
+        sharedBackstage.providers,
+        isAi
+      );
+      if (isAi) {
+        Events.fireAfterAiProgressState(editor, state);
+      } else {
+        Events.fireAfterProgressState(editor, state);
+      }
     }
   };
 
-  editor.on('ProgressState', (e) => {
+  editor.on("ProgressState", (e) => {
     timer.on(clearTimeout);
     if (Type.isNumber(e.time)) {
-      const timerId = Delay.setEditorTimeout(editor, () => toggle(e.state), e.time);
+      const timerId = Delay.setEditorTimeout(
+        editor,
+        () => toggle(e.state, false),
+        e.time
+      );
       timer.set(timerId);
     } else {
-      toggle(e.state);
+      toggle(e.state, false);
       timer.clear();
+    }
+  });
+
+  editor.on("AiProgressState", (e) => {
+    aiTimer.on(clearTimeout);
+    if (Type.isNumber(e.time)) {
+      const timerId = Delay.setEditorTimeout(
+        editor,
+        () => toggle(e.state, true),
+        e.time
+      );
+      aiTimer.set(timerId);
+    } else {
+      toggle(e.state, true);
+      aiTimer.clear();
     }
   });
 };
 
-export {
-  renderThrobber,
-  setup
-};
+export { renderThrobber, setup };
