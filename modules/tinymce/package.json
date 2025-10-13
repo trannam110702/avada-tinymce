@@ -1,6 +1,6 @@
 {
   "name": "avada-tinymce",
-  "version": "8.2.0-alpha-5",
+  "version": "8.2.0-alpha-9",
   "repository": {
     "type": "git"
   },
@@ -25,6 +25,8 @@
     "avada-ephox-boulder": "^8.0.0",
     "avada-ephox-acid": "^7.0.0",
     "avada-ephox-agar": "^9.0.0",
+    "avada-ephox-sugar": "^10.0.0",
+    "avada-ephox-polaris": "^7.0.0",
     "avada-ephox-alloy": "^15.0.0",
     "avada-ephox-bridge": "^5.0.0",
     "avada-ephox-darwin": "^9.0.0",

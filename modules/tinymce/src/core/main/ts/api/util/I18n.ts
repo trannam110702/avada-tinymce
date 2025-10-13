@@ -137,8 +137,8 @@ const translate = (text: Untranslated): TranslatedString => {
   };
 
   const removeContext = (str: string) => str.replace(/{context:\w+}$/, "");
-  const replaceWithEllipsisChar = (text: string) =>
-    text.replaceAll("...", Unicode.ellipsis);
+  const replaceWithEllipsisChar = (text: any) =>
+    text?.replaceAll?.("...", Unicode.ellipsis);
 
   // empty strings
   if (isEmpty(text)) {
