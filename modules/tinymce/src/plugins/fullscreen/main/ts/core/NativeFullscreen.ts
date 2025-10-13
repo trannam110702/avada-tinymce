@@ -1,14 +1,22 @@
-import { SugarBody, SugarElement, SugarShadowDom, Traverse } from '@ephox/sugar';
+import {
+  SugarBody,
+  SugarElement,
+  SugarShadowDom,
+  Traverse,
+} from "avada-ephox-sugar";
 
-import type Editor from 'tinymce/core/api/Editor';
+import type Editor from "tinymce/core/api/Editor";
 
 export const getFullscreenRoot = (editor: Editor): SugarElement<Element> => {
   const elem = SugarElement.fromDom(editor.getElement());
-  return SugarShadowDom.getShadowRoot(elem).map(SugarShadowDom.getShadowHost)
+  return SugarShadowDom.getShadowRoot(elem)
+    .map(SugarShadowDom.getShadowHost)
     .getOrThunk(() => SugarBody.getBody(Traverse.owner(elem)));
 };
 
-export const getFullscreenElement = (root: DocumentOrShadowRoot): Element | null => {
+export const getFullscreenElement = (
+  root: DocumentOrShadowRoot
+): Element | null => {
   if (root.fullscreenElement !== undefined) {
     return root.fullscreenElement;
   } else if ((root as any).msFullscreenElement !== undefined) {
@@ -22,13 +30,13 @@ export const getFullscreenElement = (root: DocumentOrShadowRoot): Element | null
 
 export const getFullscreenchangeEventName = (): string => {
   if (document.fullscreenElement !== undefined) {
-    return 'fullscreenchange';
+    return "fullscreenchange";
   } else if ((document as any).msFullscreenElement !== undefined) {
-    return 'MSFullscreenChange'; // warning, seems to be case sensitive
+    return "MSFullscreenChange"; // warning, seems to be case sensitive
   } else if ((document as any).webkitFullscreenElement !== undefined) {
-    return 'webkitfullscreenchange';
+    return "webkitfullscreenchange";
   } else {
-    return 'fullscreenchange';
+    return "fullscreenchange";
   }
 };
 

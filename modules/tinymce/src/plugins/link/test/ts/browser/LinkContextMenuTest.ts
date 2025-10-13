@@ -1,6 +1,6 @@
 import { FocusTools, Keys, Waiter } from "avada-ephox-agar";
 import { describe, it } from "@ephox/bedrock-client";
-import { SugarDocument } from "@ephox/sugar";
+import { SugarDocument } from "avada-ephox-sugar";
 import {
   TinyAssertions,
   TinyHooks,

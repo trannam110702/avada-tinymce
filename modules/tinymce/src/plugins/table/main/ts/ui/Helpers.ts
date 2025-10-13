@@ -8,7 +8,7 @@ import {
   Type,
 } from "avada-ephox-katamari";
 import { TableLookup, TableOperations } from "@ephox/snooker";
-import { Css, SugarElement, SugarElements } from "@ephox/sugar";
+import { Css, SugarElement, SugarElements } from "avada-ephox-sugar";
 
 import type DOMUtils from "tinymce/core/api/dom/DOMUtils";
 import type Editor from "tinymce/core/api/Editor";

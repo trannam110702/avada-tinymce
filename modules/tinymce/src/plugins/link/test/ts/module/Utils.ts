@@ -1,5 +1,5 @@
 import { FocusTools } from "avada-ephox-agar";
-import { SugarDocument, type SugarElement } from "@ephox/sugar";
+import { SugarDocument, type SugarElement } from "avada-ephox-sugar";
 
 const pAssertFocusOnItem = (
   label: string,

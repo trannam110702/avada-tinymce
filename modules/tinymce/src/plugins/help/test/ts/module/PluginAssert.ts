@@ -1,5 +1,5 @@
 import { Assertions, Mouse, UiFinder, Waiter } from "avada-ephox-agar";
-import { SugarDocument } from "@ephox/sugar";
+import { SugarDocument } from "avada-ephox-sugar";
 
 export const pAssert = async (
   message: string,

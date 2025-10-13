@@ -1,5 +1,5 @@
 import { Arr, Obj } from "avada-ephox-katamari";
-import { Link } from "@ephox/sugar";
+import { Link } from "avada-ephox-sugar";
 
 import ScriptLoader from "tinymce/core/api/dom/ScriptLoader";
 import type Editor from "tinymce/core/api/Editor";

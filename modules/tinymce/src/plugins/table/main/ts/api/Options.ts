@@ -1,5 +1,5 @@
 import { Arr } from "avada-ephox-katamari";
-import { SugarElement, Width } from "@ephox/sugar";
+import { SugarElement, Width } from "avada-ephox-sugar";
 
 import type Editor from "tinymce/core/api/Editor";
 import Env from "tinymce/core/api/Env";

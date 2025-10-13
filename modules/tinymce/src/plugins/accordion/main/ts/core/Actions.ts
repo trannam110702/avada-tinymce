@@ -1,6 +1,6 @@
 import { Id, Arr } from "avada-ephox-katamari";
 import { DomDescent } from "@ephox/phoenix";
-import { Attribute, SelectorFind, SugarElement } from "@ephox/sugar";
+import { Attribute, SelectorFind, SugarElement } from "avada-ephox-sugar";
 
 import type Editor from "tinymce/core/api/Editor";
 

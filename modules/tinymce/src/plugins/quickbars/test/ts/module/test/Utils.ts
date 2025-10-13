@@ -1,5 +1,5 @@
 import { UiFinder, Waiter } from "avada-ephox-agar";
-import { SugarBody } from "@ephox/sugar";
+import { SugarBody } from "avada-ephox-sugar";
 
 const toolbarSelector = ".tox-pop__dialog .tox-toolbar";
 

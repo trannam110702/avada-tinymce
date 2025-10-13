@@ -14,7 +14,7 @@ import {
   type SugarElement,
   Traverse,
   Value,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 import { TinyAssertions, TinyUiActions } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

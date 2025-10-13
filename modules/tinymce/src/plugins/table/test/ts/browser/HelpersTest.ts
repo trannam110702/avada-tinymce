@@ -1,7 +1,7 @@
 import { UiFinder } from "avada-ephox-agar";
 import { describe, it } from "@ephox/bedrock-client";
 import { Optional } from "avada-ephox-katamari";
-import type { SugarElement } from "@ephox/sugar";
+import type { SugarElement } from "avada-ephox-sugar";
 import { TinyDom, TinyHooks } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

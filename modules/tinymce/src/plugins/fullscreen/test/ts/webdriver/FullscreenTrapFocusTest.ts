@@ -7,7 +7,7 @@ import {
   Remove,
   SugarDocument,
   SugarElement,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 import { McEditor, TinyDom, TinyHooks } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

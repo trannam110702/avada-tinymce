@@ -1,7 +1,7 @@
 import { FocusTools } from "avada-ephox-agar";
 import { describe, it } from "@ephox/bedrock-client";
 import { PlatformDetection } from "@ephox/sand";
-import { SugarDocument } from "@ephox/sugar";
+import { SugarDocument } from "avada-ephox-sugar";
 import {
   TinyHooks,
   TinyUiActions,

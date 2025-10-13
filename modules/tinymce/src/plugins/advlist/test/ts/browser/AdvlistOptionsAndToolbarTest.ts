@@ -6,7 +6,7 @@ import {
 } from "avada-ephox-agar";
 import { before, context, describe, it } from "@ephox/bedrock-client";
 import { Arr } from "avada-ephox-katamari";
-import { SugarBody } from "@ephox/sugar";
+import { SugarBody } from "avada-ephox-sugar";
 import {
   McEditor,
   TinyAssertions,

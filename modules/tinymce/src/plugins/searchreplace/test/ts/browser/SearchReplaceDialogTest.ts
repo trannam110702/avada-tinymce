@@ -1,6 +1,6 @@
 import { ApproxStructure, Assertions, UiFinder } from "avada-ephox-agar";
 import { describe, it } from "@ephox/bedrock-client";
-import { Css, Scroll } from "@ephox/sugar";
+import { Css, Scroll } from "avada-ephox-sugar";
 import {
   TinyAssertions,
   TinyDom,

@@ -1,7 +1,7 @@
 import { ApproxStructure, FocusTools } from "avada-ephox-agar";
 import { describe, it, before, after } from "@ephox/bedrock-client";
 import { PlatformDetection } from "@ephox/sand";
-import { SugarDocument } from "@ephox/sugar";
+import { SugarDocument } from "avada-ephox-sugar";
 import { TinyAssertions, TinyHooks, TinySelections } from "@ephox/wrap-mcagar";
 
 import type Editor from "tinymce/core/api/Editor";

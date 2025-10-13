@@ -14,7 +14,7 @@ import {
   SugarShadowDom,
   TextContent,
   Traverse,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 import {
   McEditor,
   TinyContentActions,

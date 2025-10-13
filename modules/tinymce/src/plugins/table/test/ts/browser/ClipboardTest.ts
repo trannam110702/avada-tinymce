@@ -1,7 +1,7 @@
 import { Clipboard } from "avada-ephox-agar";
 import { describe, it } from "@ephox/bedrock-client";
 import { Arr, Optional } from "avada-ephox-katamari";
-import { type SugarElement, SugarNode, Traverse } from "@ephox/sugar";
+import { type SugarElement, SugarNode, Traverse } from "avada-ephox-sugar";
 import {
   LegacyUnit,
   TinyAssertions,

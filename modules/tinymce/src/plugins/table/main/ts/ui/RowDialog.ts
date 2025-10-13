@@ -1,6 +1,6 @@
 import { Arr, Fun, Obj } from "avada-ephox-katamari";
 import { TableLookup } from "@ephox/snooker";
-import { SelectorFilter, SugarElement } from "@ephox/sugar";
+import { SelectorFilter, SugarElement } from "avada-ephox-sugar";
 
 import type Editor from "tinymce/core/api/Editor";
 import type { Dialog } from "tinymce/core/api/ui/Ui";

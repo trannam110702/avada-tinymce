@@ -6,7 +6,7 @@ import {
   Waiter,
 } from "avada-ephox-agar";
 import { context, describe, it } from "@ephox/bedrock-client";
-import { Focus, SugarBody } from "@ephox/sugar";
+import { Focus, SugarBody } from "avada-ephox-sugar";
 import {
   TinyAssertions,
   TinyDom,

@@ -1,7 +1,7 @@
 import { ApproxStructure, Assertions, Mouse, UiFinder } from "avada-ephox-agar";
 import { before, describe, it } from "@ephox/bedrock-client";
 import { Arr, Optional } from "avada-ephox-katamari";
-import { SugarBody } from "@ephox/sugar";
+import { SugarBody } from "avada-ephox-sugar";
 import { McEditor, TinyDom, TinyUiActions } from "@ephox/wrap-mcagar";
 
 import type Editor from "tinymce/core/api/Editor";

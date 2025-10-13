@@ -1,5 +1,5 @@
 import { Arr } from "avada-ephox-katamari";
-import { Attribute, Insert, SugarElement, SugarText } from "@ephox/sugar";
+import { Attribute, Insert, SugarElement, SugarText } from "avada-ephox-sugar";
 
 import type DOMUtils from "tinymce/core/api/dom/DOMUtils";
 import type EditorSelection from "tinymce/core/api/dom/Selection";

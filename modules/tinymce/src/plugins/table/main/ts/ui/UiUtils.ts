@@ -1,6 +1,6 @@
 import { Transformations } from "avada-ephox-acid";
 import { Arr, Obj, Optional, Singleton, Strings } from "avada-ephox-katamari";
-import type { SugarElement } from "@ephox/sugar";
+import type { SugarElement } from "avada-ephox-sugar";
 
 import type Editor from "tinymce/core/api/Editor";
 import type { Dialog, Menu } from "tinymce/core/api/ui/Ui";

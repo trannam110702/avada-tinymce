@@ -1,6 +1,6 @@
 import { FocusTools, UiFinder } from "avada-ephox-agar";
 import { describe, it } from "@ephox/bedrock-client";
-import { SugarBody, SugarDocument } from "@ephox/sugar";
+import { SugarBody, SugarDocument } from "avada-ephox-sugar";
 import { TinyHooks, TinySelections, TinyUiActions } from "@ephox/wrap-mcagar";
 
 import type Editor from "tinymce/core/api/Editor";

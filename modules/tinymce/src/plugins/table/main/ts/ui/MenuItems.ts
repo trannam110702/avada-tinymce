@@ -1,5 +1,5 @@
 import { Arr, Fun, Type } from "avada-ephox-katamari";
-import { SugarNode } from "@ephox/sugar";
+import { SugarNode } from "avada-ephox-sugar";
 
 import type Editor from "tinymce/core/api/Editor";
 import type { Menu } from "tinymce/core/api/ui/Ui";

@@ -6,7 +6,7 @@ import {
   afterEach,
   context,
 } from "@ephox/bedrock-client";
-import { SugarDocument } from "@ephox/sugar";
+import { SugarDocument } from "avada-ephox-sugar";
 import {
   TinyAssertions,
   TinyHooks,

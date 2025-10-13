@@ -1,6 +1,6 @@
 import { RealMouse, UiFinder, TestStore } from "avada-ephox-agar";
 import { after, afterEach, before, describe, it } from "@ephox/bedrock-client";
-import { DomEvent, type EventUnbinder, SugarBody } from "@ephox/sugar";
+import { DomEvent, type EventUnbinder, SugarBody } from "avada-ephox-sugar";
 import { TinyHooks, TinySelections } from "@ephox/wrap-mcagar";
 
 import type Editor from "tinymce/core/api/Editor";

@@ -1,7 +1,7 @@
 import { ApproxStructure, UiFinder } from "avada-ephox-agar";
 import { after, before, context, describe, it } from "@ephox/bedrock-client";
 import { PlatformDetection } from "@ephox/sand";
-import { SugarBody } from "@ephox/sugar";
+import { SugarBody } from "avada-ephox-sugar";
 import {
   TinyAssertions,
   TinyHooks,

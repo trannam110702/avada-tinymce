@@ -1,5 +1,5 @@
 import { FocusTools, Keyboard, Keys, Waiter } from "avada-ephox-agar";
-import type { SugarElement } from "@ephox/sugar";
+import type { SugarElement } from "avada-ephox-sugar";
 
 export interface Navigation {
   readonly item: string;

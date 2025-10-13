@@ -15,7 +15,7 @@ import {
   SelectorFilter,
   SugarBody,
   SugarDocument,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 import {
   TinyContentActions,
   TinyDom,

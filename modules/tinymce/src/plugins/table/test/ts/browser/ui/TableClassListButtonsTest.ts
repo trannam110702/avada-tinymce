@@ -1,6 +1,6 @@
 import { describe, it } from "@ephox/bedrock-client";
 import { Arr } from "avada-ephox-katamari";
-import { SugarBody } from "@ephox/sugar";
+import { SugarBody } from "avada-ephox-sugar";
 import { TinyHooks } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

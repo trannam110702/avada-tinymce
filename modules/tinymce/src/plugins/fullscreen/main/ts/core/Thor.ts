@@ -4,7 +4,7 @@ import {
   Css,
   SelectorFilter,
   type SugarElement,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import type DOMUtils from "tinymce/core/api/dom/DOMUtils";
 import Env from "tinymce/core/api/Env";

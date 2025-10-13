@@ -14,7 +14,7 @@ import {
   SugarNode,
   SugarText,
   Traverse,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import TagBoundaries from "../common/TagBoundaries";
 

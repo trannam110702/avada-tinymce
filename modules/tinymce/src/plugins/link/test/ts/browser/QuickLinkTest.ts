@@ -1,7 +1,7 @@
 import { FocusTools, Keys, UiFinder, Waiter } from "avada-ephox-agar";
 import { after, before, describe, it } from "@ephox/bedrock-client";
 import { PlatformDetection } from "@ephox/sand";
-import { SugarBody, SugarDocument } from "@ephox/sugar";
+import { SugarBody, SugarDocument } from "avada-ephox-sugar";
 import {
   TinyAssertions,
   TinyContentActions,

@@ -1,6 +1,6 @@
 import { Mouse, UiFinder } from "avada-ephox-agar";
 import { describe, it } from "@ephox/bedrock-client";
-import { Css, type SugarElement } from "@ephox/sugar";
+import { Css, type SugarElement } from "avada-ephox-sugar";
 import {
   TinyAssertions,
   TinyDom,

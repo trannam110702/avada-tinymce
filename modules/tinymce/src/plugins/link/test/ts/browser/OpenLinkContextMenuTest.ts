@@ -1,7 +1,7 @@
 import { Keys, TestStore } from "avada-ephox-agar";
 import { after, afterEach, before, describe, it } from "@ephox/bedrock-client";
 import { PlatformDetection } from "@ephox/sand";
-import { DomEvent, type EventUnbinder, SugarBody } from "@ephox/sugar";
+import { DomEvent, type EventUnbinder, SugarBody } from "avada-ephox-sugar";
 import {
   TinyContentActions,
   TinyHooks,

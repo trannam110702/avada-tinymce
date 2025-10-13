@@ -1,6 +1,6 @@
 import { Assertions, Keys, Waiter } from "avada-ephox-agar";
 import { Arr, Fun } from "avada-ephox-katamari";
-import { SugarBody, type SugarElement } from "@ephox/sugar";
+import { SugarBody, type SugarElement } from "avada-ephox-sugar";
 import {
   TinyAssertions,
   TinySelections,

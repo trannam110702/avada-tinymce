@@ -5,7 +5,7 @@
  */
 
 import { Arr, Optional } from "avada-ephox-katamari";
-import type { SugarElement } from "@ephox/sugar";
+import type { SugarElement } from "avada-ephox-sugar";
 
 import FakeClipboard from "tinymce/core/api/FakeClipboard";
 

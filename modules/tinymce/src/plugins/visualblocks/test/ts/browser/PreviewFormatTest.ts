@@ -1,6 +1,6 @@
 import { Waiter } from "avada-ephox-agar";
 import { describe, it } from "@ephox/bedrock-client";
-import { Class, Css, SugarElement } from "@ephox/sugar";
+import { Class, Css, SugarElement } from "avada-ephox-sugar";
 import { TinyDom, TinyHooks } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

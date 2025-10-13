@@ -1,6 +1,6 @@
 import { Keys, UiFinder } from "avada-ephox-agar";
 import { beforeEach, describe, it } from "@ephox/bedrock-client";
-import { SugarBody, TextContent } from "@ephox/sugar";
+import { SugarBody, TextContent } from "avada-ephox-sugar";
 import {
   TinyHooks,
   TinySelections,

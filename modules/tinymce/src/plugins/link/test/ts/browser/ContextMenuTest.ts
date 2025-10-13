@@ -1,7 +1,7 @@
 import { Mouse, UiFinder, Waiter } from "avada-ephox-agar";
 import { describe, it } from "@ephox/bedrock-client";
 import { Fun } from "avada-ephox-katamari";
-import { SugarShadowDom } from "@ephox/sugar";
+import { SugarShadowDom } from "avada-ephox-sugar";
 import { TinyDom, TinyHooks, TinyUiActions } from "@ephox/wrap-mcagar";
 
 import type Editor from "tinymce/core/api/Editor";

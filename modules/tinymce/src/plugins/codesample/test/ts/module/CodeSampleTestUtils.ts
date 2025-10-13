@@ -4,7 +4,7 @@ import {
   UiFinder,
   Waiter,
 } from "avada-ephox-agar";
-import { SugarBody, type SugarElement, TextContent } from "@ephox/sugar";
+import { SugarBody, type SugarElement, TextContent } from "avada-ephox-sugar";
 import { TinyUiActions } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

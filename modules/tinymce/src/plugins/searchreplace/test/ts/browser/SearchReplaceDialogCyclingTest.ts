@@ -1,6 +1,6 @@
 import { context, describe, it } from "@ephox/bedrock-client";
 import { Arr } from "avada-ephox-katamari";
-import { Class, SelectorFilter } from "@ephox/sugar";
+import { Class, SelectorFilter } from "avada-ephox-sugar";
 import {
   TinyDom,
   TinyHooks,

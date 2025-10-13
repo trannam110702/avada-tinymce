@@ -1,5 +1,5 @@
 import { Waiter } from "avada-ephox-agar";
-import { type SugarElement, Value } from "@ephox/sugar";
+import { type SugarElement, Value } from "avada-ephox-sugar";
 import { TinyAssertions, TinyUiActions } from "@ephox/wrap-mcagar";
 
 import type Editor from "tinymce/core/api/Editor";

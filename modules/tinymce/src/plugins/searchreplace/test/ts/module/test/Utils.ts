@@ -1,7 +1,7 @@
 import { UiControls, UiFinder, Waiter } from "avada-ephox-agar";
 import { Fun } from "avada-ephox-katamari";
 import { PlatformDetection } from "@ephox/sand";
-import type { SugarElement } from "@ephox/sugar";
+import type { SugarElement } from "avada-ephox-sugar";
 import { TinyContentActions, TinyUiActions } from "@ephox/wrap-mcagar";
 
 import type Editor from "tinymce/core/api/Editor";

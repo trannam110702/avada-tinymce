@@ -1,6 +1,6 @@
 import { Arr, Fun, Obj } from "avada-ephox-katamari";
 import { SandNode } from "@ephox/sand";
-import { SelectorFilter, SugarElement, Traverse } from "@ephox/sugar";
+import { SelectorFilter, SugarElement, Traverse } from "avada-ephox-sugar";
 
 import type DOMUtils from "tinymce/core/api/dom/DOMUtils";
 import DomTreeWalker from "tinymce/core/api/dom/TreeWalker";

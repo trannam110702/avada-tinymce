@@ -1,6 +1,11 @@
 import { type Cursors, Mouse, UiFinder, Waiter } from "avada-ephox-agar";
 import { describe, it } from "@ephox/bedrock-client";
-import { Attribute, SugarBody, type SugarElement, Value } from "@ephox/sugar";
+import {
+  Attribute,
+  SugarBody,
+  type SugarElement,
+  Value,
+} from "avada-ephox-sugar";
 import {
   TinyAssertions,
   TinyHooks,

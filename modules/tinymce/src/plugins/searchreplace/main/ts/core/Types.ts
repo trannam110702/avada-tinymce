@@ -1,4 +1,4 @@
-import type { SugarElement } from '@ephox/sugar';
+import type { SugarElement } from "avada-ephox-sugar";
 
 export interface Pattern {
   readonly regex: RegExp;

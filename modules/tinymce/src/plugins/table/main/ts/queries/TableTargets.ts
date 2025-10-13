@@ -8,7 +8,7 @@
 import { CellOpSelection } from "avada-ephox-darwin";
 import { Optional } from "avada-ephox-katamari";
 import type { RunOperation } from "@ephox/snooker";
-import type { SugarElement } from "@ephox/sugar";
+import type { SugarElement } from "avada-ephox-sugar";
 
 import { ephemera } from "../selection/Ephemera";
 

@@ -1,5 +1,5 @@
 import { Arr } from "avada-ephox-katamari";
-import { type SugarElement, SugarText } from "@ephox/sugar";
+import { type SugarElement, SugarText } from "avada-ephox-sugar";
 
 import type { Pattern, Position, TextMatch } from "./Types";
 

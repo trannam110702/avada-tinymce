@@ -1,6 +1,6 @@
 import { Arr, Fun, Obj, type Optional } from "avada-ephox-katamari";
 import { TableLookup, Warehouse } from "@ephox/snooker";
-import { Compare, type SugarElement } from "@ephox/sugar";
+import { Compare, type SugarElement } from "avada-ephox-sugar";
 
 import type Editor from "tinymce/core/api/Editor";
 import type { Dialog } from "tinymce/core/api/ui/Ui";

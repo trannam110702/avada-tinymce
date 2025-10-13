@@ -1,6 +1,6 @@
 import { UiFinder, Waiter } from "avada-ephox-agar";
 import { before, describe, it } from "@ephox/bedrock-client";
-import { SugarBody } from "@ephox/sugar";
+import { SugarBody } from "avada-ephox-sugar";
 import { McEditor, TinySelections, TinyUiActions } from "@ephox/wrap-mcagar";
 
 import type Editor from "tinymce/core/api/Editor";
