@@ -18,7 +18,12 @@ import {
 } from "avada-ephox-alloy";
 import { beforeEach, describe, it } from "@ephox/bedrock-client";
 import { Future, Optional } from "avada-ephox-katamari";
-import { Attribute, SelectorFind, SugarDocument, Value } from "@ephox/sugar";
+import {
+  Attribute,
+  SelectorFind,
+  SugarDocument,
+  Value,
+} from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import type { ApiUrlData } from "tinymce/themes/silver/backstage/UrlInputBackstage";

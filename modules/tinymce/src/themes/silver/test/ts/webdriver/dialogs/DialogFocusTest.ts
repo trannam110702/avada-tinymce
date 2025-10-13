@@ -2,7 +2,7 @@ import { FocusTools, RealMouse } from "avada-ephox-agar";
 import { before, describe, it } from "@ephox/bedrock-client";
 import { Fun } from "avada-ephox-katamari";
 import { PlatformDetection } from "@ephox/sand";
-import { SugarDocument } from "@ephox/sugar";
+import { SugarDocument } from "avada-ephox-sugar";
 
 import type { WindowManagerImpl } from "tinymce/core/api/WindowManager";
 import * as WindowManager from "tinymce/themes/silver/ui/dialog/WindowManager";

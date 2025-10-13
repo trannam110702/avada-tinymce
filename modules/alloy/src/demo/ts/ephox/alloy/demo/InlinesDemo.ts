@@ -1,5 +1,5 @@
 import { Arr, Fun, Optional, Result } from "avada-ephox-katamari";
-import { Class, type EventArgs, SugarElement, Value } from "@ephox/sugar";
+import { Class, type EventArgs, SugarElement, Value } from "avada-ephox-sugar";
 
 import * as AddEventsBehaviour from "ephox/alloy/api/behaviour/AddEventsBehaviour";
 import * as Behaviour from "ephox/alloy/api/behaviour/Behaviour";

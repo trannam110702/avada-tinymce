@@ -5,7 +5,7 @@ import {
   SugarBody,
   type SugarElement,
   Traverse,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import * as InternalAttachment from "../../system/InternalAttachment";
 import type { AlloyComponent } from "../component/ComponentApi";

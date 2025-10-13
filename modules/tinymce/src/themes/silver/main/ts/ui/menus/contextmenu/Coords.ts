@@ -5,7 +5,7 @@ import type {
   SelectionAnchorSpec,
 } from "avada-ephox-alloy";
 import { Optional } from "avada-ephox-katamari";
-import { SugarElement } from "@ephox/sugar";
+import { SugarElement } from "avada-ephox-sugar";
 
 import DOMUtils from "tinymce/core/api/dom/DOMUtils";
 import type Editor from "tinymce/core/api/Editor";

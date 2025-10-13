@@ -1,5 +1,5 @@
 import { Optional } from "avada-ephox-katamari";
-import { Focus, SugarElement } from "@ephox/sugar";
+import { Focus, SugarElement } from "avada-ephox-sugar";
 
 export interface FocusManager {
   get: (

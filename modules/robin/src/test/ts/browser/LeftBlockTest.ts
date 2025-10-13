@@ -9,7 +9,7 @@ import {
   Replication,
   SugarBody,
   SugarElement,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import * as LeftBlock from "ephox/robin/api/general/LeftBlock";
 

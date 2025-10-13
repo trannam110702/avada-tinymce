@@ -1,5 +1,5 @@
 import { Optional } from "avada-ephox-katamari";
-import { Focus, SelectorFind, SugarElement } from "@ephox/sugar";
+import { Focus, SelectorFind, SugarElement } from "avada-ephox-sugar";
 import { userEvent } from "@vitest/browser/context";
 import { useTabKeyNavigation } from "oxide-components/keynav/KeyboardNavigationHooks";
 import React, { forwardRef, useRef } from "react";

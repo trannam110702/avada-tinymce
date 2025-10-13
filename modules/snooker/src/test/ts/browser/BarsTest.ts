@@ -8,7 +8,7 @@ import {
   SelectorFind,
   SugarBody,
   SugarElement,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import { ResizeWire } from "ephox/snooker/api/ResizeWire";
 import * as Bars from "ephox/snooker/resize/Bars";

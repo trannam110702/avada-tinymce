@@ -1,5 +1,5 @@
 import { Arr, Obj, Optional, Strings, Type } from "avada-ephox-katamari";
-import { Compare, SugarElement, TransformFind } from "@ephox/sugar";
+import { Compare, SugarElement, TransformFind } from "avada-ephox-sugar";
 
 import type DOMUtils from "../api/dom/DOMUtils";
 import type Editor from "../api/Editor";

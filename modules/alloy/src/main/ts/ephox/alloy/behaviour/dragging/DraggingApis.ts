@@ -1,12 +1,21 @@
-import { Css, Scroll, Traverse } from '@ephox/sugar';
+import { Css, Scroll, Traverse } from "avada-ephox-sugar";
 
-import * as OffsetOrigin from '../../alien/OffsetOrigin';
-import type { AlloyComponent } from '../../api/component/ComponentApi';
-import * as DragCoord from '../../api/data/DragCoord';
-import type { DraggingConfig, DraggingState, SnapConfig } from '../../dragging/common/DraggingTypes';
-import * as Snappables from '../../dragging/snap/Snappables';
+import * as OffsetOrigin from "../../alien/OffsetOrigin";
+import type { AlloyComponent } from "../../api/component/ComponentApi";
+import * as DragCoord from "../../api/data/DragCoord";
+import type {
+  DraggingConfig,
+  DraggingState,
+  SnapConfig,
+} from "../../dragging/common/DraggingTypes";
+import * as Snappables from "../../dragging/snap/Snappables";
 
-const snapTo = <E>(component: AlloyComponent, dragConfig: DraggingConfig<E>, _state: DraggingState, snap: SnapConfig<E>): void => {
+const snapTo = <E>(
+  component: AlloyComponent,
+  dragConfig: DraggingConfig<E>,
+  _state: DraggingState,
+  snap: SnapConfig<E>
+): void => {
   const target = dragConfig.getTarget(component.element);
   if (dragConfig.repositionTarget) {
     const doc = Traverse.owner(component.element);
@@ -21,6 +30,4 @@ const snapTo = <E>(component: AlloyComponent, dragConfig: DraggingConfig<E>, _st
   }
 };
 
-export {
-  snapTo
-};
+export { snapTo };

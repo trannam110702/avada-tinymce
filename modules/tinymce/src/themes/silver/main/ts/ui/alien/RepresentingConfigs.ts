@@ -5,7 +5,7 @@ import {
 } from "avada-ephox-alloy";
 import { FieldSchema, StructureSchema } from "@ephox/boulder";
 import { Fun, type Optional } from "avada-ephox-katamari";
-import { Html, type SugarElement, Value } from "@ephox/sugar";
+import { Html, type SugarElement, Value } from "avada-ephox-sugar";
 
 type RepresentingBehaviour = ReturnType<(typeof Representing)["config"]>;
 

@@ -40,7 +40,7 @@ import {
   type EventArgs,
   SelectorFind,
   Traverse,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import type { ToolbarGroupOption } from "../../../api/Options";
 import type {

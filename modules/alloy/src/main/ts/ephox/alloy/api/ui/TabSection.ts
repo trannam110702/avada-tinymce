@@ -1,5 +1,5 @@
 import { Arr, type Optional } from "avada-ephox-katamari";
-import { Attribute } from "@ephox/sugar";
+import { Attribute } from "avada-ephox-sugar";
 
 import * as AlloyParts from "../../parts/AlloyParts";
 import * as TabSectionSchema from "../../ui/schema/TabSectionSchema";

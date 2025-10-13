@@ -1,6 +1,6 @@
 import { after, afterEach, before } from "@ephox/bedrock-client";
 import { Arr, Fun, Optional } from "avada-ephox-katamari";
-import { Insert, Remove, SugarBody, SugarElement } from "@ephox/sugar";
+import { Insert, Remove, SugarBody, SugarElement } from "avada-ephox-sugar";
 
 import type { Editor as EditorType } from "../../alien/EditorTypes";
 import * as Loader from "../../loader/Loader";

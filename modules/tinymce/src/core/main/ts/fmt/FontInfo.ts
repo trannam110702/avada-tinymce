@@ -6,7 +6,7 @@ import {
   SugarElement,
   SugarNode,
   TransformFind,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import DOMUtils from "../api/dom/DOMUtils";
 

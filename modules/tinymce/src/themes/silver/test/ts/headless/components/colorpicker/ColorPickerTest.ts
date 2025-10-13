@@ -3,7 +3,7 @@ import { UiControls, UiFinder, Waiter } from "avada-ephox-agar";
 import { type AlloyComponent, GuiFactory } from "avada-ephox-alloy";
 import { describe, it } from "@ephox/bedrock-client";
 import { Optional } from "avada-ephox-katamari";
-import type { SugarElement } from "@ephox/sugar";
+import type { SugarElement } from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import { renderColorPicker } from "tinymce/themes/silver/ui/dialog/ColorPicker";

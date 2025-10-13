@@ -8,7 +8,7 @@ import {
   Remove,
   SugarBody,
   SugarElement,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import * as Clumps from "ephox/robin/clumps/Clumps";
 

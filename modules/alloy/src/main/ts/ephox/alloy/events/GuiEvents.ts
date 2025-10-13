@@ -5,7 +5,7 @@ import {
   SelectorExists,
   type SugarElement,
   SugarNode,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import * as Keys from "../alien/Keys";
 import * as SystemEvents from "../api/events/SystemEvents";

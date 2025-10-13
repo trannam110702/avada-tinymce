@@ -7,7 +7,7 @@ import {
   describe,
   it,
 } from "@ephox/bedrock-client";
-import { Class, SugarDocument } from "@ephox/sugar";
+import { Class, SugarDocument } from "avada-ephox-sugar";
 import { TinyDom, TinyHooks } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

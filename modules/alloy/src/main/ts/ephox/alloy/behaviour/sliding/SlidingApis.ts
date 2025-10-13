@@ -1,5 +1,5 @@
 import { Optional } from "avada-ephox-katamari";
-import { Class, Classes, Css, type SugarElement } from "@ephox/sugar";
+import { Class, Classes, Css, type SugarElement } from "avada-ephox-sugar";
 
 import type { AlloyComponent } from "../../api/component/ComponentApi";
 

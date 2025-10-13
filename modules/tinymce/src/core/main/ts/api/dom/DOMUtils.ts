@@ -12,7 +12,7 @@ import {
   SugarNode,
   Traverse,
   WindowVisualViewport,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import * as TransparentElements from "../../content/TransparentElements";
 import * as Empty from "../../dom/Empty";

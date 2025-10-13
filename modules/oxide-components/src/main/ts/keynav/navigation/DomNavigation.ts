@@ -1,5 +1,5 @@
 import { Num, Optional } from "avada-ephox-katamari";
-import { Attribute, SugarElement, SugarNode } from "@ephox/sugar";
+import { Attribute, SugarElement, SugarNode } from "avada-ephox-sugar";
 
 import * as DomPinpoint from "./DomPinpoint";
 

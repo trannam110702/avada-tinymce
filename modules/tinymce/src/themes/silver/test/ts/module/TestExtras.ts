@@ -8,7 +8,7 @@ import {
 } from "avada-ephox-alloy";
 import { after, afterEach, before } from "@ephox/bedrock-client";
 import { Fun, Optional } from "avada-ephox-katamari";
-import { Class, SugarBody, type SugarElement } from "@ephox/sugar";
+import { Class, SugarBody, type SugarElement } from "avada-ephox-sugar";
 
 import type Editor from "tinymce/core/api/Editor";
 import type { UiFactoryBackstagePair } from "tinymce/themes/silver/backstage/Backstage";

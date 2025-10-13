@@ -7,7 +7,7 @@ import {
   SelectorFilter,
   SugarBody,
   SugarElement,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 import { McEditor, TinyHooks } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

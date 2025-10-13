@@ -1,5 +1,5 @@
 import { Arr, Optional, Type } from "avada-ephox-katamari";
-import { SugarElement } from "@ephox/sugar";
+import { SugarElement } from "avada-ephox-sugar";
 
 import type { GeneralKeyingConfig } from "./KeyingModeTypes";
 import * as KeyingType from "./KeyingType";

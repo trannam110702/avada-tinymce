@@ -13,7 +13,7 @@ import {
   type EventUnbinder,
   SelectorFind,
   SugarElement,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import type Editor from "tinymce/core/api/Editor";
 import URI from "tinymce/core/api/util/URI";

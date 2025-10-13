@@ -5,7 +5,7 @@ import {
   PredicateFind,
   SugarElement,
   SugarNode,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import type Editor from "../api/Editor";
 import type Schema from "../api/html/Schema";

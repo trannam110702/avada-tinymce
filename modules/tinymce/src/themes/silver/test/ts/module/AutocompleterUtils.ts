@@ -6,7 +6,7 @@ import {
   Waiter,
 } from "avada-ephox-agar";
 import { Arr, Type } from "avada-ephox-katamari";
-import { SugarBody, type SugarElement } from "@ephox/sugar";
+import { SugarBody, type SugarElement } from "avada-ephox-sugar";
 
 interface TitleWithTextItem {
   readonly title: string;

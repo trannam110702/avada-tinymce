@@ -1,5 +1,5 @@
 import { Arr, Fun, Obj, Type } from "avada-ephox-katamari";
-import { NodeTypes } from "@ephox/sugar";
+import { NodeTypes } from "avada-ephox-sugar";
 
 import * as TransparentElements from "../../content/TransparentElements";
 import * as NodeType from "../../dom/NodeType";

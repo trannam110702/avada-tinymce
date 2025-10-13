@@ -1,6 +1,6 @@
 import { FieldSchema, StructureSchema } from "@ephox/boulder";
 import { Fun, type Optional } from "avada-ephox-katamari";
-import type { SugarElement } from "@ephox/sugar";
+import type { SugarElement } from "avada-ephox-sugar";
 
 import type { NamedConfiguredBehaviour } from "../api/behaviour/Behaviour";
 import { Receiving } from "../api/behaviour/Receiving";

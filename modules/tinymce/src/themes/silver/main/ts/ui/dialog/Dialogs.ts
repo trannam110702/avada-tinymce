@@ -18,7 +18,7 @@ import {
   Tabstopping,
 } from "avada-ephox-alloy";
 import { Fun, Optional, type Result } from "avada-ephox-katamari";
-import { Class, SugarBody } from "@ephox/sugar";
+import { Class, SugarBody } from "avada-ephox-sugar";
 
 import Env from "tinymce/core/api/Env";
 

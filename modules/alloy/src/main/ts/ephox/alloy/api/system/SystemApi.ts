@@ -1,5 +1,5 @@
 import type { Optional, Result } from "avada-ephox-katamari";
-import type { EventArgs, SugarElement } from "@ephox/sugar";
+import type { EventArgs, SugarElement } from "avada-ephox-sugar";
 
 import type { NativeSimulatedEvent } from "../../events/SimulatedEvent";
 import type { AlloyComponent } from "../component/ComponentApi";

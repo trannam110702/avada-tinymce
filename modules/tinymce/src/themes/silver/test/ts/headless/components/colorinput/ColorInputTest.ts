@@ -19,7 +19,7 @@ import {
 } from "avada-ephox-alloy";
 import { describe, it } from "@ephox/bedrock-client";
 import { Fun, Optional } from "avada-ephox-katamari";
-import { SelectorFind, SugarDocument, Traverse } from "@ephox/sugar";
+import { SelectorFind, SugarDocument, Traverse } from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import { renderColorInput } from "tinymce/themes/silver/ui/dialog/ColorInput";

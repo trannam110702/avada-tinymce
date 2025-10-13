@@ -1,5 +1,5 @@
 import { Id, Thunk } from "avada-ephox-katamari";
-import { DomEvent, Html, SugarElement, TextContent } from "@ephox/sugar";
+import { DomEvent, Html, SugarElement, TextContent } from "avada-ephox-sugar";
 
 import type { AlloyComponent } from "ephox/alloy/api/component/ComponentApi";
 import * as GuiFactory from "ephox/alloy/api/component/GuiFactory";

@@ -2,7 +2,7 @@ import { FocusTools, RealKeys, RealMouse, UiFinder } from "avada-ephox-agar";
 import { Assert, before, context, describe, it } from "@ephox/bedrock-client";
 import { Arr, Type } from "avada-ephox-katamari";
 import { PlatformDetection } from "@ephox/sand";
-import { Attribute, SugarBody, SugarDocument } from "@ephox/sugar";
+import { Attribute, SugarBody, SugarDocument } from "avada-ephox-sugar";
 import {
   TinyContentActions,
   TinyHooks,

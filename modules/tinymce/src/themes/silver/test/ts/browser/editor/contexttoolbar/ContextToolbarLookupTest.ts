@@ -1,7 +1,7 @@
 import { UiFinder, Waiter } from "avada-ephox-agar";
 import { describe, it } from "@ephox/bedrock-client";
 import { Cell, Fun, Obj } from "avada-ephox-katamari";
-import { Focus, SelectorFind, SugarBody } from "@ephox/sugar";
+import { Focus, SelectorFind, SugarBody } from "avada-ephox-sugar";
 import { TinyHooks, TinySelections } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

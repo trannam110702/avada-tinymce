@@ -1,7 +1,7 @@
 import { Waiter } from "avada-ephox-agar";
 import { afterEach, beforeEach, describe, it } from "@ephox/bedrock-client";
 import { Fun } from "avada-ephox-katamari";
-import { Attribute, Classes, SugarDocument } from "@ephox/sugar";
+import { Attribute, Classes, SugarDocument } from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import { Positioning } from "ephox/alloy/api/behaviour/Positioning";

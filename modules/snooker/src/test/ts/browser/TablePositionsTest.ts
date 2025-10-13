@@ -7,7 +7,7 @@ import {
   SelectorFilter,
   SelectorFind,
   SugarElement,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import * as TablePositions from "ephox/snooker/api/TablePositions";
 

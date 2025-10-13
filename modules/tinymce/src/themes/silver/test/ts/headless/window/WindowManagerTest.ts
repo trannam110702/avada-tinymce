@@ -8,7 +8,7 @@ import {
 } from "avada-ephox-agar";
 import { before, context, describe, it } from "@ephox/bedrock-client";
 import { Fun } from "avada-ephox-katamari";
-import { SelectorFind, SugarBody, type SugarElement } from "@ephox/sugar";
+import { SelectorFind, SugarBody, type SugarElement } from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import type { Dialog } from "tinymce/core/api/ui/Ui";

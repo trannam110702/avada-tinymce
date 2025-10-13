@@ -1,5 +1,5 @@
 import { Fun, Optional } from "avada-ephox-katamari";
-import { Css, SugarBody, SugarElement, Traverse } from "@ephox/sugar";
+import { Css, SugarBody, SugarElement, Traverse } from "avada-ephox-sugar";
 
 import type Editor from "./api/Editor";
 

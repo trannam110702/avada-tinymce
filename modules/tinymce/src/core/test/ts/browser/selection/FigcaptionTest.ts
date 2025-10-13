@@ -1,6 +1,6 @@
 import { UiFinder } from "avada-ephox-agar";
 import { describe, it } from "@ephox/bedrock-client";
-import { Focus } from "@ephox/sugar";
+import { Focus } from "avada-ephox-sugar";
 import {
   TinyHooks,
   TinyAssertions,

@@ -1,36 +1,54 @@
-import { TestLogs } from 'avada-ephox-agar';
-import { Optional } from 'avada-ephox-katamari';
-import { Insert, Remove, SugarBody, SugarElement } from '@ephox/sugar';
+import { TestLogs } from "avada-ephox-agar";
+import { Optional } from "avada-ephox-katamari";
+import { Insert, Remove, SugarBody, SugarElement } from "avada-ephox-sugar";
 
-import * as Loader from '../../loader/Loader';
-import { setupTinymceBaseUrl } from '../../loader/Urls';
+import * as Loader from "../../loader/Loader";
+import { setupTinymceBaseUrl } from "../../loader/Urls";
 
 type FailureCallback = Loader.FailureCallback;
 type SuccessCallback = Loader.SuccessCallback;
 
-const setupLight = (callback: Loader.RunCallback, settings: Record<string, any>, success: Loader.SuccessCallback, failure: Loader.FailureCallback): void => {
+const setupLight = (
+  callback: Loader.RunCallback,
+  settings: Record<string, any>,
+  success: Loader.SuccessCallback,
+  failure: Loader.FailureCallback
+): void => {
   const nuSettings: Record<string, any> = {
-    toolbar: '',
+    toolbar: "",
     menubar: false,
     statusbar: false,
-    ...settings
+    ...settings,
   };
 
-  Loader.setup({
-    preInit: setupTinymceBaseUrl,
-    run: callback,
-    success,
-    failure
-  }, nuSettings, Optional.none());
+  Loader.setup(
+    {
+      preInit: setupTinymceBaseUrl,
+      run: callback,
+      success,
+      failure,
+    },
+    nuSettings,
+    Optional.none()
+  );
 };
 
-const setup = (callback: Loader.RunCallback, settings: Record<string, any>, success: Loader.SuccessCallback, failure: Loader.FailureCallback): void => {
-  Loader.setup({
-    preInit: setupTinymceBaseUrl,
-    run: callback,
-    success,
-    failure
-  }, settings, Optional.none());
+const setup = (
+  callback: Loader.RunCallback,
+  settings: Record<string, any>,
+  success: Loader.SuccessCallback,
+  failure: Loader.FailureCallback
+): void => {
+  Loader.setup(
+    {
+      preInit: setupTinymceBaseUrl,
+      run: callback,
+      success,
+      failure,
+    },
+    settings,
+    Optional.none()
+  );
 };
 
 const setupFromElement = (
@@ -40,25 +58,42 @@ const setupFromElement = (
   success: Loader.SuccessCallback,
   failure: Loader.FailureCallback
 ): void => {
-  Loader.setup({
-    preInit: setupTinymceBaseUrl,
-    run: callback,
-    success,
-    failure
-  }, settings, Optional.some(element));
+  Loader.setup(
+    {
+      preInit: setupTinymceBaseUrl,
+      run: callback,
+      success,
+      failure,
+    },
+    settings,
+    Optional.some(element)
+  );
 };
 
 const setupInShadowRoot = (
-  callback: (editor: any, shadowRoot: SugarElement<ShadowRoot>, success: SuccessCallback, failure: FailureCallback) => void,
+  callback: (
+    editor: any,
+    shadowRoot: SugarElement<ShadowRoot>,
+    success: SuccessCallback,
+    failure: FailureCallback
+  ) => void,
   settings: Record<string, any>,
   success: Loader.SuccessCallback,
   failure: Loader.FailureCallback
 ): void => {
-  const shadowHost: SugarElement<HTMLElement> = SugarElement.fromTag('div', document);
+  const shadowHost: SugarElement<HTMLElement> = SugarElement.fromTag(
+    "div",
+    document
+  );
 
   Insert.append(SugarBody.body(), shadowHost);
-  const sr: SugarElement<ShadowRoot> = SugarElement.fromDom(shadowHost.dom.attachShadow({ mode: 'open' }));
-  const editorDiv: SugarElement<HTMLElement> = SugarElement.fromTag('div', document);
+  const sr: SugarElement<ShadowRoot> = SugarElement.fromDom(
+    shadowHost.dom.attachShadow({ mode: "open" })
+  );
+  const editorDiv: SugarElement<HTMLElement> = SugarElement.fromTag(
+    "div",
+    document
+  );
 
   Insert.append(sr, editorDiv);
 
@@ -75,15 +110,28 @@ const setupInShadowRoot = (
 };
 
 /** Runs the callback with an editor in the body, and then with an editor in a shadow root. Lets you test both scenarios. */
-const setupInBodyAndShadowRoot = (callback: Loader.RunCallback, settings: Record<string, any>, success: Loader.SuccessCallback, failure: Loader.FailureCallback): void => {
+const setupInBodyAndShadowRoot = (
+  callback: Loader.RunCallback,
+  settings: Record<string, any>,
+  success: Loader.SuccessCallback,
+  failure: Loader.FailureCallback
+): void => {
   setup(
     callback,
     settings,
     (v, logs1) => {
-      setupInShadowRoot((e, _sr, s, f) => callback(e, s, f), settings, (v2, logs2) => {
-        const logs = TestLogs.concat(TestLogs.getOrInit(logs1), TestLogs.getOrInit(logs2));
-        success(v2, logs);
-      }, failure);
+      setupInShadowRoot(
+        (e, _sr, s, f) => callback(e, s, f),
+        settings,
+        (v2, logs2) => {
+          const logs = TestLogs.concat(
+            TestLogs.getOrInit(logs1),
+            TestLogs.getOrInit(logs2)
+          );
+          success(v2, logs);
+        },
+        failure
+      );
     },
     failure
   );
@@ -94,5 +142,5 @@ export {
   setupLight,
   setupFromElement,
   setupInShadowRoot,
-  setupInBodyAndShadowRoot
+  setupInBodyAndShadowRoot,
 };

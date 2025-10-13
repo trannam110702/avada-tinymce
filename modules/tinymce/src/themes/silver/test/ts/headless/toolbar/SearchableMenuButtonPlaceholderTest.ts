@@ -9,7 +9,7 @@ import {
 import { GuiFactory } from "avada-ephox-alloy";
 import { after, before, describe, it } from "@ephox/bedrock-client";
 import { Fun, Id, Optional } from "avada-ephox-katamari";
-import { SugarDocument } from "@ephox/sugar";
+import { SugarDocument } from "avada-ephox-sugar";
 
 import I18n from "tinymce/core/api/util/I18n";
 import { renderMenuButton } from "tinymce/themes/silver/ui/button/MenuButton";

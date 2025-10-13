@@ -6,7 +6,7 @@ import {
   SugarNode,
   SugarText,
   Traverse,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 import * as fc from "fast-check";
 
 export interface SelectionExclusions {

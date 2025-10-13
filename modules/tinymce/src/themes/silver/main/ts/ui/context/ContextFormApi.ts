@@ -7,7 +7,7 @@ import {
 } from "avada-ephox-alloy";
 import type { InlineContent } from "avada-ephox-bridge";
 import type { Singleton } from "avada-ephox-katamari";
-import { Focus, type SugarElement, Traverse } from "@ephox/sugar";
+import { Focus, type SugarElement, Traverse } from "avada-ephox-sugar";
 
 import { backSlideEvent } from "./ContextUi";
 

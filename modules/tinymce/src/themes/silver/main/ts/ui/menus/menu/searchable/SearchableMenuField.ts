@@ -12,7 +12,7 @@ import {
   Representing,
 } from "avada-ephox-alloy";
 import { Optional } from "avada-ephox-katamari";
-import { Attribute, type EventArgs, SelectorFind } from "@ephox/sugar";
+import { Attribute, type EventArgs, SelectorFind } from "avada-ephox-sugar";
 
 import type { UiFactoryBackstageProviders } from "../../../../backstage/Backstage";
 import { selectableClass as usualItemClass } from "../../item/ItemClasses";

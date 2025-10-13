@@ -1,6 +1,6 @@
 import { Objects } from "@ephox/boulder";
 import { Optional } from "avada-ephox-katamari";
-import { Class, SelectorFind, SugarElement, Width } from "@ephox/sugar";
+import { Class, SelectorFind, SugarElement, Width } from "avada-ephox-sugar";
 
 import * as Behaviour from "ephox/alloy/api/behaviour/Behaviour";
 import { Transitioning } from "ephox/alloy/api/behaviour/Transitioning";

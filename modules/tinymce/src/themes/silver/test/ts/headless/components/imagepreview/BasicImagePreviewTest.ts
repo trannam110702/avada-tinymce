@@ -7,7 +7,7 @@ import {
 } from "avada-ephox-alloy";
 import { describe, it } from "@ephox/bedrock-client";
 import { Optional } from "avada-ephox-katamari";
-import { Ready } from "@ephox/sugar";
+import { Ready } from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import {

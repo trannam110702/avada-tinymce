@@ -16,7 +16,7 @@ import {
   SugarElement,
   SugarLocation,
   Width,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 import { TinyHooks, TinyUiActions } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

@@ -6,7 +6,7 @@ import {
   Remove,
   type SugarElement,
   SugarPosition,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import { Blocker, type BlockerOptions } from "../detect/Blocker";
 

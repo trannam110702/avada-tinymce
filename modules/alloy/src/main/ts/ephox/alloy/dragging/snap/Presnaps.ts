@@ -1,5 +1,5 @@
 import { Optional, Type } from "avada-ephox-katamari";
-import { Attribute, type SugarElement, SugarPosition } from "@ephox/sugar";
+import { Attribute, type SugarElement, SugarPosition } from "avada-ephox-sugar";
 
 import type { AlloyComponent } from "../../api/component/ComponentApi";
 import type { SnapsConfig } from "../common/DraggingTypes";

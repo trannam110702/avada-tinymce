@@ -1,6 +1,6 @@
 import { describe, it } from "@ephox/bedrock-client";
 import { Fun } from "avada-ephox-katamari";
-import { SugarElement, SugarPosition } from "@ephox/sugar";
+import { SugarElement, SugarPosition } from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import { type Bounds, bounds } from "ephox/alloy/alien/Boxes";

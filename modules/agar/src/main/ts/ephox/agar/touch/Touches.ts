@@ -1,6 +1,16 @@
-import { type SugarElement, SugarLocation, SugarNode, Traverse } from '@ephox/sugar';
+import {
+  type SugarElement,
+  SugarLocation,
+  SugarNode,
+  Traverse,
+} from "avada-ephox-sugar";
 
-const point = (type: string, element: SugarElement<Node>, x: number, y: number): void => {
+const point = (
+  type: string,
+  element: SugarElement<Node>,
+  x: number,
+  y: number
+): void => {
   const touch = {
     identifier: Date.now(),
     target: element.dom,
@@ -11,19 +21,19 @@ const point = (type: string, element: SugarElement<Node>, x: number, y: number):
     radiusX: 2.5,
     radiusY: 2.5,
     rotationAngle: 10,
-    force: 0.5
+    force: 0.5,
   };
 
   // Adapted from https://stackoverflow.com/a/42447620/11275515
-  if (typeof TouchEvent === 'function' && typeof Touch === 'function') {
+  if (typeof TouchEvent === "function" && typeof Touch === "function") {
     const touchAction = new Touch(touch);
     const ev: TouchEvent = new TouchEvent(type, {
       cancelable: true,
       bubbles: true,
       view: window,
-      touches: [ touchAction ],
+      touches: [touchAction],
       targetTouches: [],
-      changedTouches: [ touchAction ]
+      changedTouches: [touchAction],
     });
     element.dom.dispatchEvent(ev);
   } else {
@@ -31,35 +41,42 @@ const point = (type: string, element: SugarElement<Node>, x: number, y: number):
     const ev: any = new UIEvent(type, {
       cancelable: true,
       bubbles: true,
-      view: window
+      view: window,
     });
     // Patch in the touch properties
-    ev.touches = [ touch ];
+    ev.touches = [touch];
     ev.targetTouches = [];
-    ev.changedTouches = [ touch ];
+    ev.changedTouches = [touch];
     element.dom.dispatchEvent(ev);
   }
 };
 
 const findElement = (element: SugarElement<Node>): SugarElement<Element> =>
-  (SugarNode.isText(element) ? Traverse.parent(element).getOrDie() : element) as SugarElement<Element>;
+  (SugarNode.isText(element)
+    ? Traverse.parent(element).getOrDie()
+    : element) as SugarElement<Element>;
 
-const touch = (eventType: string) => (element: SugarElement<Node>): void => {
-  const position = SugarLocation.absolute(findElement(element));
-  point(eventType, element, position.left, position.top);
-};
+const touch =
+  (eventType: string) =>
+  (element: SugarElement<Node>): void => {
+    const position = SugarLocation.absolute(findElement(element));
+    point(eventType, element, position.left, position.top);
+  };
 
-const touchAt = (eventType: string) => (dx: number, dy: number) => (element: SugarElement<Node>): void => {
-  const position = SugarLocation.absolute(findElement(element));
-  point(eventType, element, position.left + dx, position.top + dy);
-};
+const touchAt =
+  (eventType: string) =>
+  (dx: number, dy: number) =>
+  (element: SugarElement<Node>): void => {
+    const position = SugarLocation.absolute(findElement(element));
+    point(eventType, element, position.left + dx, position.top + dy);
+  };
 
-const touchstart = touch('touchstart');
-const touchstartAt = touchAt('touchstart');
-const touchend = touch('touchend');
-const touchendAt = touchAt('touchend');
-const touchmove = touch('touchmove');
-const touchmoveTo = touchAt('touchmove');
+const touchstart = touch("touchstart");
+const touchstartAt = touchAt("touchstart");
+const touchend = touch("touchend");
+const touchendAt = touchAt("touchend");
+const touchmove = touch("touchmove");
+const touchmoveTo = touchAt("touchmove");
 
 export {
   touchstart,
@@ -68,5 +85,5 @@ export {
   touchendAt,
   touchmove,
   touchmoveTo,
-  point
+  point,
 };

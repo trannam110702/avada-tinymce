@@ -10,7 +10,7 @@ import {
 } from "avada-ephox-agar";
 import { beforeEach, context, describe, it } from "@ephox/bedrock-client";
 import { Arr, Fun } from "avada-ephox-katamari";
-import { SugarBody, SugarDocument } from "@ephox/sugar";
+import { SugarBody, SugarDocument } from "avada-ephox-sugar";
 import {
   TinyHooks,
   TinySelections,

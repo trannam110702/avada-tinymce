@@ -1,9 +1,9 @@
-import type { SugarElement } from '@ephox/sugar';
+import type { SugarElement } from "avada-ephox-sugar";
 
 export const enum SelectionTypeTag {
-  None = 'none',
-  Single = 'single',
-  Multiple = 'multiple'
+  None = "none",
+  Single = "single",
+  Multiple = "multiple",
 }
 
 interface SelectionTypeNone {
@@ -20,9 +20,17 @@ interface SelectionTypeMultiple {
   readonly elements: SugarElement<HTMLTableCellElement>[];
 }
 
-export type SelectionType = SelectionTypeNone | SelectionTypeSingle | SelectionTypeMultiple;
+export type SelectionType =
+  | SelectionTypeNone
+  | SelectionTypeSingle
+  | SelectionTypeMultiple;
 
-export const fold = <T> (subject: SelectionType, onNone: () => T, onMultiple: (multiple: SugarElement<HTMLTableCellElement>[]) => T, onSingle: (element: SugarElement<HTMLTableCellElement>) => T): T => {
+export const fold = <T>(
+  subject: SelectionType,
+  onNone: () => T,
+  onMultiple: (multiple: SugarElement<HTMLTableCellElement>[]) => T,
+  onSingle: (element: SugarElement<HTMLTableCellElement>) => T
+): T => {
   switch (subject.tag) {
     case SelectionTypeTag.None:
       return onNone();
@@ -34,5 +42,9 @@ export const fold = <T> (subject: SelectionType, onNone: () => T, onMultiple: (m
 };
 
 export const none = (): SelectionType => ({ tag: SelectionTypeTag.None });
-export const multiple = (elements: SugarElement<HTMLTableCellElement>[]): SelectionType => ({ tag: SelectionTypeTag.Multiple, elements });
-export const single = (element: SugarElement<HTMLTableCellElement>): SelectionType => ({ tag: SelectionTypeTag.Single, element });
+export const multiple = (
+  elements: SugarElement<HTMLTableCellElement>[]
+): SelectionType => ({ tag: SelectionTypeTag.Multiple, elements });
+export const single = (
+  element: SugarElement<HTMLTableCellElement>
+): SelectionType => ({ tag: SelectionTypeTag.Single, element });

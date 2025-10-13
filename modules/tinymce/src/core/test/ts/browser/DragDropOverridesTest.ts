@@ -29,7 +29,7 @@ import {
   type SugarElement,
   SugarLocation,
   Traverse,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 import {
   TinyAssertions,
   TinyDom,

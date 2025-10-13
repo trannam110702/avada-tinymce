@@ -1,5 +1,5 @@
 import { Arr, Fun, Obj, Optional } from "avada-ephox-katamari";
-import { Attribute, type SugarElement } from "@ephox/sugar";
+import { Attribute, type SugarElement } from "avada-ephox-sugar";
 
 import type * as Structs from "../api/Structs";
 import * as GridRow from "../model/GridRow";

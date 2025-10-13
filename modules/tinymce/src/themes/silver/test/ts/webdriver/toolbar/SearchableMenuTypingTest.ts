@@ -18,7 +18,7 @@ import {
   type SugarElement,
   SugarNode,
   Value,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import { renderMenuButton } from "tinymce/themes/silver/ui/button/MenuButton";
 

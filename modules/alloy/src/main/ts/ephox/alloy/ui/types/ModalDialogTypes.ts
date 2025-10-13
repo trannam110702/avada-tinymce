@@ -1,5 +1,5 @@
 import type { Optional } from "avada-ephox-katamari";
-import type { SugarElement } from "@ephox/sugar";
+import type { SugarElement } from "avada-ephox-sugar";
 
 import type { Bounds } from "../../alien/Boxes";
 import type { AlloyBehaviourRecord } from "../../api/behaviour/Behaviour";

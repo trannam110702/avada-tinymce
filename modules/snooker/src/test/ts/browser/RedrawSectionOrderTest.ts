@@ -7,7 +7,7 @@ import {
 } from "avada-ephox-agar";
 import { UnitTest } from "@ephox/bedrock-client";
 import { Arr, Unicode } from "avada-ephox-katamari";
-import { Compare, SugarElement } from "@ephox/sugar";
+import { Compare, SugarElement } from "avada-ephox-sugar";
 
 import * as Structs from "ephox/snooker/api/Structs";
 import { Warehouse } from "ephox/snooker/api/Warehouse";

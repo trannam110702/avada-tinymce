@@ -1,6 +1,6 @@
 import { Assert, UnitTest } from "@ephox/bedrock-client";
 import { Obj } from "avada-ephox-katamari";
-import { Hierarchy, SugarElement } from "@ephox/sugar";
+import { Hierarchy, SugarElement } from "avada-ephox-sugar";
 
 import type { SpotPoint } from "ephox/phoenix/api/data/Types";
 import * as DomDescent from "ephox/phoenix/api/dom/DomDescent";

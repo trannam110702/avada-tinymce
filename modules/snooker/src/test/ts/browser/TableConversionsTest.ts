@@ -7,7 +7,7 @@ import {
   SugarBody,
   SugarElement,
   Width,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import * as TableConversions from "ephox/snooker/api/TableConversions";
 import {

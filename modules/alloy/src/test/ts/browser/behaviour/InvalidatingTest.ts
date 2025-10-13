@@ -11,7 +11,7 @@ import {
 } from "avada-ephox-agar";
 import { UnitTest } from "@ephox/bedrock-client";
 import { Future, Result, Singleton } from "avada-ephox-katamari";
-import { type SugarElement, Value } from "@ephox/sugar";
+import { type SugarElement, Value } from "avada-ephox-sugar";
 
 import * as Behaviour from "ephox/alloy/api/behaviour/Behaviour";
 import { Invalidating } from "ephox/alloy/api/behaviour/Invalidating";

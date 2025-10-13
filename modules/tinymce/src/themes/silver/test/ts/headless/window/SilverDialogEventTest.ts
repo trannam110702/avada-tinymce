@@ -11,7 +11,7 @@ import { before, beforeEach, describe, it } from "@ephox/bedrock-client";
 import { ValueType } from "@ephox/boulder";
 import type { DialogManager } from "avada-ephox-bridge";
 import { Fun, Optional, Result } from "avada-ephox-katamari";
-import { SugarBody } from "@ephox/sugar";
+import { SugarBody } from "avada-ephox-sugar";
 
 import I18n from "tinymce/core/api/util/I18n";
 import type {

@@ -11,7 +11,7 @@ import {
   SugarElement,
   SugarNode,
   Traverse,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import DOMUtils from "tinymce/core/api/dom/DOMUtils";

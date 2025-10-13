@@ -1,5 +1,5 @@
 import { Arr, Fun, Obj, Type } from "avada-ephox-katamari";
-import { Attribute, Remove, SugarElement } from "@ephox/sugar";
+import { Attribute, Remove, SugarElement } from "avada-ephox-sugar";
 
 import Tools from "../api/util/Tools";
 import * as Zwsp from "../text/Zwsp";

@@ -1,6 +1,12 @@
 import { UiFinder } from "avada-ephox-agar";
 import { after, before, describe, it } from "@ephox/bedrock-client";
-import { Insert, Remove, SugarBody, SugarElement, Width } from "@ephox/sugar";
+import {
+  Insert,
+  Remove,
+  SugarBody,
+  SugarElement,
+  Width,
+} from "avada-ephox-sugar";
 import { TinyHooks } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

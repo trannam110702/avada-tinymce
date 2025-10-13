@@ -1,5 +1,5 @@
 import { Arr } from "avada-ephox-katamari";
-import { DomStructure } from "@ephox/robin";
+import { DomStructure } from "avada-ephox-robin";
 import {
   Compare,
   CursorPosition,
@@ -10,7 +10,7 @@ import {
   SugarNode,
   SugarText,
   Traverse,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 const merge = (cells: SugarElement<HTMLTableCellElement>[]): void => {
   const isBr = SugarNode.isTag("br");

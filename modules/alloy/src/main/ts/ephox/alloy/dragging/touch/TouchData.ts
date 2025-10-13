@@ -1,5 +1,5 @@
 import { Optional } from "avada-ephox-katamari";
-import { type EventArgs, SugarPosition } from "@ephox/sugar";
+import { type EventArgs, SugarPosition } from "avada-ephox-sugar";
 
 const getDataFrom = (touches: TouchList): Optional<SugarPosition> => {
   const touch = touches[0];

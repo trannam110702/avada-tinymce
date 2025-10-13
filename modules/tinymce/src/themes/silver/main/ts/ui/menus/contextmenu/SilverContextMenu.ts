@@ -18,7 +18,7 @@ import {
   Type,
 } from "avada-ephox-katamari";
 import { PlatformDetection } from "@ephox/sand";
-import { SelectorExists, SugarElement } from "@ephox/sugar";
+import { SelectorExists, SugarElement } from "avada-ephox-sugar";
 
 import type Editor from "tinymce/core/api/Editor";
 import type { EditorEvent } from "tinymce/core/api/util/EventDispatcher";

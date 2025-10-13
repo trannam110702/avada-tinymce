@@ -1,5 +1,5 @@
 import { Arr, Optional } from "avada-ephox-katamari";
-import { Compare, Insert, type SugarElement } from "@ephox/sugar";
+import { Compare, Insert, type SugarElement } from "avada-ephox-sugar";
 
 import type { AlloyComponent } from "../../api/component/ComponentApi";
 import type { AlloySpec } from "../../api/component/SpecTypes";

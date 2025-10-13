@@ -9,7 +9,7 @@ import {
 } from "avada-ephox-agar";
 import { afterEach, describe, it } from "@ephox/bedrock-client";
 import { Strings } from "avada-ephox-katamari";
-import { SugarBody, SugarDocument, Value } from "@ephox/sugar";
+import { SugarBody, SugarDocument, Value } from "avada-ephox-sugar";
 import { TinyHooks, TinySelections, TinyUiActions } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

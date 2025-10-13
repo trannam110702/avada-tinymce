@@ -1,5 +1,5 @@
 import { type TestStore, UiFinder } from "avada-ephox-agar";
-import { SugarBody } from "@ephox/sugar";
+import { SugarBody } from "avada-ephox-sugar";
 import { TinyUiActions } from "@ephox/wrap-mcagar";
 
 import type Editor from "tinymce/core/api/Editor";

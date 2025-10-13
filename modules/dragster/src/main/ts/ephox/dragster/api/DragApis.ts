@@ -1,5 +1,5 @@
 import { Contracts, type Optional } from "avada-ephox-katamari";
-import type { EventArgs, SugarElement, SugarPosition } from "@ephox/sugar";
+import type { EventArgs, SugarElement, SugarPosition } from "avada-ephox-sugar";
 
 import type { BlockerOptions } from "../detect/Blocker";
 

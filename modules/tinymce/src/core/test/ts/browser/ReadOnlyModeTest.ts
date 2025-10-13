@@ -9,7 +9,7 @@ import {
   SelectorFind,
   SugarBody,
   Traverse,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 import {
   TinyAssertions,
   TinyContentActions,

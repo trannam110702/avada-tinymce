@@ -1,5 +1,5 @@
 import { Fun, Optional } from "avada-ephox-katamari";
-import { SugarElement, SugarNode } from "@ephox/sugar";
+import { SugarElement, SugarNode } from "avada-ephox-sugar";
 
 import type Editor from "../api/Editor";
 import * as CaretFinder from "../caret/CaretFinder";

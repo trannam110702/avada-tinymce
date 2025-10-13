@@ -14,7 +14,7 @@ import {
   SugarDocument,
   type SugarElement,
   Value,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import { Focusing } from "ephox/alloy/api/behaviour/Focusing";
 import type { AlloyComponent } from "ephox/alloy/api/component/ComponentApi";

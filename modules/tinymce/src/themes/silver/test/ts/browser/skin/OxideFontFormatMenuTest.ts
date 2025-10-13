@@ -5,7 +5,7 @@ import {
   Keys,
 } from "avada-ephox-agar";
 import { describe, it } from "@ephox/bedrock-client";
-import { SugarDocument } from "@ephox/sugar";
+import { SugarDocument } from "avada-ephox-sugar";
 import { TinyHooks, TinySelections, TinyUiActions } from "@ephox/wrap-mcagar";
 
 import type Editor from "tinymce/core/api/Editor";

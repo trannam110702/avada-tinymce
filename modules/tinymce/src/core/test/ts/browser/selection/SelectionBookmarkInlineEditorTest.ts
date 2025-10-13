@@ -1,6 +1,6 @@
 import { Assertions, Waiter } from "avada-ephox-agar";
 import { after, before, describe, it } from "@ephox/bedrock-client";
-import type { SimRange } from "@ephox/sugar";
+import type { SimRange } from "avada-ephox-sugar";
 import {
   TinyAssertions,
   TinyDom,

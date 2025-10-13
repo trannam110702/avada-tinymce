@@ -1,5 +1,5 @@
 import { Fun } from "avada-ephox-katamari";
-import { Focus } from "@ephox/sugar";
+import { Focus } from "avada-ephox-sugar";
 
 import { Focusing } from "../../api/behaviour/Focusing";
 import type { AlloyComponent } from "../../api/component/ComponentApi";

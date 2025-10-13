@@ -1,7 +1,7 @@
 import { Assertions } from "avada-ephox-agar";
 import { Assert, UnitTest } from "@ephox/bedrock-client";
 import { Arr, Fun } from "avada-ephox-katamari";
-import { Html, SugarElement, SugarNode } from "@ephox/sugar";
+import { Html, SugarElement, SugarNode } from "avada-ephox-sugar";
 
 import { Generators } from "ephox/snooker/api/Generators";
 import * as Structs from "ephox/snooker/api/Structs";

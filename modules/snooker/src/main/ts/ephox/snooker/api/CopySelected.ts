@@ -6,7 +6,7 @@ import {
   Replication,
   Selectors,
   SugarElement,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import * as DetailsList from "../model/DetailsList";
 import * as ColumnSizes from "../resize/ColumnSizes";

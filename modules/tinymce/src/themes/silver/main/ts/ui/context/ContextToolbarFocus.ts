@@ -1,5 +1,5 @@
 import { type AlloyComponent, InlineView, Keying } from "avada-ephox-alloy";
-import { Focus, SelectorFind } from "@ephox/sugar";
+import { Focus, SelectorFind } from "avada-ephox-sugar";
 
 const contextFormInputSelector =
   ".tox-toolbar-slider__input,.tox-toolbar-textfield";

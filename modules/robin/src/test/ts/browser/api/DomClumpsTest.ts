@@ -9,7 +9,7 @@ import {
   Remove,
   SugarBody,
   SugarElement,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import * as DomClumps from "ephox/robin/api/dom/DomClumps";
 

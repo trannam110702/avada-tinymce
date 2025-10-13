@@ -1,6 +1,6 @@
 import { DragnDrop } from "avada-ephox-agar";
 import { TinyDom } from "@ephox/mcagar";
-import { Hierarchy, type SugarElement, SugarNode } from "@ephox/sugar";
+import { Hierarchy, type SugarElement, SugarNode } from "avada-ephox-sugar";
 
 import type Editor from "tinymce/core/api/Editor";
 

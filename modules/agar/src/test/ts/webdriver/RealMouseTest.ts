@@ -19,7 +19,7 @@ import {
   Remove,
   SugarBody,
   SugarElement,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import * as Assertions from "ephox/agar/api/Assertions";
 import { Chain } from "ephox/agar/api/Chain";

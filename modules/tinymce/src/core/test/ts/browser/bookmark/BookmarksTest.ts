@@ -11,7 +11,7 @@ import {
   Insert,
   SugarBody,
   DomEvent,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 import {
   McEditor,
   TinyAssertions,

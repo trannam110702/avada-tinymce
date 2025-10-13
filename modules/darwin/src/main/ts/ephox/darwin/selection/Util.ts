@@ -1,6 +1,11 @@
-import { SelectionDirection, SimRange, type SimSelection, SugarElement } from '@ephox/sugar';
+import {
+  SelectionDirection,
+  SimRange,
+  type SimSelection,
+  SugarElement,
+} from "avada-ephox-sugar";
 
-import { Situs } from './Situs';
+import { Situs } from "./Situs";
 
 const convertToRange = (win: Window, selection: SimSelection): SimRange => {
   // TODO: Use API packages of sugar
@@ -9,12 +14,10 @@ const convertToRange = (win: Window, selection: SimSelection): SimRange => {
     SugarElement.fromDom(rng.startContainer),
     rng.startOffset,
     SugarElement.fromDom(rng.endContainer),
-    rng.endOffset);
+    rng.endOffset
+  );
 };
 
 const makeSitus = Situs.create;
 
-export {
-  convertToRange,
-  makeSitus
-};
+export { convertToRange, makeSitus };

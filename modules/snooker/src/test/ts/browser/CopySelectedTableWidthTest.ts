@@ -1,6 +1,6 @@
 import { Assert, UnitTest } from "@ephox/bedrock-client";
 import { Arr } from "avada-ephox-katamari";
-import { Css, SugarElement } from "@ephox/sugar";
+import { Css, SugarElement } from "avada-ephox-sugar";
 
 import * as CopySelected from "ephox/snooker/api/CopySelected";
 import { reducePrecision } from "ephox/snooker/test/SizeUtils";

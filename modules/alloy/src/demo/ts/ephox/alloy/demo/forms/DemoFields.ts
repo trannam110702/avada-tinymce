@@ -1,5 +1,5 @@
 import { Arr, Future, Result } from "avada-ephox-katamari";
-import { Value } from "@ephox/sugar";
+import { Value } from "avada-ephox-sugar";
 
 import * as Behaviour from "ephox/alloy/api/behaviour/Behaviour";
 import { Invalidating } from "ephox/alloy/api/behaviour/Invalidating";

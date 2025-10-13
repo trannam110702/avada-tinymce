@@ -1,5 +1,5 @@
 import { Optional } from "avada-ephox-katamari";
-import { type SugarElement, SugarShadowDom } from "@ephox/sugar";
+import { type SugarElement, SugarShadowDom } from "avada-ephox-sugar";
 
 import StyleSheetLoader, {
   type StyleSheetLoaderSettings,

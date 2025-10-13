@@ -1,5 +1,5 @@
 import { Arr } from "avada-ephox-katamari";
-import { Attribute, Class, SugarNode } from "@ephox/sugar";
+import { Attribute, Class, SugarNode } from "avada-ephox-sugar";
 
 import type { AlloyComponent } from "../../api/component/ComponentApi";
 import type { Stateless } from "../../behaviour/common/BehaviourState";

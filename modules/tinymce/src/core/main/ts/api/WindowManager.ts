@@ -1,5 +1,5 @@
 import { Arr, Optional } from "avada-ephox-katamari";
-import { Focus, SugarBody, type SugarElement } from "@ephox/sugar";
+import { Focus, SugarBody, type SugarElement } from "avada-ephox-sugar";
 
 import * as SelectionBookmark from "../selection/SelectionBookmark";
 import WindowManagerImpl from "../ui/WindowManagerImpl";

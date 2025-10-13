@@ -20,7 +20,7 @@ import {
 } from "avada-ephox-alloy";
 import type { Dialog } from "avada-ephox-bridge";
 import { Arr, Id, type Optional, Strings } from "avada-ephox-katamari";
-import type { EventArgs } from "@ephox/sugar";
+import type { EventArgs } from "avada-ephox-sugar";
 
 import Tools from "tinymce/core/api/util/Tools";
 

@@ -15,7 +15,7 @@ import {
   SugarBody,
   SugarDocument,
   type SugarElement,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import { ToolbarLocation } from "tinymce/themes/silver/api/Options";

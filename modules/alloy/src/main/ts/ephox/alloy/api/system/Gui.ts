@@ -7,7 +7,7 @@ import {
   type SugarElement,
   SugarNode,
   Traverse,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import * as Debugging from "../../debugging/Debugging";
 import * as DescribedHandler from "../../events/DescribedHandler";

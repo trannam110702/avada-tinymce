@@ -1,5 +1,5 @@
 import { DomUniverse } from "avada-ephox-boss";
-import type { SugarElement } from "@ephox/sugar";
+import type { SugarElement } from "avada-ephox-sugar";
 
 import type { TypedItem } from "../data/TypedItem";
 import * as Family from "../general/Family";

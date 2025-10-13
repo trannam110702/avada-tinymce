@@ -1,5 +1,5 @@
 import { Arr, Fun, Obj } from "avada-ephox-katamari";
-import { Attribute, Css } from "@ephox/sugar";
+import { Attribute, Css } from "avada-ephox-sugar";
 
 import * as AlloyParts from "../../parts/AlloyParts";
 import * as PartType from "../../parts/PartType";

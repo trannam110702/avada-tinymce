@@ -25,7 +25,13 @@ import {
   Thunk,
 } from "avada-ephox-katamari";
 import { PlatformDetection } from "@ephox/sand";
-import { Class, Compare, Css, Focus, type SugarElement } from "@ephox/sugar";
+import {
+  Class,
+  Compare,
+  Css,
+  Focus,
+  type SugarElement,
+} from "avada-ephox-sugar";
 
 import type Editor from "tinymce/core/api/Editor";
 import type { DisabledStateChangeEvent } from "tinymce/core/api/EventTypes";

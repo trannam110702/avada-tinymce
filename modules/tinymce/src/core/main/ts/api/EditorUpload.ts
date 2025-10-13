@@ -7,7 +7,7 @@ import {
   SugarElements,
   SugarNode,
   Traverse,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import * as ErrorReporter from "../ErrorReporter";
 import {

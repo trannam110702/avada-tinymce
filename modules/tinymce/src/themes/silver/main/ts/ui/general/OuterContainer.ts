@@ -19,7 +19,12 @@ import {
   Optionals,
   type Result,
 } from "avada-ephox-katamari";
-import { Attribute, Css, SelectorFind, type SugarElement } from "@ephox/sugar";
+import {
+  Attribute,
+  Css,
+  SelectorFind,
+  type SugarElement,
+} from "avada-ephox-sugar";
 
 import { ToolbarMode } from "../../api/Options";
 import type { UiFactoryBackstageProviders } from "../../backstage/Backstage";

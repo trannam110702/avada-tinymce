@@ -8,7 +8,7 @@ import {
   InsertAll,
   SugarElement,
   Value,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import type { SearchResult } from "ephox/phoenix/api/data/Types";
 import * as DomSearch from "ephox/phoenix/api/dom/DomSearch";

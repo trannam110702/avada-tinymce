@@ -10,7 +10,7 @@ import {
   SugarBody,
   type SugarElement,
   Width,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 import { TinyDom, TinyHooks, TinySelections } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

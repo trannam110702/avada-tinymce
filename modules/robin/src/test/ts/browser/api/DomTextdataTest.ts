@@ -1,7 +1,7 @@
 import { Assert, UnitTest } from "@ephox/bedrock-client";
 import { Optional } from "avada-ephox-katamari";
 import { KAssert } from "avada-ephox-katamari-assertions";
-import { SugarElement } from "@ephox/sugar";
+import { SugarElement } from "avada-ephox-sugar";
 
 import * as DomTextdata from "ephox/robin/api/dom/DomTextdata";
 

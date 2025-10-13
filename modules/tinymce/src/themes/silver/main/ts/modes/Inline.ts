@@ -6,7 +6,7 @@ import {
   Docking,
 } from "avada-ephox-alloy";
 import { Cell, Singleton, Throttler } from "avada-ephox-katamari";
-import { DomEvent, Scroll, SugarElement } from "@ephox/sugar";
+import { DomEvent, Scroll, SugarElement } from "avada-ephox-sugar";
 
 import type Editor from "tinymce/core/api/Editor";
 import type { NodeChangeEvent } from "tinymce/core/api/EventTypes";

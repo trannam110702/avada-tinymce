@@ -1,5 +1,5 @@
 import { Fun } from "avada-ephox-katamari";
-import { Compare, type SugarElement, Traverse } from "@ephox/sugar";
+import { Compare, type SugarElement, Traverse } from "avada-ephox-sugar";
 
 const dropLast = <T>(xs: T[]): T[] => xs.slice(0, -1);
 

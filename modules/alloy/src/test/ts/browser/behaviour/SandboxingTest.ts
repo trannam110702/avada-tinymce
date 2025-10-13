@@ -8,7 +8,7 @@ import {
 } from "avada-ephox-agar";
 import { UnitTest } from "@ephox/bedrock-client";
 import { Fun } from "avada-ephox-katamari";
-import { SugarNode } from "@ephox/sugar";
+import { SugarNode } from "avada-ephox-sugar";
 
 import * as Behaviour from "ephox/alloy/api/behaviour/Behaviour";
 import { Sandboxing } from "ephox/alloy/api/behaviour/Sandboxing";

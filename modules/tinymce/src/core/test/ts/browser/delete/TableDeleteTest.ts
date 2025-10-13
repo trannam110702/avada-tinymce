@@ -8,7 +8,7 @@ import {
   Replication,
   SelectorFilter,
   SelectorFind,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 import {
   TinyAssertions,
   TinyContentActions,

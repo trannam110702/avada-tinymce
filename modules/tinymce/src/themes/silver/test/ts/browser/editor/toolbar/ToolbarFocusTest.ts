@@ -1,6 +1,6 @@
 import { FocusTools, Keys } from "avada-ephox-agar";
 import { context, describe, it } from "@ephox/bedrock-client";
-import { SugarDocument } from "@ephox/sugar";
+import { SugarDocument } from "avada-ephox-sugar";
 import {
   McEditor,
   TinyContentActions,

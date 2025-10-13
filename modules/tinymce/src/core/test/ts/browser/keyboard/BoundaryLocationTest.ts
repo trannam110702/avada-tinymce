@@ -1,7 +1,12 @@
 import { Assertions } from "avada-ephox-agar";
 import { context, describe, it } from "@ephox/bedrock-client";
 import { Fun } from "avada-ephox-katamari";
-import { Hierarchy, SelectorFind, Selectors, SugarElement } from "@ephox/sugar";
+import {
+  Hierarchy,
+  SelectorFind,
+  Selectors,
+  SugarElement,
+} from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import CaretPosition from "tinymce/core/caret/CaretPosition";

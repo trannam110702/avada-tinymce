@@ -13,7 +13,7 @@ import {
   Selectors,
   SugarBody,
   SugarElement,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import "tinymce";

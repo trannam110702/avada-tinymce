@@ -1,5 +1,10 @@
 import { Arr, Obj, Result } from "avada-ephox-katamari";
-import { SugarElement, SugarNode, SugarText, Traverse } from "@ephox/sugar";
+import {
+  SugarElement,
+  SugarNode,
+  SugarText,
+  Traverse,
+} from "avada-ephox-sugar";
 
 import { getAttrs, getClasses } from "./DomFactory";
 import type { SimpleOrSketchSpec } from "./SpecTypes";

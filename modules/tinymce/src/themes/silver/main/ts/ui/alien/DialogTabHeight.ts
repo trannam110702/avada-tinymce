@@ -17,7 +17,7 @@ import {
   SugarShadowDom,
   Traverse,
   Width,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import { formResizeEvent } from "../general/FormEvents";
 

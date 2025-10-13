@@ -5,7 +5,7 @@ import {
   type SketchSpec,
 } from "avada-ephox-alloy";
 import { Arr, Fun, Obj, Optional } from "avada-ephox-katamari";
-import { Dimension } from "@ephox/sugar";
+import { Dimension } from "avada-ephox-sugar";
 
 import type Editor from "tinymce/core/api/Editor";
 import * as Options from "tinymce/themes/silver/api/Options";

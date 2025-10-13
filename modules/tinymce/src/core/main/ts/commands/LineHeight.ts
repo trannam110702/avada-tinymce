@@ -1,5 +1,5 @@
 import { Fun } from "avada-ephox-katamari";
-import { Compare, Css, SugarElement, TransformFind } from "@ephox/sugar";
+import { Compare, Css, SugarElement, TransformFind } from "avada-ephox-sugar";
 
 import type Editor from "../api/Editor";
 import { mapRange } from "../selection/RangeMap";

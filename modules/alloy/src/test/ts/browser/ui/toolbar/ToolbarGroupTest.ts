@@ -8,7 +8,7 @@ import {
 } from "avada-ephox-agar";
 import { UnitTest } from "@ephox/bedrock-client";
 import { Arr } from "avada-ephox-katamari";
-import { SelectorFind } from "@ephox/sugar";
+import { SelectorFind } from "avada-ephox-sugar";
 
 import * as Behaviour from "ephox/alloy/api/behaviour/Behaviour";
 import { Focusing } from "ephox/alloy/api/behaviour/Focusing";

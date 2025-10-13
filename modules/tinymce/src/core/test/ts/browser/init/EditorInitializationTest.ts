@@ -1,7 +1,7 @@
 import { ApproxStructure, Assertions } from "avada-ephox-agar";
 import { afterEach, before, describe, it } from "@ephox/bedrock-client";
 import { Arr } from "avada-ephox-katamari";
-import { Attribute, SelectorFilter, SugarElement } from "@ephox/sugar";
+import { Attribute, SelectorFilter, SugarElement } from "avada-ephox-sugar";
 import { assert } from "chai";
 import "tinymce";
 

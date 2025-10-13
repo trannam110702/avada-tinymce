@@ -1,5 +1,5 @@
 import { Arr, Fun, Obj, Type } from "avada-ephox-katamari";
-import { Css, Insert, SugarElement, SugarNode } from "@ephox/sugar";
+import { Css, Insert, SugarElement, SugarNode } from "avada-ephox-sugar";
 
 import type Editor from "../api/Editor";
 import * as NodeType from "../dom/NodeType";

@@ -20,7 +20,7 @@ import {
 } from "avada-ephox-alloy";
 import type { Dialog } from "avada-ephox-bridge";
 import { Fun, Future, Id, type Optional, Result } from "avada-ephox-katamari";
-import { Css, SugarElement, Traverse } from "@ephox/sugar";
+import { Css, SugarElement, Traverse } from "avada-ephox-sugar";
 
 import type { UiFactoryBackstageShared } from "../../backstage/Backstage";
 import type { UiFactoryBackstageForColorInput } from "../../backstage/ColorInputBackstage";

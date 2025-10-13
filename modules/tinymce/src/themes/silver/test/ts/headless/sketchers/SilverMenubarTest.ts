@@ -17,7 +17,7 @@ import {
   it,
 } from "@ephox/bedrock-client";
 import { Arr, Fun, Strings } from "avada-ephox-katamari";
-import { SelectorFind, Selectors, SugarDocument } from "@ephox/sugar";
+import { SelectorFind, Selectors, SugarDocument } from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import SilverMenubar from "tinymce/themes/silver/ui/menus/menubar/SilverMenubar";

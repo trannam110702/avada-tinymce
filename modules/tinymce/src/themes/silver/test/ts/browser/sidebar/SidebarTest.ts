@@ -7,7 +7,7 @@ import {
 } from "avada-ephox-agar";
 import { context, describe, it } from "@ephox/bedrock-client";
 import { Fun } from "avada-ephox-katamari";
-import { SugarBody, SugarElement, Traverse } from "@ephox/sugar";
+import { SugarBody, SugarElement, Traverse } from "avada-ephox-sugar";
 import { TinyHooks, TinyUiActions } from "@ephox/wrap-mcagar";
 
 import type Editor from "tinymce/core/api/Editor";

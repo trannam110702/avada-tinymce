@@ -5,7 +5,7 @@ import {
 } from "avada-ephox-agar";
 import { describe, it } from "@ephox/bedrock-client";
 import { Arr, Obj } from "avada-ephox-katamari";
-import { SelectorFind, SugarElement, SugarNode } from "@ephox/sugar";
+import { SelectorFind, SugarElement, SugarNode } from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import DOMUtils from "tinymce/core/api/dom/DOMUtils";

@@ -7,7 +7,7 @@ import {
   Remove,
   SugarElement,
   Traverse,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 const offscreen = {
   position: "absolute",

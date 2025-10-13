@@ -1,5 +1,5 @@
 import { Fun, type Optional } from "avada-ephox-katamari";
-import { Compare, Focus, type SugarElement } from "@ephox/sugar";
+import { Compare, Focus, type SugarElement } from "avada-ephox-sugar";
 
 import { Highlighting } from "../behaviour/Highlighting";
 import type { AlloyComponent } from "../component/ComponentApi";

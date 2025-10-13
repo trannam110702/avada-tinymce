@@ -20,7 +20,7 @@ import {
 import type { Dialog, DialogManager } from "avada-ephox-bridge";
 import { Cell, Fun, Id, Optional, Optionals } from "avada-ephox-katamari";
 import { PlatformDetection } from "@ephox/sand";
-import { Attribute, Height, SugarNode } from "@ephox/sugar";
+import { Attribute, Height, SugarNode } from "avada-ephox-sugar";
 
 import type * as Backstage from "../../backstage/Backstage";
 import * as RepresentingConfigs from "../alien/RepresentingConfigs";

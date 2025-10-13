@@ -1,6 +1,6 @@
 import { UiFinder } from "avada-ephox-agar";
 import { context, describe, it } from "@ephox/bedrock-client";
-import { SelectorFind } from "@ephox/sugar";
+import { SelectorFind } from "avada-ephox-sugar";
 import { TinyDom, TinyHooks } from "@ephox/wrap-mcagar";
 
 import type Editor from "tinymce/core/api/Editor";

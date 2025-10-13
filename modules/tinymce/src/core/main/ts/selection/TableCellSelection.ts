@@ -1,5 +1,5 @@
 import { Arr, type Optional } from "avada-ephox-katamari";
-import { SelectorFilter, SelectorFind, SugarElement } from "@ephox/sugar";
+import { SelectorFilter, SelectorFind, SugarElement } from "avada-ephox-sugar";
 
 import type Editor from "../api/Editor";
 import * as ElementType from "../dom/ElementType";

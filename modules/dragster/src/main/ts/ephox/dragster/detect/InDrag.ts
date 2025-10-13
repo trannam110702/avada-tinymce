@@ -1,6 +1,6 @@
 import { Optional } from "avada-ephox-katamari";
 import { Event, Events } from "@ephox/porkbun";
-import type { EventArgs, SugarPosition } from "@ephox/sugar";
+import type { EventArgs, SugarPosition } from "avada-ephox-sugar";
 
 import type { DragMode } from "../api/DragApis";
 

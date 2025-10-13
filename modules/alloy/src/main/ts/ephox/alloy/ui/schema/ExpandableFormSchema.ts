@@ -1,6 +1,6 @@
 import { FieldSchema } from "@ephox/boulder";
 import { Fun } from "avada-ephox-katamari";
-import { Class, Focus } from "@ephox/sugar";
+import { Class, Focus } from "avada-ephox-sugar";
 
 import * as Behaviour from "../../api/behaviour/Behaviour";
 import { Keying } from "../../api/behaviour/Keying";

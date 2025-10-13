@@ -1,5 +1,5 @@
 import { Adt, Arr, type Cell, Fun, type Optional } from "avada-ephox-katamari";
-import { type SugarElement, Traverse } from "@ephox/sugar";
+import { type SugarElement, Traverse } from "avada-ephox-sugar";
 
 import type { DebuggerLogger } from "../debugging/Debugging";
 

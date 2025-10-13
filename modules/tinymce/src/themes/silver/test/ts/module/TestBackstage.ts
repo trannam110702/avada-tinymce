@@ -5,7 +5,7 @@ import {
   type TooltippingTypes,
 } from "avada-ephox-alloy";
 import { Cell, Fun, Future, Optional, Result } from "avada-ephox-katamari";
-import { SugarBody } from "@ephox/sugar";
+import { SugarBody } from "avada-ephox-sugar";
 
 import type { UiFactoryBackstage } from "tinymce/themes/silver/backstage/Backstage";
 import type { ApiUrlData } from "tinymce/themes/silver/backstage/UrlInputBackstage";

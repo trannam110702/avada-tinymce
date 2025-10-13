@@ -1,5 +1,5 @@
 import { Obj, type Optional } from "avada-ephox-katamari";
-import { type SugarElement, TransformFind } from "@ephox/sugar";
+import { type SugarElement, TransformFind } from "avada-ephox-sugar";
 
 import * as Tagger from "../registry/Tagger";
 

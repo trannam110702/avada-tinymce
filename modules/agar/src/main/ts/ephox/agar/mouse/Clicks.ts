@@ -5,7 +5,7 @@ import {
   SugarNode,
   SugarPosition,
   Traverse,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 // The 'button' field of the mouse event - which button was pressed to create the event. Pick only one value. Not defined for mouseenter,
 // mouseleave, mouseover, mouseout or mousemove.

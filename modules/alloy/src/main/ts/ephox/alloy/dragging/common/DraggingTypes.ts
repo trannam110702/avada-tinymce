@@ -1,5 +1,5 @@
 import type { Optional } from "avada-ephox-katamari";
-import type { EventArgs, SugarElement, SugarPosition } from "@ephox/sugar";
+import type { EventArgs, SugarElement, SugarPosition } from "avada-ephox-sugar";
 
 import type { Bounds } from "../../alien/Boxes";
 import type * as Behaviour from "../../api/behaviour/Behaviour";

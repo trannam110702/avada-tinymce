@@ -1,6 +1,6 @@
 import { Fun, Id, Singleton, Type } from "avada-ephox-katamari";
 import { PlatformDetection } from "@ephox/sand";
-import { Attribute, TextContent, Traverse } from "@ephox/sugar";
+import { Attribute, TextContent, Traverse } from "avada-ephox-sugar";
 
 import * as AriaLabel from "../../aria/AriaLabel";
 import * as AlloyParts from "../../parts/AlloyParts";

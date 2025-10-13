@@ -8,7 +8,7 @@ import {
 } from "avada-ephox-alloy";
 import type { Dialog, Menu, Toolbar } from "avada-ephox-bridge";
 import { Arr, type Cell, type Optional } from "avada-ephox-katamari";
-import { Attribute, Class, Focus } from "@ephox/sugar";
+import { Attribute, Class, Focus } from "avada-ephox-sugar";
 
 import { formActionEvent } from "tinymce/themes/silver/ui/general/FormEvents";
 

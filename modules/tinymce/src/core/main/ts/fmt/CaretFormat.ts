@@ -16,7 +16,7 @@ import {
   SugarNode,
   SugarText,
   Traverse,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import DomTreeWalker from "../api/dom/TreeWalker";
 import type Editor from "../api/Editor";

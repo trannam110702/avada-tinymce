@@ -1,5 +1,5 @@
 import { Arr, Optional, Optionals } from "avada-ephox-katamari";
-import { type SugarElement, SugarNode } from "@ephox/sugar";
+import { type SugarElement, SugarNode } from "avada-ephox-sugar";
 
 import type * as Structs from "../api/Structs";
 import type { Warehouse } from "../api/Warehouse";

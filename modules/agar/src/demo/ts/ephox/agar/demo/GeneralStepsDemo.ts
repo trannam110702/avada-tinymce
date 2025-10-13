@@ -1,21 +1,20 @@
-import { SugarElement } from '@ephox/sugar';
+import { SugarElement } from "avada-ephox-sugar";
 
-import { Pipeline } from 'ephox/agar/api/Pipeline';
-import { Step } from 'ephox/agar/api/Step';
-import * as DemoContainer from 'ephox/agar/demo/DemoContainer';
+import { Pipeline } from "ephox/agar/api/Pipeline";
+import { Step } from "ephox/agar/api/Step";
+import * as DemoContainer from "ephox/agar/demo/DemoContainer";
 
 export const demo = (): void => {
-  DemoContainer.init(
-    'General Steps Demo',
-    (success, failure) => {
-      const outcome = SugarElement.fromTag('div');
+  DemoContainer.init("General Steps Demo", (success, failure) => {
+    const outcome = SugarElement.fromTag("div");
 
-      Pipeline.async({}, [
-        Step.wait(1000),
-        Step.fail('I am an error')
-      ], success, failure);
+    Pipeline.async(
+      {},
+      [Step.wait(1000), Step.fail("I am an error")],
+      success,
+      failure
+    );
 
-      return [ outcome ];
-    }
-  );
+    return [outcome];
+  });
 };

@@ -1,11 +1,14 @@
-import { TableSize } from '@ephox/snooker';
-import type { SugarElement } from '@ephox/sugar';
+import { TableSize } from "@ephox/snooker";
+import type { SugarElement } from "avada-ephox-sugar";
 
-import type Editor from 'tinymce/core/api/Editor';
+import type Editor from "tinymce/core/api/Editor";
 
-import * as Options from '../api/Options';
+import * as Options from "../api/Options";
 
-export const get = (editor: Editor, table: SugarElement<HTMLTableElement>): TableSize => {
+export const get = (
+  editor: Editor,
+  table: SugarElement<HTMLTableElement>
+): TableSize => {
   // Note: We can't enforce none (responsive), as if someone manually resizes a table
   // then it must switch to either pixel (fixed) or percentage (relative) sizing
   if (Options.isTablePercentagesForced(editor)) {

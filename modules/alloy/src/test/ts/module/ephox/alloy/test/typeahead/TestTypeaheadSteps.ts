@@ -7,7 +7,7 @@ import {
   UiFinder,
   Waiter,
 } from "avada-ephox-agar";
-import { Attribute, type SugarElement, Value } from "@ephox/sugar";
+import { Attribute, type SugarElement, Value } from "avada-ephox-sugar";
 
 import type { AlloyComponent } from "ephox/alloy/api/component/ComponentApi";
 import * as AlloyTriggers from "ephox/alloy/api/events/AlloyTriggers";

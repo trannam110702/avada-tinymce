@@ -1,7 +1,7 @@
 import { UnitTest } from "@ephox/bedrock-client";
 import { Arr } from "avada-ephox-katamari";
 import { PlatformDetection } from "@ephox/sand";
-import { DomEvent, Insert, Remove, SugarElement } from "@ephox/sugar";
+import { DomEvent, Insert, Remove, SugarElement } from "avada-ephox-sugar";
 
 import * as Assertions from "ephox/agar/api/Assertions";
 import { Chain } from "ephox/agar/api/Chain";

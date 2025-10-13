@@ -6,7 +6,7 @@ import {
   Tooltipping,
 } from "avada-ephox-alloy";
 import { Arr, Cell, Fun, Optional } from "avada-ephox-katamari";
-import { Attribute } from "@ephox/sugar";
+import { Attribute } from "avada-ephox-sugar";
 
 import type Editor from "tinymce/core/api/Editor";
 import type { Menu } from "tinymce/core/api/ui/Ui";

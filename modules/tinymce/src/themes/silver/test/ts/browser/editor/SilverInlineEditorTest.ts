@@ -3,7 +3,7 @@ import { ApproxStructure, Assertions, Keys, UiFinder } from "avada-ephox-agar";
 import { beforeEach, describe, it } from "@ephox/bedrock-client";
 import { Cell, Fun } from "avada-ephox-katamari";
 import { PlatformDetection } from "@ephox/sand";
-import { Css, SugarBody } from "@ephox/sugar";
+import { Css, SugarBody } from "avada-ephox-sugar";
 import { TinyDom, TinyHooks, TinyUiActions } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

@@ -1,5 +1,5 @@
 import { Optional } from "avada-ephox-katamari";
-import { Remove, SugarElement, SugarNode, Traverse } from "@ephox/sugar";
+import { Remove, SugarElement, SugarNode, Traverse } from "avada-ephox-sugar";
 
 import BookmarkManager from "../api/dom/BookmarkManager";
 import type Editor from "../api/Editor";

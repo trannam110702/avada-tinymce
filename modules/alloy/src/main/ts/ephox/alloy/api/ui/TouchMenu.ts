@@ -1,5 +1,5 @@
 import { Cell, Fun, type Optional } from "avada-ephox-katamari";
-import { type EventArgs, Focus, SugarShadowDom } from "@ephox/sugar";
+import { type EventArgs, Focus, SugarShadowDom } from "avada-ephox-sugar";
 
 import * as ElementFromPoint from "../../alien/ElementFromPoint";
 import type { TransitionPropertiesSpec } from "../../behaviour/transitioning/TransitioningTypes";

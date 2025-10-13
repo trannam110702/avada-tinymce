@@ -9,7 +9,7 @@ import {
   SugarLocation,
   Visibility,
   Width,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 interface Box {
   readonly element: () => SugarElement<HTMLDivElement>;

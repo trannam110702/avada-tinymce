@@ -5,7 +5,7 @@ import {
   Remove,
   SelectorFilter,
   SugarElement,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import * as ElementType from "../dom/ElementType";
 

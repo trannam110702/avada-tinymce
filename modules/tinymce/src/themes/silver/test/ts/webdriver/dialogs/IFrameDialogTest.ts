@@ -8,7 +8,7 @@ import {
 import { before, describe, it } from "@ephox/bedrock-client";
 import { Arr, Fun } from "avada-ephox-katamari";
 import { PlatformDetection } from "@ephox/sand";
-import { Focus, SelectorFind, SugarDocument } from "@ephox/sugar";
+import { Focus, SelectorFind, SugarDocument } from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import type { Dialog } from "tinymce/core/api/ui/Ui";

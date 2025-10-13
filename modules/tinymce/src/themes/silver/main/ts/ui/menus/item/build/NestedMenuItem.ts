@@ -5,7 +5,7 @@ import {
 } from "avada-ephox-alloy";
 import type { Menu } from "avada-ephox-bridge";
 import { Fun, Optional } from "avada-ephox-katamari";
-import { Attribute, SelectorFind } from "@ephox/sugar";
+import { Attribute, SelectorFind } from "avada-ephox-sugar";
 
 import type { UiFactoryBackstageProviders } from "tinymce/themes/silver/backstage/Backstage";
 

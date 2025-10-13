@@ -6,7 +6,7 @@ import {
   SugarElement,
   SugarNode,
   Traverse,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import * as ApproxComparisons from "../assertions/ApproxComparisons";
 import * as ApproxStructures from "../assertions/ApproxStructures";

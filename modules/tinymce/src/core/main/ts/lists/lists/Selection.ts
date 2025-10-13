@@ -1,5 +1,5 @@
 import { Arr, type Optional, Type } from "avada-ephox-katamari";
-import { SugarElement, Traverse } from "@ephox/sugar";
+import { SugarElement, Traverse } from "avada-ephox-sugar";
 
 import type Editor from "../../api/Editor";
 import type Schema from "../../api/html/Schema";

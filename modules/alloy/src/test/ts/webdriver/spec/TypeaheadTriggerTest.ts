@@ -1,7 +1,13 @@
-import { FocusTools, Keyboard, Keys, RealKeys, UiControls } from "avada-ephox-agar";
+import {
+  FocusTools,
+  Keyboard,
+  Keys,
+  RealKeys,
+  UiControls,
+} from "avada-ephox-agar";
 import { UnitTest } from "@ephox/bedrock-client";
 import { Arr, Future, Optional, Result } from "avada-ephox-katamari";
-import { Value } from "@ephox/sugar";
+import { Value } from "avada-ephox-sugar";
 
 import type { AlloyComponent } from "ephox/alloy/api/component/ComponentApi";
 import * as GuiFactory from "ephox/alloy/api/component/GuiFactory";

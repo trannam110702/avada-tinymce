@@ -9,7 +9,7 @@ import {
   Tabstopping,
 } from "avada-ephox-alloy";
 import { Fun, Id, type Optional } from "avada-ephox-katamari";
-import { Class, SelectorExists, type SugarElement } from "@ephox/sugar";
+import { Class, SelectorExists, type SugarElement } from "avada-ephox-sugar";
 
 import { ComposingConfigs } from "../alien/ComposingConfigs";
 

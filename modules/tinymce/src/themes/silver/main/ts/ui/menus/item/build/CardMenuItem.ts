@@ -7,7 +7,7 @@ import {
 } from "avada-ephox-alloy";
 import type { Menu } from "avada-ephox-bridge";
 import { Arr, Optional } from "avada-ephox-katamari";
-import { SelectorFilter } from "@ephox/sugar";
+import { SelectorFilter } from "avada-ephox-sugar";
 
 import type { UiFactoryBackstageShared } from "tinymce/themes/silver/backstage/Backstage";
 import { renderItemDomStructure } from "tinymce/themes/silver/ui/menus/item/structure/ItemStructure";

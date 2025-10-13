@@ -6,7 +6,7 @@
  */
 
 import { Assertions, type StructAssert } from "avada-ephox-agar";
-import { SelectorFind } from "@ephox/sugar";
+import { SelectorFind } from "avada-ephox-sugar";
 import { TinyDom } from "@ephox/wrap-mcagar";
 
 import type Editor from "tinymce/core/api/Editor";

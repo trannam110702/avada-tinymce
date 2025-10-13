@@ -1,5 +1,5 @@
 import { Fun } from "avada-ephox-katamari";
-import { Replication, type SugarElement, SugarNode } from "@ephox/sugar";
+import { Replication, type SugarElement, SugarNode } from "avada-ephox-sugar";
 
 import { findTableRowHeaderType, type RowHeaderType } from "../lookup/Type";
 import type { CompElm, Subst } from "../util/TableTypes";

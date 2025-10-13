@@ -6,7 +6,7 @@ import {
   SelectorFind,
   SugarBody,
   SugarElement,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import type { TinyMCE } from "tinymce/core/api/PublicApi";
 

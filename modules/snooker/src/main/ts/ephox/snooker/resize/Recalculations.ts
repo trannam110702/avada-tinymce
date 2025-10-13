@@ -1,5 +1,5 @@
 import { Arr } from "avada-ephox-katamari";
-import type { SugarElement } from "@ephox/sugar";
+import type { SugarElement } from "avada-ephox-sugar";
 
 import { Warehouse } from "../api/Warehouse";
 import type { CellElement } from "../util/TableTypes";

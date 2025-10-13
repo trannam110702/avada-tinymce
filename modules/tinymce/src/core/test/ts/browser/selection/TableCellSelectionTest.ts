@@ -1,6 +1,6 @@
 import { describe, it } from "@ephox/bedrock-client";
 import { Arr } from "avada-ephox-katamari";
-import { Hierarchy, Html, SugarElement } from "@ephox/sugar";
+import { Hierarchy, Html, SugarElement } from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import * as TableCellSelection from "tinymce/core/selection/TableCellSelection";

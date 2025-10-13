@@ -1,5 +1,5 @@
 import { DomUniverse } from "avada-ephox-boss";
-import type { SugarElement } from "@ephox/sugar";
+import type { SugarElement } from "avada-ephox-sugar";
 
 import type { SplitPosition } from "../data/SplitPosition";
 import type { TextSplit } from "../data/TextSplit";

@@ -11,7 +11,7 @@ import {
   SelectorFind,
   SugarBody,
   type SugarElement,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import type { ResizeWire } from "../api/ResizeWire";
 import * as Styles from "../style/Styles";

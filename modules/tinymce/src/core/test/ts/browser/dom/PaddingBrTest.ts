@@ -1,6 +1,6 @@
 import { Assertions } from "avada-ephox-agar";
 import { describe, it } from "@ephox/bedrock-client";
-import { Html, SugarElement } from "@ephox/sugar";
+import { Html, SugarElement } from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import Schema from "tinymce/core/api/html/Schema";

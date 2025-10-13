@@ -1,5 +1,5 @@
 import type { Optional } from "avada-ephox-katamari";
-import { Compare, type SugarElement } from "@ephox/sugar";
+import { Compare, type SugarElement } from "avada-ephox-sugar";
 
 import * as Structs from "../api/Structs";
 import { Warehouse } from "../api/Warehouse";

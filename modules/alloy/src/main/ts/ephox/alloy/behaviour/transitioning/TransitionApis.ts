@@ -1,5 +1,5 @@
 import { Obj, type Optional } from "avada-ephox-katamari";
-import { Attribute, Class } from "@ephox/sugar";
+import { Attribute, Class } from "avada-ephox-sugar";
 
 import type { AlloyComponent } from "../../api/component/ComponentApi";
 import type { Stateless } from "../common/BehaviourState";

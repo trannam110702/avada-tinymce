@@ -1,6 +1,6 @@
 import { type AlloyComponent, Boxes } from "avada-ephox-alloy";
 import { Fun, Singleton } from "avada-ephox-katamari";
-import { SelectorFind, SugarElement } from "@ephox/sugar";
+import { SelectorFind, SugarElement } from "avada-ephox-sugar";
 
 import type Editor from "tinymce/core/api/Editor";
 import ThemeManager, {

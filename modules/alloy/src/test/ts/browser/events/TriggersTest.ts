@@ -9,7 +9,7 @@ import {
   Remove,
   SelectorFind,
   SugarElement,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import * as Debugging from "ephox/alloy/debugging/Debugging";
 import * as Triggers from "ephox/alloy/events/Triggers";

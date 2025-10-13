@@ -8,7 +8,7 @@ import {
   it,
 } from "@ephox/bedrock-client";
 import { Arr, Fun } from "avada-ephox-katamari";
-import type { SugarElement } from "@ephox/sugar";
+import type { SugarElement } from "avada-ephox-sugar";
 import { TinyHooks, TinyUiActions } from "@ephox/wrap-mcagar";
 
 import type Editor from "tinymce/core/api/Editor";

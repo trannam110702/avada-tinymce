@@ -10,7 +10,7 @@ import {
 } from "avada-ephox-alloy";
 import { Optional } from "avada-ephox-katamari";
 import { PlatformDetection } from "@ephox/sand";
-import { SimSelection, WindowSelection } from "@ephox/sugar";
+import { SimSelection, WindowSelection } from "avada-ephox-sugar";
 
 import type Editor from "tinymce/core/api/Editor";
 import Delay from "tinymce/core/api/util/Delay";

@@ -7,7 +7,7 @@ import {
   Waiter,
 } from "avada-ephox-agar";
 import { UnitTest } from "@ephox/bedrock-client";
-import { Class, Css, Traverse } from "@ephox/sugar";
+import { Class, Css, Traverse } from "avada-ephox-sugar";
 
 import * as Behaviour from "ephox/alloy/api/behaviour/Behaviour";
 import { Sliding } from "ephox/alloy/api/behaviour/Sliding";

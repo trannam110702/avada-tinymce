@@ -1,5 +1,5 @@
 import { Arr } from "avada-ephox-katamari";
-import { SugarElement } from "@ephox/sugar";
+import { SugarElement } from "avada-ephox-sugar";
 
 import * as AddEventsBehaviour from "ephox/alloy/api/behaviour/AddEventsBehaviour";
 import { AllowBubbling } from "ephox/alloy/api/behaviour/AllowBubbling";

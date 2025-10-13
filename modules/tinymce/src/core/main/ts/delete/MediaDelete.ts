@@ -1,5 +1,5 @@
 import { Optional, Type } from "avada-ephox-katamari";
-import { SugarElement } from "@ephox/sugar";
+import { SugarElement } from "avada-ephox-sugar";
 
 import type Editor from "../api/Editor";
 import { isAfterMedia, isBeforeMedia } from "../caret/CaretPositionPredicates";

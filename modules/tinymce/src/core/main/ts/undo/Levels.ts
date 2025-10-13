@@ -1,5 +1,5 @@
 import { Arr, Thunk, Type } from "avada-ephox-katamari";
-import { Html, Remove, SelectorFilter, SugarElement } from "@ephox/sugar";
+import { Html, Remove, SelectorFilter, SugarElement } from "avada-ephox-sugar";
 
 import type Editor from "../api/Editor";
 import { isPathBookmark } from "../bookmark/BookmarkTypes";

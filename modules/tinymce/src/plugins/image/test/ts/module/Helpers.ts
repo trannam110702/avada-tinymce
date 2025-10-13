@@ -9,7 +9,7 @@ import {
   type SugarElement,
   Traverse,
   Value,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import type Editor from "tinymce/core/api/Editor";

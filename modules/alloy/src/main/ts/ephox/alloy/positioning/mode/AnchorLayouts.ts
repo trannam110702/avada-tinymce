@@ -1,6 +1,6 @@
 import { type FieldProcessor, FieldSchema } from "@ephox/boulder";
 import type { Optional } from "avada-ephox-katamari";
-import { Direction, type SugarElement } from "@ephox/sugar";
+import { Direction, type SugarElement } from "avada-ephox-sugar";
 
 import type { AnchorLayout } from "../layout/LayoutTypes";
 

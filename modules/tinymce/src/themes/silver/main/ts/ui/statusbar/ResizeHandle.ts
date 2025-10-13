@@ -11,7 +11,7 @@ import {
   Tooltipping,
 } from "avada-ephox-alloy";
 import { Optional } from "avada-ephox-katamari";
-import { Attribute, SugarPosition } from "@ephox/sugar";
+import { Attribute, SugarPosition } from "avada-ephox-sugar";
 
 import type Editor from "tinymce/core/api/Editor";
 import I18n from "tinymce/core/api/util/I18n";

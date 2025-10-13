@@ -1,5 +1,10 @@
 import { Optional, Type } from "avada-ephox-katamari";
-import { Compare, Focus, SugarElement, SugarShadowDom } from "@ephox/sugar";
+import {
+  Compare,
+  Focus,
+  SugarElement,
+  SugarShadowDom,
+} from "avada-ephox-sugar";
 
 import type EditorSelection from "../api/dom/Selection";
 import type Editor from "../api/Editor";

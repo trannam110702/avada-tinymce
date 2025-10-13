@@ -7,7 +7,7 @@ import {
   Slider,
 } from "avada-ephox-alloy";
 import { Fun } from "avada-ephox-katamari";
-import { Attribute } from "@ephox/sugar";
+import { Attribute } from "avada-ephox-sugar";
 
 import { sliderUpdate } from "../ColourEvents";
 

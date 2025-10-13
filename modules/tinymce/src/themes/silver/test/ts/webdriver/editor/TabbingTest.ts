@@ -1,6 +1,6 @@
 import { RealKeys } from "avada-ephox-agar";
 import { describe, it } from "@ephox/bedrock-client";
-import { Focus, Insert, Remove, SugarElement } from "@ephox/sugar";
+import { Focus, Insert, Remove, SugarElement } from "avada-ephox-sugar";
 import { TinyDom, TinyHooks } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

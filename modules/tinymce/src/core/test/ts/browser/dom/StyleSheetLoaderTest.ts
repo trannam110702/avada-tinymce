@@ -5,7 +5,7 @@ import {
   SelectorFilter,
   type SugarElement,
   SugarHead,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import StyleSheetLoader from "tinymce/core/api/dom/StyleSheetLoader";

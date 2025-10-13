@@ -1,6 +1,6 @@
 import { StructureSchema } from "@ephox/boulder";
 import { Arr, Cell, type Optional, Type } from "avada-ephox-katamari";
-import { type SugarElement, Traverse } from "@ephox/sugar";
+import { type SugarElement, Traverse } from "avada-ephox-sugar";
 
 import * as BehaviourBlob from "../../behaviour/common/BehaviourBlob";
 import type { BehaviourState } from "../../behaviour/common/BehaviourState";

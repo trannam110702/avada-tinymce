@@ -6,7 +6,7 @@ import {
 } from "avada-ephox-agar";
 import { context, describe, it } from "@ephox/bedrock-client";
 import { Arr } from "avada-ephox-katamari";
-import { SugarElement } from "@ephox/sugar";
+import { SugarElement } from "avada-ephox-sugar";
 import {
   TinyAssertions,
   TinyContentActions,

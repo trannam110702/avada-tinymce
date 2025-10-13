@@ -7,7 +7,7 @@ import {
 } from "avada-ephox-agar";
 import { context, describe, it } from "@ephox/bedrock-client";
 import { Arr } from "avada-ephox-katamari";
-import { SugarDocument } from "@ephox/sugar";
+import { SugarDocument } from "avada-ephox-sugar";
 import { McEditor, TinyUiActions } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

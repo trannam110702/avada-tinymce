@@ -1,6 +1,6 @@
 import { FieldSchema, StructureSchema } from "@ephox/boulder";
 import { Arr, Cell, Fun, Obj, Optional, Result } from "avada-ephox-katamari";
-import { SugarElement, Traverse } from "@ephox/sugar";
+import { SugarElement, Traverse } from "avada-ephox-sugar";
 
 import * as DefaultEvents from "../../events/DefaultEvents";
 import * as Tagger from "../../registry/Tagger";

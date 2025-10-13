@@ -1,6 +1,11 @@
 import type { InlineContent } from "avada-ephox-bridge";
 import { Arr, Optional } from "avada-ephox-katamari";
-import { Compare, SugarElement, SugarNode, TransformFind } from "@ephox/sugar";
+import {
+  Compare,
+  SugarElement,
+  SugarNode,
+  TransformFind,
+} from "avada-ephox-sugar";
 
 import type Editor from "tinymce/core/api/Editor";
 

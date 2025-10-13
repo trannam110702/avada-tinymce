@@ -1,5 +1,5 @@
 import { Arr, type Optional } from "avada-ephox-katamari";
-import { Css, Focus, Width } from "@ephox/sugar";
+import { Css, Focus, Width } from "avada-ephox-sugar";
 
 import { Coupling } from "../api/behaviour/Coupling";
 import { Focusing } from "../api/behaviour/Focusing";

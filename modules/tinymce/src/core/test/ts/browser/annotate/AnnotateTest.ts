@@ -1,7 +1,7 @@
 import { ApproxStructure, Mouse } from "avada-ephox-agar";
 import { context, describe, it } from "@ephox/bedrock-client";
 import { Arr, Fun } from "avada-ephox-katamari";
-import { Html, SelectorFilter, SelectorFind } from "@ephox/sugar";
+import { Html, SelectorFilter, SelectorFind } from "avada-ephox-sugar";
 import {
   TinyAssertions,
   TinyDom,

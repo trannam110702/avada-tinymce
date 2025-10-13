@@ -1,5 +1,5 @@
-import { type Bindable, Event, Events } from '@ephox/porkbun';
-import { Height, type SugarElement, Width } from '@ephox/sugar';
+import { type Bindable, Event, Events } from "@ephox/porkbun";
+import { Height, type SugarElement, Width } from "avada-ephox-sugar";
 
 export interface GrowEvent {
   readonly x: number;
@@ -25,7 +25,7 @@ type GrowthFn = (x: number, y: number) => Growth;
 const grower = (f: GrowthFn) => {
   return (element: SugarElement<HTMLElement>) => {
     const events: GrowEvents = Events.create({
-      grow: Event([ 'x', 'y' ])
+      grow: Event(["x", "y"]),
     });
 
     const mutate = (x: number, y: number) => {
@@ -39,7 +39,7 @@ const grower = (f: GrowthFn) => {
 
     return {
       mutate,
-      events: events.registry
+      events: events.registry,
     };
   };
 };
@@ -47,26 +47,22 @@ const grower = (f: GrowthFn) => {
 const both = grower((x, y): Growth => {
   return {
     x,
-    y
+    y,
   };
 });
 
 const horizontal = grower((x, _y): Growth => {
   return {
     x,
-    y: 0
+    y: 0,
   };
 });
 
 const vertical = grower((x, y): Growth => {
   return {
     x: 0,
-    y
+    y,
   };
 });
 
-export {
-  both,
-  horizontal,
-  vertical
-};
+export { both, horizontal, vertical };

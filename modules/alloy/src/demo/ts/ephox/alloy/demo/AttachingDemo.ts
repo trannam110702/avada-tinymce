@@ -1,51 +1,50 @@
-import { Class, SugarElement } from '@ephox/sugar';
+import { Class, SugarElement } from "avada-ephox-sugar";
 
-import * as Behaviour from 'ephox/alloy/api/behaviour/Behaviour';
-import { Replacing } from 'ephox/alloy/api/behaviour/Replacing';
-import * as GuiFactory from 'ephox/alloy/api/component/GuiFactory';
-import * as AlloyEvents from 'ephox/alloy/api/events/AlloyEvents';
-import * as Attachment from 'ephox/alloy/api/system/Attachment';
-import * as Gui from 'ephox/alloy/api/system/Gui';
-import { Container } from 'ephox/alloy/api/ui/Container';
-import * as HtmlDisplay from 'ephox/alloy/demo/HtmlDisplay';
+import * as Behaviour from "ephox/alloy/api/behaviour/Behaviour";
+import { Replacing } from "ephox/alloy/api/behaviour/Replacing";
+import * as GuiFactory from "ephox/alloy/api/component/GuiFactory";
+import * as AlloyEvents from "ephox/alloy/api/events/AlloyEvents";
+import * as Attachment from "ephox/alloy/api/system/Attachment";
+import * as Gui from "ephox/alloy/api/system/Gui";
+import { Container } from "ephox/alloy/api/ui/Container";
+import * as HtmlDisplay from "ephox/alloy/demo/HtmlDisplay";
 
 export default (): void => {
   const gui = Gui.create();
   const body = SugarElement.fromDom(document.body);
-  Class.add(gui.element, 'gui-root-demo-container');
+  Class.add(gui.element, "gui-root-demo-container");
   Attachment.attachSystem(body, gui);
 
   const list = HtmlDisplay.section(
     gui,
-    'This list will change after three seconds (when the square is added to the page)',
+    "This list will change after three seconds (when the square is added to the page)",
     Container.sketch({
       dom: {
-        tag: 'ol'
+        tag: "ol",
       },
       components: [
         {
           dom: {
-            tag: 'li',
-            innerHtml: 'The square is an in-memory component not connected to the system'
-          }
-        }
+            tag: "li",
+            innerHtml:
+              "The square is an in-memory component not connected to the system",
+          },
+        },
       ],
 
-      containerBehaviours: Behaviour.derive([
-        Replacing.config({ })
-      ])
+      containerBehaviours: Behaviour.derive([Replacing.config({})]),
     })
   );
 
   const square = GuiFactory.build({
     dom: {
-      tag: 'div',
+      tag: "div",
       styles: {
-        position: 'absolute',
-        width: '20px',
-        height: '20px',
-        background: 'black'
-      }
+        position: "absolute",
+        width: "20px",
+        height: "20px",
+        background: "black",
+      },
     },
 
     events: AlloyEvents.derive([
@@ -53,9 +52,11 @@ export default (): void => {
         simulatedEvent.stop();
         Replacing.append(list, {
           dom: {
-            tag: 'li',
-            innerHtml: 'The square has been attached to the DOM: ' + new Date().getSeconds()
-          }
+            tag: "li",
+            innerHtml:
+              "The square has been attached to the DOM: " +
+              new Date().getSeconds(),
+          },
         });
       }),
 
@@ -63,12 +64,14 @@ export default (): void => {
         simulatedEvent.stop();
         Replacing.append(list, {
           dom: {
-            tag: 'li',
-            innerHtml: 'The square has been added to the system: ' + new Date().getSeconds()
-          }
+            tag: "li",
+            innerHtml:
+              "The square has been added to the system: " +
+              new Date().getSeconds(),
+          },
         });
-      })
-    ])
+      }),
+    ]),
   });
 
   setTimeout(() => {
@@ -77,5 +80,4 @@ export default (): void => {
       gui.add(square);
     }, 2000);
   }, 2000);
-
 };

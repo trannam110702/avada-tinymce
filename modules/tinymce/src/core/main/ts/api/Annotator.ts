@@ -1,5 +1,5 @@
 import { Arr, Obj, Optional } from "avada-ephox-katamari";
-import { Remove, type SugarElement, SugarNode } from "@ephox/sugar";
+import { Remove, type SugarElement, SugarNode } from "avada-ephox-sugar";
 
 import * as AnnotationChanges from "../annotate/AnnotationChanges";
 import * as AnnotationFilter from "../annotate/AnnotationFilter";

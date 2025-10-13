@@ -1,6 +1,6 @@
 import { DomUniverse } from "avada-ephox-boss";
 import type { Optional } from "avada-ephox-katamari";
-import type { SugarElement } from "@ephox/sugar";
+import type { SugarElement } from "avada-ephox-sugar";
 
 import type { Direction, Successor, Transition, Traverse } from "../data/Types";
 import * as Gather from "../general/Gather";

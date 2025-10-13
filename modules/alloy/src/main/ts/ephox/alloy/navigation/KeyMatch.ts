@@ -1,5 +1,5 @@
 import { Arr, Fun } from "avada-ephox-katamari";
-import type { EventArgs } from "@ephox/sugar";
+import type { EventArgs } from "avada-ephox-sugar";
 
 export type KeyMatcher = (evt: EventArgs<KeyboardEvent>) => boolean;
 

@@ -1,5 +1,5 @@
 import { Adt } from "avada-ephox-katamari";
-import type { SugarElement } from "@ephox/sugar";
+import type { SugarElement } from "avada-ephox-sugar";
 
 /*
  * The CellLocation ADT is used to represent a cell when navigating. The

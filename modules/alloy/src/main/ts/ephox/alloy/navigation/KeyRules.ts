@@ -1,5 +1,5 @@
 import { Arr, type Optional } from "avada-ephox-katamari";
-import type { EventArgs } from "@ephox/sugar";
+import type { EventArgs } from "avada-ephox-sugar";
 
 import type { KeyRuleHandler } from "../keying/KeyingModeTypes";
 

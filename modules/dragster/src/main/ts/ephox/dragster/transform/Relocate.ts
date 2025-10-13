@@ -1,5 +1,5 @@
-import { type Bindable, Event, Events } from '@ephox/porkbun';
-import { Css, type SugarElement, SugarLocation } from '@ephox/sugar';
+import { type Bindable, Event, Events } from "@ephox/porkbun";
+import { Css, type SugarElement, SugarLocation } from "avada-ephox-sugar";
 
 export interface RelocateEvent {
   readonly x: number;
@@ -17,29 +17,27 @@ interface RelocateEvents {
 
 interface Relocate {
   readonly mutate: (x: number, y: number) => void;
-  readonly events: RelocateEvents['registry'];
+  readonly events: RelocateEvents["registry"];
 }
 
 const both = (element: SugarElement<HTMLElement>): Relocate => {
   const mutate = (x: number, y: number) => {
     const location = SugarLocation.absolute(element);
     Css.setAll(element, {
-      left: (location.left + x) + 'px',
-      top: (location.top + y) + 'px'
+      left: location.left + x + "px",
+      top: location.top + y + "px",
     });
     events.trigger.relocate(x, y);
   };
 
   const events: RelocateEvents = Events.create({
-    relocate: Event([ 'x', 'y' ])
+    relocate: Event(["x", "y"]),
   });
 
   return {
     mutate,
-    events: events.registry
+    events: events.registry,
   };
 };
 
-export {
-  both
-};
+export { both };

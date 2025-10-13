@@ -1,7 +1,7 @@
 import { Keys, Waiter } from "avada-ephox-agar";
 import { context, describe, it } from "@ephox/bedrock-client";
 import { Arr, Fun, Optional } from "avada-ephox-katamari";
-import { type SugarElement, TextContent } from "@ephox/sugar";
+import { type SugarElement, TextContent } from "avada-ephox-sugar";
 import {
   TinyContentActions,
   TinyHooks,

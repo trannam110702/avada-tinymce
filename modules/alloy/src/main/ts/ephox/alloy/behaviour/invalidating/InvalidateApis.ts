@@ -5,7 +5,7 @@ import {
   Html,
   type SugarElement,
   SugarNode,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import type { AlloyComponent } from "../../api/component/ComponentApi";
 import type { Stateless } from "../common/BehaviourState";

@@ -1,5 +1,5 @@
 import { Arr, Optional } from "avada-ephox-katamari";
-import type { SugarPosition } from "@ephox/sugar";
+import type { SugarPosition } from "avada-ephox-sugar";
 
 import type { AlloyComponent } from "../../api/component/ComponentApi";
 import * as DragCoord from "../../api/data/DragCoord";

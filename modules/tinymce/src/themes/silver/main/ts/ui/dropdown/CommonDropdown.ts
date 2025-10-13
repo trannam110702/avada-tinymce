@@ -34,7 +34,11 @@ import {
   Optionals,
   Type,
 } from "avada-ephox-katamari";
-import { Attribute, type EventArgs, type SugarElement } from "@ephox/sugar";
+import {
+  Attribute,
+  type EventArgs,
+  type SugarElement,
+} from "avada-ephox-sugar";
 
 import { toolbarButtonEventOrder } from "tinymce/themes/silver/ui/toolbar/button/ButtonEvents";
 

@@ -1,5 +1,5 @@
 import { Adt, Arr, Fun } from "avada-ephox-katamari";
-import { SugarPosition } from "@ephox/sugar";
+import { SugarPosition } from "avada-ephox-sugar";
 
 export interface CssPositionAdt {
   fold: <T>(

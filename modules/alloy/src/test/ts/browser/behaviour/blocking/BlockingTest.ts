@@ -9,7 +9,7 @@ import {
 } from "avada-ephox-agar";
 import { Assert, UnitTest } from "@ephox/bedrock-client";
 import { Fun } from "avada-ephox-katamari";
-import type { SugarElement } from "@ephox/sugar";
+import type { SugarElement } from "avada-ephox-sugar";
 
 import * as Behaviour from "ephox/alloy/api/behaviour/Behaviour";
 import { Blocking } from "ephox/alloy/api/behaviour/Blocking";

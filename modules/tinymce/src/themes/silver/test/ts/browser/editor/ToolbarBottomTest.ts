@@ -2,7 +2,7 @@ import { Mouse, UiFinder } from "avada-ephox-agar";
 import { Boxes } from "avada-ephox-alloy";
 import { context, describe, it } from "@ephox/bedrock-client";
 import { Arr, Fun } from "avada-ephox-katamari";
-import { SugarBody } from "@ephox/sugar";
+import { SugarBody } from "avada-ephox-sugar";
 import { McEditor } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

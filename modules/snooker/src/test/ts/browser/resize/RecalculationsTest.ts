@@ -1,6 +1,6 @@
 import { Assert, UnitTest } from "@ephox/bedrock-client";
 import { Arr } from "avada-ephox-katamari";
-import { SugarElement, TextContent } from "@ephox/sugar";
+import { SugarElement, TextContent } from "avada-ephox-sugar";
 
 import * as Structs from "ephox/snooker/api/Structs";
 import { Warehouse } from "ephox/snooker/api/Warehouse";

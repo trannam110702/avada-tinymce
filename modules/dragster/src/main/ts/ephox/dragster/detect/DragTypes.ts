@@ -1,7 +1,7 @@
-import type { Bindable } from '@ephox/porkbun';
-import type { EventArgs, SugarPosition } from '@ephox/sugar';
+import type { Bindable } from "@ephox/porkbun";
+import type { EventArgs, SugarPosition } from "avada-ephox-sugar";
 
-import type { DragMode } from '../api/DragApis';
+import type { DragMode } from "../api/DragApis";
 
 export interface DragEvent {
   readonly info: SugarPosition;
@@ -19,5 +19,5 @@ export interface DragEvents {
 export interface DragState {
   readonly onEvent: <T>(event: EventArgs<T>, mode: DragMode<T>) => void;
   readonly reset: () => void;
-  readonly events: DragEvents['registry'];
+  readonly events: DragEvents["registry"];
 }

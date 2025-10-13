@@ -1,7 +1,7 @@
 import { ApproxStructure, Assertions, Step } from "avada-ephox-agar";
 import { UnitTest } from "@ephox/bedrock-client";
 import { Arr, Fun } from "avada-ephox-katamari";
-import { Attribute, SelectorFind } from "@ephox/sugar";
+import { Attribute, SelectorFind } from "avada-ephox-sugar";
 
 import * as Behaviour from "ephox/alloy/api/behaviour/Behaviour";
 import { Replacing } from "ephox/alloy/api/behaviour/Replacing";

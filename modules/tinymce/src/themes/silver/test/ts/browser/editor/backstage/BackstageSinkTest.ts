@@ -10,7 +10,7 @@ import {
 } from "avada-ephox-alloy";
 import { after, before, context, describe, it } from "@ephox/bedrock-client";
 import { Fun, Optional, Result } from "avada-ephox-katamari";
-import { Classes, SugarBody, Traverse } from "@ephox/sugar";
+import { Classes, SugarBody, Traverse } from "avada-ephox-sugar";
 import { TinyHooks } from "@ephox/wrap-mcagar";
 
 import type Editor from "tinymce/core/api/Editor";

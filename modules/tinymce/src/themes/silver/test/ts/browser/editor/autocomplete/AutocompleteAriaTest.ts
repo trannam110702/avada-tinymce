@@ -6,7 +6,7 @@ import {
   SelectorFilter,
   SugarBody,
   type SugarElement,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 import {
   TinyContentActions,
   TinyDom,

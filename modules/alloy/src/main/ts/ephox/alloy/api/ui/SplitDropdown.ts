@@ -1,5 +1,5 @@
 import { Fun, Id, Optional } from "avada-ephox-katamari";
-import { Attribute } from "@ephox/sugar";
+import { Attribute } from "avada-ephox-sugar";
 
 import * as DropdownUtils from "../../dropdown/DropdownUtils";
 import * as AlloyParts from "../../parts/AlloyParts";

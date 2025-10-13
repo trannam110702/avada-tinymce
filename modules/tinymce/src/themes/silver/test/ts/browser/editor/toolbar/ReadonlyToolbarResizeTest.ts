@@ -7,7 +7,7 @@ import {
   Waiter,
 } from "avada-ephox-agar";
 import { describe, it } from "@ephox/bedrock-client";
-import { Css, SugarBody } from "@ephox/sugar";
+import { Css, SugarBody } from "avada-ephox-sugar";
 import { TinyDom, TinyHooks } from "@ephox/wrap-mcagar";
 
 import type Editor from "tinymce/core/api/Editor";

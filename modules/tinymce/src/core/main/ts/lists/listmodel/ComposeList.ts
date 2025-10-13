@@ -7,7 +7,7 @@ import {
   Replication,
   SugarElement,
   SugarNode,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import {
   type Entry,

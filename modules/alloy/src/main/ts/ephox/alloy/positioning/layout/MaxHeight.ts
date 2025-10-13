@@ -1,5 +1,5 @@
 import { Fun } from "avada-ephox-katamari";
-import { Css, Height, type SugarElement } from "@ephox/sugar";
+import { Css, Height, type SugarElement } from "avada-ephox-sugar";
 
 // applies the max-height as determined by Bounder
 const setMaxHeight = (

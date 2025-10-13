@@ -7,7 +7,7 @@ import {
   Remove,
   SugarBody,
   SugarElement,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import { copyCols } from "ephox/snooker/api/CopyCols";
 

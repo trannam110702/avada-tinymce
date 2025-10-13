@@ -12,7 +12,7 @@ import {
   SugarElements,
   SugarNode,
   Width,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import * as Behaviour from "ephox/alloy/api/behaviour/Behaviour";
 import { Dragging } from "ephox/alloy/api/behaviour/Dragging";

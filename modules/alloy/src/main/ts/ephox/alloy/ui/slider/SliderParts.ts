@@ -1,6 +1,6 @@
 import { FieldSchema } from "@ephox/boulder";
 import { Cell, Fun } from "avada-ephox-katamari";
-import type { EventArgs, SugarPosition } from "@ephox/sugar";
+import type { EventArgs, SugarPosition } from "avada-ephox-sugar";
 
 import * as Behaviour from "../../api/behaviour/Behaviour";
 import { Focusing } from "../../api/behaviour/Focusing";

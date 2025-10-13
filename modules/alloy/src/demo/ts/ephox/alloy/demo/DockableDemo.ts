@@ -6,7 +6,7 @@ import {
   SelectorFind,
   SugarElement,
   SugarLocation,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import * as Boxes from "ephox/alloy/alien/Boxes";
 import * as AddEventsBehaviour from "ephox/alloy/api/behaviour/AddEventsBehaviour";

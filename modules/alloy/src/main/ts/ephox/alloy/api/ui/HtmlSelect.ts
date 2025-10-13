@@ -1,6 +1,6 @@
 import { FieldSchema, Objects } from "@ephox/boulder";
 import { Arr } from "avada-ephox-katamari";
-import { Value } from "@ephox/sugar";
+import { Value } from "avada-ephox-sugar";
 
 import type {
   HtmlSelectDetail,

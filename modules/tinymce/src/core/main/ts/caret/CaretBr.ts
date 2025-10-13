@@ -1,5 +1,5 @@
 import { Arr, Fun, type Optional } from "avada-ephox-katamari";
-import { SugarElement, SugarNode } from "@ephox/sugar";
+import { SugarElement, SugarNode } from "avada-ephox-sugar";
 
 import type Schema from "../api/html/Schema";
 import * as ElementType from "../dom/ElementType";

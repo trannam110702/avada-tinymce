@@ -16,7 +16,7 @@ import {
 } from "avada-ephox-alloy";
 import type { Dialog } from "avada-ephox-bridge";
 import { Arr, Fun, Future, Optional, Result } from "avada-ephox-katamari";
-import { Traverse } from "@ephox/sugar";
+import { Traverse } from "avada-ephox-sugar";
 
 import type { UiFactoryBackstageProviders } from "../../backstage/Backstage";
 import * as UiState from "../../UiState";

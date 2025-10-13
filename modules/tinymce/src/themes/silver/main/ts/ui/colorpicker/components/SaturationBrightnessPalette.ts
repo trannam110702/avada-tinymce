@@ -12,7 +12,7 @@ import {
   type UiSketcher,
 } from "avada-ephox-alloy";
 import { Fun, Optional, Type } from "avada-ephox-katamari";
-import { Attribute } from "@ephox/sugar";
+import { Attribute } from "avada-ephox-sugar";
 
 import * as ColourEvents from "../ColourEvents";
 import type { Untranslated } from "../I18n";

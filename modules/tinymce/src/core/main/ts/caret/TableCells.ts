@@ -1,5 +1,5 @@
 import { Arr, Fun, Optional } from "avada-ephox-katamari";
-import { SelectorFilter, SugarElement } from "@ephox/sugar";
+import { SelectorFilter, SugarElement } from "avada-ephox-sugar";
 
 import * as ClientRect from "../geom/ClientRect";
 

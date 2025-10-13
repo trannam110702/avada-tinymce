@@ -1,6 +1,6 @@
 import { Assert, UnitTest } from "@ephox/bedrock-client";
 import { Arr } from "avada-ephox-katamari";
-import { type SugarElement, SugarText, Traverse } from "@ephox/sugar";
+import { type SugarElement, SugarText, Traverse } from "avada-ephox-sugar";
 
 import * as DomSplit from "ephox/phoenix/api/dom/DomSplit";
 

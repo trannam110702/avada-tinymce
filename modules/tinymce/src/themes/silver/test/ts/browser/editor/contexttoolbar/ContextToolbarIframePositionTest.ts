@@ -1,7 +1,7 @@
 import { Keys, UiFinder, Waiter } from "avada-ephox-agar";
 import { beforeEach, context, describe, it } from "@ephox/bedrock-client";
 import { Arr, Fun } from "avada-ephox-katamari";
-import { Css, Scroll, SugarBody } from "@ephox/sugar";
+import { Css, Scroll, SugarBody } from "avada-ephox-sugar";
 import {
   TinyContentActions,
   TinyDom,

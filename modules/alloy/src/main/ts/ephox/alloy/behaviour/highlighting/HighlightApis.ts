@@ -1,5 +1,10 @@
 import { Arr, Num, Optional, Optionals, Result } from "avada-ephox-katamari";
-import { Class, Compare, SelectorFilter, SelectorFind } from "@ephox/sugar";
+import {
+  Class,
+  Compare,
+  SelectorFilter,
+  SelectorFind,
+} from "avada-ephox-sugar";
 
 import type { AlloyComponent } from "../../api/component/ComponentApi";
 import * as AlloyTriggers from "../../api/events/AlloyTriggers";

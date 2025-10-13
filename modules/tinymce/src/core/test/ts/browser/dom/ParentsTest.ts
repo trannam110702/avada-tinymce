@@ -1,6 +1,6 @@
 import { context, describe, it } from "@ephox/bedrock-client";
 import { Arr } from "avada-ephox-katamari";
-import { Hierarchy, SugarElement, SugarNode } from "@ephox/sugar";
+import { Hierarchy, SugarElement, SugarNode } from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import * as Parents from "tinymce/core/dom/Parents";

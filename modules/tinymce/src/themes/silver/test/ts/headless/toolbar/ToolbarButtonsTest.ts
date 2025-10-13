@@ -3,7 +3,7 @@ import { type AlloyComponent, GuiFactory } from "avada-ephox-alloy";
 import { afterEach, describe, it } from "@ephox/bedrock-client";
 import type { Menu, Toolbar } from "avada-ephox-bridge";
 import { Cell, Fun, Optional } from "avada-ephox-katamari";
-import { Attribute, Class, SelectorFind } from "@ephox/sugar";
+import { Attribute, Class, SelectorFind } from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import { renderMenuButton } from "tinymce/themes/silver/ui/button/MenuButton";

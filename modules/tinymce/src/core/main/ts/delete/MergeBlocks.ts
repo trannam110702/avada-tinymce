@@ -7,7 +7,7 @@ import {
   SugarElement,
   SugarNode,
   Traverse,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import type Schema from "../api/html/Schema";
 import * as CaretFinder from "../caret/CaretFinder";

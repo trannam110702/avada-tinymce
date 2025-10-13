@@ -7,7 +7,7 @@ import {
   SugarDocument,
   SugarElement,
   SugarHead,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import ScriptLoader from "../api/dom/ScriptLoader";
 import type Editor from "../api/Editor";

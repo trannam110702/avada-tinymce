@@ -5,7 +5,7 @@ import {
   type SugarElement,
   SugarLocation,
   SugarPosition,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import * as Frames from "./Frames";
 import * as Navigation from "./Navigation";

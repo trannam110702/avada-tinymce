@@ -7,7 +7,7 @@ import {
 } from "avada-ephox-agar";
 import { describe, it } from "@ephox/bedrock-client";
 import { Fun } from "avada-ephox-katamari";
-import { SelectorFilter, SugarBody, TextContent } from "@ephox/sugar";
+import { SelectorFilter, SugarBody, TextContent } from "avada-ephox-sugar";
 import { McEditor } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

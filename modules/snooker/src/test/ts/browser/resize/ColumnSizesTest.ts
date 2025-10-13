@@ -7,7 +7,7 @@ import {
   SelectorFind,
   SugarBody,
   SugarElement,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import { TableSize } from "ephox/snooker/api/TableSize";
 import { Warehouse } from "ephox/snooker/api/Warehouse";

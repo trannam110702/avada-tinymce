@@ -9,7 +9,7 @@ import {
   SugarElements,
   SugarNode,
   Traverse,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import type AstNode from "../api/html/Node";
 import type { SchemaMap, default as Schema } from "../api/html/Schema";

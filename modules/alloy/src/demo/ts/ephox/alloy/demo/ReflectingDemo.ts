@@ -1,5 +1,5 @@
 import { Arr, Optional } from "avada-ephox-katamari";
-import { Class, SugarElement, Value } from "@ephox/sugar";
+import { Class, SugarElement, Value } from "avada-ephox-sugar";
 
 import * as Behaviour from "ephox/alloy/api/behaviour/Behaviour";
 import { Reflecting } from "ephox/alloy/api/behaviour/Reflecting";

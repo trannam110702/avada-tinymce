@@ -1,5 +1,5 @@
 import { Arr } from "avada-ephox-katamari";
-import { Focus, type SugarElement, Traverse } from "@ephox/sugar";
+import { Focus, type SugarElement, Traverse } from "avada-ephox-sugar";
 
 import { keyevent, type MixedKeyModifiers } from "../keyboard/FakeKeys";
 import * as TypeInInput from "../keyboard/TypeInInput";

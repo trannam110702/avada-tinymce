@@ -4,7 +4,7 @@ import {
   type SugarElement,
   SugarNode,
   Traverse,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import type Editor from "../../api/Editor";
 import { Indentation } from "../listmodel/Indentation";

@@ -1,5 +1,5 @@
 import { Optional } from "avada-ephox-katamari";
-import { Attribute, Value } from "@ephox/sugar";
+import { Attribute, Value } from "avada-ephox-sugar";
 
 import { Representing } from "../../api/behaviour/Representing";
 import type { AlloyComponent } from "../../api/component/ComponentApi";

@@ -1,6 +1,6 @@
 import { describe, it } from "@ephox/bedrock-client";
 import { Fun } from "avada-ephox-katamari";
-import type { SugarElement } from "@ephox/sugar";
+import type { SugarElement } from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import * as Structs from "ephox/snooker/api/Structs";

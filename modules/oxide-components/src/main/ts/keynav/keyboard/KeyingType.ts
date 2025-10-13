@@ -1,5 +1,5 @@
 import { Optional } from "avada-ephox-katamari";
-import { SugarElement } from "@ephox/sugar";
+import { SugarElement } from "avada-ephox-sugar";
 
 import * as FocusManagers from "./FocusManagers";
 import { FocusInsideModes, type GeneralKeyingConfig } from "./KeyingModeTypes";

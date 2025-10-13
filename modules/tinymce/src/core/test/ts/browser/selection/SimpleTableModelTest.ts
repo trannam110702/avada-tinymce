@@ -1,6 +1,6 @@
 import { Assertions } from "avada-ephox-agar";
 import { context, describe, it } from "@ephox/bedrock-client";
-import { Hierarchy, Html, SugarElement } from "@ephox/sugar";
+import { Hierarchy, Html, SugarElement } from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import * as SimpleTableModel from "tinymce/core/selection/SimpleTableModel";

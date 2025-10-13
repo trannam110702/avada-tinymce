@@ -6,7 +6,7 @@ import {
   SelectorFind,
   SugarElement,
   Traverse,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import * as ArrNavigation from "../navigation/ArrNavigation";
 

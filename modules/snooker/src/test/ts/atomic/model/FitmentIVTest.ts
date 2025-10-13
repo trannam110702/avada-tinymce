@@ -1,6 +1,6 @@
 import { Assert, UnitTest } from "@ephox/bedrock-client";
 import { Arr, Fun, Num, type Result } from "avada-ephox-katamari";
-import type { SugarElement } from "@ephox/sugar";
+import type { SugarElement } from "avada-ephox-sugar";
 
 import type { SimpleGenerators } from "ephox/snooker/api/Generators";
 import * as Structs from "ephox/snooker/api/Structs";

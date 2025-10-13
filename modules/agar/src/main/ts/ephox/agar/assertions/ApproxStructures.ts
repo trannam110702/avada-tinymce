@@ -11,7 +11,7 @@ import {
   Traverse,
   Truncate,
   Value,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import * as ApproxComparisons from "./ApproxComparisons";
 

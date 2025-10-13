@@ -1,9 +1,9 @@
-import { TestLogs } from 'avada-ephox-agar';
-import { Arr, FutureResult, Optional } from 'avada-ephox-katamari';
-import type { SugarElement } from '@ephox/sugar';
+import { TestLogs } from "avada-ephox-agar";
+import { Arr, FutureResult, Optional } from "avada-ephox-katamari";
+import type { SugarElement } from "avada-ephox-sugar";
 
-import * as Loader from '../../loader/Loader';
-import { setTinymceBaseUrl } from '../../loader/Urls';
+import * as Loader from "../../loader/Loader";
+import { setTinymceBaseUrl } from "../../loader/Urls";
 
 const setupBaseUrl = (tinymce: any, settings: Record<string, any>) => {
   if (settings.base_url) {
@@ -11,23 +11,45 @@ const setupBaseUrl = (tinymce: any, settings: Record<string, any>) => {
   }
 };
 
-const loadScripts = (urls: string[], success: () => void, failure: Loader.FailureCallback) => {
-  const result = Arr.foldl(urls, (acc, url) => acc.bindFuture(() => Loader.loadScript(url)), FutureResult.pure(''));
+const loadScripts = (
+  urls: string[],
+  success: () => void,
+  failure: Loader.FailureCallback
+) => {
+  const result = Arr.foldl(
+    urls,
+    (acc, url) => acc.bindFuture(() => Loader.loadScript(url)),
+    FutureResult.pure("")
+  );
 
   result.get((res) => {
     res.fold((e) => failure(e, TestLogs.init()), success);
   });
 };
 
-const setup = (callback: Loader.RunCallback, urls: string[], settings: Record<string, any>, success: Loader.SuccessCallback, failure: Loader.FailureCallback): void => {
-  loadScripts(urls, () => {
-    Loader.setup({
-      preInit: setupBaseUrl,
-      run: callback,
-      success,
-      failure
-    }, settings, Optional.none());
-  }, failure);
+const setup = (
+  callback: Loader.RunCallback,
+  urls: string[],
+  settings: Record<string, any>,
+  success: Loader.SuccessCallback,
+  failure: Loader.FailureCallback
+): void => {
+  loadScripts(
+    urls,
+    () => {
+      Loader.setup(
+        {
+          preInit: setupBaseUrl,
+          run: callback,
+          success,
+          failure,
+        },
+        settings,
+        Optional.none()
+      );
+    },
+    failure
+  );
 };
 
 const setupFromElement = (
@@ -38,17 +60,22 @@ const setupFromElement = (
   success: Loader.SuccessCallback,
   failure: Loader.FailureCallback
 ): void => {
-  loadScripts(urls, () => {
-    Loader.setup({
-      preInit: setupBaseUrl,
-      run: callback,
-      success,
-      failure
-    }, settings, Optional.some(element));
-  }, failure);
+  loadScripts(
+    urls,
+    () => {
+      Loader.setup(
+        {
+          preInit: setupBaseUrl,
+          run: callback,
+          success,
+          failure,
+        },
+        settings,
+        Optional.some(element)
+      );
+    },
+    failure
+  );
 };
 
-export {
-  setup,
-  setupFromElement
-};
+export { setup, setupFromElement };

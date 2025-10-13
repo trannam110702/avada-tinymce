@@ -1,6 +1,6 @@
 import { FocusTools, UiFinder } from "avada-ephox-agar";
 import { type AlloyComponent, AlloyTriggers } from "avada-ephox-alloy";
-import { Traverse, Value } from "@ephox/sugar";
+import { Traverse, Value } from "avada-ephox-sugar";
 import { assert } from "chai";
 
 const assertValue = (

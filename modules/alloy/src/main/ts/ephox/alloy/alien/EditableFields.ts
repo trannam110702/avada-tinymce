@@ -1,10 +1,8 @@
-import { Attribute, type SugarElement, SugarNode } from '@ephox/sugar';
+import { Attribute, type SugarElement, SugarNode } from "avada-ephox-sugar";
 
-const inside = (target: SugarElement<Node>): boolean => (
-  (SugarNode.isTag('input')(target) && Attribute.get(target, 'type') !== 'radio') ||
-  SugarNode.isTag('textarea')(target)
-);
+const inside = (target: SugarElement<Node>): boolean =>
+  (SugarNode.isTag("input")(target) &&
+    Attribute.get(target, "type") !== "radio") ||
+  SugarNode.isTag("textarea")(target);
 
-export {
-  inside
-};
+export { inside };

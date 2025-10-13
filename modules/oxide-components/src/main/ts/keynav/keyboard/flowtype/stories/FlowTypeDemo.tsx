@@ -1,5 +1,5 @@
 import { Fun, Optional } from "avada-ephox-katamari";
-import type { SugarElement } from "@ephox/sugar";
+import type { SugarElement } from "avada-ephox-sugar";
 import { useRef } from "react";
 
 import {

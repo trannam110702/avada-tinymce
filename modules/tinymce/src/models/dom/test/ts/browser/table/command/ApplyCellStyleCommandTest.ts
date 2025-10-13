@@ -1,7 +1,7 @@
 import { ApproxStructure } from "avada-ephox-agar";
 import { afterEach, describe, it } from "@ephox/bedrock-client";
 import { Arr, Obj } from "avada-ephox-katamari";
-import { SugarElement, SugarNode } from "@ephox/sugar";
+import { SugarElement, SugarNode } from "avada-ephox-sugar";
 import {
   TinyAssertions,
   TinyHooks,

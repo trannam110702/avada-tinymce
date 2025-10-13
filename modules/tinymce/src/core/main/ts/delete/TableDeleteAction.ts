@@ -1,5 +1,5 @@
 import { Adt, Arr, Optional, Optionals } from "avada-ephox-katamari";
-import { Compare, SelectorFind, SugarElement } from "@ephox/sugar";
+import { Compare, SelectorFind, SugarElement } from "avada-ephox-sugar";
 
 import * as SelectionUtils from "../selection/SelectionUtils";
 import * as TableCellSelection from "../selection/TableCellSelection";

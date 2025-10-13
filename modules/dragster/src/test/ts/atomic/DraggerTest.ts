@@ -1,6 +1,6 @@
 import { Assert, UnitTest } from "@ephox/bedrock-client";
 import { Fun, Optional } from "avada-ephox-katamari";
-import type { SugarElement, SugarPosition } from "@ephox/sugar";
+import type { SugarElement, SugarPosition } from "avada-ephox-sugar";
 
 import { type DragApi, DragMode, DragSink } from "ephox/dragster/api/DragApis";
 import * as Dragging from "ephox/dragster/core/Dragging";

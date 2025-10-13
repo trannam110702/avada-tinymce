@@ -23,7 +23,7 @@ import {
   Compare,
   type SugarElement,
   Traverse,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import type * as Backstage from "../../backstage/Backstage";
 import * as FieldLabeller from "../alien/FieldLabeller";

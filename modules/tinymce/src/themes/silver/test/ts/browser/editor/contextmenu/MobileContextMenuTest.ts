@@ -11,7 +11,7 @@ import {
 import { after, before, describe, it } from "@ephox/bedrock-client";
 import { Arr, Fun } from "avada-ephox-katamari";
 import { PlatformDetection } from "@ephox/sand";
-import { SugarBody, SugarDocument } from "@ephox/sugar";
+import { SugarBody, SugarDocument } from "avada-ephox-sugar";
 import {
   TinyDom,
   TinyHooks,

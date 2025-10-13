@@ -6,7 +6,7 @@ import {
   Situ,
   type SugarElement,
   SugarNode,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import * as KeySelection from "../keyboard/KeySelection";
 import * as VerticalMovement from "../keyboard/VerticalMovement";

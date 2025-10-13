@@ -1,5 +1,5 @@
 import { Obj } from "avada-ephox-katamari";
-import type { SugarElement } from "@ephox/sugar";
+import type { SugarElement } from "avada-ephox-sugar";
 
 import * as DomState from "../alien/DomState";
 import { Dragging } from "../api/behaviour/Dragging";

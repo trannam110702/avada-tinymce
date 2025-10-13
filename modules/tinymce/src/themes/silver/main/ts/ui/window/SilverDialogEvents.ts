@@ -16,7 +16,7 @@ import {
   Focus,
   type SugarElement,
   SugarShadowDom,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import {
   formActionEvent,

@@ -1,5 +1,5 @@
 import { Fun, Optional } from "avada-ephox-katamari";
-import { Css, SugarElement } from "@ephox/sugar";
+import { Css, SugarElement } from "avada-ephox-sugar";
 
 import BookmarkManager from "../api/dom/BookmarkManager";
 import * as NodeType from "../dom/NodeType";

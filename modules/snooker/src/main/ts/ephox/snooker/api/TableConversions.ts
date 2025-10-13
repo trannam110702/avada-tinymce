@@ -1,5 +1,5 @@
 import { Arr, Optional } from "avada-ephox-katamari";
-import { Attribute, Css, type SugarElement } from "@ephox/sugar";
+import { Attribute, Css, type SugarElement } from "avada-ephox-sugar";
 
 import * as Sizes from "../resize/Sizes";
 

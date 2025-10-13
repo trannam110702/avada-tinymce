@@ -9,7 +9,7 @@ import {
   SugarElement,
   Traverse,
   WindowSelection,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import * as SelectionBookmark from "tinymce/core/selection/SelectionBookmark";

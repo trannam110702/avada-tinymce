@@ -10,7 +10,7 @@ import {
 import { UnitTest } from "@ephox/bedrock-client";
 import { Objects } from "@ephox/boulder";
 import { Arr, Obj } from "avada-ephox-katamari";
-import { Class } from "@ephox/sugar";
+import { Class } from "avada-ephox-sugar";
 
 import * as AddEventsBehaviour from "ephox/alloy/api/behaviour/AddEventsBehaviour";
 import * as Behaviour from "ephox/alloy/api/behaviour/Behaviour";

@@ -7,7 +7,7 @@ import {
   InsertAll,
   Remove,
   SugarElement,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import * as DomSearch from "ephox/phoenix/api/dom/DomSearch";
 import * as DomWrapping from "ephox/phoenix/api/dom/DomWrapping";

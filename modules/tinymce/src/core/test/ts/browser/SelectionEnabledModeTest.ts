@@ -15,7 +15,7 @@ import {
   SelectorFind,
   type SugarElement,
   Traverse,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 import {
   TinyAssertions,
   TinyContentActions,

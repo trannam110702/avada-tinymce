@@ -1,5 +1,5 @@
 import { Obj, Result } from "avada-ephox-katamari";
-import { Class, SugarElement } from "@ephox/sugar";
+import { Class, SugarElement } from "avada-ephox-sugar";
 
 import * as Behaviour from "ephox/alloy/api/behaviour/Behaviour";
 import { Keying } from "ephox/alloy/api/behaviour/Keying";

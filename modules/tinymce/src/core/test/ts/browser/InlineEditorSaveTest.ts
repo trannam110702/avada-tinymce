@@ -1,7 +1,7 @@
 import { UiFinder } from "avada-ephox-agar";
 import { describe, it } from "@ephox/bedrock-client";
 import { Fun } from "avada-ephox-katamari";
-import { SugarBody } from "@ephox/sugar";
+import { SugarBody } from "avada-ephox-sugar";
 import { TinyHooks } from "@ephox/wrap-mcagar";
 
 import type Editor from "tinymce/core/api/Editor";

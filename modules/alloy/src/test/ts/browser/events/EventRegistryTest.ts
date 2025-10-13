@@ -19,7 +19,7 @@ import {
   SelectorFilter,
   SugarElement,
   Truncate,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import * as DescribedHandler from "ephox/alloy/events/DescribedHandler";
 import {

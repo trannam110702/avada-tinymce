@@ -1,18 +1,24 @@
-import { Attribute, Insert, Remove, SugarBody, SugarElement } from '@ephox/sugar';
+import {
+  Attribute,
+  Insert,
+  Remove,
+  SugarBody,
+  SugarElement,
+} from "avada-ephox-sugar";
 
-import { Step } from 'ephox/agar/api/Step';
+import { Step } from "ephox/agar/api/Step";
 
 const createContainer = () => {
-  const container = SugarElement.fromTag('div');
-  Attribute.set(container, 'tabindex', '-1');
-  Attribute.set(container, 'test-id', 'true');
+  const container = SugarElement.fromTag("div");
+  Attribute.set(container, "tabindex", "-1");
+  Attribute.set(container, "test-id", "true");
 
-  const input = SugarElement.fromTag('input');
+  const input = SugarElement.fromTag("input");
   Insert.append(container, input);
 
   return {
     container,
-    input
+    input,
   };
 };
 
@@ -21,15 +27,17 @@ const mSetup = Step.stateful((state, next, _die) => {
   Insert.append(SugarBody.body(), container);
   next({
     container,
-    input
+    input,
   });
 });
 
 const mSetupShadowRoot = Step.stateful((state, next, _die) => {
   const { container, input } = createContainer();
 
-  const shadowHost = SugarElement.fromTag('div');
-  const shadowRoot = SugarElement.fromDom(shadowHost.dom.attachShadow({ mode: 'open' }));
+  const shadowHost = SugarElement.fromTag("div");
+  const shadowRoot = SugarElement.fromDom(
+    shadowHost.dom.attachShadow({ mode: "open" })
+  );
   Insert.append(shadowRoot, container);
 
   Insert.append(SugarBody.body(), shadowHost);
@@ -37,7 +45,7 @@ const mSetupShadowRoot = Step.stateful((state, next, _die) => {
     container,
     input,
     shadowRoot,
-    shadowHost
+    shadowHost,
   });
 });
 
@@ -46,16 +54,14 @@ interface TeardownState {
   shadowHost?: SugarElement<ShadowRoot>;
 }
 
-const mTeardown = Step.stateful<TeardownState, TeardownState>((state, next, _die) => {
-  Remove.remove(state.container);
-  if (state.shadowHost) {
-    Remove.remove(state.shadowHost);
+const mTeardown = Step.stateful<TeardownState, TeardownState>(
+  (state, next, _die) => {
+    Remove.remove(state.container);
+    if (state.shadowHost) {
+      Remove.remove(state.shadowHost);
+    }
+    next(state);
   }
-  next(state);
-});
+);
 
-export {
-  mSetup,
-  mSetupShadowRoot,
-  mTeardown
-};
+export { mSetup, mSetupShadowRoot, mTeardown };

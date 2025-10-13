@@ -1,13 +1,13 @@
-import { Adt, Fun, Optional } from 'avada-ephox-katamari';
-import { DomGather } from '@ephox/phoenix';
-import { DomStructure } from '@ephox/robin';
-import { PredicateFind, type SugarElement, SugarNode } from '@ephox/sugar';
+import { Adt, Fun, Optional } from "avada-ephox-katamari";
+import { DomGather } from "@ephox/phoenix";
+import { DomStructure } from "avada-ephox-robin";
+import { PredicateFind, type SugarElement, SugarNode } from "avada-ephox-sugar";
 
-import type { WindowBridge } from '../api/WindowBridge';
-import type { Situs } from '../selection/Situs';
+import type { WindowBridge } from "../api/WindowBridge";
+import type { Situs } from "../selection/Situs";
 
-import * as Carets from './Carets';
-import * as Rectangles from './Rectangles';
+import * as Carets from "./Carets";
+import * as Rectangles from "./Rectangles";
 
 type Carets = Carets.Carets;
 
@@ -15,22 +15,25 @@ type NoneHandler<T> = () => T;
 type RetryHandler<T> = (caret: Carets) => T;
 
 export interface Retries {
-  fold: <T> (
-    none: NoneHandler<T>,
-    retry: RetryHandler<T>
-  ) => T;
-  match: <T>(branches: {
-    none: NoneHandler<T>;
-    retry: RetryHandler<T>;
-  }) => T;
+  fold: <T>(none: NoneHandler<T>, retry: RetryHandler<T>) => T;
+  match: <T>(branches: { none: NoneHandler<T>; retry: RetryHandler<T> }) => T;
   log: (label: string) => void;
 }
 
 export interface CaretMovement {
   point: (caret: Carets) => number;
-  adjuster: (bridge: WindowBridge, element: SugarElement<Node>, guessBox: Carets, original: Carets, caret: Carets) => Retries;
+  adjuster: (
+    bridge: WindowBridge,
+    element: SugarElement<Node>,
+    guessBox: Carets,
+    original: Carets,
+    caret: Carets
+  ) => Retries;
   move: (caret: Carets, amount: number) => Carets;
-  gather: (element: SugarElement<Node>, isRoot: (e: SugarElement<Node>) => boolean) => Optional<SugarElement<Node>>;
+  gather: (
+    element: SugarElement<Node>,
+    isRoot: (e: SugarElement<Node>) => boolean
+  ) => Optional<SugarElement<Node>>;
 }
 
 const JUMP_SIZE = 5;
@@ -39,22 +42,30 @@ const NUM_RETRIES = 100;
 const adt: {
   none: () => Retries;
   retry: (caret: Carets) => Retries;
-} = Adt.generate([
-  { none: [] },
-  { retry: [ 'caret' ] }
-]);
+} = Adt.generate([{ none: [] }, { retry: ["caret"] }]);
 
 const isOutside = (caret: Carets, box: Carets): boolean => {
-  return caret.left < box.left || Math.abs(box.right - caret.left) < 1 || caret.left > box.right;
+  return (
+    caret.left < box.left ||
+    Math.abs(box.right - caret.left) < 1 ||
+    caret.left > box.right
+  );
 };
 
 // Find the block and determine whether or not that block is outside. If it is outside, move up/down and right.
-const inOutsideBlock = (bridge: WindowBridge, element: SugarElement<Node>, caret: Carets) => {
-  return PredicateFind.closest(element, DomStructure.isBlock).fold(Fun.never, (cell) => {
-    return Rectangles.getEntireBox(bridge, cell).exists((box) => {
-      return isOutside(caret, box);
-    });
-  });
+const inOutsideBlock = (
+  bridge: WindowBridge,
+  element: SugarElement<Node>,
+  caret: Carets
+) => {
+  return PredicateFind.closest(element, DomStructure.isBlock).fold(
+    Fun.never,
+    (cell) => {
+      return Rectangles.getEntireBox(bridge, cell).exists((box) => {
+        return isOutside(caret, box);
+      });
+    }
+  );
 };
 
 /*
@@ -77,7 +88,13 @@ const inOutsideBlock = (bridge: WindowBridge, element: SugarElement<Node>, caret
  *    because the guess is GOOD.
  */
 
-const adjustDown = (bridge: WindowBridge, element: SugarElement<Node>, guessBox: Carets, original: Carets, caret: Carets): Retries => {
+const adjustDown = (
+  bridge: WindowBridge,
+  element: SugarElement<Node>,
+  guessBox: Carets,
+  original: Carets,
+  caret: Carets
+): Retries => {
   const lowerCaret = Carets.moveDown(caret, JUMP_SIZE);
   if (Math.abs(guessBox.bottom - original.bottom) < 1) {
     return adt.retry(lowerCaret);
@@ -86,11 +103,19 @@ const adjustDown = (bridge: WindowBridge, element: SugarElement<Node>, guessBox:
   } else if (guessBox.top === caret.bottom) {
     return adt.retry(Carets.moveDown(caret, 1));
   } else {
-    return inOutsideBlock(bridge, element, caret) ? adt.retry(Carets.translate(lowerCaret, JUMP_SIZE, 0)) : adt.none();
+    return inOutsideBlock(bridge, element, caret)
+      ? adt.retry(Carets.translate(lowerCaret, JUMP_SIZE, 0))
+      : adt.none();
   }
 };
 
-const adjustUp = (bridge: WindowBridge, element: SugarElement<Node>, guessBox: Carets, original: Carets, caret: Carets): Retries => {
+const adjustUp = (
+  bridge: WindowBridge,
+  element: SugarElement<Node>,
+  guessBox: Carets,
+  original: Carets,
+  caret: Carets
+): Retries => {
   const higherCaret = Carets.moveUp(caret, JUMP_SIZE);
   if (Math.abs(guessBox.top - original.top) < 1) {
     return adt.retry(higherCaret);
@@ -99,7 +124,9 @@ const adjustUp = (bridge: WindowBridge, element: SugarElement<Node>, guessBox: C
   } else if (guessBox.bottom === caret.top) {
     return adt.retry(Carets.moveUp(caret, 1));
   } else {
-    return inOutsideBlock(bridge, element, caret) ? adt.retry(Carets.translate(higherCaret, JUMP_SIZE, 0)) : adt.none();
+    return inOutsideBlock(bridge, element, caret)
+      ? adt.retry(Carets.translate(higherCaret, JUMP_SIZE, 0))
+      : adt.none();
   }
 };
 
@@ -107,27 +134,48 @@ const upMovement: CaretMovement = {
   point: Carets.getTop,
   adjuster: adjustUp,
   move: Carets.moveUp,
-  gather: DomGather.before
+  gather: DomGather.before,
 };
 
 const downMovement: CaretMovement = {
   point: Carets.getBottom,
   adjuster: adjustDown,
   move: Carets.moveDown,
-  gather: DomGather.after
+  gather: DomGather.after,
 };
 
 const isAtTable = (bridge: WindowBridge, x: number, y: number): boolean => {
-  return bridge.elementFromPoint(x, y).filter((elm) => {
-    return SugarNode.name(elm) === 'table';
-  }).isSome();
+  return bridge
+    .elementFromPoint(x, y)
+    .filter((elm) => {
+      return SugarNode.name(elm) === "table";
+    })
+    .isSome();
 };
 
-const adjustForTable = (bridge: WindowBridge, movement: CaretMovement, original: Carets, caret: Carets, numRetries: number) => {
-  return adjustTil(bridge, movement, original, movement.move(caret, JUMP_SIZE), numRetries);
+const adjustForTable = (
+  bridge: WindowBridge,
+  movement: CaretMovement,
+  original: Carets,
+  caret: Carets,
+  numRetries: number
+) => {
+  return adjustTil(
+    bridge,
+    movement,
+    original,
+    movement.move(caret, JUMP_SIZE),
+    numRetries
+  );
 };
 
-const adjustTil = (bridge: WindowBridge, movement: CaretMovement, original: Carets, caret: Carets, numRetries: number): Optional<Carets> => {
+const adjustTil = (
+  bridge: WindowBridge,
+  movement: CaretMovement,
+  original: Carets,
+  caret: Carets,
+  numRetries: number
+): Optional<Carets> => {
   if (numRetries === 0) {
     return Optional.some(caret);
   }
@@ -135,23 +183,40 @@ const adjustTil = (bridge: WindowBridge, movement: CaretMovement, original: Care
     return adjustForTable(bridge, movement, original, caret, numRetries - 1);
   }
 
-  return bridge.situsFromPoint(caret.left, movement.point(caret)).bind((guess) => {
-    return guess.start.fold<Optional<Carets>>(Optional.none, (element) => {
-      return Rectangles.getEntireBox(bridge, element).bind((guessBox) => {
-        return movement.adjuster(bridge, element, guessBox, original, caret).fold<Optional<Carets>>(
-          Optional.none,
-          (newCaret) => {
-            return adjustTil(bridge, movement, original, newCaret, numRetries - 1);
-          }
-        );
-      }).orThunk(() => {
-        return Optional.some(caret);
-      });
-    }, Optional.none);
-  });
+  return bridge
+    .situsFromPoint(caret.left, movement.point(caret))
+    .bind((guess) => {
+      return guess.start.fold<Optional<Carets>>(
+        Optional.none,
+        (element) => {
+          return Rectangles.getEntireBox(bridge, element)
+            .bind((guessBox) => {
+              return movement
+                .adjuster(bridge, element, guessBox, original, caret)
+                .fold<Optional<Carets>>(Optional.none, (newCaret) => {
+                  return adjustTil(
+                    bridge,
+                    movement,
+                    original,
+                    newCaret,
+                    numRetries - 1
+                  );
+                });
+            })
+            .orThunk(() => {
+              return Optional.some(caret);
+            });
+        },
+        Optional.none
+      );
+    });
 };
 
-const checkScroll = (movement: CaretMovement, adjusted: Carets, bridge: WindowBridge): Optional<number> => {
+const checkScroll = (
+  movement: CaretMovement,
+  adjusted: Carets,
+  bridge: WindowBridge
+): Optional<number> => {
   // I'm not convinced that this is right. Let's re-examine it later.
   if (movement.point(adjusted) > bridge.getInnerHeight()) {
     return Optional.some(movement.point(adjusted) - bridge.getInnerHeight());
@@ -162,19 +227,31 @@ const checkScroll = (movement: CaretMovement, adjusted: Carets, bridge: WindowBr
   }
 };
 
-const retry = (movement: CaretMovement, bridge: WindowBridge, caret: Carets): Optional<Situs> => {
+const retry = (
+  movement: CaretMovement,
+  bridge: WindowBridge,
+  caret: Carets
+): Optional<Situs> => {
   const moved = movement.move(caret, JUMP_SIZE);
-  const adjusted = adjustTil(bridge, movement, caret, moved, NUM_RETRIES).getOr(moved);
-  return checkScroll(movement, adjusted, bridge).fold(() => {
-    return bridge.situsFromPoint(adjusted.left, movement.point(adjusted));
-  }, (delta) => {
-    bridge.scrollBy(0, delta);
-    return bridge.situsFromPoint(adjusted.left, movement.point(adjusted) - delta);
-  });
+  const adjusted = adjustTil(bridge, movement, caret, moved, NUM_RETRIES).getOr(
+    moved
+  );
+  return checkScroll(movement, adjusted, bridge).fold(
+    () => {
+      return bridge.situsFromPoint(adjusted.left, movement.point(adjusted));
+    },
+    (delta) => {
+      bridge.scrollBy(0, delta);
+      return bridge.situsFromPoint(
+        adjusted.left,
+        movement.point(adjusted) - delta
+      );
+    }
+  );
 };
 
 export const Retries = {
   tryUp: Fun.curry(retry, upMovement),
   tryDown: Fun.curry(retry, downMovement),
-  getJumpSize: Fun.constant(JUMP_SIZE)
+  getJumpSize: Fun.constant(JUMP_SIZE),
 };

@@ -1,6 +1,6 @@
 import { Assert, UnitTest } from "@ephox/bedrock-client";
 import type { Optional } from "avada-ephox-katamari";
-import { type SugarElement, SugarNode, Traverse } from "@ephox/sugar";
+import { type SugarElement, SugarNode, Traverse } from "avada-ephox-sugar";
 
 import * as DomLook from "ephox/robin/api/dom/DomLook";
 import * as DomParent from "ephox/robin/api/dom/DomParent";

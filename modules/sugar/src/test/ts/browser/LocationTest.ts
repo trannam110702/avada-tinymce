@@ -96,7 +96,7 @@ UnitTest.asynctest("LocationTest", (success, failure) => {
   };
 
   const ifr =
-    '<iframe src="/project/@ephox/sugar/src/test/data/locationTest.html"></iframe>';
+    '<iframe src="/project/avada-ephox-sugar/src/test/data/locationTest.html"></iframe>';
 
   testOne(
     ifr,

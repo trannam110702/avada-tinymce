@@ -1,6 +1,6 @@
 import { Cursors, Keys } from "avada-ephox-agar";
 import { describe, it } from "@ephox/bedrock-client";
-import { Attribute } from "@ephox/sugar";
+import { Attribute } from "avada-ephox-sugar";
 import { TinyDom, TinyHooks } from "@ephox/wrap-mcagar";
 
 import type Editor from "tinymce/core/api/Editor";

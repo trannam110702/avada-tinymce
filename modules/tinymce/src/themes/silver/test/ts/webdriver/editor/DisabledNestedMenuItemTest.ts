@@ -1,6 +1,6 @@
 import { Keys, Mouse, RealKeys, UiFinder, Waiter } from "avada-ephox-agar";
 import { afterEach, describe, it } from "@ephox/bedrock-client";
-import { SugarBody } from "@ephox/sugar";
+import { SugarBody } from "avada-ephox-sugar";
 import { TinyHooks, TinyUiActions } from "@ephox/wrap-mcagar";
 
 import type Editor from "tinymce/core/api/Editor";

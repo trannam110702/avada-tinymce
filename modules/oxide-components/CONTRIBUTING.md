@@ -175,7 +175,7 @@ Components integrate with TinyMCE's Oxide design system:
 
 ### Core Dependencies
 - `avada-ephox-katamari` - Functional programming utilities
-- `@ephox/sugar` - DOM manipulation utilities
+- `avada-ephox-sugar` - DOM manipulation utilities
 
 ### Peer Dependencies
 - `react` ^18.3.1

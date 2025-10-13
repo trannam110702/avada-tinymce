@@ -6,7 +6,7 @@ import {
   SugarElement,
   SugarNode,
   Traverse,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import type { AlloyComponent } from "../api/component/ComponentApi";
 import type { AlloySpec } from "../api/component/SpecTypes";

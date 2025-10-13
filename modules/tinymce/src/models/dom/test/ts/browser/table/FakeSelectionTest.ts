@@ -26,7 +26,7 @@ import {
   SugarDocument,
   SugarElement,
   Traverse,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 import {
   TinyAssertions,
   TinyContentActions,

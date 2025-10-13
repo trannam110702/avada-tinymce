@@ -1,5 +1,5 @@
 import { Arr, Fun, Obj, Optional, Optionals, Type } from "avada-ephox-katamari";
-import { Compare, SugarElement, SugarNode, Traverse } from "@ephox/sugar";
+import { Compare, SugarElement, SugarNode, Traverse } from "avada-ephox-sugar";
 
 import type DOMUtils from "../api/dom/DOMUtils";
 import type EditorSelection from "../api/dom/Selection";

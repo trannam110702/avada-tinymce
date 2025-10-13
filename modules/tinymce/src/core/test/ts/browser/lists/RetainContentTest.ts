@@ -6,7 +6,7 @@ import {
   SugarElement,
   SugarNode,
   TextContent,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 import { assert } from "chai";
 import * as fc from "fast-check";
 

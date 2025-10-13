@@ -1,5 +1,5 @@
 import { Fun, Optional } from "avada-ephox-katamari";
-import { Css, Width } from "@ephox/sugar";
+import { Css, Width } from "avada-ephox-sugar";
 
 import type { AlloyComponent } from "../../api/component/ComponentApi";
 import * as AlloyTriggers from "../../api/events/AlloyTriggers";

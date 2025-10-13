@@ -6,7 +6,7 @@ import {
   SelectorFind,
   SugarElement,
   SugarFragment,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import type Editor from "../../api/Editor";
 import * as Options from "../../api/Options";

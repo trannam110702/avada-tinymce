@@ -12,7 +12,7 @@ import {
   SugarElement,
   SugarNode,
   TransformFind,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import type Editor from "tinymce/core/api/Editor";
 import type { ContentLanguage } from "tinymce/core/api/OptionTypes";

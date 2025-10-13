@@ -1,7 +1,7 @@
 import { ApproxStructure } from "avada-ephox-agar";
 import { beforeEach, context, describe, it } from "@ephox/bedrock-client";
 import { Arr } from "avada-ephox-katamari";
-import { Height, Scroll, WindowVisualViewport } from "@ephox/sugar";
+import { Height, Scroll, WindowVisualViewport } from "avada-ephox-sugar";
 import {
   TinyAssertions,
   TinyDom,

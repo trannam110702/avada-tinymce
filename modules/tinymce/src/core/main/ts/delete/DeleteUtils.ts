@@ -6,7 +6,7 @@ import {
   SugarElement,
   SugarNode,
   Traverse,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import type Editor from "../api/Editor";
 import type { EditorEvent } from "../api/util/EventDispatcher";

@@ -1,6 +1,11 @@
 import { Assertions } from "avada-ephox-agar";
 import { describe, it } from "@ephox/bedrock-client";
-import { Insert, SelectorFind, SugarBody, SugarElement } from "@ephox/sugar";
+import {
+  Insert,
+  SelectorFind,
+  SugarBody,
+  SugarElement,
+} from "avada-ephox-sugar";
 import { TinyAssertions, TinyDom, TinyHooks } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

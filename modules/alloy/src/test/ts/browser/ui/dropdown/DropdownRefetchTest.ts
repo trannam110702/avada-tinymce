@@ -22,7 +22,7 @@ import {
   Result,
   Strings,
 } from "avada-ephox-katamari";
-import { Compare, SelectorFind } from "@ephox/sugar";
+import { Compare, SelectorFind } from "avada-ephox-sugar";
 
 import * as Behaviour from "ephox/alloy/api/behaviour/Behaviour";
 import { Positioning } from "ephox/alloy/api/behaviour/Positioning";

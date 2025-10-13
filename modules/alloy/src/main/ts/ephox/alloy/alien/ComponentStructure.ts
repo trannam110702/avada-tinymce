@@ -1,5 +1,5 @@
 import { Fun } from "avada-ephox-katamari";
-import { Compare, PredicateExists, type SugarElement } from "@ephox/sugar";
+import { Compare, PredicateExists, type SugarElement } from "avada-ephox-sugar";
 
 import type { AlloyComponent } from "../api/component/ComponentApi";
 import * as AriaControls from "../aria/AriaControls";

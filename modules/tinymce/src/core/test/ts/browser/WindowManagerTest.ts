@@ -1,7 +1,7 @@
 import { FocusTools, Mouse } from "avada-ephox-agar";
 import { describe, it } from "@ephox/bedrock-client";
 import { Fun } from "avada-ephox-katamari";
-import { SugarBody, SugarDocument } from "@ephox/sugar";
+import { SugarBody, SugarDocument } from "avada-ephox-sugar";
 import { TinyHooks, TinyUiActions } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

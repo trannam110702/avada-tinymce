@@ -1,6 +1,6 @@
 import { Assertions } from "avada-ephox-agar";
 import { describe, it } from "@ephox/bedrock-client";
-import { Hierarchy, SugarElement } from "@ephox/sugar";
+import { Hierarchy, SugarElement } from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import * as RangeNormalizer from "tinymce/core/selection/RangeNormalizer";

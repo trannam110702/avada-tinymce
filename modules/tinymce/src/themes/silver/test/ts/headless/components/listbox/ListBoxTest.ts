@@ -14,7 +14,7 @@ import {
 } from "avada-ephox-alloy";
 import { describe, it } from "@ephox/bedrock-client";
 import { Optional } from "avada-ephox-katamari";
-import { Attribute } from "@ephox/sugar";
+import { Attribute } from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import { renderListBox } from "tinymce/themes/silver/ui/dialog/ListBox";

@@ -1,9 +1,9 @@
 # Description
 `robin` is a project that groups sibling DOM nodes together by boundary points, for example the list of elements and nodes representing a word.
 # Installation
-`robin` is available as an `npm` package.  You can install it via the npm package `@ephox/robin`
+`robin` is available as an `npm` package.  You can install it via the npm package `avada-ephox-robin`
 ## Install from npm
-`npm install @ephox/robin`
+`npm install avada-ephox-robin`
 
 # Usage
 ## Text node traversal within text boundaries

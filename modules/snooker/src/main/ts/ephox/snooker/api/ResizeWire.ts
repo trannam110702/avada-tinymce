@@ -5,7 +5,7 @@ import {
   SugarNode,
   SugarPosition,
   Traverse,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 // parent: the container where the resize bars are appended
 //         this gets mouse event handlers only if it is not a child of 'view' (eg, detached/inline mode)

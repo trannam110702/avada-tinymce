@@ -1,6 +1,6 @@
 import { context, describe, it } from "@ephox/bedrock-client";
 import { Arr } from "avada-ephox-katamari";
-import { Attribute, SugarElement, TextContent } from "@ephox/sugar";
+import { Attribute, SugarElement, TextContent } from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import * as Structs from "ephox/snooker/api/Structs";

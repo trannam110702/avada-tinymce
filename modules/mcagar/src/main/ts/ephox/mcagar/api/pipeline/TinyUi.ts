@@ -1,10 +1,10 @@
-import { Assertions, Chain, Mouse, Step, UiFinder } from 'avada-ephox-agar';
-import { Arr, Fun } from 'avada-ephox-katamari';
-import { SugarElement, SugarShadowDom, Visibility } from '@ephox/sugar';
+import { Assertions, Chain, Mouse, Step, UiFinder } from "avada-ephox-agar";
+import { Arr, Fun } from "avada-ephox-katamari";
+import { SugarElement, SugarShadowDom, Visibility } from "avada-ephox-sugar";
 
-import type { Editor } from '../../alien/EditorTypes';
-import * as TinyUiActions from '../bdd/TinyUiActions';
-import { getThemeSelectors } from '../ThemeSelectors';
+import type { Editor } from "../../alien/EditorTypes";
+import * as TinyUiActions from "../bdd/TinyUiActions";
+import { getThemeSelectors } from "../ThemeSelectors";
 
 export interface TinyUi {
   clickOnToolbar: (elector: string) => void;
@@ -15,28 +15,52 @@ export interface TinyUi {
   pWaitForUi: (selector: string) => Promise<SugarElement<Element>>;
   pWaitForPopup: (selector: string) => Promise<SugarElement<HTMLElement>>;
 
-  sClickOnToolbar: <T> (label: string, selector: string) => Step<T, T>;
-  sClickOnMenu: <T> (label: string, selector: string) => Step<T, T>;
-  sClickOnUi: <T> (label: string, selector: string) => Step<T, T>;
+  sClickOnToolbar: <T>(label: string, selector: string) => Step<T, T>;
+  sClickOnMenu: <T>(label: string, selector: string) => Step<T, T>;
+  sClickOnUi: <T>(label: string, selector: string) => Step<T, T>;
 
-  sWaitForUi: <T> (label: string, selector: string) => Step<T, T>;
-  sWaitForPopup: <T> (label: string, selector: string) => Step<T, T>;
-  sFillDialogWith: <T> (data: Record<string, any>, selector: string) => Step<T, T>;
-  sSubmitDialog: <T> (selector: string) => Step<T, T>;
+  sWaitForUi: <T>(label: string, selector: string) => Step<T, T>;
+  sWaitForPopup: <T>(label: string, selector: string) => Step<T, T>;
+  sFillDialogWith: <T>(
+    data: Record<string, any>,
+    selector: string
+  ) => Step<T, T>;
+  sSubmitDialog: <T>(selector: string) => Step<T, T>;
 
-  cWaitForPopup: <T> (label: string, selector: string) => Chain<T, SugarElement<HTMLElement>>;
-  cWaitForUi: <T> (label: string, selector: string) => Chain<T, SugarElement<Element>>;
-  cWaitForState: <T, U extends Element> (hasState: (element: SugarElement<U>) => boolean) => (label: string, selector: string) => Chain<T, SugarElement<U>>;
+  cWaitForPopup: <T>(
+    label: string,
+    selector: string
+  ) => Chain<T, SugarElement<HTMLElement>>;
+  cWaitForUi: <T>(
+    label: string,
+    selector: string
+  ) => Chain<T, SugarElement<Element>>;
+  cWaitForState: <T, U extends Element>(
+    hasState: (element: SugarElement<U>) => boolean
+  ) => (label: string, selector: string) => Chain<T, SugarElement<U>>;
 
-  cFillDialogWith: <T extends Element> (data: Record<string, any>) => Chain<SugarElement<T>, SugarElement<T>>;
-  cSubmitDialog: <T extends Element> () => Chain<SugarElement<T>, SugarElement<T>>;
-  cAssertDialogContents: <T extends Element> (data: Record<string, any>) => Chain<SugarElement<T>, SugarElement<T>>;
+  cFillDialogWith: <T extends Element>(
+    data: Record<string, any>
+  ) => Chain<SugarElement<T>, SugarElement<T>>;
+  cSubmitDialog: <T extends Element>() => Chain<
+    SugarElement<T>,
+    SugarElement<T>
+  >;
+  cAssertDialogContents: <T extends Element>(
+    data: Record<string, any>
+  ) => Chain<SugarElement<T>, SugarElement<T>>;
 
-  cTriggerContextMenu: (label: string, target: string, menu: string) => Chain<unknown, SugarElement<HTMLElement>>;
+  cTriggerContextMenu: (
+    label: string,
+    target: string,
+    menu: string
+  ) => Chain<unknown, SugarElement<HTMLElement>>;
 }
 
 export const TinyUi = (editor: Editor): TinyUi => {
-  const uiRoot = SugarShadowDom.getContentContainer(SugarShadowDom.getRootNode(SugarElement.fromDom(editor.getElement())));
+  const uiRoot = SugarShadowDom.getContentContainer(
+    SugarShadowDom.getRootNode(SugarElement.fromDom(editor.getElement()))
+  );
   const editorRoot = SugarElement.fromDom(editor.getBody());
 
   const clickOnToolbar = Fun.curry(TinyUiActions.clickOnToolbar, editor);
@@ -49,41 +73,51 @@ export const TinyUi = (editor: Editor): TinyUi => {
   const cUiRoot = Chain.inject(uiRoot);
   const cEditorRoot = Chain.inject(editorRoot);
 
-  const cFindIn = (cRoot: Chain<SugarElement<Node>, SugarElement<Node>>, selector: string) => {
-    return Chain.fromChains([
-      cRoot,
-      UiFinder.cFindIn(selector)
-    ]);
+  const cFindIn = (
+    cRoot: Chain<SugarElement<Node>, SugarElement<Node>>,
+    selector: string
+  ) => {
+    return Chain.fromChains([cRoot, UiFinder.cFindIn(selector)]);
   };
 
-  const sClickOnToolbar = <T>(label: string, selector: string) => Step.label(label, Step.sync<T>(() => {
-    TinyUiActions.clickOnToolbar(editor, selector);
-  }));
+  const sClickOnToolbar = <T>(label: string, selector: string) =>
+    Step.label(
+      label,
+      Step.sync<T>(() => {
+        TinyUiActions.clickOnToolbar(editor, selector);
+      })
+    );
 
-  const sClickOnMenu = <T>(label: string, selector: string) => Step.label(label, Step.sync<T>(() => {
-    TinyUiActions.clickOnMenu(editor, selector);
-  }));
+  const sClickOnMenu = <T>(label: string, selector: string) =>
+    Step.label(
+      label,
+      Step.sync<T>(() => {
+        TinyUiActions.clickOnMenu(editor, selector);
+      })
+    );
 
-  const sClickOnUi = <T>(label: string, selector: string) => Step.label(label, Step.sync<T>(() => {
-    TinyUiActions.clickOnUi(editor, selector);
-  }));
+  const sClickOnUi = <T>(label: string, selector: string) =>
+    Step.label(
+      label,
+      Step.sync<T>(() => {
+        TinyUiActions.clickOnUi(editor, selector);
+      })
+    );
 
   const sWaitForUi = <T>(label: string, selector: string) => {
-    return Chain.asStep<T, any>({}, [
-      cWaitForUi(label, selector)
-    ]);
+    return Chain.asStep<T, any>({}, [cWaitForUi(label, selector)]);
   };
 
   const sWaitForPopup = <T>(label: string, selector: string) => {
-    return Chain.asStep<T, any>({}, [
-      cWaitForPopup(label, selector)
-    ]);
+    return Chain.asStep<T, any>({}, [cWaitForPopup(label, selector)]);
   };
 
-  const cWaitForState = <T, U extends Element>(hasState: (element: SugarElement<U>) => boolean) => {
+  const cWaitForState = <T, U extends Element>(
+    hasState: (element: SugarElement<U>) => boolean
+  ) => {
     return (label: string, selector: string): Chain<T, SugarElement<U>> => {
       return Chain.fromChainsWith(uiRoot, [
-        UiFinder.cWaitForState(label, selector, hasState)
+        UiFinder.cWaitForState(label, selector, hasState),
       ]);
     };
   };
@@ -96,13 +130,17 @@ export const TinyUi = (editor: Editor): TinyUi => {
     return cWaitForState(Fun.always)(label, selector);
   };
 
-  const cTriggerContextMenu = (label: string, target: string, menu: string): Chain<unknown, SugarElement<HTMLElement>> => {
+  const cTriggerContextMenu = (
+    label: string,
+    target: string,
+    menu: string
+  ): Chain<unknown, SugarElement<HTMLElement>> => {
     return Chain.fromChains([
       cFindIn(cEditorRoot, target),
       Mouse.cContextMenu,
 
       // Ignores input
-      cWaitForPopup(label, menu)
+      cWaitForPopup(label, menu),
     ]);
   };
 
@@ -112,42 +150,60 @@ export const TinyUi = (editor: Editor): TinyUi => {
     });
   };
 
-  const cAssertDialogContents = <T extends Element> (data: Record<string, any>) => {
-    return Chain.async<SugarElement<T>, SugarElement<T>>((element, next, die) => {
-      getDialogByElement(element).fold(() => die('Can not find dialog'), (win) => {
-        Assertions.assertEq('asserting dialog contents', data, win.toJSON());
-        next(element);
-      });
-    });
+  const cAssertDialogContents = <T extends Element>(
+    data: Record<string, any>
+  ) => {
+    return Chain.async<SugarElement<T>, SugarElement<T>>(
+      (element, next, die) => {
+        getDialogByElement(element).fold(
+          () => die("Can not find dialog"),
+          (win) => {
+            Assertions.assertEq(
+              "asserting dialog contents",
+              data,
+              win.toJSON()
+            );
+            next(element);
+          }
+        );
+      }
+    );
   };
 
-  const cFillDialogWith = <T extends Element> (data: Record<string, any>) => {
-    return Chain.async<SugarElement<T>, SugarElement<T>>((element, next, die) => {
-      getDialogByElement(element).fold(() => die('Can not find dialog'), (win) => {
-        win.fromJSON({ ...win.toJSON(), ...data });
-        next(element);
-      });
-    });
+  const cFillDialogWith = <T extends Element>(data: Record<string, any>) => {
+    return Chain.async<SugarElement<T>, SugarElement<T>>(
+      (element, next, die) => {
+        getDialogByElement(element).fold(
+          () => die("Can not find dialog"),
+          (win) => {
+            win.fromJSON({ ...win.toJSON(), ...data });
+            next(element);
+          }
+        );
+      }
+    );
   };
 
   const sFillDialogWith = <T>(data: Record<string, any>, selector: string) => {
     return Chain.asStep<T, any>({}, [
       cFindIn(cUiRoot, selector),
-      cFillDialogWith(data)
+      cFillDialogWith(data),
     ]);
   };
 
-  const cSubmitDialog = <T extends Element> () => {
+  const cSubmitDialog = <T extends Element>() => {
     return Chain.fromChains<SugarElement<T>, SugarElement<T>>([
-      Chain.binder((container: SugarElement<T>) => UiFinder.findIn(container, getThemeSelectors().dialogSubmitSelector)),
-      Mouse.cClick
+      Chain.binder((container: SugarElement<T>) =>
+        UiFinder.findIn(container, getThemeSelectors().dialogSubmitSelector)
+      ),
+      Mouse.cClick,
     ]);
   };
 
   const sSubmitDialog = <T>(selector: string) => {
     return Chain.asStep<T, any>({}, [
       cFindIn(cUiRoot, selector),
-      cSubmitDialog()
+      cSubmitDialog(),
     ]);
   };
 
@@ -180,6 +236,6 @@ export const TinyUi = (editor: Editor): TinyUi => {
     cTriggerContextMenu,
 
     sWaitForUi,
-    sWaitForPopup
+    sWaitForPopup,
   };
 };

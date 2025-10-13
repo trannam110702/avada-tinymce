@@ -7,7 +7,7 @@ import {
   Singleton,
   Throttler,
 } from "avada-ephox-katamari";
-import { Attribute } from "@ephox/sugar";
+import { Attribute } from "avada-ephox-sugar";
 
 import type Editor from "../api/Editor";
 

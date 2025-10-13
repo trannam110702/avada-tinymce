@@ -1,5 +1,5 @@
 import { Arr, Fun, Optional } from "avada-ephox-katamari";
-import { Remove, SelectorFilter, SugarElement } from "@ephox/sugar";
+import { Remove, SelectorFilter, SugarElement } from "avada-ephox-sugar";
 
 import type Editor from "../api/Editor";
 import CaretPosition from "../caret/CaretPosition";

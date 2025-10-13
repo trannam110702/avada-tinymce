@@ -15,7 +15,7 @@ import {
   Tooltipping,
 } from "avada-ephox-alloy";
 import { Optional } from "avada-ephox-katamari";
-import { SelectorFind } from "@ephox/sugar";
+import { SelectorFind } from "avada-ephox-sugar";
 
 import type { UiFactoryBackstageProviders } from "../../backstage/Backstage";
 import { formCancelEvent } from "../general/FormEvents";

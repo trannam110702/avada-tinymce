@@ -1,7 +1,7 @@
 import type { KeyingConfigSpec, MenuTypes } from "avada-ephox-alloy";
 import type { Toolbar } from "avada-ephox-bridge";
 import { Optional } from "avada-ephox-katamari";
-import { SelectorFind } from "@ephox/sugar";
+import { SelectorFind } from "avada-ephox-sugar";
 
 import { colorClass, selectableClass } from "../item/ItemClasses";
 

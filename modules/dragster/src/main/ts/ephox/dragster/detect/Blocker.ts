@@ -1,5 +1,5 @@
 import { Fun } from "avada-ephox-katamari";
-import { Attribute, Class, Css, Remove, SugarElement } from "@ephox/sugar";
+import { Attribute, Class, Css, Remove, SugarElement } from "avada-ephox-sugar";
 
 import * as Styles from "../style/Styles";
 

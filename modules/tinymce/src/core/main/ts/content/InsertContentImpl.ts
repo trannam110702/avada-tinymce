@@ -1,5 +1,5 @@
 import { Arr, Optional, Type } from "avada-ephox-katamari";
-import { Remove, SugarElement, SugarElements } from "@ephox/sugar";
+import { Remove, SugarElement, SugarElements } from "avada-ephox-sugar";
 
 import type DOMUtils from "../api/dom/DOMUtils";
 import type Editor from "../api/Editor";

@@ -13,7 +13,7 @@ import {
   PredicateFind,
   SugarElement,
   SugarNode,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import type DOMUtils from "../api/dom/DOMUtils";
 import DomTreeWalker from "../api/dom/TreeWalker";

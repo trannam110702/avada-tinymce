@@ -7,7 +7,7 @@ import {
   SugarElement,
   SugarNode,
   PredicateFilter,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 const reduceFontStyleNesting = (block: Element, node: Element): void => {
   const blockSugar = SugarElement.fromDom(block);

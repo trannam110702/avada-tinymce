@@ -1,5 +1,5 @@
 import { Arr, Optional } from "avada-ephox-katamari";
-import { Attribute, Compare, SelectorFilter } from "@ephox/sugar";
+import { Attribute, Compare, SelectorFilter } from "avada-ephox-sugar";
 
 import { Composing } from "../../api/behaviour/Composing";
 import { Highlighting } from "../../api/behaviour/Highlighting";

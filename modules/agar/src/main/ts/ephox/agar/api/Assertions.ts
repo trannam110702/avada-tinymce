@@ -1,7 +1,7 @@
 import { Assert, type TestError, TestLabel } from "@ephox/bedrock-client";
 import type { Testable } from "@ephox/dispute";
 import { Obj, Optional } from "avada-ephox-katamari";
-import { Compare, SugarElement, Truncate } from "@ephox/sugar";
+import { Compare, SugarElement, Truncate } from "avada-ephox-sugar";
 
 import {
   elementQueue,

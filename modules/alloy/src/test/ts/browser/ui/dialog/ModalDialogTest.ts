@@ -26,7 +26,7 @@ import {
   SugarBody,
   SugarDocument,
   TextContent,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import * as AddEventsBehaviour from "ephox/alloy/api/behaviour/AddEventsBehaviour";
 import * as Behaviour from "ephox/alloy/api/behaviour/Behaviour";

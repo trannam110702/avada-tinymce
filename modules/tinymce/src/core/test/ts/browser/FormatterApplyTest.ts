@@ -1,7 +1,7 @@
 import { Assertions } from "avada-ephox-agar";
 import { context, describe, it } from "@ephox/bedrock-client";
 import { Obj } from "avada-ephox-katamari";
-import { Hierarchy } from "@ephox/sugar";
+import { Hierarchy } from "avada-ephox-sugar";
 import {
   LegacyUnit,
   TinyAssertions,

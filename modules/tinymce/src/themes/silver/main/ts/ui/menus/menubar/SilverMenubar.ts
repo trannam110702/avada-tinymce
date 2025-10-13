@@ -17,7 +17,7 @@ import {
 import { FieldSchema, StructureSchema } from "@ephox/boulder";
 import { Toolbar } from "avada-ephox-bridge";
 import { Arr, Fun, Optional } from "avada-ephox-katamari";
-import { Compare, type EventArgs, SelectorFind } from "@ephox/sugar";
+import { Compare, type EventArgs, SelectorFind } from "avada-ephox-sugar";
 
 import type { Menu } from "tinymce/core/api/ui/Ui";
 import type { TranslatedString } from "tinymce/core/api/util/I18n";

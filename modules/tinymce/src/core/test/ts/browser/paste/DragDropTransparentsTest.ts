@@ -1,6 +1,6 @@
 import { DragnDrop, Waiter } from "avada-ephox-agar";
 import { describe, it } from "@ephox/bedrock-client";
-import { SugarElement } from "@ephox/sugar";
+import { SugarElement } from "avada-ephox-sugar";
 import {
   TinyAssertions,
   TinyDom,

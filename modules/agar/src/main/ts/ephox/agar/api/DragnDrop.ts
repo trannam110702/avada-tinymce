@@ -4,7 +4,7 @@ import {
   SugarBody,
   type SugarElement,
   SugarNode,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import { createDataTransfer, getDragImage } from "../datatransfer/DataTransfer";
 import {

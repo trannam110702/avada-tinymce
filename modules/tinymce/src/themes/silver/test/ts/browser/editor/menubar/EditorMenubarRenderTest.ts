@@ -1,6 +1,6 @@
 import { UiFinder } from "avada-ephox-agar";
 import { describe, it } from "@ephox/bedrock-client";
-import { Css } from "@ephox/sugar";
+import { Css } from "avada-ephox-sugar";
 import { TinyHooks, TinyUiActions } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

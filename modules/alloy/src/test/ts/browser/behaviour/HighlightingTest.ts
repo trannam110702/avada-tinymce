@@ -1,7 +1,7 @@
 import { Assertions, Chain, NamedChain, UiFinder } from "avada-ephox-agar";
 import { UnitTest } from "@ephox/bedrock-client";
 import { Arr, Result } from "avada-ephox-katamari";
-import { Attribute, Class, Compare, Truncate } from "@ephox/sugar";
+import { Attribute, Class, Compare, Truncate } from "avada-ephox-sugar";
 
 import * as Behaviour from "ephox/alloy/api/behaviour/Behaviour";
 import { Highlighting } from "ephox/alloy/api/behaviour/Highlighting";

@@ -5,22 +5,32 @@
  Make sure that if making changes to this file, the other files are updated as well
  */
 
-import { Arr, Optional, Strings } from 'avada-ephox-katamari';
-import { TableLookup } from '@ephox/snooker';
-import { Attribute, Compare, ContentEditable, PredicateFind, SugarElement, SugarNode } from '@ephox/sugar';
+import { Arr, Optional, Strings } from "avada-ephox-katamari";
+import { TableLookup } from "@ephox/snooker";
+import {
+  Attribute,
+  Compare,
+  ContentEditable,
+  PredicateFind,
+  SugarElement,
+  SugarNode,
+} from "avada-ephox-sugar";
 
-import type Editor from 'tinymce/core/api/Editor';
+import type Editor from "tinymce/core/api/Editor";
 
 const getBody = (editor: Editor): SugarElement<HTMLElement> =>
   SugarElement.fromDom(editor.getBody());
 
-const getIsRoot = (editor: Editor) => (element: SugarElement<Node>): boolean =>
-  Compare.eq(element, getBody(editor));
+const getIsRoot =
+  (editor: Editor) =>
+  (element: SugarElement<Node>): boolean =>
+    Compare.eq(element, getBody(editor));
 
 const removeDataStyle = (table: SugarElement<HTMLTableElement>): void => {
-  Attribute.remove(table, 'data-mce-style');
+  Attribute.remove(table, "data-mce-style");
 
-  const removeStyleAttribute = (element: SugarElement<HTMLElement>) => Attribute.remove(element, 'data-mce-style');
+  const removeStyleAttribute = (element: SugarElement<HTMLElement>) =>
+    Attribute.remove(element, "data-mce-style");
 
   Arr.each(TableLookup.cells(table), removeStyleAttribute);
   Arr.each(TableLookup.columns(table), removeStyleAttribute);
@@ -39,19 +49,26 @@ const getPixelWidth = (elm: HTMLElement): number =>
 const getPixelHeight = (elm: HTMLElement): number =>
   elm.getBoundingClientRect().height;
 
-const getRawValue = (prop: string) => (editor: Editor, elm: HTMLElement): Optional<string> => {
-  const raw = editor.dom.getStyle(elm, prop) || editor.dom.getAttrib(elm, prop);
-  return Optional.from(raw).filter(Strings.isNotEmpty);
-};
+const getRawValue =
+  (prop: string) =>
+  (editor: Editor, elm: HTMLElement): Optional<string> => {
+    const raw =
+      editor.dom.getStyle(elm, prop) || editor.dom.getAttrib(elm, prop);
+    return Optional.from(raw).filter(Strings.isNotEmpty);
+  };
 
-const getRawWidth = getRawValue('width');
-const getRawHeight = getRawValue('height');
+const getRawWidth = getRawValue("width");
+const getRawHeight = getRawValue("height");
 
 const isPercentage = (value: string): boolean => /^(\d+(\.\d+)?)%$/.test(value);
 const isPixel = (value: string): boolean => /^(\d+(\.\d+)?)px$/.test(value);
 
-const isInEditableContext = (cell: SugarElement<HTMLTableCellElement | HTMLTableCaptionElement>): boolean =>
-  PredicateFind.closest(cell, SugarNode.isTag('table')).exists(ContentEditable.isEditable);
+const isInEditableContext = (
+  cell: SugarElement<HTMLTableCellElement | HTMLTableCaptionElement>
+): boolean =>
+  PredicateFind.closest(cell, SugarNode.isTag("table")).exists(
+    ContentEditable.isEditable
+  );
 
 export {
   getBody,
@@ -65,5 +82,5 @@ export {
   getPixelHeight,
   getRawWidth,
   getRawHeight,
-  isInEditableContext
+  isInEditableContext,
 };

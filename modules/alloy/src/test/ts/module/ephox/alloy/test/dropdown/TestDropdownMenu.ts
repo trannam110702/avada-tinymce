@@ -7,7 +7,7 @@ import {
   Waiter,
 } from "avada-ephox-agar";
 import { Arr, Fun, Merger, Obj } from "avada-ephox-katamari";
-import { SelectorFind } from "@ephox/sugar";
+import { SelectorFind } from "avada-ephox-sugar";
 
 import * as Behaviour from "ephox/alloy/api/behaviour/Behaviour";
 import { Disabling } from "ephox/alloy/api/behaviour/Disabling";

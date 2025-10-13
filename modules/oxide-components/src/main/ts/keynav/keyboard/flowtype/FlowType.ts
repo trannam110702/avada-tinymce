@@ -1,5 +1,5 @@
 import { Fun, Optional, Optionals } from "avada-ephox-katamari";
-import { SelectorFind, SugarElement } from "@ephox/sugar";
+import { SelectorFind, SugarElement } from "avada-ephox-sugar";
 
 import * as DomMovement from "../../navigation/DomMovement";
 import * as DomNavigation from "../../navigation/DomNavigation";

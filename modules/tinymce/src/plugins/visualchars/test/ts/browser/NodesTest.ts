@@ -1,7 +1,7 @@
 import { Assertions } from "avada-ephox-agar";
 import { context, describe, it } from "@ephox/bedrock-client";
 import { Arr, Unicode } from "avada-ephox-katamari";
-import { Html, SugarElement, SugarNode } from "@ephox/sugar";
+import { Html, SugarElement, SugarNode } from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import * as Nodes from "tinymce/plugins/visualchars/core/Nodes";

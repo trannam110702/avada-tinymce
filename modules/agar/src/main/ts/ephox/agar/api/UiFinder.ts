@@ -1,5 +1,5 @@
 import { Fun, Result } from "avada-ephox-katamari";
-import { type SugarElement, Truncate, Visibility } from "@ephox/sugar";
+import { type SugarElement, Truncate, Visibility } from "avada-ephox-sugar";
 
 import * as UiSearcher from "../find/UiSearcher";
 

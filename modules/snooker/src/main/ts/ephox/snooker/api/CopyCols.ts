@@ -1,5 +1,10 @@
 import { Arr, type Optional } from "avada-ephox-katamari";
-import { Attribute, InsertAll, Replication, SugarElement } from "@ephox/sugar";
+import {
+  Attribute,
+  InsertAll,
+  Replication,
+  SugarElement,
+} from "avada-ephox-sugar";
 
 import { onUnlockedCells, type TargetSelection } from "../model/RunOperation";
 import * as CellUtils from "../util/CellUtils";

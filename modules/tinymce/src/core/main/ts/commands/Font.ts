@@ -1,5 +1,5 @@
 import { Arr, Strings } from "avada-ephox-katamari";
-import type { SugarElement } from "@ephox/sugar";
+import type { SugarElement } from "avada-ephox-sugar";
 
 import type Editor from "../api/Editor";
 import * as Options from "../api/Options";

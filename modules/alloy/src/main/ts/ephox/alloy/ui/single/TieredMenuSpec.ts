@@ -13,7 +13,7 @@ import {
   SelectorFilter,
   SelectorFind,
   SugarBody,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import * as EditableFields from "../../alien/EditableFields";
 import { Composing } from "../../api/behaviour/Composing";

@@ -1,6 +1,6 @@
 import { describe, it } from "@ephox/bedrock-client";
 import { Arr } from "avada-ephox-katamari";
-import { SelectorFind, SugarElement } from "@ephox/sugar";
+import { SelectorFind, SugarElement } from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import * as CaretCandidate from "tinymce/core/caret/CaretCandidate";

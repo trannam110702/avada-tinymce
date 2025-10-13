@@ -1,6 +1,6 @@
-import { Html, SugarElement, SugarNode } from '@ephox/sugar';
+import { Html, SugarElement, SugarNode } from "avada-ephox-sugar";
 
-import type { SimpleGenerators } from 'ephox/snooker/api/Generators';
+import type { SimpleGenerators } from "ephox/snooker/api/Generators";
 
 export default (): SimpleGenerators => {
   let cellCounter = 0;
@@ -8,7 +8,10 @@ export default (): SimpleGenerators => {
   let replaceCounter = 0;
 
   const makeElem: {
-    <K extends keyof HTMLElementTagNameMap>(tag: K, content: string): SugarElement<HTMLElementTagNameMap[K]>;
+    <K extends keyof HTMLElementTagNameMap>(
+      tag: K,
+      content: string
+    ): SugarElement<HTMLElementTagNameMap[K]>;
     <T extends HTMLElement>(tag: string, content: string): SugarElement<T>;
   } = (tag: string, content: string) => {
     const elem = SugarElement.fromTag(tag);
@@ -17,31 +20,33 @@ export default (): SimpleGenerators => {
   };
 
   const cell = () => {
-    const r = '?_' + cellCounter;
+    const r = "?_" + cellCounter;
     cellCounter++;
-    return makeElem('td', r);
+    return makeElem("td", r);
   };
 
   const col = () => {
-    const r = '?_' + colCounter;
+    const r = "?_" + colCounter;
     colCounter++;
-    return makeElem('col', r);
+    return makeElem("col", r);
   };
 
-  const replace = <T extends HTMLElement>(cell: SugarElement<HTMLTableCellElement>): SugarElement<T> => {
+  const replace = <T extends HTMLElement>(
+    cell: SugarElement<HTMLTableCellElement>
+  ): SugarElement<T> => {
     const tag = SugarNode.name(cell);
-    const r = 'h(' + tag + ')_' + replaceCounter;
+    const r = "h(" + tag + ")_" + replaceCounter;
     replaceCounter++;
     return makeElem(tag, r);
   };
 
   return {
     cell,
-    gap: () => makeElem('td', '*'),
-    row: () => makeElem('tr', ''),
-    colgroup: () => makeElem('colgroup', ''),
+    gap: () => makeElem("td", "*"),
+    row: () => makeElem("tr", ""),
+    colgroup: () => makeElem("colgroup", ""),
     col,
     colGap: col,
-    replace
+    replace,
   };
 };

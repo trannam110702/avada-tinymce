@@ -1,7 +1,7 @@
 import { TestStore, UiFinder } from "avada-ephox-agar";
 import { beforeEach, describe, it } from "@ephox/bedrock-client";
 import type { Sidebar } from "avada-ephox-bridge";
-import { SugarBody, SugarElement, Traverse } from "@ephox/sugar";
+import { SugarBody, SugarElement, Traverse } from "avada-ephox-sugar";
 import { McEditor, TinyUiActions } from "@ephox/wrap-mcagar";
 
 import type Editor from "tinymce/core/api/Editor";

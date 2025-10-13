@@ -9,7 +9,7 @@ import {
 } from "avada-ephox-agar";
 import { Assert, UnitTest } from "@ephox/bedrock-client";
 import { Arr, Optional } from "avada-ephox-katamari";
-import { Compare, SugarBody } from "@ephox/sugar";
+import { Compare, SugarBody } from "avada-ephox-sugar";
 
 import * as Behaviour from "ephox/alloy/api/behaviour/Behaviour";
 import { Replacing } from "ephox/alloy/api/behaviour/Replacing";

@@ -5,7 +5,7 @@ import {
   Remove,
   Replication,
   SugarElement,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 import createDompurify, {
   type Config,
   type DOMPurify,

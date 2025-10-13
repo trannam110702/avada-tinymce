@@ -1,7 +1,7 @@
 import { FocusTools, Keyboard, Keys } from "avada-ephox-agar";
 import { UnitTest } from "@ephox/bedrock-client";
 import { Arr, Future, Optional, Result } from "avada-ephox-katamari";
-import { SugarNode } from "@ephox/sugar";
+import { SugarNode } from "avada-ephox-sugar";
 
 import * as Behaviour from "ephox/alloy/api/behaviour/Behaviour";
 import { Focusing } from "ephox/alloy/api/behaviour/Focusing";

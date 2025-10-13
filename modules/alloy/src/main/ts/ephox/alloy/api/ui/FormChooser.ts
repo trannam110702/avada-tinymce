@@ -1,5 +1,5 @@
 import { Arr, Fun, Optional } from "avada-ephox-katamari";
-import { Attribute, SelectorFilter } from "@ephox/sugar";
+import { Attribute, SelectorFilter } from "avada-ephox-sugar";
 
 import * as FormChooserSchema from "../../ui/schema/FormChooserSchema";
 import type {

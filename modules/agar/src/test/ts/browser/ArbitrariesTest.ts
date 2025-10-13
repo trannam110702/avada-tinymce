@@ -14,7 +14,7 @@ import {
   SugarText,
   Traverse,
   Truncate,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 import * as fc from "fast-check";
 
 import * as Arbitraries from "ephox/agar/api/Arbitraries";

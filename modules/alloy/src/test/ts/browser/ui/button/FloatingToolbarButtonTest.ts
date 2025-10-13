@@ -10,7 +10,7 @@ import {
 } from "avada-ephox-agar";
 import { UnitTest } from "@ephox/bedrock-client";
 import { Arr, Fun, Future, Result } from "avada-ephox-katamari";
-import { SelectorExists } from "@ephox/sugar";
+import { SelectorExists } from "avada-ephox-sugar";
 
 import * as Behaviour from "ephox/alloy/api/behaviour/Behaviour";
 import { Tabstopping } from "ephox/alloy/api/behaviour/Tabstopping";

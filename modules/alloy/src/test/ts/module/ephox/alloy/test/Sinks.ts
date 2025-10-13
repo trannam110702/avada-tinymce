@@ -1,6 +1,6 @@
 import { after, before } from "@ephox/bedrock-client";
 import { Fun, Optional } from "avada-ephox-katamari";
-import { Compare, PredicateExists, type SugarElement } from "@ephox/sugar";
+import { Compare, PredicateExists, type SugarElement } from "avada-ephox-sugar";
 
 import * as Behaviour from "ephox/alloy/api/behaviour/Behaviour";
 import { Positioning } from "ephox/alloy/api/behaviour/Positioning";

@@ -1,5 +1,5 @@
 import { Fun } from "avada-ephox-katamari";
-import { type SugarElement, TextContent } from "@ephox/sugar";
+import { type SugarElement, TextContent } from "avada-ephox-sugar";
 
 import type { SimpleGenerators } from "ephox/snooker/api/Generators";
 

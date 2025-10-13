@@ -11,7 +11,7 @@ import {
   SelectorFind,
   SugarElement,
   SugarNode,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import type { Generators } from "ephox/snooker/api/Generators";
 import * as ResizeBehaviour from "ephox/snooker/api/ResizeBehaviour";

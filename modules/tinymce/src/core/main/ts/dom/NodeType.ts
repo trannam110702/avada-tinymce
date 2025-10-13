@@ -1,5 +1,5 @@
 import { Arr, Type } from "avada-ephox-katamari";
-import { SugarElement, SugarNode } from "@ephox/sugar";
+import { SugarElement, SugarNode } from "avada-ephox-sugar";
 
 type NullableNode = Node | null | undefined;
 

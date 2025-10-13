@@ -5,7 +5,7 @@ import {
   type SugarElement,
   SugarShadowDom,
   Truncate,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import * as SizzleFind from "../alien/SizzleFind";
 

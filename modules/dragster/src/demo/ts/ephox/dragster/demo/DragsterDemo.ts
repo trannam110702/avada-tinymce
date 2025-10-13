@@ -1,9 +1,15 @@
-import { Css, DomEvent, Insert, SelectorFind, SugarElement } from '@ephox/sugar';
+import {
+  Css,
+  DomEvent,
+  Insert,
+  SelectorFind,
+  SugarElement,
+} from "avada-ephox-sugar";
 
-import * as Dragger from 'ephox/dragster/api/Dragger';
-import { Sizers } from 'ephox/dragster/demo/Sizers';
-import * as Grow from 'ephox/dragster/transform/Grow';
-import * as Relocate from 'ephox/dragster/transform/Relocate';
+import * as Dragger from "ephox/dragster/api/Dragger";
+import { Sizers } from "ephox/dragster/demo/Sizers";
+import * as Grow from "ephox/dragster/transform/Grow";
+import * as Relocate from "ephox/dragster/transform/Relocate";
 
 // const container = $('<div/>').append('Hi.');
 
@@ -33,26 +39,26 @@ import * as Relocate from 'ephox/dragster/transform/Relocate';
 
 // dialog.show(10, 10);
 
-const div = SugarElement.fromTag('div');
+const div = SugarElement.fromTag("div");
 Css.setAll(div, {
-  position: 'absolute',
-  left: '10px',
-  top: '20px',
-  width: '100px',
-  height: '50px',
-  background: 'blue'
+  position: "absolute",
+  left: "10px",
+  top: "20px",
+  width: "100px",
+  height: "50px",
+  background: "blue",
 });
 
 // will need closers.
 const sizers = Sizers();
 
-DomEvent.bind(div, 'mousedown', () => {
+DomEvent.bind(div, "mousedown", () => {
   sizers.show();
   sizers.update(div);
   relocater.on();
 });
 
-const ephoxUi = SelectorFind.first('#ephox-ui').getOrDie();
+const ephoxUi = SelectorFind.first("#ephox-ui").getOrDie();
 Insert.append(ephoxUi, div);
 
 const neGrow = Grow.both(div);
@@ -73,7 +79,7 @@ grower.events.stop.bind(() => {
   relocater.on();
 });
 grower.on();
-DomEvent.bind(sizers.southeast().element(), 'mousedown', () => {
+DomEvent.bind(sizers.southeast().element(), "mousedown", () => {
   grower.go(ephoxUi);
 });
 
@@ -82,7 +88,7 @@ relocater.events.stop.bind(() => {
   sizers.update(div);
   sizers.show();
 });
-DomEvent.bind(div, 'mousedown', () => {
+DomEvent.bind(div, "mousedown", () => {
   relocater.go(SugarElement.fromDom(document.body));
 });
 relocater.off();

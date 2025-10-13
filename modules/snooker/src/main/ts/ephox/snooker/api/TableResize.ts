@@ -1,16 +1,16 @@
-import { type Bindable, Event, Events } from '@ephox/porkbun';
-import type { SugarElement } from '@ephox/sugar';
+import { type Bindable, Event, Events } from "@ephox/porkbun";
+import type { SugarElement } from "avada-ephox-sugar";
 
-import * as Adjustments from '../resize/Adjustments';
-import { BarManager } from '../resize/BarManager';
-import * as BarPositions from '../resize/BarPositions';
+import * as Adjustments from "../resize/Adjustments";
+import { BarManager } from "../resize/BarManager";
+import * as BarPositions from "../resize/BarPositions";
 
-import type { ResizeBehaviour } from './ResizeBehaviour';
-import type { ResizeWire } from './ResizeWire';
-import type { TableSize } from './TableSize';
+import type { ResizeBehaviour } from "./ResizeBehaviour";
+import type { ResizeWire } from "./ResizeWire";
+import type { TableSize } from "./TableSize";
 
 type BarPositions<A> = BarPositions.BarPositions<A>;
-type ResizeType = 'row' | 'col';
+type ResizeType = "row" | "col";
 
 export interface BeforeTableResizeEvent {
   readonly table: SugarElement<HTMLTableElement>;
@@ -31,8 +31,14 @@ interface TableResizeEventRegistry {
 interface TableResizeEvents {
   readonly registry: TableResizeEventRegistry;
   readonly trigger: {
-    readonly beforeResize: (table: SugarElement<HTMLTableElement>, type: ResizeType) => void;
-    readonly afterResize: (table: SugarElement<HTMLTableElement>, type: ResizeType) => void;
+    readonly beforeResize: (
+      table: SugarElement<HTMLTableElement>,
+      type: ResizeType
+    ) => void;
+    readonly afterResize: (
+      table: SugarElement<HTMLTableElement>,
+      type: ResizeType
+    ) => void;
     readonly startDrag: () => void;
   };
 }
@@ -47,24 +53,28 @@ export interface TableResize {
   readonly events: TableResizeEventRegistry;
 }
 
-const create = (wire: ResizeWire, resizing: ResizeBehaviour, lazySizing: (element: SugarElement<HTMLTableElement>) => TableSize): TableResize => {
+const create = (
+  wire: ResizeWire,
+  resizing: ResizeBehaviour,
+  lazySizing: (element: SugarElement<HTMLTableElement>) => TableSize
+): TableResize => {
   const hdirection = BarPositions.height;
   const vdirection = BarPositions.width;
   const manager = BarManager(wire);
 
   const events: TableResizeEvents = Events.create({
-    beforeResize: Event([ 'table', 'type' ]),
-    afterResize: Event([ 'table', 'type' ]),
+    beforeResize: Event(["table", "type"]),
+    afterResize: Event(["table", "type"]),
     startDrag: Event([]),
   });
 
   manager.events.adjustHeight.bind((event) => {
     const table = event.table;
-    events.trigger.beforeResize(table, 'row');
+    events.trigger.beforeResize(table, "row");
     const delta = hdirection.delta(event.delta, table);
     // TODO: Use the resizing behaviour for heights as well
     Adjustments.adjustHeight(table, delta, event.row);
-    events.trigger.afterResize(table, 'row');
+    events.trigger.afterResize(table, "row");
   });
 
   manager.events.startAdjust.bind((_event) => {
@@ -73,11 +83,11 @@ const create = (wire: ResizeWire, resizing: ResizeBehaviour, lazySizing: (elemen
 
   manager.events.adjustWidth.bind((event) => {
     const table = event.table;
-    events.trigger.beforeResize(table, 'col');
+    events.trigger.beforeResize(table, "col");
     const delta = vdirection.delta(event.delta, table);
     const tableSize = lazySizing(table);
     Adjustments.adjustWidth(table, delta, event.column, resizing, tableSize);
-    events.trigger.afterResize(table, 'col');
+    events.trigger.afterResize(table, "col");
   });
 
   return {
@@ -87,10 +97,10 @@ const create = (wire: ResizeWire, resizing: ResizeBehaviour, lazySizing: (elemen
     hideBars: manager.hideBars,
     showBars: manager.showBars,
     destroy: manager.destroy,
-    events: events.registry
+    events: events.registry,
   };
 };
 
 export const TableResize = {
-  create
+  create,
 };

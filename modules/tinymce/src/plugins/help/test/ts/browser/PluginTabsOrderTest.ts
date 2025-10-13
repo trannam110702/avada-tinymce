@@ -1,7 +1,7 @@
 import { Keys, Mouse } from "avada-ephox-agar";
 import { describe, it } from "@ephox/bedrock-client";
 import { Arr } from "avada-ephox-katamari";
-import { SelectorFilter, TextContent } from "@ephox/sugar";
+import { SelectorFilter, TextContent } from "avada-ephox-sugar";
 import { TinyHooks, TinyUiActions } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

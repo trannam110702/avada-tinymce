@@ -11,7 +11,7 @@ import {
 import { after, before, context, describe, it } from "@ephox/bedrock-client";
 import { Objects } from "@ephox/boulder";
 import { Arr, Future, Optional, Result } from "avada-ephox-katamari";
-import { SugarDocument, Value } from "@ephox/sugar";
+import { SugarDocument, Value } from "avada-ephox-sugar";
 
 import { Focusing } from "ephox/alloy/api/behaviour/Focusing";
 import type { AlloyComponent } from "ephox/alloy/api/component/ComponentApi";

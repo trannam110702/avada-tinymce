@@ -7,7 +7,7 @@ import {
   Waiter,
 } from "avada-ephox-agar";
 import { before, describe, it } from "@ephox/bedrock-client";
-import { SugarBody } from "@ephox/sugar";
+import { SugarBody } from "avada-ephox-sugar";
 
 import type { Dialog } from "tinymce/core/api/ui/Ui";
 import type { WindowManagerImpl } from "tinymce/core/api/WindowManager";

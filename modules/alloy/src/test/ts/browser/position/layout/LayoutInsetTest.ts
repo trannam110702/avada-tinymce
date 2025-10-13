@@ -1,6 +1,6 @@
 import { context, describe, it } from "@ephox/bedrock-client";
 import { Strings } from "avada-ephox-katamari";
-import { SugarElement } from "@ephox/sugar";
+import { SugarElement } from "avada-ephox-sugar";
 import { assert } from "chai";
 import * as fc from "fast-check";
 

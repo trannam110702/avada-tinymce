@@ -1,5 +1,5 @@
 import { Arr, Obj } from "avada-ephox-katamari";
-import { Insert, SugarElement } from "@ephox/sugar";
+import { Insert, SugarElement } from "avada-ephox-sugar";
 
 import type Editor from "./api/Editor";
 import type { SchemaMap, default as Schema } from "./api/html/Schema";

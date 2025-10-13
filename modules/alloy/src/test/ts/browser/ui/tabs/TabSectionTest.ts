@@ -7,7 +7,7 @@ import {
   type StructAssert,
 } from "avada-ephox-agar";
 import { UnitTest } from "@ephox/bedrock-client";
-import { SelectorFind, type SugarElement } from "@ephox/sugar";
+import { SelectorFind, type SugarElement } from "avada-ephox-sugar";
 
 import * as Behaviour from "ephox/alloy/api/behaviour/Behaviour";
 import { Tabstopping } from "ephox/alloy/api/behaviour/Tabstopping";

@@ -1,5 +1,10 @@
 import { Arr, Fun, Optional, Optionals } from "avada-ephox-katamari";
-import { Attribute, Css, type SugarElement, SugarNode } from "@ephox/sugar";
+import {
+  Attribute,
+  Css,
+  type SugarElement,
+  SugarNode,
+} from "avada-ephox-sugar";
 
 import { getAttrValue } from "../util/CellUtils";
 import type { CellElement, CompElm, RowElement } from "../util/TableTypes";

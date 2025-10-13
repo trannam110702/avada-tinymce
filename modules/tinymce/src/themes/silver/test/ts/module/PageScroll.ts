@@ -1,6 +1,6 @@
 import { after, before } from "@ephox/bedrock-client";
 import { Fun } from "avada-ephox-katamari";
-import { Insert, Remove, SugarElement } from "@ephox/sugar";
+import { Insert, Remove, SugarElement } from "avada-ephox-sugar";
 import { TinyDom } from "@ephox/wrap-mcagar";
 
 import type Editor from "tinymce/core/api/Editor";

@@ -1,5 +1,5 @@
 import { Optional } from "avada-ephox-katamari";
-import { Css, type SugarElement } from "@ephox/sugar";
+import { Css, type SugarElement } from "avada-ephox-sugar";
 
 export interface PositionCss {
   readonly position: string;

@@ -7,7 +7,7 @@ import {
   Replication,
   SelectorFilter,
   SugarElement,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 export interface TableModel {
   readonly element: SugarElement<HTMLTableElement>;

@@ -1,5 +1,5 @@
 import { Type } from "avada-ephox-katamari";
-import { type SugarElement, Value } from "@ephox/sugar";
+import { type SugarElement, Value } from "avada-ephox-sugar";
 
 import { Chain } from "./Chain";
 import * as Keyboard from "./Keyboard";

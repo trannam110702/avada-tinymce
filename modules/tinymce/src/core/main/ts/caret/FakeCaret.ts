@@ -4,7 +4,7 @@ import {
   SelectorFilter,
   SugarElement,
   Traverse,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import type Editor from "../api/Editor";
 import Env from "../api/Env";

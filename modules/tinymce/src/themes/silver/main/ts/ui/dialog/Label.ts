@@ -11,7 +11,7 @@ import {
 } from "avada-ephox-alloy";
 import type { Dialog } from "avada-ephox-bridge";
 import { Arr, Id, Optional } from "avada-ephox-katamari";
-import { Attribute } from "@ephox/sugar";
+import { Attribute } from "avada-ephox-sugar";
 
 import type { UiFactoryBackstageShared } from "../../backstage/Backstage";
 import { ComposingConfigs } from "../alien/ComposingConfigs";

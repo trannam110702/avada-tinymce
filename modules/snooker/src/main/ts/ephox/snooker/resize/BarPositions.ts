@@ -5,7 +5,7 @@ import {
   type SugarElement,
   SugarLocation,
   Width,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 export interface RowInfo {
   readonly row: number;

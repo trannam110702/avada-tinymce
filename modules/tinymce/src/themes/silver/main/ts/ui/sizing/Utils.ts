@@ -1,5 +1,5 @@
 import { Optional, Type } from "avada-ephox-katamari";
-import type { SugarElement } from "@ephox/sugar";
+import type { SugarElement } from "avada-ephox-sugar";
 
 const parseToInt = (val: string | number): Optional<number> => {
   // if size is a number or '_px', will return the number

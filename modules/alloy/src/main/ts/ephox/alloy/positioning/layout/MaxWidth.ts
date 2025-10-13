@@ -1,5 +1,5 @@
 import { Fun } from "avada-ephox-katamari";
-import { type SugarElement, Width } from "@ephox/sugar";
+import { type SugarElement, Width } from "avada-ephox-sugar";
 
 // applies the max-width as determined by Bounder
 const expandable = Fun.constant(

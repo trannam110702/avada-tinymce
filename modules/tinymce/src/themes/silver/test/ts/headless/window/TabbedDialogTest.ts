@@ -7,7 +7,7 @@ import {
 } from "avada-ephox-agar";
 import { before, describe, it } from "@ephox/bedrock-client";
 import { Fun } from "avada-ephox-katamari";
-import { SugarBody, type SugarElement } from "@ephox/sugar";
+import { SugarBody, type SugarElement } from "avada-ephox-sugar";
 
 import type { WindowManagerImpl } from "tinymce/core/api/WindowManager";
 import * as WindowManager from "tinymce/themes/silver/ui/dialog/WindowManager";

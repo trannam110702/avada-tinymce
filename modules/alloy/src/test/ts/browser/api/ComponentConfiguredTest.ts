@@ -1,6 +1,6 @@
 import { Assertions, Logger, Pipeline, Step } from "avada-ephox-agar";
 import { UnitTest } from "@ephox/bedrock-client";
-import { SugarElement } from "@ephox/sugar";
+import { SugarElement } from "avada-ephox-sugar";
 
 import * as Behaviour from "ephox/alloy/api/behaviour/Behaviour";
 import { Toggling } from "ephox/alloy/api/behaviour/Toggling";

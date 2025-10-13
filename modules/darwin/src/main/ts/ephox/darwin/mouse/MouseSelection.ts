@@ -1,9 +1,16 @@
-import { type Optional, Optionals, Singleton } from 'avada-ephox-katamari';
-import { Compare, ContentEditable, type EventArgs, SelectorFind, type SugarElement, Traverse } from '@ephox/sugar';
+import { type Optional, Optionals, Singleton } from "avada-ephox-katamari";
+import {
+  Compare,
+  ContentEditable,
+  type EventArgs,
+  SelectorFind,
+  type SugarElement,
+  Traverse,
+} from "avada-ephox-sugar";
 
-import type { SelectionAnnotation } from '../api/SelectionAnnotation';
-import type { WindowBridge } from '../api/WindowBridge';
-import * as CellSelection from '../selection/CellSelection';
+import type { SelectionAnnotation } from "../api/SelectionAnnotation";
+import type { WindowBridge } from "../api/WindowBridge";
+import * as CellSelection from "../selection/CellSelection";
 
 export interface MouseSelection {
   readonly clearstate: () => void;
@@ -12,13 +19,21 @@ export interface MouseSelection {
   readonly mouseup: (event: EventArgs<MouseEvent>) => void;
 }
 
-const findCell = (target: SugarElement<Node>, isRoot: (e: SugarElement<Node>) => boolean): Optional<SugarElement<HTMLTableCellElement>> =>
-  SelectorFind.closest<HTMLTableCellElement>(target, 'td,th', isRoot);
+const findCell = (
+  target: SugarElement<Node>,
+  isRoot: (e: SugarElement<Node>) => boolean
+): Optional<SugarElement<HTMLTableCellElement>> =>
+  SelectorFind.closest<HTMLTableCellElement>(target, "td,th", isRoot);
 
 const isInEditableContext = (cell: SugarElement<HTMLTableCellElement>) =>
   Traverse.parentElement(cell).exists(ContentEditable.isEditable);
 
-export const MouseSelection = (bridge: WindowBridge, container: SugarElement<Node>, isRoot: (e: SugarElement<Node>) => boolean, annotations: SelectionAnnotation): MouseSelection => {
+export const MouseSelection = (
+  bridge: WindowBridge,
+  container: SugarElement<Node>,
+  isRoot: (e: SugarElement<Node>) => boolean,
+  annotations: SelectionAnnotation
+): MouseSelection => {
   const cursor = Singleton.value<SugarElement<HTMLTableCellElement>>();
   const clearstate = cursor.clear;
 
@@ -32,15 +47,25 @@ export const MouseSelection = (bridge: WindowBridge, container: SugarElement<Nod
             // If a single noneditable cell is selected and the actual selection target within the cell
             // is also noneditable, make sure it is annotated
             const singleCell = boxes[0];
-            const isNonEditableCell = ContentEditable.getRaw(singleCell) === 'false';
-            const isCellClosestContentEditable = Optionals.is(ContentEditable.closest(event.target), singleCell, Compare.eq);
+            const isNonEditableCell =
+              ContentEditable.getRaw(singleCell) === "false";
+            const isCellClosestContentEditable = Optionals.is(
+              ContentEditable.closest(event.target),
+              singleCell,
+              Compare.eq
+            );
             if (isNonEditableCell && isCellClosestContentEditable) {
               // Not selecting the contents or the node of the actual cell as shown below, keeping the selection on the offscreen element.
               annotations.selectRange(container, boxes, singleCell, singleCell);
             }
           } else if (boxes.length > 1) {
             // Wait until we have more than one, otherwise you can't do text selection inside a cell.
-            annotations.selectRange(container, boxes, cellSel.start, cellSel.finish);
+            annotations.selectRange(
+              container,
+              boxes,
+              cellSel.start,
+              cellSel.finish
+            );
 
             // stop the browser from creating a big text selection, select the cell where the cursor is
             bridge.selectContents(finish);
@@ -73,6 +98,6 @@ export const MouseSelection = (bridge: WindowBridge, container: SugarElement<Nod
     clearstate,
     mousedown,
     mouseover,
-    mouseup
+    mouseup,
   };
 };

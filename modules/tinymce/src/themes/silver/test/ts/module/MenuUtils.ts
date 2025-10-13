@@ -1,7 +1,7 @@
 import { Mouse, UiFinder, Waiter } from "avada-ephox-agar";
 import { Boxes } from "avada-ephox-alloy";
 import { Arr, Optional } from "avada-ephox-katamari";
-import { SugarBody, Visibility } from "@ephox/sugar";
+import { SugarBody, Visibility } from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import { ToolbarMode } from "tinymce/themes/silver/api/Options";

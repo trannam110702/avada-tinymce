@@ -1,5 +1,5 @@
 import { Optional } from "avada-ephox-katamari";
-import { Class, ContentEditable, SugarElement } from "@ephox/sugar";
+import { Class, ContentEditable, SugarElement } from "avada-ephox-sugar";
 
 import type Editor from "../api/Editor";
 import * as EditorFocus from "../focus/EditorFocus";

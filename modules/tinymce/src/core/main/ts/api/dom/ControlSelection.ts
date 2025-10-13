@@ -1,5 +1,5 @@
 import { Arr, Obj, Strings, Throttler, Type } from "avada-ephox-katamari";
-import { SelectorFind, Selectors, SugarElement } from "@ephox/sugar";
+import { SelectorFind, Selectors, SugarElement } from "avada-ephox-sugar";
 
 import * as NodeType from "../../dom/NodeType";
 import * as RangePoint from "../../dom/RangePoint";

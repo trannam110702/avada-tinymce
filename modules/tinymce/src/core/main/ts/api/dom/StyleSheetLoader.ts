@@ -7,7 +7,7 @@ import {
   SugarElement,
   SugarShadowDom,
   Traverse,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import Tools from "../util/Tools";
 

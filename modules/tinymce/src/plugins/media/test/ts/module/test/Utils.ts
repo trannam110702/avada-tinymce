@@ -1,6 +1,6 @@
 import { Mouse, UiControls, UiFinder, Waiter } from "avada-ephox-agar";
 import { Arr } from "avada-ephox-katamari";
-import { Focus, type SugarElement } from "@ephox/sugar";
+import { Focus, type SugarElement } from "avada-ephox-sugar";
 import { TinyAssertions, TinyUiActions } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

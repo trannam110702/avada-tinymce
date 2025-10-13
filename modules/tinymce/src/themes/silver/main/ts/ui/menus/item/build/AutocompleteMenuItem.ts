@@ -7,7 +7,7 @@ import {
 } from "avada-ephox-alloy";
 import type { InlineContent, Toolbar } from "avada-ephox-bridge";
 import { Fun, Obj, Optional, Regex } from "avada-ephox-katamari";
-import { SugarElement } from "@ephox/sugar";
+import { SugarElement } from "avada-ephox-sugar";
 
 import DOMUtils from "tinymce/core/api/dom/DOMUtils";
 import I18n from "tinymce/core/api/util/I18n";

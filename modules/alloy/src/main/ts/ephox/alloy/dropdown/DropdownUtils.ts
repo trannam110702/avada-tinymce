@@ -1,5 +1,5 @@
 import { Arr, Fun, Future, Optional, Result } from "avada-ephox-katamari";
-import { Css, Width } from "@ephox/sugar";
+import { Css, Width } from "avada-ephox-sugar";
 
 import * as ComponentStructure from "../alien/ComponentStructure";
 import { Composing } from "../api/behaviour/Composing";

@@ -1,7 +1,7 @@
 import { FocusTools, UiFinder } from "avada-ephox-agar";
 import { afterEach, context, describe, it } from "@ephox/bedrock-client";
 import { Arr, Fun } from "avada-ephox-katamari";
-import { Class, SugarDocument } from "@ephox/sugar";
+import { Class, SugarDocument } from "avada-ephox-sugar";
 import { TinyDom, TinyHooks, TinyUiActions } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

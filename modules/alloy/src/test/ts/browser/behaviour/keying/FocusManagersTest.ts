@@ -16,7 +16,7 @@ import {
   Focus,
   SelectorFind,
   type SugarElement,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import * as Behaviour from "ephox/alloy/api/behaviour/Behaviour";
 import { Focusing } from "ephox/alloy/api/behaviour/Focusing";

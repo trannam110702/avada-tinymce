@@ -1,7 +1,7 @@
 import { FocusTools, type TestStore } from "avada-ephox-agar";
 import { context, describe, it } from "@ephox/bedrock-client";
 import { Fun } from "avada-ephox-katamari";
-import { SugarDocument, type SugarElement } from "@ephox/sugar";
+import { SugarDocument, type SugarElement } from "avada-ephox-sugar";
 
 import * as Behaviour from "ephox/alloy/api/behaviour/Behaviour";
 import { Blocking } from "ephox/alloy/api/behaviour/Blocking";

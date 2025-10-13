@@ -1,5 +1,5 @@
 import { Arr, Optional } from "avada-ephox-katamari";
-import { SugarElement, SugarNode, Traverse } from "@ephox/sugar";
+import { SugarElement, SugarNode, Traverse } from "avada-ephox-sugar";
 
 import * as SelectorEngine from "./SelectorEngine";
 

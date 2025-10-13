@@ -1,6 +1,6 @@
 import { Optional } from "avada-ephox-katamari";
 import { PlatformDetection } from "@ephox/sand";
-import { Class, Css, SugarElement, SugarPosition } from "@ephox/sugar";
+import { Class, Css, SugarElement, SugarPosition } from "avada-ephox-sugar";
 
 import * as Behaviour from "ephox/alloy/api/behaviour/Behaviour";
 import { Dragging } from "ephox/alloy/api/behaviour/Dragging";

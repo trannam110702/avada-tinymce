@@ -4,7 +4,7 @@ import {
   Height,
   type SugarPosition,
   Width,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import type { AlloyComponent } from "../../api/component/ComponentApi";
 import * as AlloyEvents from "../../api/events/AlloyEvents";

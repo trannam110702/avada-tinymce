@@ -1,7 +1,7 @@
 import { Chain, Guard, Mouse, NamedChain, UiFinder } from "avada-ephox-agar";
 import { UnitTest } from "@ephox/bedrock-client";
 import { Optional, Result } from "avada-ephox-katamari";
-import { Css, Scroll, SugarPosition } from "@ephox/sugar";
+import { Css, Scroll, SugarPosition } from "avada-ephox-sugar";
 
 import * as Boxes from "ephox/alloy/alien/Boxes";
 import * as Behaviour from "ephox/alloy/api/behaviour/Behaviour";

@@ -12,7 +12,7 @@ import {
 } from "avada-ephox-agar";
 import { UnitTest } from "@ephox/bedrock-client";
 import { Arr, Future, Optional, Result, Strings } from "avada-ephox-katamari";
-import { Value } from "@ephox/sugar";
+import { Value } from "avada-ephox-sugar";
 
 import * as Behaviour from "ephox/alloy/api/behaviour/Behaviour";
 import { Focusing } from "ephox/alloy/api/behaviour/Focusing";

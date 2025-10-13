@@ -1,5 +1,5 @@
 import { Arr } from "avada-ephox-katamari";
-import { DomEvent } from "@ephox/sugar";
+import { DomEvent } from "avada-ephox-sugar";
 
 import type { AlloyComponent } from "../../api/component/ComponentApi";
 import * as AlloyEvents from "../../api/events/AlloyEvents";

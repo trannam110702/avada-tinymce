@@ -13,7 +13,7 @@ import {
   Hierarchy,
   SugarDocument,
   type SugarElement,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 import {
   TinyAssertions,
   TinyContentActions,

@@ -1,5 +1,10 @@
 import { Arr, Fun } from "avada-ephox-katamari";
-import { type EventArgs, Focus, SelectorFind, Selectors } from "@ephox/sugar";
+import {
+  type EventArgs,
+  Focus,
+  SelectorFind,
+  Selectors,
+} from "avada-ephox-sugar";
 
 import * as Behaviour from "../../api/behaviour/Behaviour";
 // Not ideal coupling here.

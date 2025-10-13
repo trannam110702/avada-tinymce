@@ -1,6 +1,6 @@
 import { Objects } from "@ephox/boulder";
 import { Arr, Fun, Merger, Obj, Optional } from "avada-ephox-katamari";
-import { Attribute, type EventArgs, Focus, Value } from "@ephox/sugar";
+import { Attribute, type EventArgs, Focus, Value } from "avada-ephox-sugar";
 
 import * as AddEventsBehaviour from "../../api/behaviour/AddEventsBehaviour";
 import { Composing } from "../../api/behaviour/Composing";

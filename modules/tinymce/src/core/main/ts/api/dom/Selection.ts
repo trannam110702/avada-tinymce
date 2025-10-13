@@ -1,5 +1,5 @@
 import { Arr, Type } from "avada-ephox-katamari";
-import { Compare, SugarElement } from "@ephox/sugar";
+import { Compare, SugarElement } from "avada-ephox-sugar";
 
 import type { Bookmark } from "../../bookmark/BookmarkTypes";
 import CaretPosition from "../../caret/CaretPosition";

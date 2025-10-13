@@ -1,6 +1,6 @@
 import { type FieldProcessor, FieldSchema } from "@ephox/boulder";
 import { Fun } from "avada-ephox-katamari";
-import { Value } from "@ephox/sugar";
+import { Value } from "avada-ephox-sugar";
 
 import * as Behaviour from "../../api/behaviour/Behaviour";
 import { Focusing } from "../../api/behaviour/Focusing";

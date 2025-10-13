@@ -1,5 +1,5 @@
 import { Arr } from "avada-ephox-katamari";
-import { Class, SugarElement, SugarNode } from "@ephox/sugar";
+import { Class, SugarElement, SugarNode } from "avada-ephox-sugar";
 
 import type Editor from "tinymce/core/api/Editor";
 

@@ -21,7 +21,7 @@ import {
 } from "avada-ephox-alloy";
 import type { Dialog } from "avada-ephox-bridge";
 import { Cell, Fun, Id, Optional } from "avada-ephox-katamari";
-import { type EventArgs, SelectorFind } from "@ephox/sugar";
+import { type EventArgs, SelectorFind } from "avada-ephox-sugar";
 
 import type { UiFactoryBackstage } from "../../backstage/Backstage";
 import { renderMenuButton } from "../button/MenuButton";

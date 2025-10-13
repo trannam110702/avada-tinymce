@@ -1,6 +1,6 @@
 import { FieldSchema } from "@ephox/boulder";
 import { Fun } from "avada-ephox-katamari";
-import { SelectorFind } from "@ephox/sugar";
+import { SelectorFind } from "avada-ephox-sugar";
 
 import * as Boxes from "../../alien/Boxes";
 import * as Behaviour from "../../api/behaviour/Behaviour";

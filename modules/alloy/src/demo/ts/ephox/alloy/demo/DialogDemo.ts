@@ -1,5 +1,5 @@
 import { Optional, Result } from "avada-ephox-katamari";
-import { Class, SugarElement } from "@ephox/sugar";
+import { Class, SugarElement } from "avada-ephox-sugar";
 
 import * as DomFactory from "ephox/alloy/api/component/DomFactory";
 import * as GuiFactory from "ephox/alloy/api/component/GuiFactory";

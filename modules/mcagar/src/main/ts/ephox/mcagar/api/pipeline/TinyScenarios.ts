@@ -1,8 +1,8 @@
-import { Generators, PropertySteps, type Step } from 'avada-ephox-agar';
-import { Html, type SimRange, SugarElement } from '@ephox/sugar';
-import type * as fc from 'fast-check';
+import { Generators, PropertySteps, type Step } from "avada-ephox-agar";
+import { Html, type SimRange, SugarElement } from "avada-ephox-sugar";
+import type * as fc from "fast-check";
 
-import type { Editor } from '../../alien/EditorTypes';
+import type { Editor } from "../../alien/EditorTypes";
 
 type ContentGenerator = fc.Arbitrary<SugarElement<HTMLElement>>;
 
@@ -25,21 +25,37 @@ interface Scenario {
 }
 
 export interface TinyScenarios {
-  readonly genScenario: (genContent: ContentGenerator, selectionExclusions: SelectionExclusions) => fc.Arbitrary<Scenario>;
-  readonly arbScenario: (genContent: ContentGenerator, options: ArbScenarioOptions) => fc.Arbitrary<Scenario>;
+  readonly genScenario: (
+    genContent: ContentGenerator,
+    selectionExclusions: SelectionExclusions
+  ) => fc.Arbitrary<Scenario>;
+  readonly arbScenario: (
+    genContent: ContentGenerator,
+    options: ArbScenarioOptions
+  ) => fc.Arbitrary<Scenario>;
 
-  readonly sAsyncProperty: <T>(label: string, generator: ContentGenerator, step: Step<Scenario, any>, options: AsyncPropertyOptions) => Step<T, T>;
+  readonly sAsyncProperty: <T>(
+    label: string,
+    generator: ContentGenerator,
+    step: Step<Scenario, any>,
+    options: AsyncPropertyOptions
+  ) => Step<T, T>;
 }
 
 export const TinyScenarios = (editor: Editor): TinyScenarios => {
-
   // We can't just generate a scenario because normalisation is going to cause issues
   // with getting a selection.
-  const genScenario = (genContent: ContentGenerator, selectionExclusions: SelectionExclusions) => {
+  const genScenario = (
+    genContent: ContentGenerator,
+    selectionExclusions: SelectionExclusions
+  ) => {
     return genContent.chain((structure) => {
       const html = Html.getOuter(structure);
       editor.setContent(html);
-      return Generators.selection(SugarElement.fromDom(editor.getBody()), selectionExclusions).map((selection: SimRange) => {
+      return Generators.selection(
+        SugarElement.fromDom(editor.getBody()),
+        selectionExclusions
+      ).map((selection: SimRange) => {
         const win = editor.selection.win;
         const rng = win.document.createRange();
         rng.setStart(selection.start.dom, selection.soffset);
@@ -47,21 +63,26 @@ export const TinyScenarios = (editor: Editor): TinyScenarios => {
         editor.selection.setRng(rng);
         return {
           input: html,
-          selection
+          selection,
         };
       });
     });
   };
 
-  const arbScenario = (genContent: ContentGenerator, options: ArbScenarioOptions) =>
-    genScenario(genContent, options.exclusions);
+  const arbScenario = (
+    genContent: ContentGenerator,
+    options: ArbScenarioOptions
+  ) => genScenario(genContent, options.exclusions);
 
-  const sAsyncProperty = <T> (label: string, generator: ContentGenerator, step: Step<Scenario, any>, options: AsyncPropertyOptions) => {
+  const sAsyncProperty = <T>(
+    label: string,
+    generator: ContentGenerator,
+    step: Step<Scenario, any>,
+    options: AsyncPropertyOptions
+  ) => {
     return PropertySteps.sAsyncProperty<T, Scenario>(
       label,
-      [
-        arbScenario(generator, options.scenario)
-      ],
+      [arbScenario(generator, options.scenario)],
       step,
       options.property
     );
@@ -71,6 +92,6 @@ export const TinyScenarios = (editor: Editor): TinyScenarios => {
     genScenario,
     arbScenario,
 
-    sAsyncProperty
+    sAsyncProperty,
   };
 };

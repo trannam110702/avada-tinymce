@@ -1,5 +1,11 @@
 import { Arr } from "avada-ephox-katamari";
-import { Attribute, Css, Insert, InsertAll, SugarElement } from "@ephox/sugar";
+import {
+  Attribute,
+  Css,
+  Insert,
+  InsertAll,
+  SugarElement,
+} from "avada-ephox-sugar";
 
 export interface RenderOptions {
   styles: Record<string, string>;

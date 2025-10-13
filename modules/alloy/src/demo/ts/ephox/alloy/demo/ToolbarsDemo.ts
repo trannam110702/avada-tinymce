@@ -1,5 +1,5 @@
 import { Arr, Fun, Result } from "avada-ephox-katamari";
-import { Class, SugarElement } from "@ephox/sugar";
+import { Class, SugarElement } from "avada-ephox-sugar";
 
 import type { LazySink } from "ephox/alloy/api/component/CommonTypes";
 import type { AlloyComponent } from "ephox/alloy/api/component/ComponentApi";

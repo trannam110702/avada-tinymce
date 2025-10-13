@@ -5,7 +5,7 @@ import {
   PredicateFind,
   type SugarElement,
   SugarShadowDom,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 const preserve = <T extends Node, R>(
   f: (e: SugarElement<T>) => R,

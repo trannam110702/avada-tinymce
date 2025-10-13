@@ -1,7 +1,7 @@
 import { ApproxStructure, Assertions, UiFinder } from "avada-ephox-agar";
 import { describe, it } from "@ephox/bedrock-client";
 import { Arr, Fun, Type } from "avada-ephox-katamari";
-import { Css, Scroll, SugarBody, type SugarElement } from "@ephox/sugar";
+import { Css, Scroll, SugarBody, type SugarElement } from "avada-ephox-sugar";
 import { McEditor, TinyDom } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

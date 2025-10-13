@@ -1,5 +1,5 @@
 import { Arr } from "avada-ephox-katamari";
-import { SugarElement } from "@ephox/sugar";
+import { SugarElement } from "avada-ephox-sugar";
 
 import * as RangeNodes from "./RangeNodes";
 

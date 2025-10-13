@@ -1,6 +1,12 @@
 import { Assert, UnitTest } from "@ephox/bedrock-client";
 import { Arr } from "avada-ephox-katamari";
-import { Html, Insert, Remove, SugarBody, SugarElement } from "@ephox/sugar";
+import {
+  Html,
+  Insert,
+  Remove,
+  SugarBody,
+  SugarElement,
+} from "avada-ephox-sugar";
 
 import * as TableContent from "ephox/snooker/api/TableContent";
 

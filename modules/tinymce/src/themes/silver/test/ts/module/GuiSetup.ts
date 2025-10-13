@@ -18,7 +18,7 @@ import {
   SugarElement,
   SugarShadowDom,
   Traverse,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 type RootNode = SugarShadowDom.RootNode;
 type ContentContainer<T extends RootNode> = T extends ShadowRoot

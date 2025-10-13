@@ -6,7 +6,7 @@ import {
   Strings,
   Type,
 } from "avada-ephox-katamari";
-import { Attribute, SugarElement } from "@ephox/sugar";
+import { Attribute, SugarElement } from "avada-ephox-sugar";
 
 import DOMUtils from "../api/dom/DOMUtils";
 import EventUtils from "../api/dom/EventUtils";

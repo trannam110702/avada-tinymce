@@ -1,6 +1,6 @@
 import { StructureSchema } from "@ephox/boulder";
 import { Arr, Fun, Optional, Optionals } from "avada-ephox-katamari";
-import { Css, SugarLocation } from "@ephox/sugar";
+import { Css, SugarLocation } from "avada-ephox-sugar";
 
 import type * as Boxes from "../../alien/Boxes";
 import type { AlloyComponent } from "../../api/component/ComponentApi";

@@ -1,5 +1,5 @@
 import { Fun, Optional } from "avada-ephox-katamari";
-import { SugarPosition } from "@ephox/sugar";
+import { SugarPosition } from "avada-ephox-sugar";
 
 import type { NativeSimulatedEvent } from "../../events/SimulatedEvent";
 

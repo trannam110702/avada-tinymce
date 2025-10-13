@@ -1,6 +1,6 @@
 import { Objects } from "@ephox/boulder";
 import { Fun } from "avada-ephox-katamari";
-import { TransformFind } from "@ephox/sugar";
+import { TransformFind } from "avada-ephox-sugar";
 
 import * as EventRoot from "../../alien/EventRoot";
 import * as EventHandler from "../../construct/EventHandler";

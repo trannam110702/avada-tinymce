@@ -8,7 +8,7 @@ import {
   Waiter,
 } from "avada-ephox-agar";
 import { context, describe, it } from "@ephox/bedrock-client";
-import { Css, SugarBody, SugarDocument } from "@ephox/sugar";
+import { Css, SugarBody, SugarDocument } from "avada-ephox-sugar";
 import { TinyDom, TinyHooks, TinySelections } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

@@ -4,7 +4,7 @@ import {
   SugarBody,
   SugarElement,
   SugarShadowDom,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import DOMUtils from "tinymce/core/api/dom/DOMUtils";
 import type Editor from "tinymce/core/api/Editor";

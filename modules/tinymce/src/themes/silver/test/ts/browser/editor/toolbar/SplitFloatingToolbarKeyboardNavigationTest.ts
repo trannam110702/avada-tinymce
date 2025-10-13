@@ -1,7 +1,7 @@
 import { FocusTools, Keys } from "avada-ephox-agar";
 import { describe, it } from "@ephox/bedrock-client";
 import { TinyHooks, TinyUiActions } from "@ephox/mcagar";
-import { Attribute, SugarDocument } from "@ephox/sugar";
+import { Attribute, SugarDocument } from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import type Editor from "tinymce/core/api/Editor";

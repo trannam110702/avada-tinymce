@@ -6,7 +6,7 @@ import {
   describe,
   it,
 } from "@ephox/bedrock-client";
-import { SelectorFind } from "@ephox/sugar";
+import { SelectorFind } from "avada-ephox-sugar";
 import { TinyAssertions, TinyDom, TinyHooks } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

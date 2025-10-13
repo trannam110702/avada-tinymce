@@ -10,7 +10,7 @@ import {
 } from "avada-ephox-agar";
 import { UnitTest } from "@ephox/bedrock-client";
 import { Arr, Future, Optional } from "avada-ephox-katamari";
-import { Class, type SugarElement } from "@ephox/sugar";
+import { Class, type SugarElement } from "avada-ephox-sugar";
 
 import * as GuiFactory from "ephox/alloy/api/component/GuiFactory";
 import * as AlloyTriggers from "ephox/alloy/api/events/AlloyTriggers";

@@ -9,7 +9,7 @@ import {
   SugarNode,
   Traverse,
   WindowVisualViewport,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import type Editor from "tinymce/core/api/Editor";
 

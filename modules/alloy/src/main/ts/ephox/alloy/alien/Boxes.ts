@@ -5,7 +5,7 @@ import {
   SugarLocation,
   Width,
   WindowVisualViewport,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import * as OuterPosition from "../frame/OuterPosition";
 

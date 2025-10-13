@@ -1,6 +1,6 @@
 import { DomUniverse } from "avada-ephox-boss";
 import type { Optional } from "avada-ephox-katamari";
-import type { SugarElement } from "@ephox/sugar";
+import type { SugarElement } from "avada-ephox-sugar";
 
 import type { BrokenPath, LeftRight } from "../../parent/Breaker";
 import * as Parent from "../general/Parent";

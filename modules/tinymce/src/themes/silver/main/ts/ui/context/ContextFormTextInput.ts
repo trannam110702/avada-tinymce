@@ -13,7 +13,7 @@ import {
 } from "avada-ephox-alloy";
 import type { InlineContent } from "avada-ephox-bridge";
 import { Cell, Fun, Optional, type Singleton } from "avada-ephox-katamari";
-import { SelectorFind } from "@ephox/sugar";
+import { SelectorFind } from "avada-ephox-sugar";
 
 import type { UiFactoryBackstageProviders } from "../../backstage/Backstage";
 import * as UiState from "../../UiState";

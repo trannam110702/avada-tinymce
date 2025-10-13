@@ -7,7 +7,7 @@ import {
   Remove,
   SugarElement,
   SugarShadowDom,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import type Editor from "../api/Editor";
 import AstNode from "../api/html/Node";

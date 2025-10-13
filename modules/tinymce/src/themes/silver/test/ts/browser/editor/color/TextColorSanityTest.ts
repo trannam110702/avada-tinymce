@@ -12,7 +12,7 @@ import {
   it,
 } from "@ephox/bedrock-client";
 import { Arr } from "avada-ephox-katamari";
-import { SugarBody, SugarShadowDom } from "@ephox/sugar";
+import { SugarBody, SugarShadowDom } from "avada-ephox-sugar";
 import {
   TinyAssertions,
   TinyDom,

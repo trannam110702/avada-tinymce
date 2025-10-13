@@ -17,7 +17,7 @@ import {
   SelectorFind,
   SimRange,
   SugarElement,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import type Editor from "tinymce/core/api/Editor";
 import type { AutocompleteLookupData } from "tinymce/core/autocomplete/AutocompleteTypes";

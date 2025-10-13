@@ -1,6 +1,11 @@
 import { Waiter } from "avada-ephox-agar";
 import { Type } from "avada-ephox-katamari";
-import { Height, type SugarElement, SugarLocation, Width } from "@ephox/sugar";
+import {
+  Height,
+  type SugarElement,
+  SugarLocation,
+  Width,
+} from "avada-ephox-sugar";
 import { TinyUiActions } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

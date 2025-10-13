@@ -1,5 +1,5 @@
 import { Optional } from "avada-ephox-katamari";
-import { SugarElement, SugarNode, Traverse } from "@ephox/sugar";
+import { SugarElement, SugarNode, Traverse } from "avada-ephox-sugar";
 
 import type DOMUtils from "../api/dom/DOMUtils";
 import DomTreeWalker from "../api/dom/TreeWalker";

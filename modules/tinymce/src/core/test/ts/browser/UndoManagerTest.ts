@@ -2,7 +2,7 @@ import { Keys } from "avada-ephox-agar";
 import { beforeEach, context, describe, it } from "@ephox/bedrock-client";
 import { Arr, Fun, Type } from "avada-ephox-katamari";
 import { PlatformDetection } from "@ephox/sand";
-import { Scroll } from "@ephox/sugar";
+import { Scroll } from "avada-ephox-sugar";
 import {
   TinyDom,
   LegacyUnit,

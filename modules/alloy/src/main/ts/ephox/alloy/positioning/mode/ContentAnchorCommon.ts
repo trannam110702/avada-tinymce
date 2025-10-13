@@ -1,5 +1,5 @@
 import { Optional } from "avada-ephox-katamari";
-import { type SugarElement, SugarPosition } from "@ephox/sugar";
+import { type SugarElement, SugarPosition } from "avada-ephox-sugar";
 
 import * as Boxes from "../../alien/Boxes";
 import * as CssPosition from "../../alien/CssPosition";

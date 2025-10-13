@@ -1,5 +1,5 @@
 import { Id, Optional } from "avada-ephox-katamari";
-import { Attribute, type SugarElement } from "@ephox/sugar";
+import { Attribute, type SugarElement } from "avada-ephox-sugar";
 
 const describedBy = (
   describedElement: SugarElement<Element>,

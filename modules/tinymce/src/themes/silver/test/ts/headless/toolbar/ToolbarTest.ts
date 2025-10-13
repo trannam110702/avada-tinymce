@@ -14,7 +14,7 @@ import {
 } from "avada-ephox-alloy";
 import { describe, it } from "@ephox/bedrock-client";
 import { Arr, Optional } from "avada-ephox-katamari";
-import { SugarDocument } from "@ephox/sugar";
+import { SugarDocument } from "avada-ephox-sugar";
 
 import { ToolbarMode } from "tinymce/themes/silver/api/Options";
 import {

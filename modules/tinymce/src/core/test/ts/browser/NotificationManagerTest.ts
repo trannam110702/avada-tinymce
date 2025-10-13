@@ -13,7 +13,7 @@ import {
   Remove,
   SugarElement,
   SugarShadowDom,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 import { LegacyUnit, TinyDom, TinyHooks } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

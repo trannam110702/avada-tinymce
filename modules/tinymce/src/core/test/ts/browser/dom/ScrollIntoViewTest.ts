@@ -1,7 +1,7 @@
 import { Assertions, Cursors, Waiter } from "avada-ephox-agar";
 import { beforeEach, context, describe, it } from "@ephox/bedrock-client";
 import { Cell } from "avada-ephox-katamari";
-import { Insert, Remove, SugarBody, SugarElement } from "@ephox/sugar";
+import { Insert, Remove, SugarBody, SugarElement } from "avada-ephox-sugar";
 import { TinyDom, TinyHooks, TinySelections } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

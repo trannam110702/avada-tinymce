@@ -1,5 +1,5 @@
 import { Arr } from "avada-ephox-katamari";
-import { Html, SugarElement, SugarNode, Traverse } from "@ephox/sugar";
+import { Html, SugarElement, SugarNode, Traverse } from "avada-ephox-sugar";
 
 import type {
   AlloySpec,

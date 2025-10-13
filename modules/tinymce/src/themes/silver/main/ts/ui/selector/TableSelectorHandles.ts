@@ -19,7 +19,7 @@ import {
   SugarElement,
   SugarPosition,
   Traverse,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import type Editor from "tinymce/core/api/Editor";
 import type { EditorEvent } from "tinymce/core/api/util/EventDispatcher";

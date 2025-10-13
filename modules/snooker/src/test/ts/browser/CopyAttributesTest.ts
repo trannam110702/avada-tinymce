@@ -1,7 +1,7 @@
 import { Log, Pipeline, Step } from "avada-ephox-agar";
 import { Assert, UnitTest } from "@ephox/bedrock-client";
 import { Fun, Optional } from "avada-ephox-katamari";
-import { SelectorFind, SugarDocument, SugarElement } from "@ephox/sugar";
+import { SelectorFind, SugarDocument, SugarElement } from "avada-ephox-sugar";
 
 import { cellOperations } from "ephox/snooker/api/TableFill";
 

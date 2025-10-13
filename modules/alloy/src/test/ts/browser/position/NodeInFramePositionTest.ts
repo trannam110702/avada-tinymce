@@ -8,7 +8,7 @@ import {
   type SimRange,
   SugarElement,
   WindowSelection,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import * as Boxes from "ephox/alloy/alien/Boxes";
 import type { AlloyComponent } from "ephox/alloy/api/component/ComponentApi";

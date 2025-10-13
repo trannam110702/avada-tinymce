@@ -1,5 +1,10 @@
 import { Fun } from "avada-ephox-katamari";
-import { Attribute, Css, type SugarElement, SugarNode } from "@ephox/sugar";
+import {
+  Attribute,
+  Css,
+  type SugarElement,
+  SugarNode,
+} from "avada-ephox-sugar";
 
 export const getAttrValue = (
   cell: SugarElement<Element>,

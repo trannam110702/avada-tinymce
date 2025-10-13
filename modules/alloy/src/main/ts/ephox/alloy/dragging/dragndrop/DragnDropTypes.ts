@@ -1,5 +1,5 @@
 import type { Optional } from "avada-ephox-katamari";
-import type { SugarElement } from "@ephox/sugar";
+import type { SugarElement } from "avada-ephox-sugar";
 
 import type * as Behaviour from "../../api/behaviour/Behaviour";
 import type { AlloyComponent } from "../../api/component/ComponentApi";

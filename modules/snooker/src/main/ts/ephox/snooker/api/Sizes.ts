@@ -1,5 +1,5 @@
 import { Arr, Fun, type Optional } from "avada-ephox-katamari";
-import { Css, Height, type SugarElement, Width } from "@ephox/sugar";
+import { Css, Height, type SugarElement, Width } from "avada-ephox-sugar";
 
 import * as ColumnSizes from "../resize/ColumnSizes";
 import * as Redistribution from "../resize/Redistribution";

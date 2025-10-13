@@ -1,9 +1,9 @@
-import { context, describe, it } from '@ephox/bedrock-client';
-import { SelectorFind, Width } from '@ephox/sugar';
-import { TinyAssertions, TinyDom, TinyHooks } from '@ephox/wrap-mcagar';
-import { assert } from 'chai';
+import { context, describe, it } from "@ephox/bedrock-client";
+import { SelectorFind, Width } from "avada-ephox-sugar";
+import { TinyAssertions, TinyDom, TinyHooks } from "@ephox/wrap-mcagar";
+import { assert } from "chai";
 
-import type Editor from 'tinymce/core/api/Editor';
+import type Editor from "tinymce/core/api/Editor";
 
 interface TableCommandMap {
   readonly mceTableInsertColBefore: number;
@@ -11,53 +11,77 @@ interface TableCommandMap {
   readonly mceTableDeleteCol: number;
 }
 
-describe('browser.tinymce.models.dom.table.ModifyColumnsTableResizeTest', () => {
+describe("browser.tinymce.models.dom.table.ModifyColumnsTableResizeTest", () => {
   /**
    * Test the width of tables before and after column operations
    * There is a 2 pixel delta allowed from the expected width, to account for table borders
    */
 
   const baseSettings = {
-    base_url: '/project/tinymce/js/tinymce',
+    base_url: "/project/tinymce/js/tinymce",
   };
 
   const getTableWidth = (editor: Editor) =>
-    SelectorFind.child<HTMLTableElement>(TinyDom.body(editor), 'table').map(Width.get).getOrDie();
+    SelectorFind.child<HTMLTableElement>(TinyDom.body(editor), "table")
+      .map(Width.get)
+      .getOrDie();
 
   const assertWidth = (editor: Editor, multiplier: number, command: string) => {
     const beforeWidth = getTableWidth(editor);
-    editor.selection.select(editor.dom.select('td[data-mce-selected]')[0], true);
+    editor.selection.select(
+      editor.dom.select("td[data-mce-selected]")[0],
+      true
+    );
     editor.execCommand(command);
     if (multiplier === 0) {
-      TinyAssertions.assertContent(editor, '');
+      TinyAssertions.assertContent(editor, "");
     } else {
       const afterWidth = getTableWidth(editor);
-      assert.approximately(afterWidth, beforeWidth * multiplier, 2, 'Assert table width');
+      assert.approximately(
+        afterWidth,
+        beforeWidth * multiplier,
+        2,
+        "Assert table width"
+      );
     }
   };
 
-  const performCommandsAndAssertWidths = (editor: Editor, content: string, multipliers: TableCommandMap) => {
+  const performCommandsAndAssertWidths = (
+    editor: Editor,
+    content: string,
+    multipliers: TableCommandMap
+  ) => {
     editor.setContent(content);
-    assertWidth(editor, multipliers.mceTableInsertColBefore, 'mceTableInsertColBefore');
+    assertWidth(
+      editor,
+      multipliers.mceTableInsertColBefore,
+      "mceTableInsertColBefore"
+    );
     editor.setContent(content);
-    assertWidth(editor, multipliers.mceTableInsertColAfter, 'mceTableInsertColAfter');
+    assertWidth(
+      editor,
+      multipliers.mceTableInsertColAfter,
+      "mceTableInsertColAfter"
+    );
     editor.setContent(content);
-    assertWidth(editor, multipliers.mceTableDeleteCol, 'mceTableDeleteCol');
+    assertWidth(editor, multipliers.mceTableDeleteCol, "mceTableDeleteCol");
   };
 
   // TODO: more complex tests for colspan #TINY-6949
-  context('Responsive table', () => {
-    context('table_column_resizing=preservetable', () => {
-      const hook = TinyHooks.bddSetupLight<Editor>({
-        ...baseSettings,
-        table_sizing_mode: 'responsive',
-        table_column_resizing: 'preservetable',
-      }, []);
+  context("Responsive table", () => {
+    context("table_column_resizing=preservetable", () => {
+      const hook = TinyHooks.bddSetupLight<Editor>(
+        {
+          ...baseSettings,
+          table_sizing_mode: "responsive",
+          table_column_resizing: "preservetable",
+        },
+        []
+      );
 
-      it('TINY-6711: will resize table because responsive tables cannot honour this setting', () => {
+      it("TINY-6711: will resize table because responsive tables cannot honour this setting", () => {
         const editor = hook.editor();
-        const content = (
-          `<table>
+        const content = `<table>
             <tbody>
               <tr>
                 <td></td>
@@ -68,18 +92,17 @@ describe('browser.tinymce.models.dom.table.ModifyColumnsTableResizeTest', () => 
                 <td></td>
               </tr>
             </tbody>
-          </table>`
-        );
+          </table>`;
         performCommandsAndAssertWidths(editor, content, {
           mceTableInsertColBefore: 1.5,
           mceTableInsertColAfter: 1.5,
-          mceTableDeleteCol: 0.5
+          mceTableDeleteCol: 0.5,
         });
       });
 
-      it('TINY-6711: will resize when inserting multiple columns', () => {
+      it("TINY-6711: will resize when inserting multiple columns", () => {
         const editor = hook.editor();
-        const content = (`
+        const content = `
           <table>
             <tbody>
               <tr>
@@ -92,17 +115,17 @@ describe('browser.tinymce.models.dom.table.ModifyColumnsTableResizeTest', () => 
               </tr>
             </tbody>
           </table>
-        `);
+        `;
         performCommandsAndAssertWidths(editor, content, {
           mceTableInsertColBefore: 2,
           mceTableInsertColAfter: 2,
-          mceTableDeleteCol: 0
+          mceTableDeleteCol: 0,
         });
       });
 
-      it('TINY-6711: will function with a colgroup', () => {
+      it("TINY-6711: will function with a colgroup", () => {
         const editor = hook.editor();
-        const content = (`
+        const content = `
           <table>
             <colgroup>
               <col>
@@ -119,17 +142,17 @@ describe('browser.tinymce.models.dom.table.ModifyColumnsTableResizeTest', () => 
               </tr>
             </tbody>
           </table>
-        `);
+        `;
         performCommandsAndAssertWidths(editor, content, {
           mceTableInsertColBefore: 2,
           mceTableInsertColAfter: 2,
-          mceTableDeleteCol: 0
+          mceTableDeleteCol: 0,
         });
       });
 
-      it('TINY-6711: will function with a colspan', () => {
+      it("TINY-6711: will function with a colspan", () => {
         const editor = hook.editor();
-        const content = (`
+        const content = `
           <table>
             <tbody>
               <tr>
@@ -141,25 +164,28 @@ describe('browser.tinymce.models.dom.table.ModifyColumnsTableResizeTest', () => 
               </tr>
             </tbody>
           </table>
-        `);
+        `;
         performCommandsAndAssertWidths(editor, content, {
           mceTableInsertColBefore: 1.5,
           mceTableInsertColAfter: 1.5,
-          mceTableDeleteCol: 0.5
+          mceTableDeleteCol: 0.5,
         });
       });
     });
 
-    context('table_column_resizing=resizetable', () => {
-      const hook = TinyHooks.bddSetupLight<Editor>({
-        ...baseSettings,
-        table_sizing_mode: 'responsive',
-        table_column_resizing: 'resizetable',
-      }, []);
+    context("table_column_resizing=resizetable", () => {
+      const hook = TinyHooks.bddSetupLight<Editor>(
+        {
+          ...baseSettings,
+          table_sizing_mode: "responsive",
+          table_column_resizing: "resizetable",
+        },
+        []
+      );
 
-      it('TINY-6711: should resize table when inserting a column', () => {
+      it("TINY-6711: should resize table when inserting a column", () => {
         const editor = hook.editor();
-        const content = (`
+        const content = `
           <table>
             <tbody>
               <tr>
@@ -172,17 +198,17 @@ describe('browser.tinymce.models.dom.table.ModifyColumnsTableResizeTest', () => 
               </tr>
             </tbody>
           </table>
-        `);
+        `;
         performCommandsAndAssertWidths(editor, content, {
           mceTableInsertColBefore: 1.5,
           mceTableInsertColAfter: 1.5,
-          mceTableDeleteCol: 0.5
+          mceTableDeleteCol: 0.5,
         });
       });
 
-      it('TINY-6711: will resize when inserting multiple columns', () => {
+      it("TINY-6711: will resize when inserting multiple columns", () => {
         const editor = hook.editor();
-        const content = (`
+        const content = `
           <table>
             <tbody>
               <tr>
@@ -195,17 +221,17 @@ describe('browser.tinymce.models.dom.table.ModifyColumnsTableResizeTest', () => 
               </tr>
             </tbody>
           </table>
-        `);
+        `;
         performCommandsAndAssertWidths(editor, content, {
           mceTableInsertColBefore: 2,
           mceTableInsertColAfter: 2,
-          mceTableDeleteCol: 0
+          mceTableDeleteCol: 0,
         });
       });
 
-      it('TINY-6711: will function with a colgroup', () => {
+      it("TINY-6711: will function with a colgroup", () => {
         const editor = hook.editor();
-        const content = (`
+        const content = `
           <table>
             <colgroup>
               <col>
@@ -222,17 +248,17 @@ describe('browser.tinymce.models.dom.table.ModifyColumnsTableResizeTest', () => 
               </tr>
             </tbody>
           </table>
-        `);
+        `;
         performCommandsAndAssertWidths(editor, content, {
           mceTableInsertColBefore: 2,
           mceTableInsertColAfter: 2,
-          mceTableDeleteCol: 0
+          mceTableDeleteCol: 0,
         });
       });
 
-      it('TINY-6711: will function with a colspan', () => {
+      it("TINY-6711: will function with a colspan", () => {
         const editor = hook.editor();
-        const content = (`
+        const content = `
           <table>
             <colgroup>
               <col>
@@ -248,27 +274,30 @@ describe('browser.tinymce.models.dom.table.ModifyColumnsTableResizeTest', () => 
               </tr>
             </tbody>
           </table>
-        `);
+        `;
         performCommandsAndAssertWidths(editor, content, {
           mceTableInsertColBefore: 1.5,
           mceTableInsertColAfter: 1.5,
-          mceTableDeleteCol: 0.5
+          mceTableDeleteCol: 0.5,
         });
       });
     });
   });
 
-  context('Fixed width table', () => {
-    context('table_column_resizing=preservetable', () => {
-      const hook = TinyHooks.bddSetupLight<Editor>({
-        ...baseSettings,
-        table_sizing_mode: 'fixed',
-        table_column_resizing: 'preservetable',
-      }, []);
+  context("Fixed width table", () => {
+    context("table_column_resizing=preservetable", () => {
+      const hook = TinyHooks.bddSetupLight<Editor>(
+        {
+          ...baseSettings,
+          table_sizing_mode: "fixed",
+          table_column_resizing: "preservetable",
+        },
+        []
+      );
 
-      it('TINY-6711: should preserve table width when inserting a column', () => {
+      it("TINY-6711: should preserve table width when inserting a column", () => {
         const editor = hook.editor();
-        const content = (`
+        const content = `
           <table style="width: 455px;">
             <tbody>
               <tr>
@@ -281,17 +310,17 @@ describe('browser.tinymce.models.dom.table.ModifyColumnsTableResizeTest', () => 
               </tr>
             </tbody>
           </table>
-        `);
+        `;
         performCommandsAndAssertWidths(editor, content, {
           mceTableInsertColBefore: 1,
           mceTableInsertColAfter: 1,
-          mceTableDeleteCol: 1
+          mceTableDeleteCol: 1,
         });
       });
 
-      it('TINY-6711: should preserve table width when inserting multiple columns', () => {
+      it("TINY-6711: should preserve table width when inserting multiple columns", () => {
         const editor = hook.editor();
-        const content = (`
+        const content = `
           <table style="width: 455px;">
             <tbody>
               <tr>
@@ -304,17 +333,17 @@ describe('browser.tinymce.models.dom.table.ModifyColumnsTableResizeTest', () => 
               </tr>
             </tbody>
           </table>
-        `);
+        `;
         performCommandsAndAssertWidths(editor, content, {
           mceTableInsertColBefore: 1,
           mceTableInsertColAfter: 1,
-          mceTableDeleteCol: 0
+          mceTableDeleteCol: 0,
         });
       });
 
-      it('TINY-6711: will preserve width with a colgroup', () => {
+      it("TINY-6711: will preserve width with a colgroup", () => {
         const editor = hook.editor();
-        const content = (`
+        const content = `
           <table style="width: 865px;">
             <colgroup>
               <col style="width: 432px;"/>
@@ -331,17 +360,17 @@ describe('browser.tinymce.models.dom.table.ModifyColumnsTableResizeTest', () => 
               </tr>
             </tbody>
           </table>
-        `);
+        `;
         performCommandsAndAssertWidths(editor, content, {
           mceTableInsertColBefore: 1,
           mceTableInsertColAfter: 1,
-          mceTableDeleteCol: 0
+          mceTableDeleteCol: 0,
         });
       });
 
-      it('TINY-6711: will preserve width with a colspan', () => {
+      it("TINY-6711: will preserve width with a colspan", () => {
         const editor = hook.editor();
-        const content = (`
+        const content = `
           <table style="width: 455px;">
             <tbody>
               <tr>
@@ -353,25 +382,28 @@ describe('browser.tinymce.models.dom.table.ModifyColumnsTableResizeTest', () => 
               </tr>
             </tbody>
           </table>
-        `);
+        `;
         performCommandsAndAssertWidths(editor, content, {
           mceTableInsertColBefore: 1,
           mceTableInsertColAfter: 1,
-          mceTableDeleteCol: 1
+          mceTableDeleteCol: 1,
         });
       });
     });
 
-    context('table_column_resizing=resizetable', () => {
-      const hook = TinyHooks.bddSetupLight<Editor>({
-        ...baseSettings,
-        table_sizing_mode: 'fixed',
-        table_column_resizing: 'resizetable',
-      }, []);
+    context("table_column_resizing=resizetable", () => {
+      const hook = TinyHooks.bddSetupLight<Editor>(
+        {
+          ...baseSettings,
+          table_sizing_mode: "fixed",
+          table_column_resizing: "resizetable",
+        },
+        []
+      );
 
-      it('TINY-6711: should resize table when inserting a column', () => {
+      it("TINY-6711: should resize table when inserting a column", () => {
         const editor = hook.editor();
-        const content = (`
+        const content = `
           <table style="width: 674px">
             <tbody>
               <tr>
@@ -384,17 +416,17 @@ describe('browser.tinymce.models.dom.table.ModifyColumnsTableResizeTest', () => 
               </tr>
             </tbody>
           </table>
-        `);
+        `;
         performCommandsAndAssertWidths(editor, content, {
           mceTableInsertColBefore: 1.5,
           mceTableInsertColAfter: 1.5,
-          mceTableDeleteCol: 0.5
+          mceTableDeleteCol: 0.5,
         });
       });
 
-      it('TINY-6711: should resize table when inserting multiple columns', () => {
+      it("TINY-6711: should resize table when inserting multiple columns", () => {
         const editor = hook.editor();
-        const content = (`
+        const content = `
           <table style="width: 674px">
             <tbody>
               <tr>
@@ -407,17 +439,17 @@ describe('browser.tinymce.models.dom.table.ModifyColumnsTableResizeTest', () => 
               </tr>
             </tbody>
           </table>
-        `);
+        `;
         performCommandsAndAssertWidths(editor, content, {
           mceTableInsertColBefore: 2,
           mceTableInsertColAfter: 2,
-          mceTableDeleteCol: 0
+          mceTableDeleteCol: 0,
         });
       });
 
-      it('TINY-6711: should resize table when using a colgroup', () => {
+      it("TINY-6711: should resize table when using a colgroup", () => {
         const editor = hook.editor();
-        const content = (`
+        const content = `
           <table style="width: 432px;">
             <colgroup>
               <col style="width: 216px;"/>
@@ -434,17 +466,17 @@ describe('browser.tinymce.models.dom.table.ModifyColumnsTableResizeTest', () => 
               </tr>
             </tbody>
           </table>
-        `);
+        `;
         performCommandsAndAssertWidths(editor, content, {
           mceTableInsertColBefore: 2,
           mceTableInsertColAfter: 2,
-          mceTableDeleteCol: 0
+          mceTableDeleteCol: 0,
         });
       });
 
-      it('TINY-6711: should resize table by single column width with a colspan', () => {
+      it("TINY-6711: should resize table by single column width with a colspan", () => {
         const editor = hook.editor();
-        const content = (`
+        const content = `
           <table style="width: 455px;">
             <tbody>
               <tr>
@@ -456,28 +488,31 @@ describe('browser.tinymce.models.dom.table.ModifyColumnsTableResizeTest', () => 
               </tr>
             </tbody>
           </table>
-        `);
+        `;
         performCommandsAndAssertWidths(editor, content, {
           // 184/(184+242) === 0.432 so the table should be adjusted by 43.2%
           mceTableInsertColBefore: 1.432,
           mceTableInsertColAfter: 1.432,
-          mceTableDeleteCol: 0.568
+          mceTableDeleteCol: 0.568,
         });
       });
     });
   });
 
-  context('Relative table', () => {
-    context('table_column_resizing=preservetable', () => {
-      const hook = TinyHooks.bddSetupLight<Editor>({
-        ...baseSettings,
-        table_sizing_mode: 'relative',
-        table_column_resizing: 'preservetable',
-      }, []);
+  context("Relative table", () => {
+    context("table_column_resizing=preservetable", () => {
+      const hook = TinyHooks.bddSetupLight<Editor>(
+        {
+          ...baseSettings,
+          table_sizing_mode: "relative",
+          table_column_resizing: "preservetable",
+        },
+        []
+      );
 
-      it('TINY-6711: should preserve table width when inserting a column', () => {
+      it("TINY-6711: should preserve table width when inserting a column", () => {
         const editor = hook.editor();
-        const content = (`
+        const content = `
           <table style="width: 50%;">
             <tbody>
               <tr style="height: 21px;">
@@ -490,17 +525,17 @@ describe('browser.tinymce.models.dom.table.ModifyColumnsTableResizeTest', () => 
               </tr>
             </tbody>
           </table>
-        `);
+        `;
         performCommandsAndAssertWidths(editor, content, {
           mceTableInsertColBefore: 1,
           mceTableInsertColAfter: 1,
-          mceTableDeleteCol: 1
+          mceTableDeleteCol: 1,
         });
       });
 
-      it('TINY-6711: should preserve table width when inserting multiple columns', () => {
+      it("TINY-6711: should preserve table width when inserting multiple columns", () => {
         const editor = hook.editor();
-        const content = (`
+        const content = `
           <table style="width: 50%;">
             <tbody>
               <tr style="height: 21px;">
@@ -513,17 +548,17 @@ describe('browser.tinymce.models.dom.table.ModifyColumnsTableResizeTest', () => 
               </tr>
             </tbody>
           </table>
-        `);
+        `;
         performCommandsAndAssertWidths(editor, content, {
           mceTableInsertColBefore: 1,
           mceTableInsertColAfter: 1,
-          mceTableDeleteCol: 0
+          mceTableDeleteCol: 0,
         });
       });
 
-      it('TINY-6711: should preserve table width when using a colgroup', () => {
+      it("TINY-6711: should preserve table width when using a colgroup", () => {
         const editor = hook.editor();
-        const content = (`
+        const content = `
           <table style="width: 57.8035%;">
             <colgroup>
               <col style="width: 49.9422%;"/>
@@ -540,17 +575,17 @@ describe('browser.tinymce.models.dom.table.ModifyColumnsTableResizeTest', () => 
               </tr>
             </tbody>
           </table>
-        `);
+        `;
         performCommandsAndAssertWidths(editor, content, {
           mceTableInsertColBefore: 1,
           mceTableInsertColAfter: 1,
-          mceTableDeleteCol: 0
+          mceTableDeleteCol: 0,
         });
       });
 
-      it('TINY-6711: should preserve table width when using a colspan', () => {
+      it("TINY-6711: should preserve table width when using a colspan", () => {
         const editor = hook.editor();
-        const content = (`
+        const content = `
           <table style="width: 50%;">
             <tbody>
               <tr style="height: 21px;">
@@ -562,25 +597,28 @@ describe('browser.tinymce.models.dom.table.ModifyColumnsTableResizeTest', () => 
               </tr>
             </tbody>
           </table>
-        `);
+        `;
         performCommandsAndAssertWidths(editor, content, {
           mceTableInsertColBefore: 1,
           mceTableInsertColAfter: 1,
-          mceTableDeleteCol: 1
+          mceTableDeleteCol: 1,
         });
       });
     });
 
-    context('table_column_resizing=resizetable', () => {
-      const hook = TinyHooks.bddSetupLight<Editor>({
-        ...baseSettings,
-        table_sizing_mode: 'relative',
-        table_column_resizing: 'resizetable',
-      }, []);
+    context("table_column_resizing=resizetable", () => {
+      const hook = TinyHooks.bddSetupLight<Editor>(
+        {
+          ...baseSettings,
+          table_sizing_mode: "relative",
+          table_column_resizing: "resizetable",
+        },
+        []
+      );
 
-      it('TINY-6711: should resize table when inserting a column', () => {
+      it("TINY-6711: should resize table when inserting a column", () => {
         const editor = hook.editor();
-        const content = (`
+        const content = `
           <table style="width: 33.3433%;" border="1">
             <tbody>
               <tr>
@@ -593,17 +631,17 @@ describe('browser.tinymce.models.dom.table.ModifyColumnsTableResizeTest', () => 
               </tr>
             </tbody>
           </table>
-        `);
+        `;
         performCommandsAndAssertWidths(editor, content, {
           mceTableInsertColBefore: 1.5,
           mceTableInsertColAfter: 1.5,
-          mceTableDeleteCol: 0.5
+          mceTableDeleteCol: 0.5,
         });
       });
 
-      it('TINY-6711: should resize table when inserting multiple columns', () => {
+      it("TINY-6711: should resize table when inserting multiple columns", () => {
         const editor = hook.editor();
-        const content = (`
+        const content = `
           <table style="width: 33.3433%;" border="1">
             <tbody>
               <tr>
@@ -616,17 +654,17 @@ describe('browser.tinymce.models.dom.table.ModifyColumnsTableResizeTest', () => 
               </tr>
             </tbody>
           </table>
-        `);
+        `;
         performCommandsAndAssertWidths(editor, content, {
           mceTableInsertColBefore: 2,
           mceTableInsertColAfter: 2,
-          mceTableDeleteCol: 0
+          mceTableDeleteCol: 0,
         });
       });
 
-      it('TINY-6711: should resize table when using a colgroup', () => {
+      it("TINY-6711: should resize table when using a colgroup", () => {
         const editor = hook.editor();
-        const content = (`
+        const content = `
           <table style="width: 57.8035%;">
             <colgroup>
               <col style="width: 49.9422%;"/>
@@ -643,17 +681,17 @@ describe('browser.tinymce.models.dom.table.ModifyColumnsTableResizeTest', () => 
               </tr>
             </tbody>
           </table>
-        `);
+        `;
         performCommandsAndAssertWidths(editor, content, {
           mceTableInsertColBefore: 2,
           mceTableInsertColAfter: 2,
-          mceTableDeleteCol: 0
+          mceTableDeleteCol: 0,
         });
       });
 
-      it('TINY-6711: should resize table width when using a colspan', () => {
+      it("TINY-6711: should resize table width when using a colspan", () => {
         const editor = hook.editor();
-        const content = (`
+        const content = `
           <table style="width: 33.3433%;" border="1">
             <tbody>
               <tr>
@@ -665,11 +703,11 @@ describe('browser.tinymce.models.dom.table.ModifyColumnsTableResizeTest', () => 
               </tr>
             </tbody>
           </table>
-        `);
+        `;
         performCommandsAndAssertWidths(editor, content, {
           mceTableInsertColBefore: 1.5,
           mceTableInsertColAfter: 1.5,
-          mceTableDeleteCol: 0.5
+          mceTableDeleteCol: 0.5,
         });
       });
     });

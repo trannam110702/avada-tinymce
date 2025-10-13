@@ -1,6 +1,6 @@
 import { Throttler } from "avada-ephox-katamari";
 import { type Bindable, Event, Events } from "@ephox/porkbun";
-import type { EventArgs, SugarElement } from "@ephox/sugar";
+import type { EventArgs, SugarElement } from "avada-ephox-sugar";
 
 import { DragApi, type DragMode, type DragMutation } from "../api/DragApis";
 import type { BlockerOptions } from "../detect/Blocker";

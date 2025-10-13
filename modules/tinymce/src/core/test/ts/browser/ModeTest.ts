@@ -1,6 +1,6 @@
 import { before, describe, it } from "@ephox/bedrock-client";
 import { Fun } from "avada-ephox-katamari";
-import { Class } from "@ephox/sugar";
+import { Class } from "avada-ephox-sugar";
 import { TinyDom, TinyHooks } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

@@ -1,5 +1,5 @@
 import { Arr, Obj } from "avada-ephox-katamari";
-import { SugarPosition } from "@ephox/sugar";
+import { SugarPosition } from "avada-ephox-sugar";
 
 export interface BubbleInstance {
   readonly offset: SugarPosition;

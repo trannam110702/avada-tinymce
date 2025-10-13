@@ -1,6 +1,12 @@
 import { UiFinder, Waiter } from "avada-ephox-agar";
 import { describe, it } from "@ephox/bedrock-client";
-import { Focus, Insert, Remove, SugarBody, SugarElement } from "@ephox/sugar";
+import {
+  Focus,
+  Insert,
+  Remove,
+  SugarBody,
+  SugarElement,
+} from "avada-ephox-sugar";
 import { TinyHooks, TinyUiActions } from "@ephox/wrap-mcagar";
 
 import type Editor from "tinymce/core/api/Editor";

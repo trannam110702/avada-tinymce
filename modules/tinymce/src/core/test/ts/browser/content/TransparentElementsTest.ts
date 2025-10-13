@@ -8,7 +8,7 @@ import {
   SugarBody,
   SugarElement,
   SugarNode,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import AstNode from "tinymce/core/api/html/Node";

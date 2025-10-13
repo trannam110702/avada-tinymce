@@ -6,7 +6,7 @@ import {
   Insert,
   SugarElement,
   SugarText,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import type { Wrapter } from "ephox/phoenix/api/data/Types";
 import * as DomSearch from "ephox/phoenix/api/dom/DomSearch";

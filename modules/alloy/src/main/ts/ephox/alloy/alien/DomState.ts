@@ -1,5 +1,5 @@
 import { Id, Obj } from "avada-ephox-katamari";
-import type { SugarElement } from "@ephox/sugar";
+import type { SugarElement } from "avada-ephox-sugar";
 
 const attrName = Id.generate("dom-data");
 // This module stores information on the DOM node directly. This is so that it is automatically

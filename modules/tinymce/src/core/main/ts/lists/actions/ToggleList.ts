@@ -1,5 +1,5 @@
 import { Arr, Optional, Type, Unicode } from "avada-ephox-katamari";
-import { Has, SugarElement } from "@ephox/sugar";
+import { Has, SugarElement } from "avada-ephox-sugar";
 
 import BookmarkManager from "../../api/dom/BookmarkManager";
 import type DOMUtils from "../../api/dom/DOMUtils";

@@ -1,5 +1,5 @@
 import { Arr, Obj } from "avada-ephox-katamari";
-import { InsertAll, Remove, SugarElement, Traverse } from "@ephox/sugar";
+import { InsertAll, Remove, SugarElement, Traverse } from "avada-ephox-sugar";
 
 import type Editor from "../api/Editor";
 import * as NodeType from "../dom/NodeType";

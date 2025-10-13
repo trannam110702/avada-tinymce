@@ -1,5 +1,5 @@
-import type { Cursors } from 'avada-ephox-agar';
-import { Traverse } from '@ephox/sugar';
+import type { Cursors } from "avada-ephox-agar";
+import { Traverse } from "avada-ephox-sugar";
 
 const toDomRange = (cursorRange: Cursors.CursorRange): Range => {
   const doc = Traverse.owner(cursorRange.start);
@@ -9,6 +9,4 @@ const toDomRange = (cursorRange: Cursors.CursorRange): Range => {
   return range;
 };
 
-export {
-  toDomRange
-};
+export { toDomRange };

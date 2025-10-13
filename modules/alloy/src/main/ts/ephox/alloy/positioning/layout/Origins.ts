@@ -5,7 +5,7 @@ import {
   type SugarElement,
   SugarPosition,
   Width,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import * as Boxes from "../../alien/Boxes";
 import * as OuterPosition from "../../frame/OuterPosition";

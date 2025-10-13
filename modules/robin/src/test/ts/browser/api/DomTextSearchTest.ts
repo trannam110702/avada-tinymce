@@ -3,7 +3,13 @@ import { Fun, Unicode } from "avada-ephox-katamari";
 import { KAssert } from "avada-ephox-katamari-assertions";
 import { Spot } from "@ephox/phoenix";
 import { Pattern } from "@ephox/polaris";
-import { Compare, Html, Insert, InsertAll, SugarElement } from "@ephox/sugar";
+import {
+  Compare,
+  Html,
+  Insert,
+  InsertAll,
+  SugarElement,
+} from "avada-ephox-sugar";
 
 import * as DomTextSearch from "ephox/robin/api/dom/DomTextSearch";
 import type {

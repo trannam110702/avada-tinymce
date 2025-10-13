@@ -1,5 +1,5 @@
 import { Arr, Fun, Optional } from "avada-ephox-katamari";
-import { Focus, SugarElement } from "@ephox/sugar";
+import { Focus, SugarElement } from "avada-ephox-sugar";
 
 import * as EditorView from "../EditorView";
 import * as EditorFocus from "../focus/EditorFocus";

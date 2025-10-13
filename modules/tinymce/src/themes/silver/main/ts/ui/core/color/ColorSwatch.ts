@@ -7,7 +7,7 @@ import {
   Optionals,
   Strings,
 } from "avada-ephox-katamari";
-import { Css, SugarElement, SugarNode, TransformFind } from "@ephox/sugar";
+import { Css, SugarElement, SugarNode, TransformFind } from "avada-ephox-sugar";
 
 import type Editor from "tinymce/core/api/Editor";
 import type { Dialog, Menu, Toolbar } from "tinymce/core/api/ui/Ui";

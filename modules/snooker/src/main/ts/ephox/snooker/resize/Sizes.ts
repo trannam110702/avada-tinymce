@@ -9,7 +9,7 @@ import {
   SugarNode,
   Traverse,
   Width,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import * as TableLookup from "../api/TableLookup";
 import { getSpan } from "../util/CellUtils";

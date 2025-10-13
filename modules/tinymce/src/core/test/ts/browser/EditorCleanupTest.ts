@@ -1,6 +1,6 @@
 import { before, describe, it } from "@ephox/bedrock-client";
 import { Fun } from "avada-ephox-katamari";
-import { Attribute, Remove, Truncate } from "@ephox/sugar";
+import { Attribute, Remove, Truncate } from "avada-ephox-sugar";
 import { McEditor, TinyDom } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

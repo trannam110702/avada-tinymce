@@ -1,7 +1,7 @@
 import { Keys, UiFinder, TestStore, Waiter } from "avada-ephox-agar";
 import { beforeEach, context, describe, it } from "@ephox/bedrock-client";
 import { Arr, Throttler, Type } from "avada-ephox-katamari";
-import { SugarBody } from "@ephox/sugar";
+import { SugarBody } from "avada-ephox-sugar";
 import {
   TinyAssertions,
   TinyContentActions,

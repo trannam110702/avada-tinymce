@@ -1,10 +1,13 @@
-import { Focus } from '@ephox/sugar';
+import { Focus } from "avada-ephox-sugar";
 
-import type { AlloyComponent } from '../../api/component/ComponentApi';
+import type { AlloyComponent } from "../../api/component/ComponentApi";
 
-import type { FocusingConfig } from './FocusingTypes';
+import type { FocusingConfig } from "./FocusingTypes";
 
-const focus = (component: AlloyComponent, focusConfig: FocusingConfig): void => {
+const focus = (
+  component: AlloyComponent,
+  focusConfig: FocusingConfig
+): void => {
   if (!focusConfig.ignore) {
     Focus.focus(component.element);
     focusConfig.onFocus(component);
@@ -17,10 +20,7 @@ const blur = (component: AlloyComponent, focusConfig: FocusingConfig): void => {
   }
 };
 
-const isFocused = (component: AlloyComponent): boolean => Focus.hasFocus(component.element);
+const isFocused = (component: AlloyComponent): boolean =>
+  Focus.hasFocus(component.element);
 
-export {
-  focus,
-  blur,
-  isFocused
-};
+export { focus, blur, isFocused };

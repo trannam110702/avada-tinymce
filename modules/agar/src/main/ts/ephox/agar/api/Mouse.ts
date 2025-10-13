@@ -1,5 +1,5 @@
 import { Fun } from "avada-ephox-katamari";
-import { Focus, type SugarElement } from "@ephox/sugar";
+import { Focus, type SugarElement } from "avada-ephox-sugar";
 
 import * as Clicks from "../mouse/Clicks";
 

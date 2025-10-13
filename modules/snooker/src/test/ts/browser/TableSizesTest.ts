@@ -8,7 +8,7 @@ import {
   Remove,
   SugarBody,
   SugarElement,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 // import { assert } from 'chai';
 
 import * as Sizes from "ephox/snooker/api/Sizes";

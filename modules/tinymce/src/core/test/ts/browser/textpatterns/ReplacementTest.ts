@@ -1,6 +1,6 @@
 import { Assertions, Keys } from "avada-ephox-agar";
 import { beforeEach, context, describe, it } from "@ephox/bedrock-client";
-import { Html, InsertAll, Remove, SugarElement } from "@ephox/sugar";
+import { Html, InsertAll, Remove, SugarElement } from "avada-ephox-sugar";
 import {
   TinyAssertions,
   TinyContentActions,

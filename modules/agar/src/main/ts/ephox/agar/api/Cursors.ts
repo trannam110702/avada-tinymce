@@ -1,5 +1,5 @@
 import { Result } from "avada-ephox-katamari";
-import { Hierarchy, type SugarElement } from "@ephox/sugar";
+import { Hierarchy, type SugarElement } from "avada-ephox-sugar";
 
 import { Chain } from "./Chain";
 

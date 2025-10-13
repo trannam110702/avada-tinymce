@@ -1,5 +1,5 @@
 import { Optional } from "avada-ephox-katamari";
-import { SugarElement, Traverse } from "@ephox/sugar";
+import { SugarElement, Traverse } from "avada-ephox-sugar";
 
 export interface Navigation {
   view: (doc: SugarElement<Document>) => Optional<SugarElement<Element>>;

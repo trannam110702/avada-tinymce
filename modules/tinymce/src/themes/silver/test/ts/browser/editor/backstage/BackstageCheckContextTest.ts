@@ -7,7 +7,7 @@ import {
 } from "avada-ephox-alloy";
 import { after, before, context, describe, it } from "@ephox/bedrock-client";
 import { Fun, Result } from "avada-ephox-katamari";
-import { Classes, SugarBody } from "@ephox/sugar";
+import { Classes, SugarBody } from "avada-ephox-sugar";
 import { TinyHooks } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

@@ -8,7 +8,7 @@ import {
   Html,
   SelectorFind,
   SugarElement,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import * as DomParent from "ephox/robin/api/dom/DomParent";
 

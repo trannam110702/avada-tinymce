@@ -1,6 +1,6 @@
 import { Fun } from "avada-ephox-katamari";
 import { PlatformDetection } from "@ephox/sand";
-import type { SugarElement } from "@ephox/sugar";
+import type { SugarElement } from "avada-ephox-sugar";
 
 export interface OldKeyModifiers {
   shift?: boolean;

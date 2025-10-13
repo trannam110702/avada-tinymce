@@ -1,5 +1,5 @@
 import { Optional } from "avada-ephox-katamari";
-import { Direction, SugarElement } from "@ephox/sugar";
+import { Direction, SugarElement } from "avada-ephox-sugar";
 
 import type {
   GeneralKeyingConfig,

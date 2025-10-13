@@ -1,6 +1,6 @@
 import { Keys, Waiter } from "avada-ephox-agar";
 import { describe, it } from "@ephox/bedrock-client";
-import { Attribute, SugarElement } from "@ephox/sugar";
+import { Attribute, SugarElement } from "avada-ephox-sugar";
 import {
   TinyAssertions,
   TinyContentActions,

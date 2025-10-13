@@ -2,7 +2,7 @@ import { Keys, UiFinder, Waiter } from "avada-ephox-agar";
 import { beforeEach, context, describe, it } from "@ephox/bedrock-client";
 import { Arr, Optional } from "avada-ephox-katamari";
 import { PlatformDetection } from "@ephox/sand";
-import { Attribute, SugarBody } from "@ephox/sugar";
+import { Attribute, SugarBody } from "avada-ephox-sugar";
 import {
   McEditor,
   TinyAssertions,

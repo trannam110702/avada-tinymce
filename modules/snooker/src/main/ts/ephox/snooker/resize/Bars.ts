@@ -10,7 +10,7 @@ import {
   SugarLocation,
   type SugarPosition,
   Width,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import type { ResizeWire } from "../api/ResizeWire";
 import { Warehouse } from "../api/Warehouse";

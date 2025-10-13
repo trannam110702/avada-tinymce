@@ -8,7 +8,7 @@ import {
   SugarDocument,
   type SugarElement,
   WindowSelection,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 import { TinyHooks, TinyUiActions } from "@ephox/wrap-mcagar";
 
 import type Editor from "tinymce/core/api/Editor";

@@ -13,7 +13,7 @@ import {
   type SugarElement,
   SugarShadowDom,
   Value,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 import {
   TinyAssertions,
   TinyDom,

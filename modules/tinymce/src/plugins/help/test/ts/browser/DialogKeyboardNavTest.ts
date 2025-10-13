@@ -1,7 +1,7 @@
 import { FocusTools, Keys, Mouse } from "avada-ephox-agar";
 import { before, describe, it } from "@ephox/bedrock-client";
 import { Obj } from "avada-ephox-katamari";
-import { SugarBody, SugarDocument } from "@ephox/sugar";
+import { SugarBody, SugarDocument } from "avada-ephox-sugar";
 import { TinyHooks, TinyUiActions } from "@ephox/wrap-mcagar";
 
 import type Editor from "tinymce/core/api/Editor";

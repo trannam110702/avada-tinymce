@@ -1,6 +1,6 @@
 import { Assertions, Log, Logger, Step } from "avada-ephox-agar";
 import { UnitTest } from "@ephox/bedrock-client";
-import { Class, Width } from "@ephox/sugar";
+import { Class, Width } from "avada-ephox-sugar";
 
 import * as Behaviour from "ephox/alloy/api/behaviour/Behaviour";
 import { Sliding } from "ephox/alloy/api/behaviour/Sliding";

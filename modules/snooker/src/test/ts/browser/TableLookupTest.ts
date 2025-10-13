@@ -8,7 +8,7 @@ import {
   SelectorFind,
   SugarBody,
   SugarElement,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import * as TableLookup from "ephox/snooker/api/TableLookup";
 

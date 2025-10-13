@@ -1,6 +1,6 @@
 import { Objects } from "@ephox/boulder";
 import { Arr, Cell, Fun, Global, Obj, Optional } from "avada-ephox-katamari";
-import type { SugarElement } from "@ephox/sugar";
+import type { SugarElement } from "avada-ephox-sugar";
 
 import type { AlloyComponent } from "../api/component/ComponentApi";
 import * as SystemEvents from "../api/events/SystemEvents";

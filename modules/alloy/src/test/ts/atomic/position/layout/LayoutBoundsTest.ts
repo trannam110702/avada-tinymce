@@ -1,6 +1,6 @@
 import { describe, it } from "@ephox/bedrock-client";
 import { Optionals } from "avada-ephox-katamari";
-import { SugarPosition } from "@ephox/sugar";
+import { SugarPosition } from "avada-ephox-sugar";
 import { assert } from "chai";
 import * as fc from "fast-check";
 

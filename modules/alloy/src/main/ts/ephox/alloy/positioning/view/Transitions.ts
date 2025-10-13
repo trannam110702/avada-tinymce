@@ -15,7 +15,7 @@ import {
   DomEvent,
   type EventArgs,
   type SugarElement,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import * as NativeEvents from "../../api/events/NativeEvents";
 import type { PlacerResult } from "../layout/LayoutTypes";

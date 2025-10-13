@@ -1,6 +1,6 @@
 import { Cursors, Waiter } from "avada-ephox-agar";
 import { beforeEach, context, describe, it } from "@ephox/bedrock-client";
-import { Scroll, SugarLocation, type SugarPosition } from "@ephox/sugar";
+import { Scroll, SugarLocation, type SugarPosition } from "avada-ephox-sugar";
 import { TinyDom, TinyHooks } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

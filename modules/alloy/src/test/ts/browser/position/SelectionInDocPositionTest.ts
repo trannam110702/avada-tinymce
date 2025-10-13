@@ -1,7 +1,7 @@
 import { Chain, Cursors, NamedChain } from "avada-ephox-agar";
 import { UnitTest } from "@ephox/bedrock-client";
 import { Optional, Result } from "avada-ephox-katamari";
-import { Css, Html, Scroll, SugarElement } from "@ephox/sugar";
+import { Css, Html, Scroll, SugarElement } from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import * as GuiFactory from "ephox/alloy/api/component/GuiFactory";

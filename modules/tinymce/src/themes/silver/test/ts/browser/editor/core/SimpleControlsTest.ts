@@ -1,6 +1,6 @@
 import { ApproxStructure, Keys, UiFinder } from "avada-ephox-agar";
 import { context, describe, it } from "@ephox/bedrock-client";
-import { SugarBody } from "@ephox/sugar";
+import { SugarBody } from "avada-ephox-sugar";
 import {
   TinyAssertions,
   TinyHooks,

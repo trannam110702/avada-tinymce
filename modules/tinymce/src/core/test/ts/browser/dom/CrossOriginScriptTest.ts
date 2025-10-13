@@ -7,7 +7,7 @@ import {
   it,
 } from "@ephox/bedrock-client";
 import { Arr, Fun } from "avada-ephox-katamari";
-import { Attribute, SugarElement, SugarNode } from "@ephox/sugar";
+import { Attribute, SugarElement, SugarNode } from "avada-ephox-sugar";
 import { McEditor } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

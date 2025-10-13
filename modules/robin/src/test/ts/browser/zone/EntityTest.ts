@@ -1,6 +1,6 @@
 import { describe, it } from "@ephox/bedrock-client";
 import { Unicode } from "avada-ephox-katamari";
-import { SugarElement } from "@ephox/sugar";
+import { SugarElement } from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import * as DomTextZones from "ephox/robin/api/dom/DomTextZones";

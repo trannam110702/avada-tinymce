@@ -1,5 +1,5 @@
 import { Type } from "avada-ephox-katamari";
-import { Attribute, SugarElement } from "@ephox/sugar";
+import { Attribute, SugarElement } from "avada-ephox-sugar";
 
 import DOMUtils from "tinymce/core/api/dom/DOMUtils";
 

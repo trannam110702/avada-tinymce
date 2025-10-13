@@ -1,5 +1,10 @@
 import { Merger, Obj } from "avada-ephox-katamari";
-import { Attribute, Css, InsertAll, type SugarElement } from "@ephox/sugar";
+import {
+  Attribute,
+  Css,
+  InsertAll,
+  type SugarElement,
+} from "avada-ephox-sugar";
 import * as fc from "fast-check";
 
 import * as ArbChildrenSchema from "./ArbChildrenSchema";

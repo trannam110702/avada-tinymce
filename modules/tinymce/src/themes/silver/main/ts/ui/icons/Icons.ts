@@ -5,7 +5,7 @@ import {
   type SimpleSpec,
 } from "avada-ephox-alloy";
 import { Arr, Obj, Optional, Strings } from "avada-ephox-katamari";
-import { Attribute, SelectorFind } from "@ephox/sugar";
+import { Attribute, SelectorFind } from "avada-ephox-sugar";
 
 import I18n from "tinymce/core/api/util/I18n";
 

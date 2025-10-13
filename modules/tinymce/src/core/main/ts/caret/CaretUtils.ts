@@ -1,5 +1,5 @@
 import { Fun, Optional } from "avada-ephox-katamari";
-import { Css, PredicateFind, SugarElement } from "@ephox/sugar";
+import { Css, PredicateFind, SugarElement } from "avada-ephox-sugar";
 
 import DomTreeWalker from "../api/dom/TreeWalker";
 import * as NodeType from "../dom/NodeType";

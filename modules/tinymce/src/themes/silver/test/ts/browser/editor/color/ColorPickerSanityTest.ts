@@ -7,7 +7,7 @@ import {
   SugarDocument,
   type SugarElement,
   SugarShadowDom,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 import {
   TinyDom,
   TinyHooks,

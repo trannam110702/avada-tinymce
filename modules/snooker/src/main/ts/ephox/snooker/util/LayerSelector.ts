@@ -1,5 +1,5 @@
 import { Arr, Fun } from "avada-ephox-katamari";
-import { Selectors, type SugarElement, Traverse } from "@ephox/sugar";
+import { Selectors, type SugarElement, Traverse } from "avada-ephox-sugar";
 
 const firstLayer = <T extends Element>(
   scope: SugarElement<Node>,

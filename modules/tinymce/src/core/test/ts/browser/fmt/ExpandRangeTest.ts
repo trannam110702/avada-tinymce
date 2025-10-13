@@ -1,6 +1,6 @@
 import { Assertions } from "avada-ephox-agar";
 import { context, describe, it } from "@ephox/bedrock-client";
-import { Hierarchy, SugarElement } from "@ephox/sugar";
+import { Hierarchy, SugarElement } from "avada-ephox-sugar";
 import { TinyApis, TinyDom, TinyHooks } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

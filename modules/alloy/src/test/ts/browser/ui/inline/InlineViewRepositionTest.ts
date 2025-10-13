@@ -8,7 +8,7 @@ import {
 } from "avada-ephox-agar";
 import { UnitTest } from "@ephox/bedrock-client";
 import { Optional, Result } from "avada-ephox-katamari";
-import { Css, type SugarElement } from "@ephox/sugar";
+import { Css, type SugarElement } from "avada-ephox-sugar";
 
 import * as AddEventsBehaviour from "ephox/alloy/api/behaviour/AddEventsBehaviour";
 import * as Behaviour from "ephox/alloy/api/behaviour/Behaviour";

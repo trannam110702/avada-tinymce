@@ -1,5 +1,5 @@
 import { Fun } from "avada-ephox-katamari";
-import { SugarElement } from "@ephox/sugar";
+import { SugarElement } from "avada-ephox-sugar";
 import { useEffect, type RefObject } from "react";
 
 import * as FlowType from "./keyboard/flowtype/FlowType";

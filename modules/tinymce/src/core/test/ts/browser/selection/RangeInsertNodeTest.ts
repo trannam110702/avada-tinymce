@@ -1,6 +1,6 @@
 import { ApproxStructure } from "avada-ephox-agar";
 import { beforeEach, describe, it } from "@ephox/bedrock-client";
-import { SugarElements, SugarFragment } from "@ephox/sugar";
+import { SugarElements, SugarFragment } from "avada-ephox-sugar";
 import { TinyAssertions, TinyHooks, TinySelections } from "@ephox/wrap-mcagar";
 
 import type Editor from "tinymce/core/api/Editor";

@@ -1,7 +1,7 @@
 import { describe, it } from "@ephox/bedrock-client";
 import { DomUniverse, type Universe } from "avada-ephox-boss";
 import { Arr, Fun } from "avada-ephox-katamari";
-import { SugarElement, Traverse } from "@ephox/sugar";
+import { SugarElement, Traverse } from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import * as TextZones from "ephox/robin/api/general/TextZones";

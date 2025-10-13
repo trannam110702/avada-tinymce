@@ -1,5 +1,5 @@
 import type { Cell, Optional } from "avada-ephox-katamari";
-import type { SugarPosition } from "@ephox/sugar";
+import type { SugarPosition } from "avada-ephox-sugar";
 
 import type { AlloyBehaviourRecord } from "../../api/behaviour/Behaviour";
 import type { AlloyComponent } from "../../api/component/ComponentApi";

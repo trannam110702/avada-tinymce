@@ -1,6 +1,6 @@
 import { FieldSchema } from "@ephox/boulder";
 import { Fun } from "avada-ephox-katamari";
-import { Height, SugarLocation, Width } from "@ephox/sugar";
+import { Height, SugarLocation, Width } from "avada-ephox-sugar";
 
 import { Coupling } from "../../api/behaviour/Coupling";
 import { Toggling } from "../../api/behaviour/Toggling";

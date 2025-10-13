@@ -10,7 +10,7 @@ import {
 } from "avada-ephox-agar";
 import { UnitTest } from "@ephox/bedrock-client";
 import { Arr, Future, Optional, Result } from "avada-ephox-katamari";
-import { Focus } from "@ephox/sugar";
+import { Focus } from "avada-ephox-sugar";
 
 import * as Behaviour from "ephox/alloy/api/behaviour/Behaviour";
 import { Focusing } from "ephox/alloy/api/behaviour/Focusing";

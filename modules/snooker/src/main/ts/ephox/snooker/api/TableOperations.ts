@@ -4,7 +4,7 @@ import {
   Remove,
   type SugarElement,
   Width,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import * as Blocks from "../lookup/Blocks";
 import { findCommonCellType, findCommonRowType } from "../lookup/Type";

@@ -29,7 +29,7 @@ import {
   Optional,
   Result,
 } from "avada-ephox-katamari";
-import { Attribute, Traverse, Value } from "@ephox/sugar";
+import { Attribute, Traverse, Value } from "avada-ephox-sugar";
 
 import type { UiFactoryBackstage } from "../../backstage/Backstage";
 import type { UiFactoryBackstageForUrlInput } from "../../backstage/UrlInputBackstage";

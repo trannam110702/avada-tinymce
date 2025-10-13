@@ -7,7 +7,7 @@ import {
   SelectionTypes,
 } from "avada-ephox-darwin";
 import { Arr, Cell, Fun, Obj } from "avada-ephox-katamari";
-import { DomParent } from "@ephox/robin";
+import { DomParent } from "avada-ephox-robin";
 import { OtherCells, TableFill, TableLookup } from "@ephox/snooker";
 import {
   Class,
@@ -19,7 +19,7 @@ import {
   SugarElement,
   SugarNode,
   Direction,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import type Editor from "tinymce/core/api/Editor";
 import type { EditorEvent } from "tinymce/core/api/util/EventDispatcher";

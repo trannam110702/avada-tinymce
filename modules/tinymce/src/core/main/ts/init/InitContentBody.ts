@@ -5,7 +5,7 @@ import {
   Remove,
   SugarElement,
   SugarShadowDom,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import Annotator from "../api/Annotator";
 import DOMUtils from "../api/dom/DOMUtils";

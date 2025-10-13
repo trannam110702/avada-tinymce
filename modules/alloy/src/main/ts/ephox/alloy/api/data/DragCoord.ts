@@ -1,5 +1,5 @@
 import { Adt, Arr, Optional } from "avada-ephox-katamari";
-import { SugarPosition } from "@ephox/sugar";
+import { SugarPosition } from "avada-ephox-sugar";
 
 // Snappables use an option for the coord and then pass it to absorb below
 // so "T" here should either be a `number` or an `Optional<number>`

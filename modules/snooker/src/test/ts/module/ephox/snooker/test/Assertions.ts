@@ -12,7 +12,7 @@ import {
   SugarBody,
   SugarElement,
   Traverse,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import * as TableOperations from "ephox/snooker/api/TableOperations";
 import type { TableSection } from "ephox/snooker/api/TableSection";

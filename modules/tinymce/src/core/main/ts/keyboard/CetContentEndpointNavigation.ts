@@ -1,5 +1,5 @@
 import { Fun, Optional, Optionals } from "avada-ephox-katamari";
-import { Compare, PredicateFind, SugarElement } from "@ephox/sugar";
+import { Compare, PredicateFind, SugarElement } from "avada-ephox-sugar";
 
 import type Editor from "../api/Editor";
 import CaretPosition from "../caret/CaretPosition";

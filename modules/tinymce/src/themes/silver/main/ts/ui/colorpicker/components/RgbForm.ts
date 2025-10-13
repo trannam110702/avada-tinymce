@@ -33,7 +33,7 @@ import {
   Optional,
   Result,
 } from "avada-ephox-katamari";
-import { Css } from "@ephox/sugar";
+import { Css } from "avada-ephox-sugar";
 
 import * as ColourEvents from "../ColourEvents";
 

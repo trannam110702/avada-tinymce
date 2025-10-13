@@ -28,7 +28,7 @@ import {
   Optionals,
   Type,
 } from "avada-ephox-katamari";
-import { Attribute, Css, type SugarElement, Width } from "@ephox/sugar";
+import { Attribute, Css, type SugarElement, Width } from "avada-ephox-sugar";
 
 import type Editor from "tinymce/core/api/Editor";
 import {

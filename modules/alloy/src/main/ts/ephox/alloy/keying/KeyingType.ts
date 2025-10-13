@@ -4,7 +4,7 @@ import {
   StructureSchema,
 } from "@ephox/boulder";
 import { Arr, Optional, Result } from "avada-ephox-katamari";
-import type { EventArgs } from "@ephox/sugar";
+import type { EventArgs } from "avada-ephox-sugar";
 
 import * as EventRoot from "../alien/EventRoot";
 import * as Keys from "../alien/Keys";

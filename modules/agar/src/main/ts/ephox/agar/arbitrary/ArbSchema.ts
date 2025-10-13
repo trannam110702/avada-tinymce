@@ -1,5 +1,5 @@
 import { Unicode } from "avada-ephox-katamari";
-import type { SugarElement } from "@ephox/sugar";
+import type { SugarElement } from "avada-ephox-sugar";
 import * as fc from "fast-check";
 
 import * as ArbNodes from "./ArbNodes";

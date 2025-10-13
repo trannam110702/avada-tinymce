@@ -6,7 +6,7 @@ import {
   SelectorFind,
   SugarElement,
   SugarNode,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import * as DomWrapping from "ephox/phoenix/api/dom/DomWrapping";
 

@@ -6,7 +6,7 @@ import {
   SugarElement,
   Traverse,
   PredicateExists,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import DomTreeWalker from "../api/dom/TreeWalker";
 import type Schema from "../api/html/Schema";

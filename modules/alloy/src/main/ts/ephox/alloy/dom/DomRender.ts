@@ -8,7 +8,7 @@ import {
   SugarElement,
   SugarNode,
   Value,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import { isPremade } from "../api/ui/GuiTypes";
 import * as Tagger from "../registry/Tagger";

@@ -1,5 +1,5 @@
 import { Arr, type Optional } from "avada-ephox-katamari";
-import { Attribute, Css, type SugarElement } from "@ephox/sugar";
+import { Attribute, Css, type SugarElement } from "avada-ephox-sugar";
 
 import { Positioning } from "../../api/behaviour/Positioning";
 import type { AlloyComponent } from "../../api/component/ComponentApi";

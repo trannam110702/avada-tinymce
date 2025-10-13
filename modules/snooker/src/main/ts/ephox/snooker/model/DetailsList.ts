@@ -1,5 +1,5 @@
 import { Arr } from "avada-ephox-katamari";
-import { type SugarElement, SugarNode, Traverse } from "@ephox/sugar";
+import { type SugarElement, SugarNode, Traverse } from "avada-ephox-sugar";
 
 import * as Structs from "../api/Structs";
 import * as TableLookup from "../api/TableLookup";

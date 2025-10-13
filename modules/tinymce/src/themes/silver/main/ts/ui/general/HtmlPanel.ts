@@ -13,7 +13,7 @@ import {
 } from "avada-ephox-alloy";
 import type { Dialog } from "avada-ephox-bridge";
 import { Fun } from "avada-ephox-katamari";
-import { Attribute, Focus, SelectorFind } from "@ephox/sugar";
+import { Attribute, Focus, SelectorFind } from "avada-ephox-sugar";
 
 import type { UiFactoryBackstageProviders } from "../../backstage/Backstage";
 

@@ -1,5 +1,5 @@
 import { Fun, Optional, Optionals, Type } from "avada-ephox-katamari";
-import { SugarElement, SugarNode, Traverse } from "@ephox/sugar";
+import { SugarElement, SugarNode, Traverse } from "avada-ephox-sugar";
 
 import type Editor from "../api/Editor";
 import Env from "../api/Env";

@@ -1,5 +1,5 @@
 {
-  "name": "@ephox/robin",
+  "name": "avada-ephox-robin",
   "description": "This project is for grouping sibling DOM nodes together by boundary points, for example the list of elements and nodes representing a word.",
   "version": "11.0.0",
   "repository": {
@@ -24,7 +24,7 @@
     "avada-ephox-katamari": "^10.0.0",
     "@ephox/phoenix": "^9.0.0",
     "@ephox/polaris": "^7.0.0",
-    "@ephox/sugar": "^10.0.0"
+    "avada-ephox-sugar": "^10.0.0"
   },
   "devDependencies": {
     "avada-ephox-agar": "^9.0.0",

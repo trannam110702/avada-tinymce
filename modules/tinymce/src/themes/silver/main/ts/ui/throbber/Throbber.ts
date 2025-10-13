@@ -16,7 +16,7 @@ import {
   Focus,
   SugarElement,
   SugarNode,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import type { EventUtilsEvent } from "tinymce/core/api/dom/EventUtils";
 import type Editor from "tinymce/core/api/Editor";

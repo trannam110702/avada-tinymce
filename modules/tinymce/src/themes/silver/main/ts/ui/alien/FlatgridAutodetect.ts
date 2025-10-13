@@ -1,6 +1,6 @@
 import type { AlloyComponent } from "avada-ephox-alloy";
 import { Arr, Optional } from "avada-ephox-katamari";
-import { SelectorFilter } from "@ephox/sugar";
+import { SelectorFilter } from "avada-ephox-sugar";
 
 const detectSize = (
   comp: AlloyComponent,

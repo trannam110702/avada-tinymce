@@ -20,7 +20,7 @@ import {
   Height,
   SelectorFind,
   SugarElement,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import type {
   UiFactoryBackstage,

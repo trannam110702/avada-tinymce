@@ -1,5 +1,5 @@
 import { Arr, Type } from "avada-ephox-katamari";
-import { ContentEditable, SugarElement, SugarNode } from "@ephox/sugar";
+import { ContentEditable, SugarElement, SugarNode } from "avada-ephox-sugar";
 
 import * as Data from "./Data";
 import * as Html from "./Html";

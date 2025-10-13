@@ -1,6 +1,6 @@
 /* eslint-disable no-console */
 import { Merger } from "avada-ephox-katamari";
-import { Css, SugarElement } from "@ephox/sugar";
+import { Css, SugarElement } from "avada-ephox-sugar";
 
 import type {
   Editor,

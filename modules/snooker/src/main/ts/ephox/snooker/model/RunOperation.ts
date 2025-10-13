@@ -1,5 +1,5 @@
 import { Arr, Fun, Optional, Optionals } from "avada-ephox-katamari";
-import { Attribute, Compare, type SugarElement } from "@ephox/sugar";
+import { Attribute, Compare, type SugarElement } from "avada-ephox-sugar";
 
 import type {
   Generators,

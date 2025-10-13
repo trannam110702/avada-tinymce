@@ -1,6 +1,6 @@
 import { context, describe, it } from "@ephox/bedrock-client";
 import { Arr, Obj, Type } from "avada-ephox-katamari";
-import { SugarElement, SugarNode } from "@ephox/sugar";
+import { SugarElement, SugarNode } from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import DomParser from "tinymce/core/api/html/DomParser";

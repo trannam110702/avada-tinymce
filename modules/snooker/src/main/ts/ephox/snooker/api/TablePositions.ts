@@ -1,5 +1,5 @@
 import { Optional } from "avada-ephox-katamari";
-import { Compare, type SugarElement } from "@ephox/sugar";
+import { Compare, type SugarElement } from "avada-ephox-sugar";
 
 import * as CellFinder from "../selection/CellFinder";
 import * as CellGroup from "../selection/CellGroup";

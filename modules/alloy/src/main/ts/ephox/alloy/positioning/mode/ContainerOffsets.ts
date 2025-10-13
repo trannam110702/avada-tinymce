@@ -6,7 +6,7 @@ import {
   SugarLocation,
   type SugarPosition,
   Traverse,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import * as CssPosition from "../../alien/CssPosition";
 import type { AlloyComponent } from "../../api/component/ComponentApi";

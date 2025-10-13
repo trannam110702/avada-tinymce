@@ -1,14 +1,17 @@
-import { SugarElements } from '@ephox/sugar';
+import { SugarElements } from "avada-ephox-sugar";
 
-import type Editor from '../../api/Editor';
-import { Indentation } from '../listmodel/Indentation';
-import { listIndentation } from '../listmodel/ListsIndendation';
-import { dlIndentation } from '../lists/DlIndentation';
-import * as Range from '../lists/RangeUtils';
-import * as Selection from '../lists/Selection';
-import * as Util from '../lists/Util';
+import type Editor from "../../api/Editor";
+import { Indentation } from "../listmodel/Indentation";
+import { listIndentation } from "../listmodel/ListsIndendation";
+import { dlIndentation } from "../lists/DlIndentation";
+import * as Range from "../lists/RangeUtils";
+import * as Selection from "../lists/Selection";
+import * as Util from "../lists/Util";
 
-const selectionIndentation = (editor: Editor, indentation: Indentation): boolean => {
+const selectionIndentation = (
+  editor: Editor,
+  indentation: Indentation
+): boolean => {
   const lists = SugarElements.fromDom(Selection.getSelectedListRoots(editor));
   const dlItems = SugarElements.fromDom(Selection.getSelectedDlItems(editor));
   let isHandled = false;
@@ -29,16 +32,16 @@ const selectionIndentation = (editor: Editor, indentation: Indentation): boolean
 };
 
 const handleIndentation = (editor: Editor, indentation: Indentation): boolean =>
-  !Util.selectionIsWithinNonEditableList(editor) && selectionIndentation(editor, indentation);
+  !Util.selectionIsWithinNonEditableList(editor) &&
+  selectionIndentation(editor, indentation);
 
-const indentListSelection = (editor: Editor): boolean => handleIndentation(editor, Indentation.Indent);
+const indentListSelection = (editor: Editor): boolean =>
+  handleIndentation(editor, Indentation.Indent);
 
-const outdentListSelection = (editor: Editor): boolean => handleIndentation(editor, Indentation.Outdent);
+const outdentListSelection = (editor: Editor): boolean =>
+  handleIndentation(editor, Indentation.Outdent);
 
-const flattenListSelection = (editor: Editor): boolean => handleIndentation(editor, Indentation.Flatten);
+const flattenListSelection = (editor: Editor): boolean =>
+  handleIndentation(editor, Indentation.Flatten);
 
-export {
-  flattenListSelection,
-  indentListSelection,
-  outdentListSelection
-};
+export { flattenListSelection, indentListSelection, outdentListSelection };

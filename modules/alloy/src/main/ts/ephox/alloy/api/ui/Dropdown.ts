@@ -1,5 +1,5 @@
 import { Fun, type Future, Obj, Optional } from "avada-ephox-katamari";
-import type { EventArgs } from "@ephox/sugar";
+import type { EventArgs } from "avada-ephox-sugar";
 
 import * as DropdownUtils from "../../dropdown/DropdownUtils";
 import type { SimulatedEvent } from "../../events/SimulatedEvent";

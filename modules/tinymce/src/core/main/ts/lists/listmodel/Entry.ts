@@ -5,7 +5,7 @@ import {
   type SugarElement,
   SugarNode,
   Traverse,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import { hasLastChildList, type ListType } from "./Util";
 

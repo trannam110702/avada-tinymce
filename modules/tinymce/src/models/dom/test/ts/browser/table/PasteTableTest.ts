@@ -1,7 +1,7 @@
 import { Clipboard } from "avada-ephox-agar";
 import { describe, it } from "@ephox/bedrock-client";
 import { TinyAssertions, TinyHooks, TinySelections } from "@ephox/mcagar";
-import { SugarElement } from "@ephox/sugar";
+import { SugarElement } from "avada-ephox-sugar";
 
 import type Editor from "tinymce/core/api/Editor";
 

@@ -1,7 +1,7 @@
 import { Assertions } from "avada-ephox-agar";
 import { context, describe, it } from "@ephox/bedrock-client";
 import { Arr } from "avada-ephox-katamari";
-import { Hierarchy, Html, Insert, SugarElement } from "@ephox/sugar";
+import { Hierarchy, Html, Insert, SugarElement } from "avada-ephox-sugar";
 
 import Schema from "tinymce/core/api/html/Schema";
 import * as FragmentReader from "tinymce/core/selection/FragmentReader";

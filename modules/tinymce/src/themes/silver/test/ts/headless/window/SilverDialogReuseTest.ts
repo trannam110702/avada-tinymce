@@ -9,7 +9,7 @@ import {
 import { afterEach, before, describe, it } from "@ephox/bedrock-client";
 import type { Dialog as BridgeSpec } from "avada-ephox-bridge";
 import { Optional } from "avada-ephox-katamari";
-import { SugarBody, SugarDocument } from "@ephox/sugar";
+import { SugarBody, SugarDocument } from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import type { Dialog } from "tinymce/core/api/ui/Ui";

@@ -1,5 +1,5 @@
 import { Arr, Fun, type Optional } from "avada-ephox-katamari";
-import { Compare, SugarElement, SugarNode } from "@ephox/sugar";
+import { Compare, SugarElement, SugarNode } from "avada-ephox-sugar";
 
 import type Schema from "../api/html/Schema";
 import * as Parents from "../dom/Parents";

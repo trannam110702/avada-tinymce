@@ -1,6 +1,6 @@
 import { beforeEach, context, describe, it } from "@ephox/bedrock-client";
 import { Arr, Fun } from "avada-ephox-katamari";
-import { Hierarchy, Insert, SugarElement } from "@ephox/sugar";
+import { Hierarchy, Insert, SugarElement } from "avada-ephox-sugar";
 import {
   TinyAssertions,
   TinyDom,

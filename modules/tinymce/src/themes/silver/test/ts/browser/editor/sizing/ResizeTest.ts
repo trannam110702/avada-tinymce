@@ -1,6 +1,6 @@
 import { FocusTools, Keys, Mouse, UiFinder, Waiter } from "avada-ephox-agar";
 import { before, beforeEach, describe, it } from "@ephox/bedrock-client";
-import { Css, SugarBody, SugarElement } from "@ephox/sugar";
+import { Css, SugarBody, SugarElement } from "avada-ephox-sugar";
 import { TinyDom, TinyHooks, TinyUiActions } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

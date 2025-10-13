@@ -1,5 +1,5 @@
 import { Fun, Id, Optional } from "avada-ephox-katamari";
-import { type SugarElement, SugarNode } from "@ephox/sugar";
+import { type SugarElement, SugarNode } from "avada-ephox-sugar";
 
 import * as AlloyTags from "../ephemera/AlloyTags";
 import * as AlloyLogger from "../log/AlloyLogger";

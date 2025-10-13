@@ -5,7 +5,7 @@ import {
   SelectorFind,
   SugarElement,
   Traverse,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 const getNode = (container: SugarElement): SugarElement<Node> => {
   return SelectorFind.descendant(container, ".me")

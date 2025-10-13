@@ -1,5 +1,5 @@
 import { Arr } from "avada-ephox-katamari";
-import { Classes, Css } from "@ephox/sugar";
+import { Classes, Css } from "avada-ephox-sugar";
 
 import type * as Boxes from "../../alien/Boxes";
 import type { AlloyComponent } from "../../api/component/ComponentApi";

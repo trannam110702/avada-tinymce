@@ -7,7 +7,7 @@ import {
 } from "avada-ephox-agar";
 import { UnitTest } from "@ephox/bedrock-client";
 import { Arr, Result } from "avada-ephox-katamari";
-import { Css } from "@ephox/sugar";
+import { Css } from "avada-ephox-sugar";
 
 import * as GuiFactory from "ephox/alloy/api/component/GuiFactory";
 import * as Memento from "ephox/alloy/api/component/Memento";

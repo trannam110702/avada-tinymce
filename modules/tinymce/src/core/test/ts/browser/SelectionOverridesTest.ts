@@ -1,7 +1,12 @@
 import { Mouse } from "avada-ephox-agar";
 import { describe, it } from "@ephox/bedrock-client";
 import { Arr } from "avada-ephox-katamari";
-import { Scroll, SugarElement, SugarLocation, Traverse } from "@ephox/sugar";
+import {
+  Scroll,
+  SugarElement,
+  SugarLocation,
+  Traverse,
+} from "avada-ephox-sugar";
 import {
   TinyAssertions,
   TinyDom,

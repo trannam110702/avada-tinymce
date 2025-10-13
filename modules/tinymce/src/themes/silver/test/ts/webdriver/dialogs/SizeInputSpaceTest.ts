@@ -8,7 +8,7 @@ import {
 import { GuiFactory } from "avada-ephox-alloy";
 import { describe, it } from "@ephox/bedrock-client";
 import { Optional } from "avada-ephox-katamari";
-import type { SugarElement } from "@ephox/sugar";
+import type { SugarElement } from "avada-ephox-sugar";
 
 import { renderSizeInput } from "tinymce/themes/silver/ui/dialog/SizeInput";
 

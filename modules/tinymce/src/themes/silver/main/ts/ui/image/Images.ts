@@ -13,7 +13,7 @@ import {
   Remove,
   SelectorFind,
   SugarElement,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 export type ImageProvider = () => Record<string, string>;
 

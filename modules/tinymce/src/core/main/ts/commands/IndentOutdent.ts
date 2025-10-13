@@ -5,7 +5,7 @@ import {
   SugarElement,
   SugarElements,
   Traverse,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import type DOMUtils from "../api/dom/DOMUtils";
 import type Editor from "../api/Editor";

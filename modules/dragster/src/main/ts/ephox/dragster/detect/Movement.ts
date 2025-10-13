@@ -1,17 +1,17 @@
-import type { EventArgs } from '@ephox/sugar';
+import type { EventArgs } from "avada-ephox-sugar";
 
-import type { DragMode } from '../api/DragApis';
+import type { DragMode } from "../api/DragApis";
 
-import type { DragEvents, DragState } from './DragTypes';
-import { InDrag } from './InDrag';
-import { NoDrag } from './NoDrag';
+import type { DragEvents, DragState } from "./DragTypes";
+import { InDrag } from "./InDrag";
+import { NoDrag } from "./NoDrag";
 
 export interface Movement {
   readonly on: () => void;
   readonly off: () => void;
   readonly isOn: () => boolean;
   readonly onEvent: <T>(event: EventArgs<T>, mode: DragMode<T>) => void;
-  readonly events: DragEvents['registry'];
+  readonly events: DragEvents["registry"];
 }
 
 export const Movement = (): Movement => {
@@ -42,6 +42,6 @@ export const Movement = (): Movement => {
     off,
     isOn,
     onEvent,
-    events: inDragState.events
+    events: inDragState.events,
   };
 };

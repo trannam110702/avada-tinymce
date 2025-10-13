@@ -1,6 +1,6 @@
 import { after, afterEach, before, describe, it } from "@ephox/bedrock-client";
 import { Obj } from "avada-ephox-katamari";
-import { Remove, Selectors } from "@ephox/sugar";
+import { Remove, Selectors } from "avada-ephox-sugar";
 import { assert } from "chai";
 import "tinymce";
 

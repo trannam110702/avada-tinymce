@@ -1,5 +1,5 @@
 import { Adt, Fun, Optional, Type } from "avada-ephox-katamari";
-import { SugarElement } from "@ephox/sugar";
+import { SugarElement } from "avada-ephox-sugar";
 
 import type Schema from "../api/html/Schema";
 import {

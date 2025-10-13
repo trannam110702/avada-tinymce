@@ -1,5 +1,5 @@
 import { Adt, Arr, Fun, Optional, Type } from "avada-ephox-katamari";
-import { Insert, InsertAll, SugarElement, Traverse } from "@ephox/sugar";
+import { Insert, InsertAll, SugarElement, Traverse } from "avada-ephox-sugar";
 
 import type DOMUtils from "../api/dom/DOMUtils";
 import DomTreeWalker from "../api/dom/TreeWalker";

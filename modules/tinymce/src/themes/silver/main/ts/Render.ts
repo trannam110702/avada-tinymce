@@ -24,7 +24,7 @@ import {
   Singleton,
 } from "avada-ephox-katamari";
 import { PlatformDetection } from "@ephox/sand";
-import { Compare, Css, SugarBody, type SugarElement } from "@ephox/sugar";
+import { Compare, Css, SugarBody, type SugarElement } from "avada-ephox-sugar";
 
 import type Editor from "tinymce/core/api/Editor";
 import type { ExecCommandArgs } from "tinymce/core/api/EditorCommands";

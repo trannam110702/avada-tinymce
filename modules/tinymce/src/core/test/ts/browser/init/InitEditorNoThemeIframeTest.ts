@@ -1,6 +1,6 @@
 import { Assertions } from "avada-ephox-agar";
 import { describe, it } from "@ephox/bedrock-client";
-import { SelectorFind, SugarBody, Traverse } from "@ephox/sugar";
+import { SelectorFind, SugarBody, Traverse } from "avada-ephox-sugar";
 import { TinyAssertions, TinyDom, TinyHooks } from "@ephox/wrap-mcagar";
 
 import type Editor from "tinymce/core/api/Editor";

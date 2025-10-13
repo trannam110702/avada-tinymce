@@ -16,7 +16,7 @@ import {
   Tabstopping,
 } from "avada-ephox-alloy";
 import { Arr, Optional, type Result } from "avada-ephox-katamari";
-import { Traverse } from "@ephox/sugar";
+import { Traverse } from "avada-ephox-sugar";
 
 import { ToolbarMode } from "../../api/Options";
 import type { UiFactoryBackstageProviders } from "../../backstage/Backstage";

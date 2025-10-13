@@ -1,7 +1,7 @@
 import { UiFinder } from "avada-ephox-agar";
 import { context, describe, it } from "@ephox/bedrock-client";
 import { Arr } from "avada-ephox-katamari";
-import { Html, SugarElement } from "@ephox/sugar";
+import { Html, SugarElement } from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import { Warehouse } from "ephox/snooker/api/Warehouse";

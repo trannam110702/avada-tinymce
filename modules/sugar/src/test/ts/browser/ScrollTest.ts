@@ -73,7 +73,7 @@ UnitTest.asynctest("ScrollTest", (success, failure) => {
   };
 
   const ifr =
-    '<iframe src="/project/@ephox/sugar/src/test/data/scrollTest.html"></iframe>';
+    '<iframe src="/project/avada-ephox-sugar/src/test/data/scrollTest.html"></iframe>';
   testOne(
     ifr,
     {

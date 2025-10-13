@@ -30,7 +30,7 @@ import {
   SelectorFilter,
   SelectorFind,
   type SugarElement,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import Entities from "tinymce/core/api/html/Entities";
 import I18n from "tinymce/core/api/util/I18n";

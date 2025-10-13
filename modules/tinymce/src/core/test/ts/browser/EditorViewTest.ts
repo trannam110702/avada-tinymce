@@ -1,6 +1,6 @@
 import { before, context, describe, it } from "@ephox/bedrock-client";
 import { Arr } from "avada-ephox-katamari";
-import { Css, Scroll, SelectorFind } from "@ephox/sugar";
+import { Css, Scroll, SelectorFind } from "avada-ephox-sugar";
 import { TinyDom, TinyHooks } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

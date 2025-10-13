@@ -15,7 +15,7 @@ import {
   Class,
   SelectorFind,
   type SugarElement,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import type { MenuLayoutType } from "../MenuUtils";
 

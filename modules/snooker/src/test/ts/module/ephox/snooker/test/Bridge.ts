@@ -8,7 +8,7 @@ import {
   SugarElement,
   SugarNode,
   TextContent,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import type {
   Generators,

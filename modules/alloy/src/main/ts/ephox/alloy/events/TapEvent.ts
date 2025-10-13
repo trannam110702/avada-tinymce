@@ -1,6 +1,6 @@
 import { Objects } from "@ephox/boulder";
 import { Cell, Obj, Optional, Singleton } from "avada-ephox-katamari";
-import { Compare, type EventArgs, type SugarElement } from "@ephox/sugar";
+import { Compare, type EventArgs, type SugarElement } from "avada-ephox-sugar";
 
 import { DelayedFunction } from "../alien/DelayedFunction";
 import * as NativeEvents from "../api/events/NativeEvents";

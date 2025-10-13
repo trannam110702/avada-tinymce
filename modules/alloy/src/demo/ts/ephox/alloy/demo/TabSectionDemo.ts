@@ -1,5 +1,5 @@
 import { Arr } from "avada-ephox-katamari";
-import { Class, SugarElement } from "@ephox/sugar";
+import { Class, SugarElement } from "avada-ephox-sugar";
 
 import * as GuiFactory from "ephox/alloy/api/component/GuiFactory";
 import * as Memento from "ephox/alloy/api/component/Memento";

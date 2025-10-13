@@ -1,7 +1,13 @@
-import { Arbitraries, Assertions, Pipeline, Step, UiFinder } from "avada-ephox-agar";
+import {
+  Arbitraries,
+  Assertions,
+  Pipeline,
+  Step,
+  UiFinder,
+} from "avada-ephox-agar";
 import { UnitTest } from "@ephox/bedrock-client";
 import { Fun } from "avada-ephox-katamari";
-import type { SugarElement } from "@ephox/sugar";
+import type { SugarElement } from "avada-ephox-sugar";
 
 import type { Editor } from "ephox/mcagar/alien/EditorTypes";
 import { TinyApis } from "ephox/mcagar/api/pipeline/TinyApis";

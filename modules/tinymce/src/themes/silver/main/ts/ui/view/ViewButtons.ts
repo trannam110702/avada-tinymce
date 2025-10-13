@@ -8,7 +8,7 @@ import {
   type SimpleOrSketchSpec,
 } from "avada-ephox-alloy";
 import { Optional } from "avada-ephox-katamari";
-import { Attribute, Class, Focus } from "@ephox/sugar";
+import { Attribute, Class, Focus } from "avada-ephox-sugar";
 
 import type { UiFactoryBackstageProviders } from "../../backstage/Backstage";
 import { renderReplaceableIconFromPack } from "../button/ButtonSlices";

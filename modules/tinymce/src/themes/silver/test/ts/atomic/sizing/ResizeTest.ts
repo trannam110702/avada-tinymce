@@ -1,6 +1,6 @@
 import { describe, it } from "@ephox/bedrock-client";
 import { Optional } from "avada-ephox-katamari";
-import { SugarPosition } from "@ephox/sugar";
+import { SugarPosition } from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import type Editor from "tinymce/core/api/Editor";

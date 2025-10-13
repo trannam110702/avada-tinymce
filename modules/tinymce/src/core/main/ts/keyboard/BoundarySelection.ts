@@ -1,5 +1,5 @@
 import { Arr, Cell, Fun } from "avada-ephox-katamari";
-import { SelectorFilter, SugarElement } from "@ephox/sugar";
+import { SelectorFilter, SugarElement } from "avada-ephox-sugar";
 
 import type DOMUtils from "../api/dom/DOMUtils";
 import type Editor from "../api/Editor";

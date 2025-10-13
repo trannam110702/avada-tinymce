@@ -2,7 +2,7 @@ import { Assertions } from "avada-ephox-agar";
 import { context, describe, it } from "@ephox/bedrock-client";
 import { Arr, Fun, type Optional } from "avada-ephox-katamari";
 import { PlatformDetection } from "@ephox/sand";
-import { Hierarchy, SugarElement } from "@ephox/sugar";
+import { Hierarchy, SugarElement } from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import { CaretPosition } from "tinymce/core/caret/CaretPosition";

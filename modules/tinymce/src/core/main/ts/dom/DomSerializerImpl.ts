@@ -1,5 +1,5 @@
 import { Fun, Type } from "avada-ephox-katamari";
-import { SugarElement } from "@ephox/sugar";
+import { SugarElement } from "avada-ephox-sugar";
 
 import DOMUtils from "../api/dom/DOMUtils";
 import type Editor from "../api/Editor";

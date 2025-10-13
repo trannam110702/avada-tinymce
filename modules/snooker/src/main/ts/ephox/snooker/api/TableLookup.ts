@@ -6,7 +6,7 @@ import {
   type SugarElement,
   SugarNode,
   Traverse,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import { getAttrValue } from "../util/CellUtils";
 import * as LayerSelector from "../util/LayerSelector";

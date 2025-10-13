@@ -1,6 +1,6 @@
 import { Cursors, Mouse } from "avada-ephox-agar";
 import { describe, it } from "@ephox/bedrock-client";
-import { SugarElement } from "@ephox/sugar";
+import { SugarElement } from "avada-ephox-sugar";
 import { TinyAssertions, TinyHooks, TinySelections } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

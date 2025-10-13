@@ -22,7 +22,7 @@ import {
   SugarBody,
   SugarElement,
   Traverse,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 import {
   TinyAssertions,
   TinyDom,

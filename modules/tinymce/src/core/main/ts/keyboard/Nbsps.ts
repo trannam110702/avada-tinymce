@@ -6,7 +6,7 @@ import {
   Type,
   Unicode,
 } from "avada-ephox-katamari";
-import { Css, PredicateFind, SugarElement, SugarNode } from "@ephox/sugar";
+import { Css, PredicateFind, SugarElement, SugarNode } from "avada-ephox-sugar";
 
 import DomTreeWalker from "../api/dom/TreeWalker";
 import type Editor from "../api/Editor";

@@ -1,7 +1,7 @@
 import { Gui, GuiFactory } from "avada-ephox-alloy";
 import { context, describe, it } from "@ephox/bedrock-client";
 import { Arr } from "avada-ephox-katamari";
-import { Class, Classes } from "@ephox/sugar";
+import { Class, Classes } from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import {

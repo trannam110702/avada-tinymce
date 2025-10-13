@@ -1,6 +1,6 @@
 import { UnitTest } from "@ephox/bedrock-client";
 import { Arr } from "avada-ephox-katamari";
-import { SugarPosition } from "@ephox/sugar";
+import { SugarPosition } from "avada-ephox-sugar";
 import { assert } from "chai";
 import * as fc from "fast-check";
 

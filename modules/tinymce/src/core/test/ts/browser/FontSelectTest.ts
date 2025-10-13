@@ -1,7 +1,7 @@
 import { UiFinder } from "avada-ephox-agar";
 import { context, describe, it } from "@ephox/bedrock-client";
 import { Arr, Strings } from "avada-ephox-katamari";
-import { SugarBody, TextContent } from "@ephox/sugar";
+import { SugarBody, TextContent } from "avada-ephox-sugar";
 import { TinyHooks, TinySelections } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

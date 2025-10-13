@@ -1,5 +1,5 @@
 import { Arr } from "avada-ephox-katamari";
-import { Insert, Remove, SugarBody } from "@ephox/sugar";
+import { Insert, Remove, SugarBody } from "avada-ephox-sugar";
 
 import type { AlloyComponent } from "../api/component/ComponentApi";
 import type { AlloySpec } from "../api/component/SpecTypes";

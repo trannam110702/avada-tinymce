@@ -10,7 +10,7 @@ import {
 import { AlloyTriggers, GuiFactory, NativeEvents } from "avada-ephox-alloy";
 import { describe, it } from "@ephox/bedrock-client";
 import { Fun, Optional } from "avada-ephox-katamari";
-import { Attribute, SugarDocument, type SugarElement } from "@ephox/sugar";
+import { Attribute, SugarDocument, type SugarElement } from "avada-ephox-sugar";
 
 import { renderMenuButton } from "tinymce/themes/silver/ui/button/MenuButton";
 

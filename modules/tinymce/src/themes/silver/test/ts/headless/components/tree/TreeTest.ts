@@ -21,7 +21,7 @@ import {
   SugarBody,
   SugarDocument,
   SugarElement,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import { renderTree } from "tinymce/themes/silver/ui/dialog/Tree";

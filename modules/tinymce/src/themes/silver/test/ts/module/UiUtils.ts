@@ -1,6 +1,6 @@
 import { Mouse, UiFinder, Waiter } from "avada-ephox-agar";
 import { Arr } from "avada-ephox-katamari";
-import { Scroll, SugarBody, type SugarElement } from "@ephox/sugar";
+import { Scroll, SugarBody, type SugarElement } from "avada-ephox-sugar";
 import { TinyDom } from "@ephox/wrap-mcagar";
 
 import type Editor from "tinymce/core/api/Editor";

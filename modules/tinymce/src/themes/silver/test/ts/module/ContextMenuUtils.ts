@@ -1,5 +1,5 @@
 import { UiFinder, Waiter } from "avada-ephox-agar";
-import { Css, SugarBody } from "@ephox/sugar";
+import { Css, SugarBody } from "avada-ephox-sugar";
 import { TinyUiActions } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

@@ -5,7 +5,7 @@ import {
   type EventArgs,
   Insert,
   type SugarElement,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import type { UncurriedHandler } from "../../events/EventRegistry";
 import * as SimulatedEvent from "../../events/SimulatedEvent";

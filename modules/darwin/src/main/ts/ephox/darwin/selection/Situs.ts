@@ -1,17 +1,22 @@
-import { Situ, type SugarElement } from '@ephox/sugar';
+import { Situ, type SugarElement } from "avada-ephox-sugar";
 
 export interface Situs {
   readonly start: Situ;
   readonly finish: Situ;
 }
 
-const create = (start: SugarElement<Node>, soffset: number, finish: SugarElement<Node>, foffset: number): Situs => {
+const create = (
+  start: SugarElement<Node>,
+  soffset: number,
+  finish: SugarElement<Node>,
+  foffset: number
+): Situs => {
   return {
     start: Situ.on(start, soffset),
-    finish: Situ.on(finish, foffset)
+    finish: Situ.on(finish, foffset),
   };
 };
 
 export const Situs = {
-  create
+  create,
 };

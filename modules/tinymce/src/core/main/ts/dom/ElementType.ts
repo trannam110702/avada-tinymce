@@ -1,5 +1,5 @@
 import { Arr, Fun, Obj } from "avada-ephox-katamari";
-import { type SugarElement, SugarNode } from "@ephox/sugar";
+import { type SugarElement, SugarNode } from "avada-ephox-sugar";
 
 const tableCells = ["td", "th"];
 const tableSections = ["thead", "tbody", "tfoot"];

@@ -1,7 +1,7 @@
 /* eslint-disable no-console */
 import { context, describe, it } from "@ephox/bedrock-client";
 import { Fun, Arr, Obj, Type } from "avada-ephox-katamari";
-import { SugarElement } from "@ephox/sugar";
+import { SugarElement } from "avada-ephox-sugar";
 import { TinyHooks } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

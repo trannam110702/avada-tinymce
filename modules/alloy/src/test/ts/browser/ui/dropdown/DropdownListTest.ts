@@ -14,7 +14,7 @@ import {
 } from "avada-ephox-agar";
 import { UnitTest } from "@ephox/bedrock-client";
 import { Arr, Fun, Future, Optional, Result } from "avada-ephox-katamari";
-import { Compare, Focus } from "@ephox/sugar";
+import { Compare, Focus } from "avada-ephox-sugar";
 
 import * as AddEventsBehaviour from "ephox/alloy/api/behaviour/AddEventsBehaviour";
 import * as Behaviour from "ephox/alloy/api/behaviour/Behaviour";

@@ -7,7 +7,7 @@ import {
   Waiter,
 } from "avada-ephox-agar";
 import { Arr } from "avada-ephox-katamari";
-import { type SugarElement, Traverse } from "@ephox/sugar";
+import { type SugarElement, Traverse } from "avada-ephox-sugar";
 
 const range = <T, R>(num: number, f: (v: T, i: number) => R[]): R[] => {
   const array = new Array(num);

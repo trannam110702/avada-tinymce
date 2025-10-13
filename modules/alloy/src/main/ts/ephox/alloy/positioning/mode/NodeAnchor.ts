@@ -1,6 +1,6 @@
 import { FieldSchema } from "@ephox/boulder";
 import type { Optional } from "avada-ephox-katamari";
-import { SugarBody } from "@ephox/sugar";
+import { SugarBody } from "avada-ephox-sugar";
 
 import type { AlloyComponent } from "../../api/component/ComponentApi";
 import * as Fields from "../../data/Fields";

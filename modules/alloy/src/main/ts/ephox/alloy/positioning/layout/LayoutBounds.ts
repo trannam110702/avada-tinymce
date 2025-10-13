@@ -1,5 +1,5 @@
 import { Arr, Num, Obj, type Optional } from "avada-ephox-katamari";
-import type { SugarPosition } from "@ephox/sugar";
+import type { SugarPosition } from "avada-ephox-sugar";
 
 import * as Boxes from "../../alien/Boxes";
 

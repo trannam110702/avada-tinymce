@@ -4,7 +4,7 @@ import {
   type MementoRecord,
 } from "avada-ephox-alloy";
 import { Optional } from "avada-ephox-katamari";
-import { Traverse } from "@ephox/sugar";
+import { Traverse } from "avada-ephox-sugar";
 
 type ComposingBehaviour = ReturnType<(typeof Composing)["config"]>;
 

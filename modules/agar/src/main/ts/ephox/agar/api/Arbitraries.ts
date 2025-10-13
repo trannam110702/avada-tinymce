@@ -1,11 +1,11 @@
-import type { SimRange, SugarElement } from '@ephox/sugar';
-import type * as fc from 'fast-check';
+import type { SimRange, SugarElement } from "avada-ephox-sugar";
+import type * as fc from "fast-check";
 
-import * as ArbContent from '../arbitrary/ArbContent';
-import type { SchemaDetail } from '../arbitrary/ArbSchemaTypes';
-import type { SelectionExclusions } from '../arbitrary/GenSelection';
+import * as ArbContent from "../arbitrary/ArbContent";
+import type { SchemaDetail } from "../arbitrary/ArbSchemaTypes";
+import type { SelectionExclusions } from "../arbitrary/GenSelection";
 
-import * as Generators from './Generators';
+import * as Generators from "./Generators";
 
 const scenario = (
   component: string,
@@ -18,15 +18,14 @@ const scenario = (
   return arbitrary.chain((root) =>
     Generators.selection(root, exclusions).map((selection) => ({
       root,
-      selection
+      selection,
     }))
   );
 };
 
-const content = <T extends Node>(component: string, overrides?: Record<string, Partial<SchemaDetail>>): fc.Arbitrary<SugarElement<T>> =>
-  ArbContent.arbOf<T>(component, overrides);
+const content = <T extends Node>(
+  component: string,
+  overrides?: Record<string, Partial<SchemaDetail>>
+): fc.Arbitrary<SugarElement<T>> => ArbContent.arbOf<T>(component, overrides);
 
-export {
-  scenario,
-  content
-};
+export { scenario, content };

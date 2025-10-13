@@ -1,6 +1,6 @@
 import { context, describe, it } from "@ephox/bedrock-client";
 import { Fun, Singleton } from "avada-ephox-katamari";
-import { Focus, SugarDocument } from "@ephox/sugar";
+import { Focus, SugarDocument } from "avada-ephox-sugar";
 import { TinyHooks, TinyAssertions, TinySelections } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

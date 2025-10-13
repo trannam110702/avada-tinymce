@@ -4,7 +4,7 @@ import {
   PredicateExists,
   SelectorFilter,
   SugarElement,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import * as TableCellSelection from "../selection/TableCellSelection";
 

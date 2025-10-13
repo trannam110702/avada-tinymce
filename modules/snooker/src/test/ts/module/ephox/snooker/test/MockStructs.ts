@@ -1,5 +1,5 @@
 import { Arr } from "avada-ephox-katamari";
-import { SugarElement, SugarNode, TextContent } from "@ephox/sugar";
+import { SugarElement, SugarNode, TextContent } from "avada-ephox-sugar";
 
 import * as Structs from "ephox/snooker/api/Structs";
 

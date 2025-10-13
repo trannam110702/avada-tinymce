@@ -4,11 +4,11 @@
 
 # Installation
 
-`sugar` is available as an `npm` package. You can install it via the npm package `@ephox/sugar`
+`sugar` is available as an `npm` package. You can install it via the npm package `avada-ephox-sugar`
 
 ## Install from npm
 
-`npm install @ephox/sugar`
+`npm install avada-ephox-sugar`
 
 # Usage
 

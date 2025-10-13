@@ -1,6 +1,6 @@
 import { FieldSchema } from "@ephox/boulder";
 import { Cell, Fun, Optional } from "avada-ephox-katamari";
-import { Attribute } from "@ephox/sugar";
+import { Attribute } from "avada-ephox-sugar";
 
 import { Coupling } from "../../api/behaviour/Coupling";
 import { Focusing } from "../../api/behaviour/Focusing";

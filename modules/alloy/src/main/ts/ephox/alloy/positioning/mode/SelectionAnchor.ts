@@ -9,7 +9,7 @@ import {
   SugarNode,
   Traverse,
   WindowSelection,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import * as Descend from "../../alien/Descend";
 import type { AlloyComponent } from "../../api/component/ComponentApi";

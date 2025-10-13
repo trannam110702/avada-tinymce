@@ -5,7 +5,7 @@ import {
   PredicateFilter,
   type SugarElement,
   SugarNode,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 import {
   TinyAssertions,
   TinyDom,

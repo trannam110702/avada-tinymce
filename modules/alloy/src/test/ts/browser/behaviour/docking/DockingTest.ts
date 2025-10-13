@@ -7,7 +7,7 @@ import {
   describe,
   it,
 } from "@ephox/bedrock-client";
-import { DomEvent, type EventUnbinder, SugarElement } from "@ephox/sugar";
+import { DomEvent, type EventUnbinder, SugarElement } from "avada-ephox-sugar";
 
 import * as Behaviour from "ephox/alloy/api/behaviour/Behaviour";
 import { Docking } from "ephox/alloy/api/behaviour/Docking";

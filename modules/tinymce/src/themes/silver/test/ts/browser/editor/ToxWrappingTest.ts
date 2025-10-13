@@ -1,21 +1,29 @@
-import { describe, it } from '@ephox/bedrock-client';
-import { Class, Traverse } from '@ephox/sugar';
-import { TinyDom, TinyHooks } from '@ephox/wrap-mcagar';
-import { assert } from 'chai';
+import { describe, it } from "@ephox/bedrock-client";
+import { Class, Traverse } from "avada-ephox-sugar";
+import { TinyDom, TinyHooks } from "@ephox/wrap-mcagar";
+import { assert } from "chai";
 
-import type Editor from 'tinymce/core/api/Editor';
+import type Editor from "tinymce/core/api/Editor";
 
-describe('browser.tinymce.themes.silver.editor.ToxWrappingTest', () => {
-  const hook = TinyHooks.bddSetupLight<Editor>({
-    menubar: true,
-    base_url: '/project/tinymce/js/tinymce'
-  }, []);
+describe("browser.tinymce.themes.silver.editor.ToxWrappingTest", () => {
+  const hook = TinyHooks.bddSetupLight<Editor>(
+    {
+      menubar: true,
+      base_url: "/project/tinymce/js/tinymce",
+    },
+    []
+  );
 
-  it('Check editor container has tox-tinymce wrapper', () => {
+  it("Check editor container has tox-tinymce wrapper", () => {
     const editor = hook.editor();
     const elem = TinyDom.targetElement(editor);
-    const container = Traverse.nextSibling(elem).getOrDie('Replaced element has no next sibling');
-    const hasToxWrapper = Class.has(container, 'tox-tinymce');
-    assert.isTrue(hasToxWrapper, `Replaced element's next sibling has "tox-tinymce" class`);
+    const container = Traverse.nextSibling(elem).getOrDie(
+      "Replaced element has no next sibling"
+    );
+    const hasToxWrapper = Class.has(container, "tox-tinymce");
+    assert.isTrue(
+      hasToxWrapper,
+      `Replaced element's next sibling has "tox-tinymce" class`
+    );
   });
 });

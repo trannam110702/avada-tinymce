@@ -1,5 +1,5 @@
 import { Optional } from "avada-ephox-katamari";
-import type { EventArgs } from "@ephox/sugar";
+import type { EventArgs } from "avada-ephox-sugar";
 
 import * as AlloyEvents from "../../api/events/AlloyEvents";
 import * as NativeEvents from "../../api/events/NativeEvents";

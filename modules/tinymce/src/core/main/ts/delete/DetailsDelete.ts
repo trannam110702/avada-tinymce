@@ -1,6 +1,6 @@
 import { Arr, Fun, Optional, Optionals, Type } from "avada-ephox-katamari";
 import { PlatformDetection } from "@ephox/sand";
-import { SugarElement } from "@ephox/sugar";
+import { SugarElement } from "avada-ephox-sugar";
 
 import type DOMUtils from "../api/dom/DOMUtils";
 import type Editor from "../api/Editor";

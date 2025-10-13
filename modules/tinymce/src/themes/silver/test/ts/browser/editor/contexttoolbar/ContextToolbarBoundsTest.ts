@@ -1,7 +1,7 @@
 import { type Bounds, Boxes } from "avada-ephox-alloy";
 import { after, before, context, describe, it } from "@ephox/bedrock-client";
 import type { InlineContent } from "avada-ephox-bridge";
-import { Css, Scroll, SelectorFind, SugarBody } from "@ephox/sugar";
+import { Css, Scroll, SelectorFind, SugarBody } from "avada-ephox-sugar";
 import { McEditor, TinyDom } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

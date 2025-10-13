@@ -1,6 +1,12 @@
 import { after, before, describe, it } from "@ephox/bedrock-client";
 import { Arr } from "avada-ephox-katamari";
-import { Css, Insert, Remove, SugarBody, SugarElement } from "@ephox/sugar";
+import {
+  Css,
+  Insert,
+  Remove,
+  SugarBody,
+  SugarElement,
+} from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import * as ResizeBehaviour from "ephox/snooker/api/ResizeBehaviour";

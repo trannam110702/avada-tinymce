@@ -1,5 +1,5 @@
 import { Optional } from "avada-ephox-katamari";
-import { SugarBody, SugarElement, Traverse } from "@ephox/sugar";
+import { SugarBody, SugarElement, Traverse } from "avada-ephox-sugar";
 
 /* eslint-disable no-console */
 

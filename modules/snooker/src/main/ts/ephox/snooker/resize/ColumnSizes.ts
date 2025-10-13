@@ -1,6 +1,6 @@
 import { Arr, Fun, Optional, Optionals } from "avada-ephox-katamari";
 import { PlatformDetection } from "@ephox/sand";
-import { type SugarElement, SugarNode, Width } from "@ephox/sugar";
+import { type SugarElement, SugarNode, Width } from "avada-ephox-sugar";
 
 import type { TableSize } from "../api/TableSize";
 import { Warehouse } from "../api/Warehouse";

@@ -7,7 +7,7 @@ import {
   SelectorFilter,
   SugarElement,
   SugarHead,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 const addStyles = (): { remove: () => void } => {
   const style = SugarElement.fromHtml(

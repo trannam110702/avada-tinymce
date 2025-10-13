@@ -2,7 +2,7 @@ import { RealKeys, UiControls } from "avada-ephox-agar";
 import { GuiFactory, Representing } from "avada-ephox-alloy";
 import { beforeEach, context, describe, it } from "@ephox/bedrock-client";
 import { Future, Optional } from "avada-ephox-katamari";
-import { SelectorFind, SugarDocument, Value } from "@ephox/sugar";
+import { SelectorFind, SugarDocument, Value } from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import type { ApiUrlData } from "tinymce/themes/silver/backstage/UrlInputBackstage";

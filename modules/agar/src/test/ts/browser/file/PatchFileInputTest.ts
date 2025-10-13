@@ -1,6 +1,6 @@
 import { Assert, UnitTest } from "@ephox/bedrock-client";
 import { Singleton } from "avada-ephox-katamari";
-import { Insert, Remove, SugarBody, SugarElement } from "@ephox/sugar";
+import { Insert, Remove, SugarBody, SugarElement } from "avada-ephox-sugar";
 
 import { Chain } from "ephox/agar/api/Chain";
 import {

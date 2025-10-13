@@ -1,5 +1,5 @@
 import { Fun, Id } from "avada-ephox-katamari";
-import { Attribute, type SugarElement } from "@ephox/sugar";
+import { Attribute, type SugarElement } from "avada-ephox-sugar";
 
 import * as SeleniumAction from "../server/SeleniumAction";
 

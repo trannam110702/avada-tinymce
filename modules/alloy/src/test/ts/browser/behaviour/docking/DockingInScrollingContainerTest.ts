@@ -7,7 +7,7 @@ import {
   Selectors,
   type SugarElement,
   SugarLocation,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import * as Boxes from "ephox/alloy/alien/Boxes";

@@ -1,6 +1,6 @@
 import { Transformations } from "avada-ephox-acid";
 import { Arr, Obj, Optionals, Strings, Type } from "avada-ephox-katamari";
-import { Selectors, SugarElement } from "@ephox/sugar";
+import { Selectors, SugarElement } from "avada-ephox-sugar";
 
 import type DOMUtils from "../api/dom/DOMUtils";
 import type EditorSelection from "../api/dom/Selection";

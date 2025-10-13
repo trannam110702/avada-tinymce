@@ -9,7 +9,7 @@ import {
   SugarElement,
   SugarNode,
   Traverse,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import type Editor from "../api/Editor";
 import * as ExpandRange from "../fmt/ExpandRange";

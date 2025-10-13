@@ -1,7 +1,7 @@
 import { Mouse, TestStore, UiFinder, Waiter } from "avada-ephox-agar";
 import { afterEach, describe, it } from "@ephox/bedrock-client";
 import { Fun } from "avada-ephox-katamari";
-import { SugarBody } from "@ephox/sugar";
+import { SugarBody } from "avada-ephox-sugar";
 import {
   TinyDom,
   TinyHooks,

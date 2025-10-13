@@ -1,6 +1,6 @@
 import { Mouse } from "avada-ephox-agar";
 import { describe, it } from "@ephox/bedrock-client";
-import { SelectorExists, SelectorFind } from "@ephox/sugar";
+import { SelectorExists, SelectorFind } from "avada-ephox-sugar";
 import { TinyDom, TinyHooks } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

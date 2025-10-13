@@ -1,5 +1,10 @@
 import { Arr, Cell, type Optional } from "avada-ephox-katamari";
-import { Compare, type SugarElement, SugarNode, Traverse } from "@ephox/sugar";
+import {
+  Compare,
+  type SugarElement,
+  SugarNode,
+  Traverse,
+} from "avada-ephox-sugar";
 
 import { createEntry, type Entry, type EntryFragment } from "./Entry";
 import { isList, isListItem, type ListType } from "./Util";

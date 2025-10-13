@@ -1,5 +1,5 @@
 import { Arr, Obj, type Optional } from "avada-ephox-katamari";
-import { Attribute, SugarNode } from "@ephox/sugar";
+import { Attribute, SugarNode } from "avada-ephox-sugar";
 
 import type { AlloyComponent } from "../../api/component/ComponentApi";
 

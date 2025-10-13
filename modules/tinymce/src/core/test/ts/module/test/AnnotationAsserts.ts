@@ -1,6 +1,6 @@
 import { ApproxStructure, Assertions } from "avada-ephox-agar";
 import { Arr, Obj } from "avada-ephox-katamari";
-import { SugarElement } from "@ephox/sugar";
+import { SugarElement } from "avada-ephox-sugar";
 import { TinyAssertions } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

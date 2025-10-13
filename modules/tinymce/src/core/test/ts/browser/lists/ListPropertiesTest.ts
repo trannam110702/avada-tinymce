@@ -6,7 +6,7 @@ import {
   UiFinder,
 } from "avada-ephox-agar";
 import { describe, it } from "@ephox/bedrock-client";
-import { SugarBody, SugarDocument, Value } from "@ephox/sugar";
+import { SugarBody, SugarDocument, Value } from "avada-ephox-sugar";
 import {
   TinyAssertions,
   TinyDom,

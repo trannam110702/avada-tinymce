@@ -1,13 +1,26 @@
-import type { Optional } from 'avada-ephox-katamari';
-import { type RawRect, Scroll, type SimRange, SimSelection, type Situ, SugarElement, WindowSelection } from '@ephox/sugar';
+import type { Optional } from "avada-ephox-katamari";
+import {
+  type RawRect,
+  Scroll,
+  type SimRange,
+  SimSelection,
+  type Situ,
+  SugarElement,
+  WindowSelection,
+} from "avada-ephox-sugar";
 
-import { Situs } from '../selection/Situs';
-import * as Util from '../selection/Util';
+import { Situs } from "../selection/Situs";
+import * as Util from "../selection/Util";
 
 export interface WindowBridge {
   elementFromPoint: (x: number, y: number) => Optional<SugarElement<Element>>;
   getRect: (element: SugarElement<Element>) => ClientRect | DOMRect;
-  getRangedRect: (start: SugarElement<Node>, soffset: number, finish: SugarElement<Node>, foffset: number) => Optional<RawRect>;
+  getRangedRect: (
+    start: SugarElement<Node>,
+    soffset: number,
+    finish: SugarElement<Node>,
+    foffset: number
+  ) => Optional<RawRect>;
   getSelection: () => Optional<SimRange>;
   fromSitus: (situs: Situs) => SimRange;
   situsFromPoint: (x: number, y: number) => Optional<Situs>;
@@ -31,7 +44,12 @@ export const WindowBridge = (win: Window): WindowBridge => {
     return element.dom.getBoundingClientRect();
   };
 
-  const getRangedRect = (start: SugarElement<Node>, soffset: number, finish: SugarElement<Node>, foffset: number): Optional<RawRect> => {
+  const getRangedRect = (
+    start: SugarElement<Node>,
+    soffset: number,
+    finish: SugarElement<Node>,
+    foffset: number
+  ): Optional<RawRect> => {
     const sel = SimSelection.exact(start, soffset, finish, foffset);
     return WindowSelection.getFirstRect(win, sel);
   };
@@ -49,7 +67,12 @@ export const WindowBridge = (win: Window): WindowBridge => {
 
   const situsFromPoint = (x: number, y: number) => {
     return WindowSelection.getAtPoint(win, x, y).map((exact) => {
-      return Situs.create(exact.start, exact.soffset, exact.finish, exact.foffset);
+      return Situs.create(
+        exact.start,
+        exact.soffset,
+        exact.finish,
+        exact.foffset
+      );
     });
   };
 
@@ -58,18 +81,20 @@ export const WindowBridge = (win: Window): WindowBridge => {
   };
 
   const collapseSelection = (toStart: boolean = false) => {
-    WindowSelection.get(win).each((sel) => sel.fold(
-      (rng) => rng.collapse(toStart),
-      (startSitu, finishSitu) => {
-        const situ = toStart ? startSitu : finishSitu;
-        WindowSelection.setRelative(win, situ, situ);
-      },
-      (start, soffset, finish, foffset) => {
-        const node = toStart ? start : finish;
-        const offset = toStart ? soffset : foffset;
-        WindowSelection.setExact(win, node, offset, node, offset);
-      }
-    ));
+    WindowSelection.get(win).each((sel) =>
+      sel.fold(
+        (rng) => rng.collapse(toStart),
+        (startSitu, finishSitu) => {
+          const situ = toStart ? startSitu : finishSitu;
+          WindowSelection.setRelative(win, situ, situ);
+        },
+        (start, soffset, finish, foffset) => {
+          const node = toStart ? start : finish;
+          const offset = toStart ? soffset : foffset;
+          WindowSelection.setExact(win, node, offset, node, offset);
+        }
+      )
+    );
   };
 
   const selectNode = (element: SugarElement<Node>) => {
@@ -81,7 +106,13 @@ export const WindowBridge = (win: Window): WindowBridge => {
   };
 
   const setSelection = (sel: SimRange) => {
-    WindowSelection.setExact(win, sel.start, sel.soffset, sel.finish, sel.foffset);
+    WindowSelection.setExact(
+      win,
+      sel.start,
+      sel.soffset,
+      sel.finish,
+      sel.foffset
+    );
   };
 
   const setRelativeSelection = (start: Situ, finish: Situ) => {
@@ -116,6 +147,6 @@ export const WindowBridge = (win: Window): WindowBridge => {
     selectContents,
     getInnerHeight,
     getScrollY,
-    scrollBy
+    scrollBy,
   };
 };

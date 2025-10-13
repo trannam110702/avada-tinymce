@@ -1,5 +1,5 @@
 import { Optional } from "avada-ephox-katamari";
-import type { SugarElement } from "@ephox/sugar";
+import type { SugarElement } from "avada-ephox-sugar";
 
 import * as EditableFields from "../alien/EditableFields";
 import * as Keys from "../alien/Keys";

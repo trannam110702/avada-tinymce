@@ -6,7 +6,7 @@ import {
   Remove,
   SugarElement,
   SugarNode,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import type DOMUtils from "../../api/dom/DOMUtils";
 import RangeUtils from "../../api/dom/RangeUtils";

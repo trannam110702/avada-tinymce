@@ -1,7 +1,7 @@
 import { Assert, UnitTest } from "@ephox/bedrock-client";
 import { DomUniverse } from "avada-ephox-boss";
 import { Arr, Fun } from "avada-ephox-katamari";
-import { SugarElement, SugarText } from "@ephox/sugar";
+import { SugarElement, SugarText } from "avada-ephox-sugar";
 
 import type { TypedItem } from "ephox/phoenix/api/data/TypedItem";
 import * as Family from "ephox/phoenix/api/general/Family";

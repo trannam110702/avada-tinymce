@@ -1,6 +1,6 @@
 import { ApproxStructure, Assertions } from "avada-ephox-agar";
 import { context, describe, it } from "@ephox/bedrock-client";
-import { SugarElement } from "@ephox/sugar";
+import { SugarElement } from "avada-ephox-sugar";
 import { TinyHooks } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

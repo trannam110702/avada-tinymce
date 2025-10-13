@@ -8,7 +8,7 @@ import {
   SugarBody,
   SugarDocument,
   SugarElement,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 import { TinyDom, TinyHooks } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

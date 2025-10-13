@@ -13,7 +13,7 @@ import {
 } from "avada-ephox-alloy";
 import type { Dialog, Menu as BridgeMenu } from "avada-ephox-bridge";
 import { Arr, Fun, Obj, Optional, Optionals } from "avada-ephox-katamari";
-import { Attribute } from "@ephox/sugar";
+import { Attribute } from "avada-ephox-sugar";
 
 import type { UiFactoryBackstage } from "../../backstage/Backstage";
 import { renderLabel } from "../alien/FieldLabeller";

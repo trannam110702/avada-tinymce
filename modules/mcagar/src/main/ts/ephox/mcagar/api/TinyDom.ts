@@ -1,6 +1,6 @@
-import { SimRange, SugarElement } from '@ephox/sugar';
+import { SimRange, SugarElement } from "avada-ephox-sugar";
 
-import type { Editor } from '../alien/EditorTypes';
+import type { Editor } from "../alien/EditorTypes";
 
 export interface TinyDom {
   readonly fromDom: <T extends Node | Window>(elm: T) => SugarElement<T>;
@@ -23,7 +23,8 @@ const fromRange = (rng: Range): SimRange =>
   SimRange.create(
     SugarElement.fromDom(rng.startContainer),
     rng.startOffset,
-    SugarElement.fromDom(rng.endContainer), rng.endOffset
+    SugarElement.fromDom(rng.endContainer),
+    rng.endOffset
   );
 
 const body = (editor: Editor): SugarElement<HTMLElement> =>
@@ -53,5 +54,5 @@ export const TinyDom: TinyDom = {
   contentAreaContainer,
   document,
   documentElement,
-  targetElement
+  targetElement,
 };

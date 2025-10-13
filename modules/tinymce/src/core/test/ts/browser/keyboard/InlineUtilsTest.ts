@@ -1,7 +1,7 @@
 import { Assertions } from "avada-ephox-agar";
 import { context, describe, it } from "@ephox/bedrock-client";
 import { Fun } from "avada-ephox-katamari";
-import { Hierarchy, SugarElement, SugarNode } from "@ephox/sugar";
+import { Hierarchy, SugarElement, SugarNode } from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import type Editor from "tinymce/core/api/Editor";

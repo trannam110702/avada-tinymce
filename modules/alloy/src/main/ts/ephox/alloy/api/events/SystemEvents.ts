@@ -1,6 +1,6 @@
 import { Fun, type Optional } from "avada-ephox-katamari";
 import { PlatformDetection } from "@ephox/sand";
-import type { SugarElement } from "@ephox/sugar";
+import type { SugarElement } from "avada-ephox-sugar";
 
 import type { CustomEvent } from "../../events/SimulatedEvent";
 import type { AlloyComponent } from "../component/ComponentApi";

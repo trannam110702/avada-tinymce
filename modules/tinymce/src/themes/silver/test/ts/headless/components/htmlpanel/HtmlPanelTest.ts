@@ -2,7 +2,7 @@ import { ApproxStructure, Assertions } from "avada-ephox-agar";
 import { GuiFactory } from "avada-ephox-alloy";
 import { context, describe, it } from "@ephox/bedrock-client";
 import { Singleton } from "avada-ephox-katamari";
-import type { SugarElement } from "@ephox/sugar";
+import type { SugarElement } from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import { renderHtmlPanel } from "tinymce/themes/silver/ui/general/HtmlPanel";

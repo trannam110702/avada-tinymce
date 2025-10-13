@@ -22,7 +22,7 @@ import {
 } from "avada-ephox-alloy";
 import type { InlineContent } from "avada-ephox-bridge";
 import { Cell, Fun, Id, Optional, type Singleton } from "avada-ephox-katamari";
-import { Focus, SelectorFind, type SugarElement } from "@ephox/sugar";
+import { Focus, SelectorFind, type SugarElement } from "avada-ephox-sugar";
 
 import { formInputEvent } from "tinymce/themes/silver/ui/general/FormEvents";
 

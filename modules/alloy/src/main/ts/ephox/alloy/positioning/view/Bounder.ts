@@ -1,5 +1,5 @@
 import { Adt, Arr, Fun, Num } from "avada-ephox-katamari";
-import type { SugarElement } from "@ephox/sugar";
+import type { SugarElement } from "avada-ephox-sugar";
 
 import * as Boxes from "../../alien/Boxes";
 import type { Bubble } from "../layout/Bubble";

@@ -1,6 +1,6 @@
 import { Chain, Guard, NamedChain, Waiter } from "avada-ephox-agar";
 import { Optional, Result } from "avada-ephox-katamari";
-import { Css, Scroll, Traverse } from "@ephox/sugar";
+import { Css, Scroll, Traverse } from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import type { Bounds } from "ephox/alloy/alien/Boxes";

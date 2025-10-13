@@ -1,7 +1,7 @@
 import { Assertions } from "avada-ephox-agar";
 import { beforeEach, describe, it } from "@ephox/bedrock-client";
 import type { Optional } from "avada-ephox-katamari";
-import { SugarElement } from "@ephox/sugar";
+import { SugarElement } from "avada-ephox-sugar";
 import { TinyHooks, TinySelections } from "@ephox/wrap-mcagar";
 import { assert } from "chai";
 

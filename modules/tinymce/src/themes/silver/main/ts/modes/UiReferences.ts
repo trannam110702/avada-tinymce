@@ -1,6 +1,6 @@
 import type { AlloyComponent, Gui } from "avada-ephox-alloy";
 import { type Optional, Singleton } from "avada-ephox-katamari";
-import { Compare } from "@ephox/sugar";
+import { Compare } from "avada-ephox-sugar";
 
 export interface SinkAndMothership {
   readonly sink: AlloyComponent;

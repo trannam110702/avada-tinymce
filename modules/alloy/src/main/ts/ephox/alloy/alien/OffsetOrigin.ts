@@ -7,7 +7,7 @@ import {
   SugarLocation,
   SugarPosition,
   Traverse,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 const getOffsetParent = (
   element: SugarElement<HTMLElement>

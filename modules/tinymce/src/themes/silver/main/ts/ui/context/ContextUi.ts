@@ -22,7 +22,7 @@ import {
   type SugarElement,
   SugarShadowDom,
   Width,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import * as ContextToolbarFocus from "./ContextToolbarFocus";
 

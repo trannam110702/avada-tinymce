@@ -8,7 +8,7 @@ import {
   SugarNode,
   SugarText,
   Traverse,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import type Schema from "../api/html/Schema";
 

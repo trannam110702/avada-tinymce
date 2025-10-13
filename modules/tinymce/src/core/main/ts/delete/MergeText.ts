@@ -1,5 +1,10 @@
 import { Strings } from "avada-ephox-katamari";
-import { PredicateFind, Remove, SugarElement, SugarNode } from "@ephox/sugar";
+import {
+  PredicateFind,
+  Remove,
+  SugarElement,
+  SugarNode,
+} from "avada-ephox-sugar";
 
 import type Schema from "../api/html/Schema";
 import CaretPosition from "../caret/CaretPosition";

@@ -17,7 +17,7 @@ import {
   Tooltipping,
 } from "avada-ephox-alloy";
 import { Arr, Cell, Fun, Id, Optional, Type } from "avada-ephox-katamari";
-import { Focus, SugarElement, Traverse } from "@ephox/sugar";
+import { Focus, SugarElement, Traverse } from "avada-ephox-sugar";
 
 import type Editor from "tinymce/core/api/Editor";
 import VK from "tinymce/core/api/util/VK";

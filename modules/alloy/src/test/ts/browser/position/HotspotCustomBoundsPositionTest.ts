@@ -1,7 +1,7 @@
 import { Assertions, Chain, NamedChain } from "avada-ephox-agar";
 import { UnitTest } from "@ephox/bedrock-client";
 import { Fun } from "avada-ephox-katamari";
-import { Css } from "@ephox/sugar";
+import { Css } from "avada-ephox-sugar";
 
 import * as Boxes from "ephox/alloy/alien/Boxes";
 import type { AlloyComponent } from "ephox/alloy/api/component/ComponentApi";

@@ -1,6 +1,6 @@
 import { Arr, type Optional } from "avada-ephox-katamari";
 import { PlatformDetection } from "@ephox/sand";
-import { Css, SugarElement, SugarNode, Traverse } from "@ephox/sugar";
+import { Css, SugarElement, SugarNode, Traverse } from "avada-ephox-sugar";
 
 const browser = PlatformDetection.detect().browser;
 

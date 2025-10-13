@@ -1,6 +1,6 @@
 import { Chain, Guard, NamedChain } from "avada-ephox-agar";
 import { Arr, Obj } from "avada-ephox-katamari";
-import type { SugarElement } from "@ephox/sugar";
+import type { SugarElement } from "avada-ephox-sugar";
 
 import type { AlloyComponent } from "ephox/alloy/api/component/ComponentApi";
 import type { GuiSystem } from "ephox/alloy/api/system/Gui";

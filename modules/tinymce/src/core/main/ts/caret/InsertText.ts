@@ -1,5 +1,5 @@
 import { Fun, Optional, Unicode } from "avada-ephox-katamari";
-import { Insert, SugarElement } from "@ephox/sugar";
+import { Insert, SugarElement } from "avada-ephox-sugar";
 
 import * as NodeType from "../dom/NodeType";
 

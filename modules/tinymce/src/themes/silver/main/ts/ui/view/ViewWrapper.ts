@@ -12,7 +12,7 @@ import {
 import { FieldSchema, StructureSchema } from "@ephox/boulder";
 import { View as BridgeView } from "avada-ephox-bridge";
 import { Arr, Fun, Obj, type Optional } from "avada-ephox-katamari";
-import { Attribute, Css } from "@ephox/sugar";
+import { Attribute, Css } from "avada-ephox-sugar";
 
 import type {
   UiFactoryBackstage,

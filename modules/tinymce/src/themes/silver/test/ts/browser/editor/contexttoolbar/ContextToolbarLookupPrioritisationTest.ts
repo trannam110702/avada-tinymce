@@ -1,7 +1,7 @@
 import { describe, it } from "@ephox/bedrock-client";
 import type { InlineContent } from "avada-ephox-bridge";
 import { Arr, Fun, Optional } from "avada-ephox-katamari";
-import { SugarElement } from "@ephox/sugar";
+import { SugarElement } from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import type { ContextType } from "tinymce/themes/silver/ui/context/ContextToolbar";

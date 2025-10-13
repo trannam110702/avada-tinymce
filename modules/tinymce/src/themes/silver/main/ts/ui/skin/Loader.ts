@@ -1,5 +1,5 @@
 import { Fun, Optional, Optionals, Type } from "avada-ephox-katamari";
-import { SugarElement, SugarShadowDom } from "@ephox/sugar";
+import { SugarElement, SugarShadowDom } from "avada-ephox-sugar";
 
 import DOMUtils from "tinymce/core/api/dom/DOMUtils";
 import type StyleSheetLoader from "tinymce/core/api/dom/StyleSheetLoader";

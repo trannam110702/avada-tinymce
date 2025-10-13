@@ -1,7 +1,7 @@
 import { Keyboard, Keys, Mouse, UiFinder, Waiter } from "avada-ephox-agar";
 import { before, context, describe, it } from "@ephox/bedrock-client";
 import { Fun } from "avada-ephox-katamari";
-import { SugarBody, SugarDocument } from "@ephox/sugar";
+import { SugarBody, SugarDocument } from "avada-ephox-sugar";
 import {
   TinyDom,
   TinyHooks,

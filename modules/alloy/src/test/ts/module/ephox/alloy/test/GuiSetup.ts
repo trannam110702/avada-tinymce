@@ -1,4 +1,10 @@
-import { Assertions, Pipeline, Step, TestLogs, TestStore } from "avada-ephox-agar";
+import {
+  Assertions,
+  Pipeline,
+  Step,
+  TestLogs,
+  TestStore,
+} from "avada-ephox-agar";
 import { Fun, Global, Merger, Obj, Optional, Type } from "avada-ephox-katamari";
 import {
   DomEvent,
@@ -11,7 +17,7 @@ import {
   SugarElement,
   SugarShadowDom,
   Traverse,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import type { AlloyComponent } from "ephox/alloy/api/component/ComponentApi";
 import * as Attachment from "ephox/alloy/api/system/Attachment";

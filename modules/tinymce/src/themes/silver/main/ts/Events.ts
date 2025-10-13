@@ -12,7 +12,7 @@ import {
   SugarDocument,
   SugarElement,
   SugarShadowDom,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import type Editor from "tinymce/core/api/Editor";
 import type { AfterProgressStateEvent } from "tinymce/core/api/EventTypes";

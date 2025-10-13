@@ -14,7 +14,7 @@ import {
   SugarBody,
   SugarDocument,
   type SugarElement,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 import { assert } from "chai";
 
 import type { WindowManagerImpl } from "tinymce/core/api/WindowManager";

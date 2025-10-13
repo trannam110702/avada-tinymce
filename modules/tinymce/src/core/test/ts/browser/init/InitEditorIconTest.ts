@@ -1,6 +1,6 @@
 import { UiFinder } from "avada-ephox-agar";
 import { describe, it } from "@ephox/bedrock-client";
-import { SugarBody } from "@ephox/sugar";
+import { SugarBody } from "avada-ephox-sugar";
 import { TinyHooks } from "@ephox/wrap-mcagar";
 import { getAll as getDefaultIcons } from "avada-tinymce-oxide-icons-default";
 import { assert } from "chai";

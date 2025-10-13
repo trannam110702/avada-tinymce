@@ -1,5 +1,5 @@
 import { Arr, Fun, Optional } from "avada-ephox-katamari";
-import { Compare, SugarElement, Traverse } from "@ephox/sugar";
+import { Compare, SugarElement, Traverse } from "avada-ephox-sugar";
 
 import { getClientRects, type NodeClientRect } from "../dom/Dimensions";
 import * as NodeType from "../dom/NodeType";

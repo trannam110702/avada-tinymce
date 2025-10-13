@@ -7,7 +7,7 @@ import {
   SelectorFind,
   type SugarElement,
   Traverse,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import * as Keys from "../alien/Keys";
 import type { AlloyComponent } from "../api/component/ComponentApi";

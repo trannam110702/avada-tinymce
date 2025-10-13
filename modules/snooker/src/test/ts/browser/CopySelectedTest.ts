@@ -1,6 +1,12 @@
 import { Assert, UnitTest } from "@ephox/bedrock-client";
 import { Arr, Obj, Type } from "avada-ephox-katamari";
-import { Attribute, Class, Html, InsertAll, SugarElement } from "@ephox/sugar";
+import {
+  Attribute,
+  Class,
+  Html,
+  InsertAll,
+  SugarElement,
+} from "avada-ephox-sugar";
 
 import * as CopySelected from "ephox/snooker/api/CopySelected";
 import { LOCKED_COL_ATTR } from "ephox/snooker/util/LockedColumnUtils";

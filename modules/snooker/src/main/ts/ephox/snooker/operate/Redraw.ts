@@ -9,7 +9,7 @@ import {
   SelectorFind,
   SugarElement,
   Traverse,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import type { Detail, DetailNew, RowDetailNew, Section } from "../api/Structs";
 

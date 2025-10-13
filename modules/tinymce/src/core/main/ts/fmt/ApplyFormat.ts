@@ -1,5 +1,9 @@
 import { Arr, Fun, Obj, Type } from "avada-ephox-katamari";
-import { PredicateExists, SugarElement, SugarElements } from "@ephox/sugar";
+import {
+  PredicateExists,
+  SugarElement,
+  SugarElements,
+} from "avada-ephox-sugar";
 
 import type DOMUtils from "../api/dom/DOMUtils";
 import type Editor from "../api/Editor";

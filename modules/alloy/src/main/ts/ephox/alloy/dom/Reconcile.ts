@@ -6,7 +6,7 @@ import {
   Html,
   type SugarElement,
   Value,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import type { DomDefinitionDetail } from "./DomDefinition";
 import { patchDomChildren } from "./Patching";

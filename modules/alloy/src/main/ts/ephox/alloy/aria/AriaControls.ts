@@ -6,7 +6,7 @@ import {
   type SugarElement,
   SugarNode,
   SugarShadowDom,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 export interface AriaManager {
   readonly id: string;

@@ -2,7 +2,7 @@ import { ApproxStructure, Assertions, Waiter } from "avada-ephox-agar";
 import { GuiFactory } from "avada-ephox-alloy";
 import { after, before, describe, it } from "@ephox/bedrock-client";
 import { Cell, Fun, Global, Optional } from "avada-ephox-katamari";
-import { Class, SugarElement } from "@ephox/sugar";
+import { Class, SugarElement } from "avada-ephox-sugar";
 
 import Resource from "tinymce/core/api/Resource";
 import type { TinyMCE } from "tinymce/core/api/Tinymce";

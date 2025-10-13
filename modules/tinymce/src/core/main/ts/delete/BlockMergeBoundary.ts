@@ -1,5 +1,10 @@
 import { Optional, Optionals } from "avada-ephox-katamari";
-import { Compare, PredicateFind, SugarElement, SugarNode } from "@ephox/sugar";
+import {
+  Compare,
+  PredicateFind,
+  SugarElement,
+  SugarNode,
+} from "avada-ephox-sugar";
 
 import type Schema from "../api/html/Schema";
 import * as CaretFinder from "../caret/CaretFinder";

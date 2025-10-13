@@ -14,7 +14,7 @@ import {
   Ready,
   type SugarElement,
   Width,
-} from "@ephox/sugar";
+} from "avada-ephox-sugar";
 
 import { ComposingConfigs } from "../alien/ComposingConfigs";
 import * as RepresentingConfigs from "../alien/RepresentingConfigs";
