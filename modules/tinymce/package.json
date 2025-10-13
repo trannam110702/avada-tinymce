@@ -1,16 +1,11 @@
 {
-  "name": "tinymce",
+  "name": "avada-tinymce",
   "version": "8.2.0",
-  "private": true,
   "repository": {
-    "type": "git",
-    "url": "https://github.com/tinymce/tinymce"
+    "type": "git"
   },
   "description": "TinyMCE rich text editor",
   "author": "Ephox Corporation DBA Tiny Technologies, Inc",
-  "bugs": {
-    "url": "https://github.com/tinymce/tinymce/issues"
-  },
   "license": "GPL-2.0-or-later",
   "engines": {
     "node": ">=0.10.26"
