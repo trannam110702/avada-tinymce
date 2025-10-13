@@ -1,8 +1,8 @@
-import { Arr, Obj, Type } from '@ephox/katamari';
+import { Arr, Obj, Type } from "avada-ephox-katamari";
 
-import * as SelectionBookmark from '../selection/SelectionBookmark';
+import * as SelectionBookmark from "../selection/SelectionBookmark";
 
-import type Editor from './Editor';
+import type Editor from "./Editor";
 
 /**
  * This class enables you to add custom editor commands and it contains
@@ -12,8 +12,18 @@ import type Editor from './Editor';
  * @class tinymce.EditorCommands
  */
 
-export type EditorCommandCallback<S> = (this: S, ui: boolean, value: any, args?: ExecCommandArgs) => void;
-export type EditorCommandsCallback = (command: string, ui: boolean, value?: any, args?: ExecCommandArgs) => void;
+export type EditorCommandCallback<S> = (
+  this: S,
+  ui: boolean,
+  value: any,
+  args?: ExecCommandArgs
+) => void;
+export type EditorCommandsCallback = (
+  command: string,
+  ui: boolean,
+  value?: any,
+  args?: ExecCommandArgs
+) => void;
 
 interface Commands {
   state: Record<string, (command: string) => boolean>;
@@ -26,9 +36,10 @@ export interface ExecCommandArgs {
 }
 
 // List of commands that are considered safe even if the editor has no selection when the iframe is hidden in Firefox. See TINY-9210 for details.
-const selectionSafeCommands = [ 'toggleview' ];
+const selectionSafeCommands = ["toggleview"];
 
-const isSelectionSafeCommand = (command: string) => Arr.contains(selectionSafeCommands, command.toLowerCase());
+const isSelectionSafeCommand = (command: string) =>
+  Arr.contains(selectionSafeCommands, command.toLowerCase());
 
 export interface EditorCommandsConstructor {
   readonly prototype: EditorCommands;
@@ -38,7 +49,7 @@ export interface EditorCommandsConstructor {
 
 class EditorCommands {
   private readonly editor: Editor;
-  private commands: Commands = { state: {}, exec: {}, value: {}};
+  private commands: Commands = { state: {}, exec: {}, value: {} };
 
   public constructor(editor: Editor) {
     this.editor = editor;
@@ -55,7 +66,12 @@ class EditorCommands {
    * @param {Object} args Optional arguments object.
    * @return {Boolean} true or false if the command was supported or not.
    */
-  public execCommand(command: string, ui: boolean = false, value?: any, args?: ExecCommandArgs): boolean {
+  public execCommand(
+    command: string,
+    ui: boolean = false,
+    value?: any,
+    args?: ExecCommandArgs
+  ): boolean {
     const editor = this.editor;
     const lowerCaseCommand = command.toLowerCase();
     const skipFocus = args?.skip_focus;
@@ -64,15 +80,22 @@ class EditorCommands {
       return false;
     }
 
-    if (lowerCaseCommand !== 'mcefocus') {
-      if (!/^(mceAddUndoLevel|mceEndUndoLevel)$/i.test(lowerCaseCommand) && !skipFocus) {
+    if (lowerCaseCommand !== "mcefocus") {
+      if (
+        !/^(mceAddUndoLevel|mceEndUndoLevel)$/i.test(lowerCaseCommand) &&
+        !skipFocus
+      ) {
         editor.focus();
       } else {
         SelectionBookmark.restore(editor);
       }
     }
 
-    const eventArgs = editor.dispatch('BeforeExecCommand', { command, ui, value });
+    const eventArgs = editor.dispatch("BeforeExecCommand", {
+      command,
+      ui,
+      value,
+    });
     if (eventArgs.isDefaultPrevented()) {
       return false;
     }
@@ -80,7 +103,7 @@ class EditorCommands {
     const func = this.commands.exec[lowerCaseCommand];
     if (Type.isFunction(func)) {
       func(lowerCaseCommand, ui, value, args);
-      editor.dispatch('ExecCommand', { command, ui, value, args });
+      editor.dispatch("ExecCommand", { command, ui, value, args });
       return true;
     }
 
@@ -95,7 +118,10 @@ class EditorCommands {
    * @return {Boolean} true/false - For example: If the selected contents is bold or not.
    */
   public queryCommandState(command: string): boolean {
-    if ((!isSelectionSafeCommand(command) && this.editor.quirks.isHidden()) || this.editor.removed) {
+    if (
+      (!isSelectionSafeCommand(command) && this.editor.quirks.isHidden()) ||
+      this.editor.removed
+    ) {
       return false;
     }
 
@@ -116,8 +142,11 @@ class EditorCommands {
    * @return {String} Command value, for example the current font size or an empty string (`""`) if the query command is not found.
    */
   public queryCommandValue(command: string): string {
-    if ((!isSelectionSafeCommand(command) && this.editor.quirks.isHidden()) || this.editor.removed) {
-      return '';
+    if (
+      (!isSelectionSafeCommand(command) && this.editor.quirks.isHidden()) ||
+      this.editor.removed
+    ) {
+      return "";
     }
 
     const lowerCaseCommand = command.toLowerCase();
@@ -126,7 +155,7 @@ class EditorCommands {
       return func(lowerCaseCommand);
     }
 
-    return '';
+    return "";
   }
 
   /**
@@ -136,23 +165,41 @@ class EditorCommands {
    * @param {Object} commandList Name/value collection with commands to add, the names can also be comma separated.
    * @param {String} type Optional type to add, defaults to exec. Can be value or state as well.
    */
-  public addCommands<K extends keyof Commands>(commandList: Commands[K], type: K): void;
+  public addCommands<K extends keyof Commands>(
+    commandList: Commands[K],
+    type: K
+  ): void;
   public addCommands(commandList: Record<string, EditorCommandsCallback>): void;
-  public addCommands(commandList: Commands[keyof Commands], type: 'exec' | 'state' | 'value' = 'exec'): void {
+  public addCommands(
+    commandList: Commands[keyof Commands],
+    type: "exec" | "state" | "value" = "exec"
+  ): void {
     const commands = this.commands;
 
     Obj.each(commandList, (callback, command) => {
-      Arr.each(command.toLowerCase().split(','), (command) => {
+      Arr.each(command.toLowerCase().split(","), (command) => {
         commands[type][command] = callback;
       });
     });
   }
 
-  public addCommand<S>(command: string, callback: EditorCommandCallback<S>, scope: S): void;
-  public addCommand(command: string, callback: EditorCommandCallback<Editor>): void;
-  public addCommand(command: string, callback: EditorCommandCallback<any>, scope?: any): void {
+  public addCommand<S>(
+    command: string,
+    callback: EditorCommandCallback<S>,
+    scope: S
+  ): void;
+  public addCommand(
+    command: string,
+    callback: EditorCommandCallback<Editor>
+  ): void;
+  public addCommand(
+    command: string,
+    callback: EditorCommandCallback<any>,
+    scope?: any
+  ): void {
     const lowerCaseCommand = command.toLowerCase();
-    this.commands.exec[lowerCaseCommand] = (_command, ui, value, args) => callback.call(scope ?? this.editor, ui, value, args);
+    this.commands.exec[lowerCaseCommand] = (_command, ui, value, args) =>
+      callback.call(scope ?? this.editor, ui, value, args);
   }
 
   /**
@@ -179,10 +226,22 @@ class EditorCommands {
    * @param {Function} callback Function to execute when the command state retrieval occurs.
    * @param {Object} scope Optional scope to execute the function in.
    */
-  public addQueryStateHandler<S>(command: string, callback: (this: S) => boolean, scope: S): void;
-  public addQueryStateHandler(command: string, callback: (this: Editor) => boolean): void;
-  public addQueryStateHandler(command: string, callback: (this: any) => boolean, scope?: any): void {
-    this.commands.state[command.toLowerCase()] = () => callback.call(scope ?? this.editor);
+  public addQueryStateHandler<S>(
+    command: string,
+    callback: (this: S) => boolean,
+    scope: S
+  ): void;
+  public addQueryStateHandler(
+    command: string,
+    callback: (this: Editor) => boolean
+  ): void;
+  public addQueryStateHandler(
+    command: string,
+    callback: (this: any) => boolean,
+    scope?: any
+  ): void {
+    this.commands.state[command.toLowerCase()] = () =>
+      callback.call(scope ?? this.editor);
   }
 
   /**
@@ -194,10 +253,22 @@ class EditorCommands {
    * @param {Function} callback Function to execute when the command value retrieval occurs.
    * @param {Object} scope Optional scope to execute the function in.
    */
-  public addQueryValueHandler<S>(command: string, callback: (this: S) => string, scope: S): void;
-  public addQueryValueHandler(command: string, callback: (this: Editor) => string): void;
-  public addQueryValueHandler(command: string, callback: (this: any) => string, scope?: any): void {
-    this.commands.value[command.toLowerCase()] = () => callback.call(scope ?? this.editor);
+  public addQueryValueHandler<S>(
+    command: string,
+    callback: (this: S) => string,
+    scope: S
+  ): void;
+  public addQueryValueHandler(
+    command: string,
+    callback: (this: Editor) => string
+  ): void;
+  public addQueryValueHandler(
+    command: string,
+    callback: (this: any) => string,
+    scope?: any
+  ): void {
+    this.commands.value[command.toLowerCase()] = () =>
+      callback.call(scope ?? this.editor);
   }
 }
 

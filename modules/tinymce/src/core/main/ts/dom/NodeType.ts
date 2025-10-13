@@ -1,5 +1,5 @@
-import { Arr, Type } from '@ephox/katamari';
-import { SugarElement, SugarNode } from '@ephox/sugar';
+import { Arr, Type } from "avada-ephox-katamari";
+import { SugarElement, SugarNode } from "@ephox/sugar";
 
 type NullableNode = Node | null | undefined;
 
@@ -11,20 +11,27 @@ const isNodeType = <T extends Node>(type: number) => {
 
 // Firefox can allow you to get a selection on a restricted node, such as file/number inputs. These nodes
 // won't implement the Object prototype, so Object.getPrototypeOf() will return null or something similar.
-const isRestrictedNode = (node: NullableNode): boolean => !!node && !Object.getPrototypeOf(node);
+const isRestrictedNode = (node: NullableNode): boolean =>
+  !!node && !Object.getPrototypeOf(node);
 
 const isElement = isNodeType<Element>(1);
-const isHTMLElement = (node: NullableNode): node is HTMLElement => isElement(node) && SugarNode.isHTMLElement(SugarElement.fromDom(node));
-const isSVGElement = (node: NullableNode): node is SVGElement => isElement(node) && node.namespaceURI === 'http://www.w3.org/2000/svg';
+const isHTMLElement = (node: NullableNode): node is HTMLElement =>
+  isElement(node) && SugarNode.isHTMLElement(SugarElement.fromDom(node));
+const isSVGElement = (node: NullableNode): node is SVGElement =>
+  isElement(node) && node.namespaceURI === "http://www.w3.org/2000/svg";
 
-const matchNodeName = <T extends Node>(name: string): (node: NullableNode) => node is T => {
+const matchNodeName = <T extends Node>(
+  name: string
+): ((node: NullableNode) => node is T) => {
   const lowerCasedName = name.toLowerCase();
 
   return (node: NullableNode): node is T =>
     Type.isNonNullable(node) && node.nodeName.toLowerCase() === lowerCasedName;
 };
 
-const matchNodeNames = <T extends Node>(names: string[]): (node: NullableNode) => node is T => {
+const matchNodeNames = <T extends Node>(
+  names: string[]
+): ((node: NullableNode) => node is T) => {
   const lowerCasedNames = names.map((s) => s.toLowerCase());
 
   return (node: NullableNode): node is T => {
@@ -37,8 +44,11 @@ const matchNodeNames = <T extends Node>(names: string[]): (node: NullableNode) =
   };
 };
 
-const matchStyleValues = (name: string, values: string): (node: NullableNode) => boolean => {
-  const items = values.toLowerCase().split(' ');
+const matchStyleValues = (
+  name: string,
+  values: string
+): ((node: NullableNode) => boolean) => {
+  const items = values.toLowerCase().split(" ");
 
   return (node: NullableNode) => {
     if (isElement(node)) {
@@ -70,9 +80,12 @@ const hasAttributeValue = (attrName: string, attrValue: string) => {
   };
 };
 
-const isBogus = (node: NullableNode): node is Element => isElement(node) && node.hasAttribute('data-mce-bogus');
-const isBogusAll = (node: NullableNode): node is Element => isElement(node) && node.getAttribute('data-mce-bogus') === 'all';
-const isTable = (node: NullableNode): node is HTMLTableElement => isElement(node) && node.tagName === 'TABLE';
+const isBogus = (node: NullableNode): node is Element =>
+  isElement(node) && node.hasAttribute("data-mce-bogus");
+const isBogusAll = (node: NullableNode): node is Element =>
+  isElement(node) && node.getAttribute("data-mce-bogus") === "all";
+const isTable = (node: NullableNode): node is HTMLTableElement =>
+  isElement(node) && node.tagName === "TABLE";
 
 const hasContentEditableState = (value: string) => {
   return (node: NullableNode): node is HTMLElement => {
@@ -81,7 +94,7 @@ const hasContentEditableState = (value: string) => {
         return true;
       }
 
-      if (node.getAttribute('data-mce-contenteditable') === value) {
+      if (node.getAttribute("data-mce-contenteditable") === value) {
         return true;
       }
     }
@@ -90,7 +103,9 @@ const hasContentEditableState = (value: string) => {
   };
 };
 
-const isTextareaOrInput = matchNodeNames<HTMLTextAreaElement | HTMLInputElement>([ 'textarea', 'input' ]);
+const isTextareaOrInput = matchNodeNames<
+  HTMLTextAreaElement | HTMLInputElement
+>(["textarea", "input"]);
 
 const isText = isNodeType<Text>(3);
 const isCData = isNodeType<CDATASection>(4);
@@ -98,20 +113,33 @@ const isPi = isNodeType<ProcessingInstruction>(7);
 const isComment = isNodeType<Comment>(8);
 const isDocument = isNodeType<Document>(9);
 const isDocumentFragment = isNodeType<DocumentFragment>(11);
-const isBr = matchNodeName<HTMLBRElement>('br');
-const isImg = matchNodeName<HTMLImageElement>('img');
-const isAnchor = matchNodeName<HTMLAnchorElement>('a');
-const isContentEditableTrue = hasContentEditableState('true');
-const isContentEditableFalse = hasContentEditableState('false');
-const isEditingHost = (node: Node): node is HTMLElement => isHTMLElement(node) && node.isContentEditable && Type.isNonNullable(node.parentElement) && !node.parentElement.isContentEditable;
+const isBr = matchNodeName<HTMLBRElement>("br");
+const isImg = matchNodeName<HTMLImageElement>("img");
+const isAnchor = matchNodeName<HTMLAnchorElement>("a");
+const isContentEditableTrue = hasContentEditableState("true");
+const isContentEditableFalse = hasContentEditableState("false");
+const isEditingHost = (node: Node): node is HTMLElement =>
+  isHTMLElement(node) &&
+  node.isContentEditable &&
+  Type.isNonNullable(node.parentElement) &&
+  !node.parentElement.isContentEditable;
 
-const isTableCell = matchNodeNames<HTMLTableCellElement>([ 'td', 'th' ]);
-const isTableCellOrCaption = matchNodeNames<HTMLTableCellElement>([ 'td', 'th', 'caption' ]);
-const isTemplate = matchNodeName<HTMLTemplateElement>('template');
-const isMedia = matchNodeNames<HTMLElement>([ 'video', 'audio', 'object', 'embed' ]);
-const isListItem = matchNodeName<HTMLLIElement>('li');
-const isDetails = matchNodeName<HTMLDetailsElement>('details');
-const isSummary = matchNodeName<HTMLElement>('summary');
+const isTableCell = matchNodeNames<HTMLTableCellElement>(["td", "th"]);
+const isTableCellOrCaption = matchNodeNames<HTMLTableCellElement>([
+  "td",
+  "th",
+  "caption",
+]);
+const isTemplate = matchNodeName<HTMLTemplateElement>("template");
+const isMedia = matchNodeNames<HTMLElement>([
+  "video",
+  "audio",
+  "object",
+  "embed",
+]);
+const isListItem = matchNodeName<HTMLLIElement>("li");
+const isDetails = matchNodeName<HTMLDetailsElement>("details");
+const isSummary = matchNodeName<HTMLElement>("summary");
 
 export {
   isText,
@@ -144,5 +172,5 @@ export {
   isTextareaOrInput,
   isListItem,
   isDetails,
-  isSummary
+  isSummary,
 };

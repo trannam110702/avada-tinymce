@@ -1,15 +1,15 @@
-import { Arr, Fun, Optional } from '@ephox/katamari';
+import { Arr, Fun, Optional } from "avada-ephox-katamari";
 
-import * as Monitors from '../../impl/Monitors';
-import * as Compare from '../dom/Compare';
-import { SugarElement } from '../node/SugarElement';
-import * as Height from '../view/Height';
-import * as Visibility from '../view/Visibility';
-import * as Width from '../view/Width';
+import * as Monitors from "../../impl/Monitors";
+import * as Compare from "../dom/Compare";
+import { SugarElement } from "../node/SugarElement";
+import * as Height from "../view/Height";
+import * as Visibility from "../view/Visibility";
+import * as Width from "../view/Width";
 
-import * as DomEvent from './DomEvent';
-import type { EventUnbinder } from './Types';
-import * as Viewable from './Viewable';
+import * as DomEvent from "./DomEvent";
+import type { EventUnbinder } from "./Types";
+import * as Viewable from "./Viewable";
 
 interface Monitored {
   element: SugarElement<HTMLElement>;
@@ -22,14 +22,20 @@ const elem = (element: SugarElement<HTMLElement>): Monitored => ({
   element,
   handlers: [],
   lastWidth: Width.get(element),
-  lastHeight: Height.get(element)
+  lastHeight: Height.get(element),
 });
 const elems: Monitored[] = [];
 
-const findElem = (element: SugarElement<Node>) => Arr.findIndex(elems, (el) => Compare.eq(el.element, element)).getOr(-1);
+const findElem = (element: SugarElement<Node>) =>
+  Arr.findIndex(elems, (el) => Compare.eq(el.element, element)).getOr(-1);
 
-const bind = (element: SugarElement<HTMLElement>, handler: () => void): void => {
-  const el = Arr.find(elems, (elm) => Compare.eq(elm.element, element)).getOrThunk(() => {
+const bind = (
+  element: SugarElement<HTMLElement>,
+  handler: () => void
+): void => {
+  const el = Arr.find(elems, (elm) =>
+    Compare.eq(elm.element, element)
+  ).getOrThunk(() => {
     const newEl = elem(element);
     elems.push(newEl);
     return newEl;
@@ -117,7 +123,9 @@ const listener = () => {
 
 let interval = Optional.none<EventUnbinder>();
 const start = () => {
-  interval = Optional.some(DomEvent.bind(SugarElement.fromDom(window), 'resize', listener));
+  interval = Optional.some(
+    DomEvent.bind(SugarElement.fromDom(window), "resize", listener)
+  );
 };
 
 const stop = () => {

@@ -1,9 +1,9 @@
-import { Type } from '@ephox/katamari';
+import { Type } from "avada-ephox-katamari";
 
-import type Editor from '../api/Editor';
-import * as Events from '../api/Events';
-import type { ParserArgs } from '../api/html/DomParser';
-import Tools from '../api/util/Tools';
+import type Editor from "../api/Editor";
+import * as Events from "../api/Events";
+import type { ParserArgs } from "../api/html/DomParser";
+import Tools from "../api/util/Tools";
 
 const preProcess = (editor: Editor, node: Element, args: ParserArgs): Node => {
   let oldDoc: Document | undefined;
@@ -16,15 +16,18 @@ const preProcess = (editor: Editor, node: Element, args: ParserArgs): Node => {
   const impl = document.implementation;
   if (impl.createHTMLDocument) {
     // Create an empty HTML document
-    const doc = impl.createHTMLDocument('');
+    const doc = impl.createHTMLDocument("");
 
     // Add the element or it's children if it's a body element to the new document
-    Tools.each(clonedNode.nodeName === 'BODY' ? clonedNode.childNodes : [ clonedNode ], (node) => {
-      doc.body.appendChild(doc.importNode(node, true));
-    });
+    Tools.each(
+      clonedNode.nodeName === "BODY" ? clonedNode.childNodes : [clonedNode],
+      (node) => {
+        doc.body.appendChild(doc.importNode(node, true));
+      }
+    );
 
     // Grab first child or body element for serialization
-    if (clonedNode.nodeName !== 'BODY') {
+    if (clonedNode.nodeName !== "BODY") {
       // We cast to a Element here, as this will be the cloned node imported and appended above
       clonedNode = doc.body.firstChild as Element;
     } else {
@@ -45,14 +48,23 @@ const preProcess = (editor: Editor, node: Element, args: ParserArgs): Node => {
   return clonedNode;
 };
 
-const shouldFireEvent = (editor: Editor | undefined, args: ParserArgs): editor is Editor => {
-  return Type.isNonNullable(editor) && editor.hasEventListeners('PreProcess') && !args.no_events;
+const shouldFireEvent = (
+  editor: Editor | undefined,
+  args: ParserArgs
+): editor is Editor => {
+  return (
+    Type.isNonNullable(editor) &&
+    editor.hasEventListeners("PreProcess") &&
+    !args.no_events
+  );
 };
 
-const process = (editor: Editor | undefined, node: Element, args: ParserArgs): Node => {
+const process = (
+  editor: Editor | undefined,
+  node: Element,
+  args: ParserArgs
+): Node => {
   return shouldFireEvent(editor, args) ? preProcess(editor, node, args) : node;
 };
 
-export {
-  process
-};
+export { process };

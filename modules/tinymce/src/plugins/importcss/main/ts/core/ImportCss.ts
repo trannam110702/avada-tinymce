@@ -1,19 +1,22 @@
-import { Type } from '@ephox/katamari';
+import { Type } from "avada-ephox-katamari";
 
-import DOMUtils from 'tinymce/core/api/dom/DOMUtils';
-import type Editor from 'tinymce/core/api/Editor';
-import EditorManager from 'tinymce/core/api/EditorManager';
-import Env from 'tinymce/core/api/Env';
-import type { StyleFormat } from 'tinymce/core/api/fmt/StyleFormat';
-import type { Plugin } from 'tinymce/core/api/PluginManager';
-import Tools from 'tinymce/core/api/util/Tools';
+import DOMUtils from "tinymce/core/api/dom/DOMUtils";
+import type Editor from "tinymce/core/api/Editor";
+import EditorManager from "tinymce/core/api/EditorManager";
+import Env from "tinymce/core/api/Env";
+import type { StyleFormat } from "tinymce/core/api/fmt/StyleFormat";
+import type { Plugin } from "tinymce/core/api/PluginManager";
+import Tools from "tinymce/core/api/util/Tools";
 
-import * as Options from '../api/Options';
+import * as Options from "../api/Options";
 
-import { generate, type SelectorFormatItem } from './SelectorModel';
+import { generate, type SelectorFormatItem } from "./SelectorModel";
 
 type Filter = (value: string, imported?: boolean) => boolean;
-type SelectorConvertor = (selector: string, group: Group | null) => StyleFormat | undefined;
+type SelectorConvertor = (
+  selector: string,
+  group: Group | null
+) => StyleFormat | undefined;
 
 export interface UserDefinedGroup {
   readonly title: string;
@@ -33,7 +36,7 @@ const removeCacheSuffix = (url: string | null): string | null => {
   const cacheSuffix = Env.cacheSuffix;
 
   if (Type.isString(url)) {
-    url = url.replace('?' + cacheSuffix, '').replace('&' + cacheSuffix, '');
+    url = url.replace("?" + cacheSuffix, "").replace("&" + cacheSuffix, "");
   }
 
   return url;
@@ -44,16 +47,26 @@ const isSkinContentCss = (editor: Editor, href: string): boolean => {
 
   if (skin) {
     const skinUrlBase = Options.getSkinUrl(editor);
-    const skinUrl = skinUrlBase ? editor.documentBaseURI.toAbsolute(skinUrlBase) : EditorManager.baseURL + '/skins/ui/' + skin;
-    const contentSkinUrlPart = EditorManager.baseURL + '/skins/content/';
+    const skinUrl = skinUrlBase
+      ? editor.documentBaseURI.toAbsolute(skinUrlBase)
+      : EditorManager.baseURL + "/skins/ui/" + skin;
+    const contentSkinUrlPart = EditorManager.baseURL + "/skins/content/";
     const suffix = editor.editorManager.suffix;
-    return href === skinUrl + '/content' + (editor.inline ? '.inline' : '') + `${suffix}.css` || href.indexOf(contentSkinUrlPart) !== -1;
+    return (
+      href ===
+        skinUrl +
+          "/content" +
+          (editor.inline ? ".inline" : "") +
+          `${suffix}.css` || href.indexOf(contentSkinUrlPart) !== -1
+    );
   }
 
   return false;
 };
 
-const compileFilter = (filter: string | RegExp | Filter | undefined): Filter | undefined => {
+const compileFilter = (
+  filter: string | RegExp | Filter | undefined
+): Filter | undefined => {
   if (Type.isString(filter)) {
     return (value: string) => {
       return value.indexOf(filter) !== -1;
@@ -67,10 +80,16 @@ const compileFilter = (filter: string | RegExp | Filter | undefined): Filter | u
   return filter;
 };
 
-const isCssImportRule = (rule: CSSRule): rule is CSSImportRule => (rule as any).styleSheet;
-const isCssPageRule = (rule: CSSRule): rule is CSSPageRule => (rule as any).selectorText;
+const isCssImportRule = (rule: CSSRule): rule is CSSImportRule =>
+  (rule as any).styleSheet;
+const isCssPageRule = (rule: CSSRule): rule is CSSPageRule =>
+  (rule as any).selectorText;
 
-const getSelectors = (editor: Editor, doc: Document, fileFilter: Filter | undefined): string[] => {
+const getSelectors = (
+  editor: Editor,
+  doc: Document,
+  fileFilter: Filter | undefined
+): string[] => {
   const selectors: string[] = [];
   const contentCSSUrls: Record<string, boolean> = {};
 
@@ -80,7 +99,11 @@ const getSelectors = (editor: Editor, doc: Document, fileFilter: Filter | undefi
 
     href = removeCacheSuffix(href);
 
-    if (!href || fileFilter && !fileFilter(href, imported) || isSkinContentCss(editor, href)) {
+    if (
+      !href ||
+      (fileFilter && !fileFilter(href, imported)) ||
+      isSkinContentCss(editor, href)
+    ) {
       return;
     }
 
@@ -100,7 +123,7 @@ const getSelectors = (editor: Editor, doc: Document, fileFilter: Filter | undefi
       if (isCssImportRule(cssRule) && cssRule.styleSheet) {
         append(cssRule.styleSheet, true);
       } else if (isCssPageRule(cssRule)) {
-        Tools.each(cssRule.selectorText.split(','), (selector) => {
+        Tools.each(cssRule.selectorText.split(","), (selector) => {
           selectors.push(Tools.trim(selector));
         });
       }
@@ -128,29 +151,37 @@ const getSelectors = (editor: Editor, doc: Document, fileFilter: Filter | undefi
   return selectors;
 };
 
-const defaultConvertSelectorToFormat = (editor: Editor, selectorText: string): StyleFormat | undefined => {
+const defaultConvertSelectorToFormat = (
+  editor: Editor,
+  selectorText: string
+): StyleFormat | undefined => {
   let format: Record<string, any> = {};
 
   // Parse simple element.class1, .class1
-  const selector = /^(?:([a-z0-9\-_]+))?(\.[a-z0-9_\-\.]+)$/i.exec(selectorText);
+  const selector = /^(?:([a-z0-9\-_]+))?(\.[a-z0-9_\-\.]+)$/i.exec(
+    selectorText
+  );
   if (!selector) {
     return;
   }
 
   const elementName = selector[1];
-  const classes = selector[2].substr(1).split('.').join(' ');
-  const inlineSelectorElements = Tools.makeMap('a,img');
+  const classes = selector[2].substr(1).split(".").join(" ");
+  const inlineSelectorElements = Tools.makeMap("a,img");
 
   // element.class - Produce block formats
   if (selector[1]) {
     format = {
-      title: selectorText
+      title: selectorText,
     };
 
     if (editor.schema.getTextBlockElements()[elementName]) {
       // Text block format ex: h1.class1
       format.block = elementName;
-    } else if (editor.schema.getBlockElements()[elementName] || inlineSelectorElements[elementName.toLowerCase()]) {
+    } else if (
+      editor.schema.getBlockElements()[elementName] ||
+      inlineSelectorElements[elementName.toLowerCase()]
+    ) {
       // Block elements such as table.class and special inline elements such as a.class or img.class
       format.selector = elementName;
     } else {
@@ -160,9 +191,9 @@ const defaultConvertSelectorToFormat = (editor: Editor, selectorText: string): S
   } else if (selector[2]) {
     // .class - Produce inline span with classes
     format = {
-      inline: 'span',
+      inline: "span",
       title: selectorText.substr(1),
-      classes
+      classes,
     };
   }
 
@@ -182,26 +213,43 @@ const getGroupsBySelector = (groups: Group[], selector: string): Group[] => {
   });
 };
 
-const compileUserDefinedGroups = (groups: UserDefinedGroup[] | undefined): Group[] => {
+const compileUserDefinedGroups = (
+  groups: UserDefinedGroup[] | undefined
+): Group[] => {
   return Tools.map(groups, (group) => {
     return Tools.extend({}, group, {
       original: group,
       selectors: {},
-      filter: compileFilter(group.filter)
+      filter: compileFilter(group.filter),
     });
   });
 };
 
-const isExclusiveMode = (editor: Editor, group: Group | null): group is null => {
+const isExclusiveMode = (
+  editor: Editor,
+  group: Group | null
+): group is null => {
   // Exclusive mode can only be disabled when there are groups allowing the same style to be present in multiple groups
   return group === null || Options.shouldImportExclusive(editor);
 };
 
-const isUniqueSelector = (editor: Editor, selector: string, group: Group | null, globallyUniqueSelectors: Record<string, boolean>): boolean => {
-  return !(isExclusiveMode(editor, group) ? selector in globallyUniqueSelectors : selector in group.selectors);
+const isUniqueSelector = (
+  editor: Editor,
+  selector: string,
+  group: Group | null,
+  globallyUniqueSelectors: Record<string, boolean>
+): boolean => {
+  return !(isExclusiveMode(editor, group)
+    ? selector in globallyUniqueSelectors
+    : selector in group.selectors);
 };
 
-const markUniqueSelector = (editor: Editor, selector: string, group: Group | null, globallyUniqueSelectors: Record<string, boolean>): void => {
+const markUniqueSelector = (
+  editor: Editor,
+  selector: string,
+  group: Group | null,
+  globallyUniqueSelectors: Record<string, boolean>
+): void => {
   if (isExclusiveMode(editor, group)) {
     globallyUniqueSelectors[selector] = true;
   } else {
@@ -209,7 +257,12 @@ const markUniqueSelector = (editor: Editor, selector: string, group: Group | nul
   }
 };
 
-const convertSelectorToFormat = (editor: Editor, plugin: Plugin, selector: string, group: Group | null): StyleFormat | undefined => {
+const convertSelectorToFormat = (
+  editor: Editor,
+  plugin: Plugin,
+  selector: string,
+  group: Group | null
+): StyleFormat | undefined => {
   let selectorConverter: SelectorConvertor;
 
   const converter = Options.getSelectorConverter(editor);
@@ -227,25 +280,33 @@ const convertSelectorToFormat = (editor: Editor, plugin: Plugin, selector: strin
 };
 
 const setup = (editor: Editor): void => {
-  editor.on('init', () => {
+  editor.on("init", () => {
     const model = generate();
 
     const globallyUniqueSelectors = {};
     const selectorFilter = compileFilter(Options.getSelectorFilter(editor));
     const groups = compileUserDefinedGroups(Options.getCssGroups(editor));
 
-    const processSelector = (selector: string, group: Group | null): SelectorFormatItem | null => {
+    const processSelector = (
+      selector: string,
+      group: Group | null
+    ): SelectorFormatItem | null => {
       if (isUniqueSelector(editor, selector, group, globallyUniqueSelectors)) {
         markUniqueSelector(editor, selector, group, globallyUniqueSelectors);
 
-        const format = convertSelectorToFormat(editor, editor.plugins.importcss, selector, group);
+        const format = convertSelectorToFormat(
+          editor,
+          editor.plugins.importcss,
+          selector,
+          group
+        );
         if (format) {
           const formatName = format.name || DOMUtils.DOM.uniqueId();
           editor.formatter.register(formatName, format);
 
           return {
             title: format.title,
-            format: formatName
+            format: formatName,
           };
         }
       }
@@ -253,37 +314,41 @@ const setup = (editor: Editor): void => {
       return null;
     };
 
-    Tools.each(getSelectors(editor, editor.getDoc(), compileFilter(Options.getFileFilter(editor))), (selector) => {
-      if (!internalEditorStyle.test(selector)) {
-        if (!selectorFilter || selectorFilter(selector)) {
-          const selectorGroups = getGroupsBySelector(groups, selector);
+    Tools.each(
+      getSelectors(
+        editor,
+        editor.getDoc(),
+        compileFilter(Options.getFileFilter(editor))
+      ),
+      (selector) => {
+        if (!internalEditorStyle.test(selector)) {
+          if (!selectorFilter || selectorFilter(selector)) {
+            const selectorGroups = getGroupsBySelector(groups, selector);
 
-          if (selectorGroups.length > 0) {
-            Tools.each(selectorGroups, (group) => {
-              const menuItem = processSelector(selector, group);
+            if (selectorGroups.length > 0) {
+              Tools.each(selectorGroups, (group) => {
+                const menuItem = processSelector(selector, group);
+                if (menuItem) {
+                  model.addItemToGroup(group.title, menuItem);
+                }
+              });
+            } else {
+              const menuItem = processSelector(selector, null);
               if (menuItem) {
-                model.addItemToGroup(group.title, menuItem);
+                model.addItem(menuItem);
               }
-            });
-          } else {
-            const menuItem = processSelector(selector, null);
-            if (menuItem) {
-              model.addItem(menuItem);
             }
           }
         }
       }
-    });
+    );
 
     const items = model.toFormats();
-    editor.dispatch('addStyleModifications', {
+    editor.dispatch("addStyleModifications", {
       items,
-      replace: !Options.shouldAppend(editor)
+      replace: !Options.shouldAppend(editor),
     });
   });
 };
 
-export {
-  defaultConvertSelectorToFormat,
-  setup
-};
+export { defaultConvertSelectorToFormat, setup };

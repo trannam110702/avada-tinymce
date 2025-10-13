@@ -1,7 +1,15 @@
-import { Arr, Fun, Obj, Type } from '@ephox/katamari';
-import { Attribute, Insert, Remove, SelectorFind, SugarElement, SugarShadowDom, Traverse } from '@ephox/sugar';
+import { Arr, Fun, Obj, Type } from "avada-ephox-katamari";
+import {
+  Attribute,
+  Insert,
+  Remove,
+  SelectorFind,
+  SugarElement,
+  SugarShadowDom,
+  Traverse,
+} from "@ephox/sugar";
 
-import Tools from '../util/Tools';
+import Tools from "../util/Tools";
 
 /**
  * This class handles loading of external stylesheets and fires events when these are loaded.
@@ -40,7 +48,7 @@ const getCrossOrigin = (url: string, settings: StyleSheetLoaderSettings) => {
   const crossOriginFn = settings.crossOrigin;
 
   if (settings.contentCssCors) {
-    return 'anonymous';
+    return "anonymous";
   } else if (Type.isFunction(crossOriginFn)) {
     return crossOriginFn(url);
   } else {
@@ -48,7 +56,10 @@ const getCrossOrigin = (url: string, settings: StyleSheetLoaderSettings) => {
   }
 };
 
-const StyleSheetLoader = (documentOrShadowRoot: Document | ShadowRoot, settings: StyleSheetLoaderSettings = {}): StyleSheetLoader => {
+const StyleSheetLoader = (
+  documentOrShadowRoot: Document | ShadowRoot,
+  settings: StyleSheetLoaderSettings = {}
+): StyleSheetLoader => {
   let idCount = 0;
   const loadedStates: Record<string, StyleState> = {};
 
@@ -63,7 +74,9 @@ const StyleSheetLoader = (documentOrShadowRoot: Document | ShadowRoot, settings:
     settings.contentCssCors = contentCssCors;
   };
 
-  const _setCrossOrigin = (crossOrigin: (url: string) => string | undefined) => {
+  const _setCrossOrigin = (
+    crossOrigin: (url: string) => string | undefined
+  ) => {
     settings.crossOrigin = crossOrigin;
   };
 
@@ -73,16 +86,18 @@ const StyleSheetLoader = (documentOrShadowRoot: Document | ShadowRoot, settings:
 
   const removeStyle = (id: string) => {
     const styleContainer = SugarShadowDom.getStyleContainer(edos);
-    SelectorFind.descendant(styleContainer, '#' + id).each(Remove.remove);
+    SelectorFind.descendant(styleContainer, "#" + id).each(Remove.remove);
   };
 
   const getOrCreateState = (url: string) =>
-    Obj.get(loadedStates, url).getOrThunk((): StyleState => ({
-      id: 'mce-u' + (idCount++),
-      passed: [],
-      failed: [],
-      count: 0
-    }));
+    Obj.get(loadedStates, url).getOrThunk(
+      (): StyleState => ({
+        id: "mce-u" + idCount++,
+        passed: [],
+        failed: [],
+        count: 0,
+      })
+    );
 
   /**
    * Loads the specified CSS file and returns a Promise that will resolve when the stylesheet is loaded successfully or reject if it failed to load.
@@ -145,21 +160,21 @@ const StyleSheetLoader = (documentOrShadowRoot: Document | ShadowRoot, settings:
 
       // Start loading
       state.status = 1;
-      const linkElem = SugarElement.fromTag('link', doc.dom);
+      const linkElem = SugarElement.fromTag("link", doc.dom);
       Attribute.setAll(linkElem, {
-        rel: 'stylesheet',
-        type: 'text/css',
-        id: state.id
+        rel: "stylesheet",
+        type: "text/css",
+        id: state.id,
       });
 
       const crossorigin = getCrossOrigin(url, settings);
       if (crossorigin !== undefined) {
-        Attribute.set(linkElem, 'crossOrigin', crossorigin);
-      };
+        Attribute.set(linkElem, "crossOrigin", crossorigin);
+      }
 
       if (settings.referrerPolicy) {
         // Note: Don't use link.referrerPolicy = ... here as it doesn't work on Safari
-        Attribute.set(linkElem, 'referrerpolicy', settings.referrerPolicy);
+        Attribute.set(linkElem, "referrerpolicy", settings.referrerPolicy);
       }
 
       link = linkElem.dom;
@@ -167,7 +182,7 @@ const StyleSheetLoader = (documentOrShadowRoot: Document | ShadowRoot, settings:
       link.onerror = failed;
 
       addStyle(linkElem);
-      Attribute.set(linkElem, 'href', urlWithSuffix);
+      Attribute.set(linkElem, "href", urlWithSuffix);
     });
 
   /**
@@ -183,12 +198,12 @@ const StyleSheetLoader = (documentOrShadowRoot: Document | ShadowRoot, settings:
     state.count++;
 
     // Start loading
-    const styleElem = SugarElement.fromTag('style', doc.dom);
+    const styleElem = SugarElement.fromTag("style", doc.dom);
     Attribute.setAll(styleElem, {
-      'rel': 'stylesheet',
-      'type': 'text/css',
-      'id': state.id,
-      'data-mce-key': key
+      rel: "stylesheet",
+      type: "text/css",
+      id: state.id,
+      "data-mce-key": key,
     });
 
     styleElem.dom.innerHTML = css;
@@ -204,14 +219,24 @@ const StyleSheetLoader = (documentOrShadowRoot: Document | ShadowRoot, settings:
    * @return {Promise} A Promise that will resolve or reject when all stylesheets are loaded.
    */
   const loadAll = (urls: string[]) => {
-    const loadedUrls = Promise.allSettled(Arr.map(urls, (url) => load(url).then(Fun.constant(url))));
+    const loadedUrls = Promise.allSettled(
+      Arr.map(urls, (url) => load(url).then(Fun.constant(url)))
+    );
     return loadedUrls.then((results) => {
-      const parts = Arr.partition(results, (r) => r.status === 'fulfilled');
+      const parts = Arr.partition(results, (r) => r.status === "fulfilled");
 
       if (parts.fail.length > 0) {
-        return Promise.reject(Arr.map(parts.fail as PromiseRejectedResult[], (result) => result.reason));
+        return Promise.reject(
+          Arr.map(
+            parts.fail as PromiseRejectedResult[],
+            (result) => result.reason
+          )
+        );
       } else {
-        return Arr.map(parts.pass as PromiseFulfilledResult<string>[], (result) => result.value);
+        return Arr.map(
+          parts.pass as PromiseFulfilledResult<string>[],
+          (result) => result.value
+        );
       }
     });
   };
@@ -270,7 +295,7 @@ const StyleSheetLoader = (documentOrShadowRoot: Document | ShadowRoot, settings:
     unloadAll,
     _setReferrerPolicy,
     _setContentCssCors,
-    _setCrossOrigin
+    _setCrossOrigin,
   };
 };
 

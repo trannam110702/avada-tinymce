@@ -1,12 +1,18 @@
-import { Arr, Obj, Optional, Type } from '@ephox/katamari';
+import { Arr, Obj, Optional, Type } from "avada-ephox-katamari";
 
-import Tools from 'tinymce/core/api/util/Tools';
+import Tools from "tinymce/core/api/util/Tools";
 
-import type { ListGroup, ListItem, ListValue, UserListItem } from '../ui/DialogTypes';
+import type {
+  ListGroup,
+  ListItem,
+  ListValue,
+  UserListItem,
+} from "../ui/DialogTypes";
 
 export type ListExtractor = (item: UserListItem) => string;
 
-const getValue: ListExtractor = (item) => Type.isString(item.value) ? item.value : '';
+const getValue: ListExtractor = (item) =>
+  Type.isString(item.value) ? item.value : "";
 
 const getText = (item: UserListItem): string => {
   if (Type.isString(item.text)) {
@@ -14,11 +20,14 @@ const getText = (item: UserListItem): string => {
   } else if (Type.isString(item.title)) {
     return item.title;
   } else {
-    return '';
+    return "";
   }
 };
 
-const sanitizeList = (list: UserListItem[], extractValue: ListExtractor): ListItem[] => {
+const sanitizeList = (
+  list: UserListItem[],
+  extractValue: ListExtractor
+): ListItem[] => {
   const out: ListItem[] = [];
   Tools.each(list, (item) => {
     const text = getText(item);
@@ -33,21 +42,26 @@ const sanitizeList = (list: UserListItem[], extractValue: ListExtractor): ListIt
   return out;
 };
 
-const sanitizer = (extractor: ListExtractor = getValue) => (list: UserListItem[] | undefined | false): Optional<ListItem[]> => {
-  if (list) {
-    return Optional.from(list).map((list) => sanitizeList(list, extractor));
-  } else {
-    return Optional.none();
-  }
-};
+const sanitizer =
+  (extractor: ListExtractor = getValue) =>
+  (list: UserListItem[] | undefined | false): Optional<ListItem[]> => {
+    if (list) {
+      return Optional.from(list).map((list) => sanitizeList(list, extractor));
+    } else {
+      return Optional.none();
+    }
+  };
 
 const sanitize = (list: UserListItem[] | undefined): Optional<ListItem[]> =>
   sanitizer(getValue)(list);
 
 const isGroup = (item: ListItem): item is ListGroup =>
-  Obj.has(item as ListGroup, 'items');
+  Obj.has(item as ListGroup, "items");
 
-const findEntryDelegate = (list: ListItem[], value: string): Optional<ListValue> =>
+const findEntryDelegate = (
+  list: ListItem[],
+  value: string
+): Optional<ListValue> =>
   Arr.findMap(list, (item) => {
     if (isGroup(item)) {
       return findEntryDelegate(item.items, value);
@@ -58,11 +72,14 @@ const findEntryDelegate = (list: ListItem[], value: string): Optional<ListValue>
     }
   });
 
-const findEntry = (optList: Optional<ListItem[]>, value: string): Optional<ListValue> =>
+const findEntry = (
+  optList: Optional<ListItem[]>,
+  value: string
+): Optional<ListValue> =>
   optList.bind((list) => findEntryDelegate(list, value));
 
 export const ListUtils = {
   sanitizer,
   sanitize,
-  findEntry
+  findEntry,
 };

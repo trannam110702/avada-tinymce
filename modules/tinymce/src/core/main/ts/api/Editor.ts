@@ -1,4 +1,4 @@
-import { Arr, Fun, Type, Id } from "@ephox/katamari";
+import { Arr, Fun, Type, Id } from "avada-ephox-katamari";
 
 import * as EditorContent from "../content/EditorContent";
 import * as Deprecations from "../Deprecations";

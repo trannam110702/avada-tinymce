@@ -1,25 +1,28 @@
-import { describe, it, before, after } from '@ephox/bedrock-client';
-import { Optional } from '@ephox/katamari';
-import { TinyHooks } from '@ephox/wrap-mcagar';
-import { assert } from 'chai';
+import { describe, it, before, after } from "@ephox/bedrock-client";
+import { Optional } from "avada-ephox-katamari";
+import { TinyHooks } from "@ephox/wrap-mcagar";
+import { assert } from "chai";
 
-import type Editor from 'tinymce/core/api/Editor';
-import Plugin from 'tinymce/plugins/link/Plugin';
-import type { UserListItem } from 'tinymce/plugins/link/ui/DialogTypes';
-import { AnchorListOptions } from 'tinymce/plugins/link/ui/sections/AnchorListOptions';
-import { ClassListOptions } from 'tinymce/plugins/link/ui/sections/ClassListOptions';
-import { LinkListOptions } from 'tinymce/plugins/link/ui/sections/LinkListOptions';
-import { RelOptions } from 'tinymce/plugins/link/ui/sections/RelOptions';
-import { TargetOptions } from 'tinymce/plugins/link/ui/sections/TargetOptions';
+import type Editor from "tinymce/core/api/Editor";
+import Plugin from "tinymce/plugins/link/Plugin";
+import type { UserListItem } from "tinymce/plugins/link/ui/DialogTypes";
+import { AnchorListOptions } from "tinymce/plugins/link/ui/sections/AnchorListOptions";
+import { ClassListOptions } from "tinymce/plugins/link/ui/sections/ClassListOptions";
+import { LinkListOptions } from "tinymce/plugins/link/ui/sections/LinkListOptions";
+import { RelOptions } from "tinymce/plugins/link/ui/sections/RelOptions";
+import { TargetOptions } from "tinymce/plugins/link/ui/sections/TargetOptions";
 
-import { TestLinkUi } from '../module/TestLinkUi';
+import { TestLinkUi } from "../module/TestLinkUi";
 
-describe('browser.tinymce.plugins.link.ListOptionsTest', () => {
-  const hook = TinyHooks.bddSetupLight<Editor>({
-    plugins: 'link',
-    toolbar: 'link',
-    base_url: '/project/tinymce/js/tinymce'
-  }, [ Plugin ]);
+describe("browser.tinymce.plugins.link.ListOptionsTest", () => {
+  const hook = TinyHooks.bddSetupLight<Editor>(
+    {
+      plugins: "link",
+      toolbar: "link",
+      base_url: "/project/tinymce/js/tinymce",
+    },
+    [Plugin]
+  );
 
   before(() => {
     TestLinkUi.clearHistory();
@@ -29,112 +32,115 @@ describe('browser.tinymce.plugins.link.ListOptionsTest', () => {
     TestLinkUi.clearHistory();
   });
 
-  it('TBA: Checking anchor generation', () => {
+  it("TBA: Checking anchor generation", () => {
     const editor = hook.editor();
     editor.setContent('<p><a name="Difference"></a>Differences anchor us</p>');
 
     const anchors = AnchorListOptions.getAnchors(editor);
     assert.deepEqual(
-      anchors.getOr([ ]),
+      anchors.getOr([]),
       [
-        { text: 'None', value: '' },
-        { text: 'Difference', value: '#Difference' }
+        { text: "None", value: "" },
+        { text: "Difference", value: "#Difference" },
       ],
-      'Checking anchors found in content'
+      "Checking anchors found in content"
     );
   });
 
-  it('TBA: Checking link class generation', () => {
+  it("TBA: Checking link class generation", () => {
     const editor = hook.editor();
-    editor.options.set('link_class_list', [
-      { title: 'Important', value: 'imp' },
-      { title: 'Insignificant', value: 'insig' }
+    editor.options.set("link_class_list", [
+      { title: "Important", value: "imp" },
+      { title: "Insignificant", value: "insig" },
     ]);
 
     const classes = ClassListOptions.getClasses(editor);
     assert.deepEqual(
-      classes.getOr([ ]),
+      classes.getOr([]),
       [
-        { text: 'Important', value: 'imp' },
-        { text: 'Insignificant', value: 'insig' }
+        { text: "Important", value: "imp" },
+        { text: "Insignificant", value: "insig" },
       ],
-      'Checking link classes'
+      "Checking link classes"
     );
   });
 
-  it('TBA: Checking link list generation', async () => {
+  it("TBA: Checking link list generation", async () => {
     const editor = hook.editor();
-    editor.options.set('link_list', (callback: (value: UserListItem[]) => void) => {
-      callback([
-        {
-          title: 'Alpha',
-          menu: [
-            { value: 'alpha-a', title: 'Alpha-A' },
-            { value: 'alpha-a', title: 'Alpha-A' }
-          ]
-        },
-        {
-          title: 'Beta',
-          value: 'beta'
-        }
-      ]);
-    });
+    editor.options.set(
+      "link_list",
+      (callback: (value: UserListItem[]) => void) => {
+        callback([
+          {
+            title: "Alpha",
+            menu: [
+              { value: "alpha-a", title: "Alpha-A" },
+              { value: "alpha-a", title: "Alpha-A" },
+            ],
+          },
+          {
+            title: "Beta",
+            value: "beta",
+          },
+        ]);
+      }
+    );
 
     const links = await LinkListOptions.getLinks(editor);
 
     assert.deepEqual(
-      links.getOr([ ]),
+      links.getOr([]),
       [
-        { text: 'None', value: '' },
+        { text: "None", value: "" },
         {
-          text: 'Alpha',
+          text: "Alpha",
           items: [
-            { value: 'alpha-a', text: 'Alpha-A' },
-            { value: 'alpha-a', text: 'Alpha-A' }
-          ]
+            { value: "alpha-a", text: "Alpha-A" },
+            { value: "alpha-a", text: "Alpha-A" },
+          ],
         },
         {
-          text: 'Beta',
-          value: 'beta'
-        }
+          text: "Beta",
+          value: "beta",
+        },
       ],
-      'Checking link_list'
+      "Checking link_list"
     );
   });
 
-  it('TBA: Checking rel generation', () => {
+  it("TBA: Checking rel generation", () => {
     const editor = hook.editor();
-    editor.options.set('link_rel_list', [
-      { value: '', text: 'None' },
-      { value: 'just one', text: 'Just One' }
+    editor.options.set("link_rel_list", [
+      { value: "", text: "None" },
+      { value: "just one", text: "Just One" },
     ]);
 
-    const rels = RelOptions.getRels(editor, Optional.some('initial-target'));
+    const rels = RelOptions.getRels(editor, Optional.some("initial-target"));
     assert.deepEqual(
-      rels.getOr([ ]),
+      rels.getOr([]),
       [
-        { value: '', text: 'None' },
-        { value: 'just one', text: 'Just One' }
+        { value: "", text: "None" },
+        { value: "just one", text: "Just One" },
       ],
-      'Checking link_rel_list output'
+      "Checking link_rel_list output"
     );
   });
 
-  it('TBA: Checking targets generation', () => {
+  it("TBA: Checking targets generation", () => {
     const editor = hook.editor();
-    editor.options.set('link_target_list', [
-      { value: 'target1', text: 'Target1' },
-      { value: 'target2', text: 'Target2' }
+    editor.options.set("link_target_list", [
+      { value: "target1", text: "Target1" },
+      { value: "target2", text: "Target2" },
     ]);
 
     const targets = TargetOptions.getTargets(editor);
     assert.deepEqual(
-      targets.getOr([ ]),
+      targets.getOr([]),
       [
-        { value: 'target1', text: 'Target1' },
-        { value: 'target2', text: 'Target2' }
+        { value: "target1", text: "Target1" },
+        { value: "target2", text: "Target2" },
       ],
-      'Checking link_target_list output'
+      "Checking link_target_list output"
     );
   });
 });

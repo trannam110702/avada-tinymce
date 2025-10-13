@@ -1,26 +1,32 @@
-import { Fun, Optional } from '@ephox/katamari';
-import { Css, PredicateFind, SugarElement } from '@ephox/sugar';
+import { Fun, Optional } from "avada-ephox-katamari";
+import { Css, PredicateFind, SugarElement } from "@ephox/sugar";
 
-import DomTreeWalker from '../api/dom/TreeWalker';
-import * as NodeType from '../dom/NodeType';
+import DomTreeWalker from "../api/dom/TreeWalker";
+import * as NodeType from "../dom/NodeType";
 
-import * as CaretCandidate from './CaretCandidate';
-import * as CaretContainer from './CaretContainer';
-import { isBackwards, isForwards } from './CaretDirection';
-import { CaretPosition } from './CaretPosition';
-import { isFakeCaretTarget } from './FakeCaret';
+import * as CaretCandidate from "./CaretCandidate";
+import * as CaretContainer from "./CaretContainer";
+import { isBackwards, isForwards } from "./CaretDirection";
+import { CaretPosition } from "./CaretPosition";
+import { isFakeCaretTarget } from "./FakeCaret";
 
 const isContentEditableTrue = NodeType.isContentEditableTrue;
 const isContentEditableFalse = NodeType.isContentEditableFalse;
 const isMedia = NodeType.isMedia;
-const isBlockLike = NodeType.matchStyleValues('display', 'block table table-cell table-row table-caption list-item');
+const isBlockLike = NodeType.matchStyleValues(
+  "display",
+  "block table table-cell table-row table-caption list-item"
+);
 const isCaretContainer = CaretContainer.isCaretContainer;
 const isCaretContainerBlock = CaretContainer.isCaretContainerBlock;
 const isElement = NodeType.isElement;
 const isText = NodeType.isText;
 const isCaretCandidate = CaretCandidate.isCaretCandidate;
 
-const skipCaretContainers = (walk: (shallow?: boolean) => Node | null | undefined, shallow?: boolean): Node | null => {
+const skipCaretContainers = (
+  walk: (shallow?: boolean) => Node | null | undefined,
+  shallow?: boolean
+): Node | null => {
   let node: Node | null | undefined;
 
   while ((node = walk(shallow))) {
@@ -32,9 +38,16 @@ const skipCaretContainers = (walk: (shallow?: boolean) => Node | null | undefine
   return null;
 };
 
-const findNode = (node: Node, direction: number, predicateFn: (node: Node | null) => boolean, rootNode: Node, shallow?: boolean): Node | null => {
+const findNode = (
+  node: Node,
+  direction: number,
+  predicateFn: (node: Node | null) => boolean,
+  rootNode: Node,
+  shallow?: boolean
+): Node | null => {
   const walker = new DomTreeWalker(node, rootNode);
-  const isCefOrCaretContainer = isContentEditableFalse(node) || isCaretContainerBlock(node);
+  const isCefOrCaretContainer =
+    isContentEditableFalse(node) || isCaretContainerBlock(node);
 
   let tempNode: Node | null;
   if (isBackwards(direction)) {
@@ -45,7 +58,9 @@ const findNode = (node: Node, direction: number, predicateFn: (node: Node | null
       }
     }
 
-    while ((tempNode = skipCaretContainers(walker.prev.bind(walker), shallow))) {
+    while (
+      (tempNode = skipCaretContainers(walker.prev.bind(walker), shallow))
+    ) {
       if (predicateFn(tempNode)) {
         return tempNode;
       }
@@ -60,7 +75,9 @@ const findNode = (node: Node, direction: number, predicateFn: (node: Node | null
       }
     }
 
-    while ((tempNode = skipCaretContainers(walker.next.bind(walker), shallow))) {
+    while (
+      (tempNode = skipCaretContainers(walker.next.bind(walker), shallow))
+    ) {
       if (predicateFn(tempNode)) {
         return tempNode;
       }
@@ -71,16 +88,24 @@ const findNode = (node: Node, direction: number, predicateFn: (node: Node | null
 };
 
 const getEditingHost = (node: Node, rootNode: HTMLElement): HTMLElement => {
-  const isCETrue = (node: SugarElement<Node>): node is SugarElement<HTMLElement> => isContentEditableTrue(node.dom);
+  const isCETrue = (
+    node: SugarElement<Node>
+  ): node is SugarElement<HTMLElement> => isContentEditableTrue(node.dom);
   const isRoot = (node: SugarElement<Node>) => node.dom === rootNode;
   return PredicateFind.ancestor(SugarElement.fromDom(node), isCETrue, isRoot)
     .map((elm) => elm.dom)
     .getOr(rootNode);
 };
 
-const isAbsPositionedElement = (node: Node): boolean => NodeType.isElement(node) && Css.get(SugarElement.fromDom(node), 'position') === 'absolute';
-const isInlineBlock = (node: Node, rootNode?: Node | null) => node.parentNode !== rootNode;
-const isInlineAbsPositionedCEF = (node: Node, rootNode?: Node) => isContentEditableFalse(node) && isAbsPositionedElement(node) && isInlineBlock(node, rootNode);
+const isAbsPositionedElement = (node: Node): boolean =>
+  NodeType.isElement(node) &&
+  Css.get(SugarElement.fromDom(node), "position") === "absolute";
+const isInlineBlock = (node: Node, rootNode?: Node | null) =>
+  node.parentNode !== rootNode;
+const isInlineAbsPositionedCEF = (node: Node, rootNode?: Node) =>
+  isContentEditableFalse(node) &&
+  isAbsPositionedElement(node) &&
+  isInlineBlock(node, rootNode);
 
 const getParentBlock = (node: Node | null, rootNode?: Node): Node | null => {
   while (node && node !== rootNode) {
@@ -96,13 +121,26 @@ const getParentBlock = (node: Node | null, rootNode?: Node): Node | null => {
   return null;
 };
 
-const isInSameBlock = (caretPosition1: CaretPosition, caretPosition2: CaretPosition, rootNode?: Node): boolean =>
-  getParentBlock(caretPosition1.container(), rootNode) === getParentBlock(caretPosition2.container(), rootNode);
+const isInSameBlock = (
+  caretPosition1: CaretPosition,
+  caretPosition2: CaretPosition,
+  rootNode?: Node
+): boolean =>
+  getParentBlock(caretPosition1.container(), rootNode) ===
+  getParentBlock(caretPosition2.container(), rootNode);
 
-const isInSameEditingHost = (caretPosition1: CaretPosition, caretPosition2: CaretPosition, rootNode: HTMLElement): boolean =>
-  getEditingHost(caretPosition1.container(), rootNode) === getEditingHost(caretPosition2.container(), rootNode);
+const isInSameEditingHost = (
+  caretPosition1: CaretPosition,
+  caretPosition2: CaretPosition,
+  rootNode: HTMLElement
+): boolean =>
+  getEditingHost(caretPosition1.container(), rootNode) ===
+  getEditingHost(caretPosition2.container(), rootNode);
 
-const getChildNodeAtRelativeOffset = (relativeOffset: number, caretPosition: CaretPosition): Optional<Node> => {
+const getChildNodeAtRelativeOffset = (
+  relativeOffset: number,
+  caretPosition: CaretPosition
+): Optional<Node> => {
   if (!caretPosition) {
     return Optional.none();
   }
@@ -136,7 +174,7 @@ const isNodesInSameBlock = (root: Node, node1: Node, node2: Node): boolean =>
   getParentBlock(node1, root) === getParentBlock(node2, root);
 
 const lean = (left: boolean, root: Node, node: Node): Node | null => {
-  const siblingName = left ? 'previousSibling' : 'nextSibling';
+  const siblingName = left ? "previousSibling" : "nextSibling";
 
   let tempNode: Node | null = node;
   while (tempNode && tempNode !== root) {
@@ -176,18 +214,20 @@ const normalizeRange = (direction: number, root: Node, range: Range): Range => {
   const offset = range.startOffset;
 
   if (CaretContainer.isCaretContainerBlock(container)) {
-    const block = isText(container) ? container.parentNode as Element : container;
+    const block = isText(container)
+      ? (container.parentNode as Element)
+      : container;
 
-    const location = block.getAttribute('data-mce-caret');
+    const location = block.getAttribute("data-mce-caret");
 
-    if (location === 'before') {
+    if (location === "before") {
       node = block.nextSibling;
       if (isFakeCaretTarget(node)) {
         return before(node);
       }
     }
 
-    if (location === 'after') {
+    if (location === "after") {
       node = block.previousSibling;
       if (isFakeCaretTarget(node)) {
         return after(node);
@@ -228,7 +268,10 @@ const normalizeRange = (direction: number, root: Node, range: Range): Range => {
       return range;
     }
 
-    if (CaretContainer.endsWithCaretContainer(container) && offset >= container.data.length - 1) {
+    if (
+      CaretContainer.endsWithCaretContainer(container) &&
+      offset >= container.data.length - 1
+    ) {
       if (direction === 1) {
         node = leanRight(container);
         if (node) {
@@ -272,21 +315,37 @@ const normalizeRange = (direction: number, root: Node, range: Range): Range => {
   return range;
 };
 
-const getRelativeCefElm = (forward: boolean, caretPosition: CaretPosition): Optional<HTMLElement> =>
-  getChildNodeAtRelativeOffset(forward ? 0 : -1, caretPosition).filter(isContentEditableFalse);
+const getRelativeCefElm = (
+  forward: boolean,
+  caretPosition: CaretPosition
+): Optional<HTMLElement> =>
+  getChildNodeAtRelativeOffset(forward ? 0 : -1, caretPosition).filter(
+    isContentEditableFalse
+  );
 
-const getNormalizedRangeEndPoint = (direction: number, root: Node, range: Range): CaretPosition => {
+const getNormalizedRangeEndPoint = (
+  direction: number,
+  root: Node,
+  range: Range
+): CaretPosition => {
   const normalizedRange = normalizeRange(direction, root, range);
-  return direction === -1 ? CaretPosition.fromRangeStart(normalizedRange) : CaretPosition.fromRangeEnd(normalizedRange);
+  return direction === -1
+    ? CaretPosition.fromRangeStart(normalizedRange)
+    : CaretPosition.fromRangeEnd(normalizedRange);
 };
 
 const getElementFromPosition = (pos: CaretPosition): Optional<SugarElement> =>
   Optional.from(pos.getNode()).map(SugarElement.fromDom);
 
-const getElementFromPrevPosition = (pos: CaretPosition): Optional<SugarElement> =>
+const getElementFromPrevPosition = (
+  pos: CaretPosition
+): Optional<SugarElement> =>
   Optional.from(pos.getNode(true)).map(SugarElement.fromDom);
 
-const getVisualCaretPosition = (walkFn: (pos: CaretPosition) => CaretPosition | null, caretPosition: CaretPosition): CaretPosition | null => {
+const getVisualCaretPosition = (
+  walkFn: (pos: CaretPosition) => CaretPosition | null,
+  caretPosition: CaretPosition
+): CaretPosition | null => {
   let pos: CaretPosition | null = caretPosition;
   while ((pos = walkFn(pos))) {
     if (pos.isVisible()) {
@@ -297,7 +356,10 @@ const getVisualCaretPosition = (walkFn: (pos: CaretPosition) => CaretPosition | 
   return pos;
 };
 
-const isMoveInsideSameBlock = (from: CaretPosition, to: CaretPosition): boolean => {
+const isMoveInsideSameBlock = (
+  from: CaretPosition,
+  to: CaretPosition
+): boolean => {
   const inSameBlock = isInSameBlock(from, to);
 
   // Handle bogus BR <p>abc|<br></p>
@@ -325,5 +387,5 @@ export {
   getElementFromPrevPosition,
   getVisualCaretPosition,
   getChildNodeAtRelativeOffset,
-  isAbsPositionedElement
+  isAbsPositionedElement,
 };

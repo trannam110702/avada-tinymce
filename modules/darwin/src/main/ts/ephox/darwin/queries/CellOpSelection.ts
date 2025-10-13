@@ -1,4 +1,4 @@
-import { Arr, Fun, Optional } from '@ephox/katamari';
+import { Arr, Fun, Optional } from 'avada-ephox-katamari';
 import type { RunOperation } from '@ephox/snooker';
 import { Attribute, type SugarElement } from '@ephox/sugar';
 

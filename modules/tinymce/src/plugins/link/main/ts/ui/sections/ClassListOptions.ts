@@ -1,10 +1,10 @@
-import { Optional } from '@ephox/katamari';
+import { Optional } from "avada-ephox-katamari";
 
-import type Editor from 'tinymce/core/api/Editor';
+import type Editor from "tinymce/core/api/Editor";
 
-import * as Options from '../../api/Options';
-import { ListOptions } from '../../core/ListOptions';
-import type { ListItem } from '../DialogTypes';
+import * as Options from "../../api/Options";
+import { ListOptions } from "../../core/ListOptions";
+import type { ListItem } from "../DialogTypes";
 
 // Looks like tinymce currently renders menus, but doesn't
 // let you choose from one.
@@ -18,5 +18,5 @@ const getClasses = (editor: Editor): Optional<ListItem[]> => {
 };
 
 export const ClassListOptions = {
-  getClasses
+  getClasses,
 };

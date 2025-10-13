@@ -1,17 +1,17 @@
-import { Arr, Obj, Strings, Type } from '@ephox/katamari';
+import { Arr, Obj, Strings, Type } from "avada-ephox-katamari";
 
-import type Editor from '../api/Editor';
-import Tools from '../api/util/Tools';
-import * as Bookmarks from '../bookmark/Bookmarks';
+import type Editor from "../api/Editor";
+import Tools from "../api/util/Tools";
+import * as Bookmarks from "../bookmark/Bookmarks";
 
-import * as NodeType from './NodeType';
+import * as NodeType from "./NodeType";
 
 const internalAttributesPrefixes = [
-  'data-ephox-',
-  'data-mce-',
-  'data-alloy-',
-  'data-snooker-',
-  '_'
+  "data-ephox-",
+  "data-mce-",
+  "data-alloy-",
+  "data-snooker-",
+  "_",
 ];
 
 /**
@@ -43,7 +43,10 @@ const ElementUtils = (editor: Editor): ElementUtils => {
    */
   const compare = (node1: Node, node2: Node) => {
     // Not the same name or type
-    if (node1.nodeName !== node2.nodeName || node1.nodeType !== node2.nodeType) {
+    if (
+      node1.nodeName !== node2.nodeName ||
+      node1.nodeType !== node2.nodeType
+    ) {
       return false;
     }
 
@@ -61,7 +64,7 @@ const ElementUtils = (editor: Editor): ElementUtils => {
         const name = attr.nodeName.toLowerCase();
 
         // Don't compare internal attributes or style
-        if (name !== 'style' && !isAttributeInternal(name)) {
+        if (name !== "style" && !isAttributeInternal(name)) {
           attribs[name] = dom.getAttrib(node, name);
         }
       });
@@ -77,7 +80,10 @@ const ElementUtils = (editor: Editor): ElementUtils => {
      * @param {Object} obj2 Second object to compare.
      * @return {Boolean} True/false if the objects matches or not.
      */
-    const compareObjects = (obj1: Record<string, string>, obj2: Record<string, string>) => {
+    const compareObjects = (
+      obj1: Record<string, string>,
+      obj2: Record<string, string>
+    ) => {
       for (const name in obj1) {
         // Obj1 has item obj2 doesn't have
         if (Obj.has(obj1, name)) {
@@ -116,7 +122,12 @@ const ElementUtils = (editor: Editor): ElementUtils => {
       }
 
       // Styles are not the same
-      if (!compareObjects(dom.parseStyle(dom.getAttrib(node1, 'style')), dom.parseStyle(dom.getAttrib(node2, 'style')))) {
+      if (
+        !compareObjects(
+          dom.parseStyle(dom.getAttrib(node1, "style")),
+          dom.parseStyle(dom.getAttrib(node2, "style"))
+        )
+      ) {
         return false;
       }
     }
@@ -125,11 +136,13 @@ const ElementUtils = (editor: Editor): ElementUtils => {
   };
 
   const isAttributeInternal = (attributeName: string): boolean =>
-    Arr.exists(internalAttributesPrefixes, (value) => Strings.startsWith(attributeName, value)) || internalAttributes.has(attributeName);
+    Arr.exists(internalAttributesPrefixes, (value) =>
+      Strings.startsWith(attributeName, value)
+    ) || internalAttributes.has(attributeName);
 
   return {
     compare,
-    isAttributeInternal
+    isAttributeInternal,
   };
 };
 

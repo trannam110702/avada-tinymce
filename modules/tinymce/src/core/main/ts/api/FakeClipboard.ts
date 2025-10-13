@@ -1,8 +1,7 @@
-
 // The FakeClipboard has been designed to match the native Clipboard API as closely as possible
 // https://developer.mozilla.org/en-US/docs/Web/API/Clipboard_API
 
-import { Obj, Singleton } from '@ephox/katamari';
+import { Obj, Singleton } from "avada-ephox-katamari";
 
 export interface FakeClipboardItem {
   readonly items: Record<string, any>;
@@ -11,13 +10,12 @@ export interface FakeClipboardItem {
 }
 
 /**
-  * TinyMCE FakeClipboard API.
-  *
-  * @class tinymce.FakeClipboard
-  */
+ * TinyMCE FakeClipboard API.
+ *
+ * @class tinymce.FakeClipboard
+ */
 
 interface FakeClipboard {
-
   /**
    * Create a FakeClipboardItem instance that is used when reading or writing data via the FakeClipboard API.
    *
@@ -54,10 +52,12 @@ interface FakeClipboard {
 const setup = (): FakeClipboard => {
   const dataValue = Singleton.value<FakeClipboardItem[]>();
 
-  const FakeClipboardItem = (items: Record<string, any>): FakeClipboardItem => ({
+  const FakeClipboardItem = (
+    items: Record<string, any>
+  ): FakeClipboardItem => ({
     items,
     types: Obj.keys(items),
-    getType: (type: string) => Obj.get(items, type).getOrUndefined()
+    getType: (type: string) => Obj.get(items, type).getOrUndefined(),
   });
 
   const write = (data: FakeClipboardItem[]): void => {
@@ -73,7 +73,7 @@ const setup = (): FakeClipboard => {
     FakeClipboardItem,
     write,
     read,
-    clear
+    clear,
   };
 };
 

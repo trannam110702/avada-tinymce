@@ -1,16 +1,24 @@
-import { FieldSchema } from '@ephox/boulder';
-import { Optional } from '@ephox/katamari';
+import { FieldSchema } from "@ephox/boulder";
+import { Optional } from "avada-ephox-katamari";
 
-import type { AlloyComponent } from '../../api/component/ComponentApi';
-import * as Fields from '../../data/Fields';
-import * as Bubble from '../layout/Bubble';
-import * as LinkedLayout from '../layout/LinkedLayout';
-import * as Origins from '../layout/Origins';
+import type { AlloyComponent } from "../../api/component/ComponentApi";
+import * as Fields from "../../data/Fields";
+import * as Bubble from "../layout/Bubble";
+import * as LinkedLayout from "../layout/LinkedLayout";
+import * as Origins from "../layout/Origins";
 
-import { type Anchoring, nu as NuAnchoring, type SubmenuAnchor } from './Anchoring';
-import * as AnchorLayouts from './AnchorLayouts';
+import {
+  type Anchoring,
+  nu as NuAnchoring,
+  type SubmenuAnchor,
+} from "./Anchoring";
+import * as AnchorLayouts from "./AnchorLayouts";
 
-const placement = (component: AlloyComponent, submenuInfo: SubmenuAnchor, origin: Origins.OriginAdt): Optional<Anchoring> => {
+const placement = (
+  component: AlloyComponent,
+  submenuInfo: SubmenuAnchor,
+  origin: Origins.OriginAdt
+): Optional<Anchoring> => {
   const anchorBox = Origins.toBox(origin, submenuInfo.item.element);
 
   const layouts = AnchorLayouts.get(
@@ -29,14 +37,14 @@ const placement = (component: AlloyComponent, submenuInfo: SubmenuAnchor, origin
       anchorBox,
       bubble: Bubble.fallback(),
       overrides: submenuInfo.overrides,
-      layouts
+      layouts,
     })
   );
 };
 
 export default [
-  FieldSchema.required('item'),
+  FieldSchema.required("item"),
   AnchorLayouts.schema(),
-  FieldSchema.defaulted('overrides', { }),
-  Fields.output('placement', placement)
+  FieldSchema.defaulted("overrides", {}),
+  Fields.output("placement", placement),
 ];

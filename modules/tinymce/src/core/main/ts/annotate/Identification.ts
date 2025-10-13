@@ -1,23 +1,40 @@
-import { Arr, Obj, type Optional } from '@ephox/katamari';
-import { Attribute, Class, Compare, SelectorExists, SelectorFilter, SelectorFind, SugarElement, SugarNode, Traverse } from '@ephox/sugar';
+import { Arr, Obj, type Optional } from "avada-ephox-katamari";
+import {
+  Attribute,
+  Class,
+  Compare,
+  SelectorExists,
+  SelectorFilter,
+  SelectorFind,
+  SugarElement,
+  SugarNode,
+  Traverse,
+} from "@ephox/sugar";
 
-import type Editor from '../api/Editor';
+import type Editor from "../api/Editor";
 
-import * as Markings from './Markings';
+import * as Markings from "./Markings";
 
 const isRoot = (root: SugarElement<Node>) => (node: SugarElement<Node>) =>
   Compare.eq(node, root);
 
 // Given the current editor selection, identify the uid of any current
 // annotation
-const identify = (editor: Editor, annotationName: Optional<string>): Optional<{ uid: string; name: string; elements: SugarElement<Element>[] }> => {
+const identify = (
+  editor: Editor,
+  annotationName: Optional<string>
+): Optional<{
+  uid: string;
+  name: string;
+  elements: SugarElement<Element>[];
+}> => {
   const rng = editor.selection.getRng();
 
   const start = SugarElement.fromDom(rng.startContainer);
   const root = SugarElement.fromDom(editor.getBody());
 
   const selector = annotationName.fold(
-    () => '.' + Markings.annotation(),
+    () => "." + Markings.annotation(),
     (an) => `[${Markings.dataAnnotation()}="${an}"]`
   );
 
@@ -31,40 +48,56 @@ const identify = (editor: Editor, annotationName: Optional<string>): Optional<{ 
         return {
           uid,
           name,
-          elements
+          elements,
         };
       })
-    ));
+    )
+  );
 };
 
-const isAnnotation = (elem: any): boolean => SugarNode.isElement(elem) && Class.has(elem, Markings.annotation());
+const isAnnotation = (elem: any): boolean =>
+  SugarNode.isElement(elem) && Class.has(elem, Markings.annotation());
 
 const isBogusElement = (elem: SugarElement<Node>, root: SugarElement<Node>) =>
-  Attribute.has(elem, 'data-mce-bogus') || SelectorExists.ancestor(elem, '[data-mce-bogus="all"]', isRoot(root));
+  Attribute.has(elem, "data-mce-bogus") ||
+  SelectorExists.ancestor(elem, '[data-mce-bogus="all"]', isRoot(root));
 
-const findMarkers = (editor: Editor, uid: string): Array<SugarElement<Element>> => {
+const findMarkers = (
+  editor: Editor,
+  uid: string
+): Array<SugarElement<Element>> => {
   const body = SugarElement.fromDom(editor.getBody());
-  const descendants = SelectorFilter.descendants(body, `[${Markings.dataAnnotationId()}="${uid}"]`);
-  return Arr.filter(descendants, (descendant) => !isBogusElement(descendant, body));
+  const descendants = SelectorFilter.descendants(
+    body,
+    `[${Markings.dataAnnotationId()}="${uid}"]`
+  );
+  return Arr.filter(
+    descendants,
+    (descendant) => !isBogusElement(descendant, body)
+  );
 };
 
-const findAll = (editor: Editor, name: string): Record<string, SugarElement<Element>[]> => {
+const findAll = (
+  editor: Editor,
+  name: string
+): Record<string, SugarElement<Element>[]> => {
   const body = SugarElement.fromDom(editor.getBody());
-  const markers = SelectorFilter.descendants(body, `[${Markings.dataAnnotation()}="${name}"]`);
+  const markers = SelectorFilter.descendants(
+    body,
+    `[${Markings.dataAnnotation()}="${name}"]`
+  );
   const directory: Record<string, SugarElement<Element>[]> = {};
   Arr.each(markers, (m) => {
     if (!isBogusElement(m, body)) {
       const uid = Attribute.get(m, Markings.dataAnnotationId()) as string;
-      const nodesAlready: SugarElement<Element>[] = Obj.get(directory, uid).getOr([]);
-      directory[uid] = nodesAlready.concat([ m ]);
+      const nodesAlready: SugarElement<Element>[] = Obj.get(
+        directory,
+        uid
+      ).getOr([]);
+      directory[uid] = nodesAlready.concat([m]);
     }
   });
   return directory;
 };
 
-export {
-  identify,
-  isAnnotation,
-  findMarkers,
-  findAll
-};
+export { identify, isAnnotation, findMarkers, findAll };

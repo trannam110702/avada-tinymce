@@ -1,4 +1,4 @@
-import { Obj } from '@ephox/katamari';
+import { Obj } from "avada-ephox-katamari";
 
 export interface IconPack {
   icons: Record<string, string>;
@@ -21,7 +21,7 @@ const CreateIconManager = (): IconManager => {
     if (lookup[id]) {
       return lookup[id];
     } else {
-      return { icons: {}};
+      return { icons: {} };
     }
   };
 
@@ -30,7 +30,7 @@ const CreateIconManager = (): IconManager => {
   return {
     add,
     get,
-    has
+    has,
   };
 };
 

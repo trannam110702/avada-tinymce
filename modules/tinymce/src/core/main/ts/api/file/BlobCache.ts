@@ -1,17 +1,25 @@
-import { Arr, Fun, Type } from '@ephox/katamari';
+import { Arr, Fun, Type } from "avada-ephox-katamari";
 
-import * as Uuid from '../../util/Uuid';
+import * as Uuid from "../../util/Uuid";
 
 export interface BlobCache {
   create: {
     (o: BlobInfoData): BlobInfo;
-    (id: string, blob: Blob, base64: string, name?: string, filename?: string): BlobInfo;
+    (
+      id: string,
+      blob: Blob,
+      base64: string,
+      name?: string,
+      filename?: string
+    ): BlobInfo;
   };
   add: (blobInfo: BlobInfo) => void;
   get: (id: string) => BlobInfo | undefined;
   getByUri: (blobUri: string) => BlobInfo | undefined;
   getByData: (base64: string, type: string) => BlobInfo | undefined;
-  findFirst: (predicate: (blobInfo: BlobInfo) => boolean) => BlobInfo | undefined;
+  findFirst: (
+    predicate: (blobInfo: BlobInfo) => boolean
+  ) => BlobInfo | undefined;
   removeByUri: (blobUri: string) => void;
   destroy: () => void;
 }
@@ -41,22 +49,28 @@ export const BlobCache = (): BlobCache => {
 
   const mimeToExt = (mime: string) => {
     const mimes: Record<string, string> = {
-      'image/jpeg': 'jpg',
-      'image/jpg': 'jpg',
-      'image/gif': 'gif',
-      'image/png': 'png',
-      'image/apng': 'apng',
-      'image/avif': 'avif',
-      'image/svg+xml': 'svg',
-      'image/webp': 'webp',
-      'image/bmp': 'bmp',
-      'image/tiff': 'tiff'
+      "image/jpeg": "jpg",
+      "image/jpg": "jpg",
+      "image/gif": "gif",
+      "image/png": "png",
+      "image/apng": "apng",
+      "image/avif": "avif",
+      "image/svg+xml": "svg",
+      "image/webp": "webp",
+      "image/bmp": "bmp",
+      "image/tiff": "tiff",
     };
 
-    return mimes[mime.toLowerCase()] || 'dat';
+    return mimes[mime.toLowerCase()] || "dat";
   };
 
-  const create = (o: BlobInfoData | string, blob?: Blob, base64?: string, name?: string, filename?: string): BlobInfo => {
+  const create = (
+    o: BlobInfoData | string,
+    blob?: Blob,
+    base64?: string,
+    name?: string,
+    filename?: string
+  ): BlobInfo => {
     if (Type.isString(o)) {
       const id = o;
 
@@ -65,32 +79,34 @@ export const BlobCache = (): BlobCache => {
         name,
         filename,
         blob: blob as Blob,
-        base64: base64 as string
+        base64: base64 as string,
       });
     } else if (Type.isObject(o)) {
       return toBlobInfo(o);
     } else {
-      throw new Error('Unknown input type');
+      throw new Error("Unknown input type");
     }
   };
 
   const toBlobInfo = (o: BlobInfoData): BlobInfo => {
     if (!o.blob || !o.base64) {
-      throw new Error('blob and base64 representations of the image are required for BlobInfo to be created');
+      throw new Error(
+        "blob and base64 representations of the image are required for BlobInfo to be created"
+      );
     }
 
-    const id = o.id || Uuid.uuid('blobid');
+    const id = o.id || Uuid.uuid("blobid");
     const name = o.name || id;
     const blob = o.blob;
 
     return {
       id: Fun.constant(id),
       name: Fun.constant(name),
-      filename: Fun.constant(o.filename || name + '.' + mimeToExt(blob.type)),
+      filename: Fun.constant(o.filename || name + "." + mimeToExt(blob.type)),
       blob: Fun.constant(blob),
       base64: Fun.constant(o.base64),
       blobUri: Fun.constant(o.blobUri || URL.createObjectURL(blob)),
-      uri: Fun.constant(o.uri)
+      uri: Fun.constant(o.uri),
     };
   };
 
@@ -100,7 +116,8 @@ export const BlobCache = (): BlobCache => {
     }
   };
 
-  const findFirst = (predicate: (blobInfo: BlobInfo) => boolean) => Arr.find(cache, predicate).getOrUndefined();
+  const findFirst = (predicate: (blobInfo: BlobInfo) => boolean) =>
+    Arr.find(cache, predicate).getOrUndefined();
 
   const get = (id: string) =>
     findFirst((cachedBlobInfo) => cachedBlobInfo.id() === id);
@@ -109,7 +126,10 @@ export const BlobCache = (): BlobCache => {
     findFirst((blobInfo) => blobInfo.blobUri() === blobUri);
 
   const getByData = (base64: string, type: string) =>
-    findFirst((blobInfo) => blobInfo.base64() === base64 && blobInfo.blob().type === type);
+    findFirst(
+      (blobInfo) =>
+        blobInfo.base64() === base64 && blobInfo.blob().type === type
+    );
 
   const removeByUri = (blobUri: string) => {
     cache = Arr.filter(cache, (blobInfo) => {
@@ -138,6 +158,6 @@ export const BlobCache = (): BlobCache => {
     getByData,
     findFirst,
     removeByUri,
-    destroy
+    destroy,
   };
 };

@@ -1,8 +1,8 @@
-import { Arr } from '@ephox/katamari';
+import { Arr } from "avada-ephox-katamari";
 
-import * as ClientRect from '../geom/ClientRect';
+import * as ClientRect from "../geom/ClientRect";
 
-import * as NodeType from './NodeType';
+import * as NodeType from "./NodeType";
 
 type GeomClientRect = ClientRect.ClientRect;
 
@@ -33,8 +33,7 @@ const getNodeClientRects = (node: Node): NodeClientRect[] => {
   }
 };
 
-const getClientRects = (nodes: Node[]): NodeClientRect[] => Arr.bind(nodes, getNodeClientRects);
+const getClientRects = (nodes: Node[]): NodeClientRect[] =>
+  Arr.bind(nodes, getNodeClientRects);
 
-export {
-  getClientRects
-};
+export { getClientRects };

@@ -1,11 +1,11 @@
-import { Arr, Optional } from '@ephox/katamari';
-import { Focus, SugarBody, type SugarElement } from '@ephox/sugar';
+import { Arr, Optional } from "avada-ephox-katamari";
+import { Focus, SugarBody, type SugarElement } from "@ephox/sugar";
 
-import * as SelectionBookmark from '../selection/SelectionBookmark';
-import WindowManagerImpl from '../ui/WindowManagerImpl';
+import * as SelectionBookmark from "../selection/SelectionBookmark";
+import WindowManagerImpl from "../ui/WindowManagerImpl";
 
-import type Editor from './Editor';
-import type { Dialog } from './ui/Ui';
+import type Editor from "./Editor";
+import type { Dialog } from "./ui/Ui";
 
 /**
  * This class handles the creation of native windows and dialogs. This class can be extended to provide for example inline dialogs.
@@ -31,24 +31,40 @@ import type { Dialog } from './ui/Ui';
  */
 
 export interface WindowParams {
-  readonly inline?: 'cursor' | 'toolbar' | 'bottom';
+  readonly inline?: "cursor" | "toolbar" | "bottom";
   readonly ariaAttrs?: boolean;
   readonly persistent?: boolean;
 }
 
 interface WindowManager {
-  open: <T extends Dialog.DialogData>(config: Dialog.DialogSpec<T>, params?: WindowParams) => Dialog.DialogInstanceApi<T>;
+  open: <T extends Dialog.DialogData>(
+    config: Dialog.DialogSpec<T>,
+    params?: WindowParams
+  ) => Dialog.DialogInstanceApi<T>;
   openUrl: (config: Dialog.UrlDialogSpec) => Dialog.UrlDialogInstanceApi;
   alert: (message: string, callback?: () => void, scope?: any) => void;
-  confirm: (message: string, callback?: (state: boolean) => void, scope?: any) => void;
+  confirm: (
+    message: string,
+    callback?: (state: boolean) => void,
+    scope?: any
+  ) => void;
   close: () => void;
 }
 
-export type InstanceApi<T extends Dialog.DialogData> = Dialog.UrlDialogInstanceApi | Dialog.DialogInstanceApi<T>;
+export type InstanceApi<T extends Dialog.DialogData> =
+  | Dialog.UrlDialogInstanceApi
+  | Dialog.DialogInstanceApi<T>;
 
 export interface WindowManagerImpl {
-  open: <T extends Dialog.DialogData>(config: Dialog.DialogSpec<T>, params: WindowParams | undefined, closeWindow: (dialog: Dialog.DialogInstanceApi<T>) => void) => Dialog.DialogInstanceApi<T>;
-  openUrl: (config: Dialog.UrlDialogSpec, closeWindow: (dialog: Dialog.UrlDialogInstanceApi) => void) => Dialog.UrlDialogInstanceApi;
+  open: <T extends Dialog.DialogData>(
+    config: Dialog.DialogSpec<T>,
+    params: WindowParams | undefined,
+    closeWindow: (dialog: Dialog.DialogInstanceApi<T>) => void
+  ) => Dialog.DialogInstanceApi<T>;
+  openUrl: (
+    config: Dialog.UrlDialogSpec,
+    closeWindow: (dialog: Dialog.UrlDialogInstanceApi) => void
+  ) => Dialog.UrlDialogInstanceApi;
   alert: (message: string, callback: () => void) => void;
   confirm: (message: string, callback: (state: boolean) => void) => void;
   close: (dialog: InstanceApi<any>) => void;
@@ -62,28 +78,40 @@ const WindowManager = (editor: Editor): WindowManager => {
 
   const getImplementation = (): WindowManagerImpl => {
     const theme = editor.theme;
-    return theme && theme.getWindowManagerImpl ? theme.getWindowManagerImpl() : WindowManagerImpl();
+    return theme && theme.getWindowManagerImpl
+      ? theme.getWindowManagerImpl()
+      : WindowManagerImpl();
   };
 
-  const funcBind = <T extends (...args: any) => any>(scope: any, f: T | undefined) => {
+  const funcBind = <T extends (...args: any) => any>(
+    scope: any,
+    f: T | undefined
+  ) => {
     return (...args: Parameters<T>) => {
       return f ? f.apply(scope, args) : undefined;
     };
   };
 
-  const fireOpenEvent = <T extends Dialog.DialogData>(dialog: InstanceApi<T>) => {
-    editor.dispatch('OpenWindow', {
-      dialog
+  const fireOpenEvent = <T extends Dialog.DialogData>(
+    dialog: InstanceApi<T>
+  ) => {
+    editor.dispatch("OpenWindow", {
+      dialog,
     });
   };
 
-  const fireCloseEvent = <T extends Dialog.DialogData>(dialog: InstanceApi<T>) => {
-    editor.dispatch('CloseWindow', {
-      dialog
+  const fireCloseEvent = <T extends Dialog.DialogData>(
+    dialog: InstanceApi<T>
+  ) => {
+    editor.dispatch("CloseWindow", {
+      dialog,
     });
   };
 
-  const addDialog = <T extends Dialog.DialogData>(dialog: InstanceApi<T>, triggerElement: Optional<SugarElement<HTMLElement>>) => {
+  const addDialog = <T extends Dialog.DialogData>(
+    dialog: InstanceApi<T>,
+    triggerElement: Optional<SugarElement<HTMLElement>>
+  ) => {
     dialogs.push({ instanceApi: dialog, triggerElement });
     fireOpenEvent(dialog);
   };
@@ -91,7 +119,11 @@ const WindowManager = (editor: Editor): WindowManager => {
   const closeDialog = <T extends Dialog.DialogData>(dialog: InstanceApi<T>) => {
     fireCloseEvent(dialog);
 
-    const dialogTriggerElement = Arr.findMap(dialogs, ({ instanceApi, triggerElement }) => instanceApi === dialog ? triggerElement : Optional.none());
+    const dialogTriggerElement = Arr.findMap(
+      dialogs,
+      ({ instanceApi, triggerElement }) =>
+        instanceApi === dialog ? triggerElement : Optional.none()
+    );
     dialogs = Arr.filter(dialogs, ({ instanceApi }) => instanceApi !== dialog);
 
     // Move focus back to editor when the last window is closed
@@ -107,7 +139,9 @@ const WindowManager = (editor: Editor): WindowManager => {
     return Optional.from(dialogs[dialogs.length - 1]);
   };
 
-  const storeSelectionAndOpenDialog = <T extends InstanceApi<any>>(openDialog: () => T) => {
+  const storeSelectionAndOpenDialog = <T extends InstanceApi<any>>(
+    openDialog: () => T
+  ) => {
     editor.editorManager.setActive(editor);
     SelectionBookmark.store(editor);
 
@@ -119,15 +153,24 @@ const WindowManager = (editor: Editor): WindowManager => {
     return dialog;
   };
 
-  const open = <T extends Dialog.DialogData>(args: Dialog.DialogSpec<T>, params?: WindowParams): Dialog.DialogInstanceApi<T> => {
-    return storeSelectionAndOpenDialog(() => getImplementation().open<T>(args, params, closeDialog));
+  const open = <T extends Dialog.DialogData>(
+    args: Dialog.DialogSpec<T>,
+    params?: WindowParams
+  ): Dialog.DialogInstanceApi<T> => {
+    return storeSelectionAndOpenDialog(() =>
+      getImplementation().open<T>(args, params, closeDialog)
+    );
   };
 
   const openUrl = (args: Dialog.UrlDialogSpec): Dialog.UrlDialogInstanceApi => {
-    return storeSelectionAndOpenDialog(() => getImplementation().openUrl(args, closeDialog));
+    return storeSelectionAndOpenDialog(() =>
+      getImplementation().openUrl(args, closeDialog)
+    );
   };
 
-  const restoreFocus = (activeEl: Optional<SugarElement<HTMLElement>>): void => {
+  const restoreFocus = (
+    activeEl: Optional<SugarElement<HTMLElement>>
+  ): void => {
     if (dialogs.length !== 0) {
       // If there are some dialogs, the confirm/alert was probably triggered from the dialog
       // Move focus to the element that was active before the confirm/alert was opened
@@ -138,19 +181,29 @@ const WindowManager = (editor: Editor): WindowManager => {
   const alert = (message: string, callback?: () => void, scope?: any) => {
     const activeEl = Focus.active();
     const windowManagerImpl = getImplementation();
-    windowManagerImpl.alert(message, funcBind(scope ? scope : windowManagerImpl, () => {
-      restoreFocus(activeEl);
-      callback?.();
-    }));
+    windowManagerImpl.alert(
+      message,
+      funcBind(scope ? scope : windowManagerImpl, () => {
+        restoreFocus(activeEl);
+        callback?.();
+      })
+    );
   };
 
-  const confirm = (message: string, callback?: (state: boolean) => void, scope?: any) => {
+  const confirm = (
+    message: string,
+    callback?: (state: boolean) => void,
+    scope?: any
+  ) => {
     const activeEl = Focus.active();
     const windowManagerImpl = getImplementation();
-    windowManagerImpl.confirm(message, funcBind(scope ? scope : windowManagerImpl, (state: boolean) => {
-      restoreFocus(activeEl);
-      callback?.(state);
-    }));
+    windowManagerImpl.confirm(
+      message,
+      funcBind(scope ? scope : windowManagerImpl, (state: boolean) => {
+        restoreFocus(activeEl);
+        callback?.(state);
+      })
+    );
   };
 
   const close = () => {
@@ -160,7 +213,7 @@ const WindowManager = (editor: Editor): WindowManager => {
     });
   };
 
-  editor.on('remove', () => {
+  editor.on("remove", () => {
     Arr.each(dialogs, ({ instanceApi: dialog }) => {
       getImplementation().close(dialog);
     });
@@ -222,7 +275,7 @@ const WindowManager = (editor: Editor): WindowManager => {
      *
      * @method close
      */
-    close
+    close,
   };
 };
 

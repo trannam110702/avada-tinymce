@@ -1,10 +1,13 @@
-import { Waiter } from '@ephox/agar';
-import { assert } from 'chai';
+import { Waiter } from "avada-ephox-agar";
+import { assert } from "chai";
 
-import type Editor from 'tinymce/core/api/Editor';
+import type Editor from "tinymce/core/api/Editor";
 
 export interface ErrorHelper {
-  readonly pAssertErrorLogged: (label: string, message: string) => Promise<void>;
+  readonly pAssertErrorLogged: (
+    label: string,
+    message: string
+  ) => Promise<void>;
   readonly trackErrors: (editor: Editor, name: string) => void;
 }
 
@@ -19,12 +22,18 @@ export default (): ErrorHelper => {
     editor.on(name, handleError);
   };
 
-  const pAssertErrorLogged = (label: string, message: string) => Waiter.pTryUntil(label, () => {
-    assert.include(errors, message, label);
-  }, 10, 1000);
+  const pAssertErrorLogged = (label: string, message: string) =>
+    Waiter.pTryUntil(
+      label,
+      () => {
+        assert.include(errors, message, label);
+      },
+      10,
+      1000
+    );
 
   return {
     pAssertErrorLogged,
-    trackErrors
+    trackErrors,
   };
 };

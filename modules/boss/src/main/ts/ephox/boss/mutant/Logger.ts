@@ -1,6 +1,6 @@
-import { Arr } from '@ephox/katamari';
+import { Arr } from "avada-ephox-katamari";
 
-import type { Gene } from '../api/Gene';
+import type { Gene } from "../api/Gene";
 
 const basic = (item: Gene): string => {
   return custom(item, (i: Gene) => {
@@ -9,14 +9,14 @@ const basic = (item: Gene): string => {
 };
 
 const custom = (item: Gene, renderer: (e: Gene) => string): string => {
-  return item.children && item.children.length > 0 ?
-    renderer(item) + '(' + Arr.map(item.children || [], (c) => {
-      return custom(c, renderer);
-    }).join(',') + ')'
+  return item.children && item.children.length > 0
+    ? renderer(item) +
+        "(" +
+        Arr.map(item.children || [], (c) => {
+          return custom(c, renderer);
+        }).join(",") +
+        ")"
     : renderer(item);
 };
 
-export {
-  basic,
-  custom
-};
+export { basic, custom };

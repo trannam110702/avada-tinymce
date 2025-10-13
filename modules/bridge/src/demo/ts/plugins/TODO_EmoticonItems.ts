@@ -1,15 +1,13 @@
-import { Fun } from '@ephox/katamari';
+import { Fun } from "avada-ephox-katamari";
 
-import { getDemoRegistry } from '../buttons/DemoRegistry';
+import { getDemoRegistry } from "../buttons/DemoRegistry";
 
 // FIX: TODO....
 export const registerEmoticonItems = (): void => {
-  getDemoRegistry().addButton('emoticon', {
-    type: 'button',
+  getDemoRegistry().addButton("emoticon", {
+    type: "button",
     enabled: true,
     onSetup: (_buttonApi) => Fun.noop,
-    onAction: (_buttonApi) => {
-
-    }
+    onAction: (_buttonApi) => {},
   });
 };

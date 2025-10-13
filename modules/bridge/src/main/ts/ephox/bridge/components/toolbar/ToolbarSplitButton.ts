@@ -1,20 +1,27 @@
-import { FieldSchema, StructureSchema } from '@ephox/boulder';
-import type { Optional, Result } from '@ephox/katamari';
+import { FieldSchema, StructureSchema } from "@ephox/boulder";
+import type { Optional, Result } from "avada-ephox-katamari";
 
-import type { ChoiceMenuItemSpec, ImageMenuItemSpec, SeparatorMenuItemSpec } from '../../api/Menu';
-import * as ComponentSchema from '../../core/ComponentSchema';
+import type {
+  ChoiceMenuItemSpec,
+  ImageMenuItemSpec,
+  SeparatorMenuItemSpec,
+} from "../../api/Menu";
+import * as ComponentSchema from "../../core/ComponentSchema";
 
 // Temporarily disable separators until things are clearer
-export type ToolbarSplitButtonItemTypes = ChoiceMenuItemSpec | SeparatorMenuItemSpec | ImageMenuItemSpec;
+export type ToolbarSplitButtonItemTypes =
+  | ChoiceMenuItemSpec
+  | SeparatorMenuItemSpec
+  | ImageMenuItemSpec;
 export type SuccessCallback = (menu: ToolbarSplitButtonItemTypes[]) => void;
 export type SelectPredicate = (value: string) => boolean;
 
-export type PresetTypes = 'color' | 'normal' | 'listpreview' | 'imageselector';
-export type PresetItemTypes = 'color' | 'img' | 'normal';
-export type ColumnTypes = number | 'auto';
+export type PresetTypes = "color" | "normal" | "listpreview" | "imageselector";
+export type PresetItemTypes = "color" | "img" | "normal";
+export type ColumnTypes = number | "auto";
 
 export interface ToolbarSplitButtonSpec {
-  type?: 'splitbutton';
+  type?: "splitbutton";
   tooltip?: string;
   chevronTooltip?: string;
   icon?: string;
@@ -23,14 +30,16 @@ export interface ToolbarSplitButtonSpec {
   presets?: PresetTypes;
   columns?: ColumnTypes;
   fetch: (success: SuccessCallback) => void;
-  onSetup?: (api: ToolbarSplitButtonInstanceApi) => (api: ToolbarSplitButtonInstanceApi) => void;
+  onSetup?: (
+    api: ToolbarSplitButtonInstanceApi
+  ) => (api: ToolbarSplitButtonInstanceApi) => void;
   onAction: (api: ToolbarSplitButtonInstanceApi) => void;
   onItemAction: (api: ToolbarSplitButtonInstanceApi, value: string) => void;
   context?: string;
 }
 
 export interface ToolbarSplitButton {
-  type: 'splitbutton';
+  type: "splitbutton";
   tooltip: Optional<string>;
   chevronTooltip: Optional<string>;
   icon: Optional<string>;
@@ -39,7 +48,9 @@ export interface ToolbarSplitButton {
   presets: PresetTypes;
   columns: ColumnTypes;
   fetch: (success: SuccessCallback) => void;
-  onSetup: (api: ToolbarSplitButtonInstanceApi) => (api: ToolbarSplitButtonInstanceApi) => void;
+  onSetup: (
+    api: ToolbarSplitButtonInstanceApi
+  ) => (api: ToolbarSplitButtonInstanceApi) => void;
   onAction: (api: ToolbarSplitButtonInstanceApi) => void;
   onItemAction: (api: ToolbarSplitButtonInstanceApi, value: string) => void;
   context: string;
@@ -66,14 +77,25 @@ export const splitButtonSchema = StructureSchema.objOf([
   ComponentSchema.fetch,
   ComponentSchema.onSetup,
   // TODO: Validate the allowed presets
-  FieldSchema.defaultedStringEnum('presets', 'normal', [ 'normal', 'color', 'listpreview' ]),
+  FieldSchema.defaultedStringEnum("presets", "normal", [
+    "normal",
+    "color",
+    "listpreview",
+  ]),
   ComponentSchema.defaultedColumns(1),
   ComponentSchema.onAction,
   ComponentSchema.onItemAction,
-  FieldSchema.defaultedString('context', 'mode:design')
+  FieldSchema.defaultedString("context", "mode:design"),
 ]);
 
-export const isSplitButtonButton = (spec: any): spec is ToolbarSplitButton => spec.type === 'splitbutton';
+export const isSplitButtonButton = (spec: any): spec is ToolbarSplitButton =>
+  spec.type === "splitbutton";
 
-export const createSplitButton = (spec: ToolbarSplitButtonSpec): Result<ToolbarSplitButton, StructureSchema.SchemaError<any>> =>
-  StructureSchema.asRaw<ToolbarSplitButton>('SplitButton', splitButtonSchema, spec);
+export const createSplitButton = (
+  spec: ToolbarSplitButtonSpec
+): Result<ToolbarSplitButton, StructureSchema.SchemaError<any>> =>
+  StructureSchema.asRaw<ToolbarSplitButton>(
+    "SplitButton",
+    splitButtonSchema,
+    spec
+  );

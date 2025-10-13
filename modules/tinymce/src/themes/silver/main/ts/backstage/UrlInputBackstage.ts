@@ -1,13 +1,16 @@
-import { Fun, Future, Obj, Optional, Type } from '@ephox/katamari';
+import { Fun, Future, Obj, Optional, Type } from "avada-ephox-katamari";
 
-import type Editor from 'tinymce/core/api/Editor';
-import type { FilePickerCallback, FilePickerValidationCallback } from 'tinymce/core/api/OptionTypes';
-import Tools from 'tinymce/core/api/util/Tools';
+import type Editor from "tinymce/core/api/Editor";
+import type {
+  FilePickerCallback,
+  FilePickerValidationCallback,
+} from "tinymce/core/api/OptionTypes";
+import Tools from "tinymce/core/api/util/Tools";
 
-import * as Options from '../api/Options';
-import { type LinkTarget, LinkTargets } from '../ui/core/LinkTargets';
+import * as Options from "../api/Options";
+import { type LinkTarget, LinkTargets } from "../ui/core/LinkTargets";
 
-import { addToHistory, getHistory } from './UrlInputHistory';
+import { addToHistory, getHistory } from "./UrlInputHistory";
 
 export interface LinkInformation {
   readonly targets: LinkTarget[];
@@ -43,16 +46,20 @@ const getPicker = (editor: Editor): Optional<FilePickerCallback> =>
   Optional.from(Options.getFilePickerCallback(editor));
 
 const getPickerTypes = (editor: Editor): boolean | Record<string, boolean> => {
-  const optFileTypes = Optional.from(Options.getFilePickerTypes(editor)).filter(isTruthy).map(makeMap);
-  return getPicker(editor).fold(
-    Fun.never,
-    (_picker) => optFileTypes.fold<boolean | Record<string, boolean>>(
-      Fun.always,
-      (types) => Obj.keys(types).length > 0 ? types : false)
+  const optFileTypes = Optional.from(Options.getFilePickerTypes(editor))
+    .filter(isTruthy)
+    .map(makeMap);
+  return getPicker(editor).fold(Fun.never, (_picker) =>
+    optFileTypes.fold<boolean | Record<string, boolean>>(Fun.always, (types) =>
+      Obj.keys(types).length > 0 ? types : false
+    )
   );
 };
 
-const getPickerSetting = (editor: Editor, filetype: string): Optional<FilePickerCallback> => {
+const getPickerSetting = (
+  editor: Editor,
+  filetype: string
+): Optional<FilePickerCallback> => {
   const pickerTypes = getPickerTypes(editor);
   if (Type.isBoolean(pickerTypes)) {
     return pickerTypes ? getPicker(editor) : Optional.none();
@@ -61,30 +68,37 @@ const getPickerSetting = (editor: Editor, filetype: string): Optional<FilePicker
   }
 };
 
-const getUrlPicker = (editor: Editor, filetype: string): Optional<UrlPicker> => getPickerSetting(editor, filetype).map((picker) => (entry: InternalUrlData): Future<ApiUrlData> => Future.nu((completer) => {
-  const handler = (value: string, meta?: Record<string, any>) => {
-    if (!Type.isString(value)) {
-      throw new Error('Expected value to be string');
-    }
-    if (meta !== undefined && !Type.isObject(meta)) {
-      throw new Error('Expected meta to be a object');
-    }
-    const r: ApiUrlData = { value, meta };
-    completer(r);
-  };
-  const meta = {
-    filetype,
-    fieldname: entry.fieldname,
-    ...Optional.from(entry.meta).getOr({})
-  };
-  // file_picker_callback(callback, currentValue, metaData)
-  picker.call(editor, handler, entry.value, meta);
-}));
+const getUrlPicker = (editor: Editor, filetype: string): Optional<UrlPicker> =>
+  getPickerSetting(editor, filetype).map(
+    (picker) =>
+      (entry: InternalUrlData): Future<ApiUrlData> =>
+        Future.nu((completer) => {
+          const handler = (value: string, meta?: Record<string, any>) => {
+            if (!Type.isString(value)) {
+              throw new Error("Expected value to be string");
+            }
+            if (meta !== undefined && !Type.isObject(meta)) {
+              throw new Error("Expected meta to be a object");
+            }
+            const r: ApiUrlData = { value, meta };
+            completer(r);
+          };
+          const meta = {
+            filetype,
+            fieldname: entry.fieldname,
+            ...Optional.from(entry.meta).getOr({}),
+          };
+          // file_picker_callback(callback, currentValue, metaData)
+          picker.call(editor, handler, entry.value, meta);
+        })
+  );
 
 const getTextSetting = (value: string | boolean): string | undefined =>
   Optional.from(value).filter(Type.isString).getOrUndefined();
 
-export const getLinkInformation = (editor: Editor): Optional<LinkInformation> => {
+export const getLinkInformation = (
+  editor: Editor
+): Optional<LinkInformation> => {
   if (!Options.useTypeaheadUrls(editor)) {
     return Optional.none();
   }
@@ -92,16 +106,20 @@ export const getLinkInformation = (editor: Editor): Optional<LinkInformation> =>
   return Optional.some({
     targets: LinkTargets.find(editor.getBody()),
     anchorTop: getTextSetting(Options.getAnchorTop(editor)),
-    anchorBottom: getTextSetting(Options.getAnchorBottom(editor))
+    anchorBottom: getTextSetting(Options.getAnchorBottom(editor)),
   });
 };
-export const getValidationHandler = (editor: Editor): Optional<FilePickerValidationCallback> =>
+export const getValidationHandler = (
+  editor: Editor
+): Optional<FilePickerValidationCallback> =>
   Optional.from(Options.getFilePickerValidatorHandler(editor));
 
-export const UrlInputBackstage = (editor: Editor): UiFactoryBackstageForUrlInput => ({
+export const UrlInputBackstage = (
+  editor: Editor
+): UiFactoryBackstageForUrlInput => ({
   getHistory,
   addToHistory,
   getLinkInformation: () => getLinkInformation(editor),
   getValidationHandler: () => getValidationHandler(editor),
-  getUrlPicker: (filetype: string) => getUrlPicker(editor, filetype)
+  getUrlPicker: (filetype: string) => getUrlPicker(editor, filetype),
 });

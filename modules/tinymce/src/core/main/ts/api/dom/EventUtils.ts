@@ -1,9 +1,11 @@
-import { Obj, Type } from '@ephox/katamari';
+import { Obj, Type } from "avada-ephox-katamari";
 
-import * as NodeType from '../../dom/NodeType';
-import * as Utils from '../../events/EventUtils';
+import * as NodeType from "../../dom/NodeType";
+import * as Utils from "../../events/EventUtils";
 
-export type EventUtilsCallback<T> = (event: EventUtilsEvent<T>) => void | boolean;
+export type EventUtilsCallback<T> = (
+  event: EventUtilsEvent<T>
+) => void | boolean;
 export type EventUtilsEvent<T> = Utils.NormalizedEvent<T> & {
   metaKey: boolean;
 };
@@ -33,20 +35,30 @@ interface CallbackList<T> extends Array<Callback<T>> {
  * @class tinymce.dom.EventUtils
  */
 
-const eventExpandoPrefix = 'mce-data-';
+const eventExpandoPrefix = "mce-data-";
 const mouseEventRe = /^(?:mouse|contextmenu)|click/;
 
 /**
  * Binds a native event to a callback on the speified target.
  */
-const addEvent = (target: EventTarget, name: string, callback: EventListenerOrEventListenerObject, capture?: boolean) => {
+const addEvent = (
+  target: EventTarget,
+  name: string,
+  callback: EventListenerOrEventListenerObject,
+  capture?: boolean
+) => {
   target.addEventListener(name, callback, capture || false);
 };
 
 /**
  * Unbinds a native event callback on the specified target.
  */
-const removeEvent = (target: EventTarget, name: string, callback: EventListenerOrEventListenerObject, capture?: boolean) => {
+const removeEvent = (
+  target: EventTarget,
+  name: string,
+  callback: EventListenerOrEventListenerObject,
+  capture?: boolean
+) => {
   target.removeEventListener(name, callback, capture || false);
 };
 
@@ -56,21 +68,40 @@ const isMouseEvent = (event: PartialEvent | null): event is MouseEvent =>
 /**
  * Normalizes a native event object or just adds the event specific methods on a custom event.
  */
-const fix = <T extends PartialEvent> (originalEvent: T, data?: Partial<T>): EventUtilsEvent<T> => {
-  const event = Utils.normalize<Partial<T>>(originalEvent.type, originalEvent, document, data) as EventUtilsEvent<T>;
+const fix = <T extends PartialEvent>(
+  originalEvent: T,
+  data?: Partial<T>
+): EventUtilsEvent<T> => {
+  const event = Utils.normalize<Partial<T>>(
+    originalEvent.type,
+    originalEvent,
+    document,
+    data
+  ) as EventUtilsEvent<T>;
 
   // Calculate pageX/Y if missing and clientX/Y available
-  if (isMouseEvent(originalEvent) && Type.isUndefined(originalEvent.pageX) && !Type.isUndefined(originalEvent.clientX)) {
+  if (
+    isMouseEvent(originalEvent) &&
+    Type.isUndefined(originalEvent.pageX) &&
+    !Type.isUndefined(originalEvent.clientX)
+  ) {
     const eventDoc = event.target.ownerDocument || document;
     const doc = eventDoc.documentElement;
     const body = eventDoc.body;
-    const mouseEvent = event as EventUtilsEvent<T> & { pageX: number; pageY: number };
+    const mouseEvent = event as EventUtilsEvent<T> & {
+      pageX: number;
+      pageY: number;
+    };
 
-    mouseEvent.pageX = originalEvent.clientX + (doc && doc.scrollLeft || body && body.scrollLeft || 0) -
-      (doc && doc.clientLeft || body && body.clientLeft || 0);
+    mouseEvent.pageX =
+      originalEvent.clientX +
+      ((doc && doc.scrollLeft) || (body && body.scrollLeft) || 0) -
+      ((doc && doc.clientLeft) || (body && body.clientLeft) || 0);
 
-    mouseEvent.pageY = originalEvent.clientY + (doc && doc.scrollTop || body && body.scrollTop || 0) -
-      (doc && doc.clientTop || body && body.clientTop || 0);
+    mouseEvent.pageY =
+      originalEvent.clientY +
+      ((doc && doc.scrollTop) || (body && body.scrollTop) || 0) -
+      ((doc && doc.clientTop) || (body && body.clientTop) || 0);
   }
 
   return event;
@@ -80,8 +111,13 @@ const fix = <T extends PartialEvent> (originalEvent: T, data?: Partial<T>): Even
  * Bind a DOMContentLoaded event across browsers and executes the callback once the page DOM is initialized.
  * It will also set/check the domLoaded state of the event_utils instance so ready isn't called multiple times.
  */
-const bindOnReady = (win: Window, callback: (event: ReadyEvent) => void, eventUtils: EventUtils) => {
-  const doc = win.document, event = { type: 'ready' };
+const bindOnReady = (
+  win: Window,
+  callback: (event: ReadyEvent) => void,
+  eventUtils: EventUtils
+) => {
+  const doc = win.document,
+    event = { type: "ready" };
 
   if (eventUtils.domLoaded) {
     callback(event);
@@ -91,13 +127,16 @@ const bindOnReady = (win: Window, callback: (event: ReadyEvent) => void, eventUt
   const isDocReady = () => {
     // Check complete or interactive state if there is a body
     // element on some iframes IE 8 will produce a null body
-    return doc.readyState === 'complete' || (doc.readyState === 'interactive' && doc.body);
+    return (
+      doc.readyState === "complete" ||
+      (doc.readyState === "interactive" && doc.body)
+    );
   };
 
   // Gets called when the DOM is ready
   const readyHandler = () => {
-    removeEvent(win, 'DOMContentLoaded', readyHandler);
-    removeEvent(win, 'load', readyHandler);
+    removeEvent(win, "DOMContentLoaded", readyHandler);
+    removeEvent(win, "load", readyHandler);
 
     if (!eventUtils.domLoaded) {
       eventUtils.domLoaded = true;
@@ -111,12 +150,12 @@ const bindOnReady = (win: Window, callback: (event: ReadyEvent) => void, eventUt
   if (isDocReady()) {
     readyHandler();
   } else {
-    addEvent(win, 'DOMContentLoaded', readyHandler);
+    addEvent(win, "DOMContentLoaded", readyHandler);
   }
 
   // Fallback if any of the above methods should fail for some odd reason
   if (!eventUtils.domLoaded) {
-    addEvent(win, 'load', readyHandler);
+    addEvent(win, "load", readyHandler);
   }
 };
 
@@ -144,7 +183,7 @@ class EventUtils {
 
   public constructor() {
     this.expando = eventExpandoPrefix + (+new Date()).toString(32);
-    this.hasFocusIn = 'onfocusin' in document.documentElement;
+    this.hasFocusIn = "onfocusin" in document.documentElement;
     this.count = 1;
   }
 
@@ -158,9 +197,24 @@ class EventUtils {
    * @param {Object} scope Scope to call the callback function on, defaults to target.
    * @return {Function} Callback function that got bound.
    */
-  public bind <K extends keyof HTMLElementEventMap>(target: any, name: K, callback: EventUtilsCallback<HTMLElementEventMap[K]>, scope?: any): EventUtilsCallback<HTMLElementEventMap[K]>;
-  public bind <T = any>(target: any, names: string, callback: EventUtilsCallback<T>, scope?: any): EventUtilsCallback<T>;
-  public bind(target: any, names: string, callback: EventUtilsCallback<any>, scope?: any): EventUtilsCallback<any> {
+  public bind<K extends keyof HTMLElementEventMap>(
+    target: any,
+    name: K,
+    callback: EventUtilsCallback<HTMLElementEventMap[K]>,
+    scope?: any
+  ): EventUtilsCallback<HTMLElementEventMap[K]>;
+  public bind<T = any>(
+    target: any,
+    names: string,
+    callback: EventUtilsCallback<T>,
+    scope?: any
+  ): EventUtilsCallback<T>;
+  public bind(
+    target: any,
+    names: string,
+    callback: EventUtilsCallback<any>,
+    scope?: any
+  ): EventUtilsCallback<any> {
     const self = this;
     let callbackList: CallbackList<any> | null | undefined;
     const win = window;
@@ -189,7 +243,7 @@ class EventUtils {
     scope = scope || target;
 
     // Split names and bind each event, enables you to bind multiple events with one call
-    const namesList = names.split(' ');
+    const namesList = names.split(" ");
     let i = namesList.length;
     while (i--) {
       let name = namesList[i];
@@ -198,23 +252,27 @@ class EventUtils {
       let fakeName: string | false = false;
 
       // Use ready instead of DOMContentLoaded
-      if (name === 'DOMContentLoaded') {
-        name = 'ready';
+      if (name === "DOMContentLoaded") {
+        name = "ready";
       }
 
       // DOM is already ready
-      if (self.domLoaded && name === 'ready' && target.readyState === 'complete') {
+      if (
+        self.domLoaded &&
+        name === "ready" &&
+        target.readyState === "complete"
+      ) {
         callback.call(scope, fix({ type: name }));
         continue;
       }
 
       // Fake bubbling of focusin/focusout
-      if (!self.hasFocusIn && (name === 'focusin' || name === 'focusout')) {
+      if (!self.hasFocusIn && (name === "focusin" || name === "focusout")) {
         capture = true;
-        fakeName = name === 'focusin' ? 'focus' : 'blur';
+        fakeName = name === "focusin" ? "focus" : "blur";
         nativeHandler = (evt) => {
           const event = fix(evt || win.event);
-          (event as any).type = event.type === 'focus' ? 'focusin' : 'focusout';
+          (event as any).type = event.type === "focus" ? "focusin" : "focusout";
           self.executeHandlers(event, id);
         };
       }
@@ -222,7 +280,9 @@ class EventUtils {
       // Setup callback list and bind native event
       callbackList = self.events[id][name];
       if (!callbackList) {
-        self.events[id][name] = callbackList = [{ func: callback, scope }] as CallbackList<any>;
+        self.events[id][name] = callbackList = [
+          { func: callback, scope },
+        ] as CallbackList<any>;
         callbackList.fakeName = fakeName;
         callbackList.capture = capture;
         // callbackList.callback = callback;
@@ -232,13 +292,13 @@ class EventUtils {
 
         // Check if the target has native events support
 
-        if (name === 'ready') {
+        if (name === "ready") {
           bindOnReady(target, nativeHandler, self);
         } else {
           addEvent(target, fakeName || name, nativeHandler, capture);
         }
       } else {
-        if (name === 'ready' && self.domLoaded) {
+        if (name === "ready" && self.domLoaded) {
           callback(fix({ type: name }));
         } else {
           // If it already has an native handler then just push the callback
@@ -261,10 +321,22 @@ class EventUtils {
    * @param {Function} callback Optional callback function to unbind.
    * @return {EventUtils} Event utils instance.
    */
-  public unbind <K extends keyof HTMLElementEventMap>(target: any, name: K, callback?: EventUtilsCallback<HTMLElementEventMap[K]>): this;
-  public unbind <T = any>(target: any, names: string, callback?: EventUtilsCallback<T>): this;
+  public unbind<K extends keyof HTMLElementEventMap>(
+    target: any,
+    name: K,
+    callback?: EventUtilsCallback<HTMLElementEventMap[K]>
+  ): this;
+  public unbind<T = any>(
+    target: any,
+    names: string,
+    callback?: EventUtilsCallback<T>
+  ): this;
   public unbind(target: any): this;
-  public unbind(target: any, names?: string, callback?: EventUtilsCallback<any>): this {
+  public unbind(
+    target: any,
+    names?: string,
+    callback?: EventUtilsCallback<any>
+  ): this {
     // Don't bind to text nodes or comments
     if (!target || NodeType.isText(target) || NodeType.isComment(target)) {
       return this;
@@ -277,7 +349,7 @@ class EventUtils {
 
       // Specific callback
       if (names) {
-        const namesList = names.split(' ');
+        const namesList = names.split(" ");
         let i = namesList.length;
         while (i--) {
           const name = namesList[i];
@@ -291,10 +363,13 @@ class EventUtils {
               while (ci--) {
                 if (callbackList[ci].func === callback) {
                   const nativeHandler = callbackList.nativeHandler;
-                  const fakeName = callbackList.fakeName, capture = callbackList.capture;
+                  const fakeName = callbackList.fakeName,
+                    capture = callbackList.capture;
 
                   // Clone callbackList since unbind inside a callback would otherwise break the handlers loop
-                  const newCallbackList = callbackList.slice(0, ci).concat(callbackList.slice(ci + 1)) as CallbackList<any>;
+                  const newCallbackList = callbackList
+                    .slice(0, ci)
+                    .concat(callbackList.slice(ci + 1)) as CallbackList<any>;
                   newCallbackList.nativeHandler = nativeHandler;
                   newCallbackList.fakeName = fakeName;
                   newCallbackList.capture = capture;
@@ -307,14 +382,24 @@ class EventUtils {
             // Remove all callbacks if there isn't a specified callback or there is no callbacks left
             if (!callback || callbackList.length === 0) {
               delete eventMap[name];
-              removeEvent(target, callbackList.fakeName || name, callbackList.nativeHandler, callbackList.capture);
+              removeEvent(
+                target,
+                callbackList.fakeName || name,
+                callbackList.nativeHandler,
+                callbackList.capture
+              );
             }
           }
         }
       } else {
         // All events for a specific element
         Obj.each(eventMap, (callbackList, name) => {
-          removeEvent(target, callbackList.fakeName || name, callbackList.nativeHandler, callbackList.capture);
+          removeEvent(
+            target,
+            callbackList.fakeName || name,
+            callbackList.nativeHandler,
+            callbackList.capture
+          );
         });
 
         eventMap = {};
@@ -385,7 +470,11 @@ class EventUtils {
       }
 
       // Walk up the DOM
-      target = target.parentNode || target.ownerDocument || target.defaultView || target.parentWindow;
+      target =
+        target.parentNode ||
+        target.ownerDocument ||
+        target.defaultView ||
+        target.parentWindow;
     } while (target && !event.isPropagationStopped());
 
     return this;
@@ -419,7 +508,7 @@ class EventUtils {
     if (target && target.getElementsByTagName) {
       this.unbind(target);
 
-      const children = target.getElementsByTagName('*');
+      const children = target.getElementsByTagName("*");
       let i = children.length;
       while (i--) {
         target = children[i];
@@ -441,7 +530,7 @@ class EventUtils {
   }
 
   // Legacy function for canceling events
-  public cancel <T>(e: EventUtilsEvent<T>): boolean {
+  public cancel<T>(e: EventUtilsEvent<T>): boolean {
     if (e) {
       e.preventDefault();
       e.stopImmediatePropagation();

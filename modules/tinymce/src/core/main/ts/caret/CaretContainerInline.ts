@@ -1,7 +1,7 @@
-import { Fun } from '@ephox/katamari';
+import { Fun } from "avada-ephox-katamari";
 
-import * as NodeType from '../dom/NodeType';
-import * as Zwsp from '../text/Zwsp';
+import * as NodeType from "../dom/NodeType";
+import * as Zwsp from "../text/Zwsp";
 
 const isText = NodeType.isText;
 const startsWithCaretContainer = (node: Node): boolean =>
@@ -69,8 +69,4 @@ const insertInline = (before: boolean, node: Node): Text =>
 const insertInlineBefore: (node: Node) => Text = Fun.curry(insertInline, true);
 const insertInlineAfter: (node: Node) => Text = Fun.curry(insertInline, false);
 
-export {
-  insertInline,
-  insertInlineBefore,
-  insertInlineAfter
-};
+export { insertInline, insertInlineBefore, insertInlineAfter };

@@ -1,17 +1,17 @@
-import { Future, type Result } from '@ephox/katamari';
+import { Future, type Result } from "avada-ephox-katamari";
 
-import * as ActiveInvalidate from '../../behaviour/invalidating/ActiveInvalidate';
-import * as InvalidateApis from '../../behaviour/invalidating/InvalidateApis';
-import InvalidateSchema from '../../behaviour/invalidating/InvalidateSchema';
-import type { InvalidatingBehaviour } from '../../behaviour/invalidating/InvalidateTypes';
-import type { AlloyComponent } from '../component/ComponentApi';
+import * as ActiveInvalidate from "../../behaviour/invalidating/ActiveInvalidate";
+import * as InvalidateApis from "../../behaviour/invalidating/InvalidateApis";
+import InvalidateSchema from "../../behaviour/invalidating/InvalidateSchema";
+import type { InvalidatingBehaviour } from "../../behaviour/invalidating/InvalidateTypes";
+import type { AlloyComponent } from "../component/ComponentApi";
 
-import * as Behaviour from './Behaviour';
-import { Representing } from './Representing';
+import * as Behaviour from "./Behaviour";
+import { Representing } from "./Representing";
 
 const Invalidating: InvalidatingBehaviour = Behaviour.create({
   fields: InvalidateSchema,
-  name: 'invalidating',
+  name: "invalidating",
   active: ActiveInvalidate,
   apis: InvalidateApis,
 
@@ -22,10 +22,8 @@ const Invalidating: InvalidatingBehaviour = Behaviour.create({
         const v = Representing.getValue(component);
         return Future.pure(validator(v));
       };
-    }
-  }
+    },
+  },
 });
 
-export {
-  Invalidating
-};
+export { Invalidating };

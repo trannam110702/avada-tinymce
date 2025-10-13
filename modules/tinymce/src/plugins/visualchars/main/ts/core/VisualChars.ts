@@ -1,23 +1,29 @@
-import { Arr } from '@ephox/katamari';
-import { Class, SugarElement, SugarNode } from '@ephox/sugar';
+import { Arr } from "avada-ephox-katamari";
+import { Class, SugarElement, SugarNode } from "@ephox/sugar";
 
-import type Editor from 'tinymce/core/api/Editor';
+import type Editor from "tinymce/core/api/Editor";
 
-import * as Data from './Data';
-import * as Nodes from './Nodes';
+import * as Data from "./Data";
+import * as Nodes from "./Nodes";
 
 const show = (editor: Editor, rootElm: Element): void => {
   const dom = editor.dom;
-  const nodeList = Nodes.filterEditableDescendants(SugarElement.fromDom(rootElm), Nodes.isMatch, editor.dom.isEditable(rootElm));
+  const nodeList = Nodes.filterEditableDescendants(
+    SugarElement.fromDom(rootElm),
+    Nodes.isMatch,
+    editor.dom.isEditable(rootElm)
+  );
 
   Arr.each(nodeList, (n) => {
     const parent = n.dom.parentNode as Node;
     if (Nodes.isWrappedNbsp(parent)) {
       Class.add(SugarElement.fromDom(parent), Data.nbspClass);
     } else {
-      const withSpans = Nodes.replaceWithSpans(dom.encode(SugarNode.value(n) ?? ''));
+      const withSpans = Nodes.replaceWithSpans(
+        dom.encode(SugarNode.value(n) ?? "")
+      );
 
-      const div = dom.create('div', {}, withSpans);
+      const div = dom.create("div", {}, withSpans);
       let node: Node | null;
       while ((node = div.lastChild)) {
         dom.insertAfter(node, n.dom);
@@ -54,8 +60,4 @@ const toggle = (editor: Editor): void => {
   editor.selection.moveToBookmark(bookmark);
 };
 
-export {
-  show,
-  hide,
-  toggle
-};
+export { show, hide, toggle };

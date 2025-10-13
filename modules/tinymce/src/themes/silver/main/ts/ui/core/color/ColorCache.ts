@@ -1,7 +1,7 @@
-import { Arr, Obj, Type } from '@ephox/katamari';
+import { Arr, Obj, Type } from "avada-ephox-katamari";
 
-import type { Menu } from 'tinymce/core/api/ui/Ui';
-import LocalStorage from 'tinymce/core/api/util/LocalStorage';
+import type { Menu } from "tinymce/core/api/ui/Ui";
+import LocalStorage from "tinymce/core/api/util/LocalStorage";
 
 export interface ColorCache {
   readonly add: (key: string) => void;
@@ -15,13 +15,15 @@ const cacheStorage: CacheStorage = {};
 
 const ColorCache = (storageId: string, max: number = 10): ColorCache => {
   const storageString = LocalStorage.getItem(storageId);
-  const localstorage = Type.isString(storageString) ? JSON.parse(storageString) : [];
+  const localstorage = Type.isString(storageString)
+    ? JSON.parse(storageString)
+    : [];
 
   const prune = (list: string[]): string[] => {
     // When the localStorage cache is too big,
     // remove the difference from the tail (head is fresh, tail is stale!)
     const diff = max - list.length;
-    return (diff < 0) ? list.slice(0, max) : list;
+    return diff < 0 ? list.slice(0, max) : list;
   };
 
   const cache = prune(localstorage);
@@ -48,7 +50,7 @@ const ColorCache = (storageId: string, max: number = 10): ColorCache => {
 
   return {
     add,
-    state
+    state,
   };
 };
 
@@ -58,8 +60,11 @@ const getCacheForId = (id: string): ColorCache =>
     const currentData = LocalStorage.getItem(storageId);
 
     if (Type.isNullable(currentData)) {
-      const legacyDefault = LocalStorage.getItem('tinymce-custom-colors');
-      LocalStorage.setItem(storageId, Type.isNonNullable(legacyDefault) ? legacyDefault : '[]');
+      const legacyDefault = LocalStorage.getItem("tinymce-custom-colors");
+      LocalStorage.setItem(
+        storageId,
+        Type.isNonNullable(legacyDefault) ? legacyDefault : "[]"
+      );
     }
 
     const storage = ColorCache(storageId, 10);
@@ -69,10 +74,10 @@ const getCacheForId = (id: string): ColorCache =>
 
 const getCurrentColors = (id: string): Menu.ChoiceMenuItemSpec[] =>
   Arr.map(getCacheForId(id).state(), (color) => ({
-    type: 'choiceitem',
+    type: "choiceitem",
     text: color,
-    icon: 'checkmark',
-    value: color
+    icon: "checkmark",
+    value: color,
   }));
 
 const addColor = (id: string, color: string): void => {
@@ -83,8 +88,4 @@ const clearStoredCaches = (): void => {
   Arr.each(Obj.keys(cacheStorage), (key) => delete cacheStorage[key]);
 };
 
-export {
-  getCurrentColors,
-  addColor,
-  clearStoredCaches
-};
+export { getCurrentColors, addColor, clearStoredCaches };

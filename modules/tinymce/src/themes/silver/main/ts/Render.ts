@@ -1,39 +1,64 @@
 import {
-  type AlloyComponent, AlloyEvents, type AlloyParts, type AlloySpec, Behaviour, type Boxes, Disabling, Gui, GuiFactory, Keying, Memento, Positioning, type SimpleSpec, SystemEvents, VerticalDir
-} from '@ephox/alloy';
-import { Arr, Merger, Obj, Optional, Result, Singleton } from '@ephox/katamari';
-import { PlatformDetection } from '@ephox/sand';
-import { Compare, Css, SugarBody, type SugarElement } from '@ephox/sugar';
+  type AlloyComponent,
+  AlloyEvents,
+  type AlloyParts,
+  type AlloySpec,
+  Behaviour,
+  type Boxes,
+  Disabling,
+  Gui,
+  GuiFactory,
+  Keying,
+  Memento,
+  Positioning,
+  type SimpleSpec,
+  SystemEvents,
+  VerticalDir,
+} from "avada-ephox-alloy";
+import {
+  Arr,
+  Merger,
+  Obj,
+  Optional,
+  Result,
+  Singleton,
+} from "avada-ephox-katamari";
+import { PlatformDetection } from "@ephox/sand";
+import { Compare, Css, SugarBody, type SugarElement } from "@ephox/sugar";
 
-import type Editor from 'tinymce/core/api/Editor';
-import type { ExecCommandArgs } from 'tinymce/core/api/EditorCommands';
-import type { EditorUiApi } from 'tinymce/core/api/ui/Ui';
-import I18n from 'tinymce/core/api/util/I18n';
+import type Editor from "tinymce/core/api/Editor";
+import type { ExecCommandArgs } from "tinymce/core/api/EditorCommands";
+import type { EditorUiApi } from "tinymce/core/api/ui/Ui";
+import I18n from "tinymce/core/api/util/I18n";
 
-import * as Events from './api/Events';
-import * as Options from './api/Options';
-import * as Backstage from './backstage/Backstage';
-import * as Deprecations from './Deprecations';
-import * as DomEvents from './Events';
-import * as Iframe from './modes/Iframe';
-import * as Inline from './modes/Inline';
-import { LazyUiReferences, type ReadyUiReferences, type SinkAndMothership } from './modes/UiReferences';
-import * as ContextToolbar from './ui/context/ContextToolbar';
-import * as FormatControls from './ui/core/FormatControls';
-import OuterContainer from './ui/general/OuterContainer';
-import * as StaticHeader from './ui/header/StaticHeader';
-import * as StickyHeader from './ui/header/StickyHeader';
-import * as SilverContextMenu from './ui/menus/contextmenu/SilverContextMenu';
-import type { MenuRegistry } from './ui/menus/menubar/Integration';
-import * as TableSelectorHandles from './ui/selector/TableSelectorHandles';
-import * as Sidebar from './ui/sidebar/Sidebar';
-import * as EditorSize from './ui/sizing/EditorSize';
-import * as Utils from './ui/sizing/Utils';
-import { renderStatusbar } from './ui/statusbar/Statusbar';
-import * as Throbber from './ui/throbber/Throbber';
-import type { RenderToolbarConfig } from './ui/toolbar/Integration';
-import type { ViewConfig } from './ui/view/ViewTypes';
-import * as UiState from './UiState';
+import * as Events from "./api/Events";
+import * as Options from "./api/Options";
+import * as Backstage from "./backstage/Backstage";
+import * as Deprecations from "./Deprecations";
+import * as DomEvents from "./Events";
+import * as Iframe from "./modes/Iframe";
+import * as Inline from "./modes/Inline";
+import {
+  LazyUiReferences,
+  type ReadyUiReferences,
+  type SinkAndMothership,
+} from "./modes/UiReferences";
+import * as ContextToolbar from "./ui/context/ContextToolbar";
+import * as FormatControls from "./ui/core/FormatControls";
+import OuterContainer from "./ui/general/OuterContainer";
+import * as StaticHeader from "./ui/header/StaticHeader";
+import * as StickyHeader from "./ui/header/StickyHeader";
+import * as SilverContextMenu from "./ui/menus/contextmenu/SilverContextMenu";
+import type { MenuRegistry } from "./ui/menus/menubar/Integration";
+import * as TableSelectorHandles from "./ui/selector/TableSelectorHandles";
+import * as Sidebar from "./ui/sidebar/Sidebar";
+import * as EditorSize from "./ui/sizing/EditorSize";
+import * as Utils from "./ui/sizing/Utils";
+import { renderStatusbar } from "./ui/statusbar/Statusbar";
+import * as Throbber from "./ui/throbber/Throbber";
+import type { RenderToolbarConfig } from "./ui/toolbar/Integration";
+import type { ViewConfig } from "./ui/view/ViewTypes";
+import * as UiState from "./UiState";
 
 export interface ModeRenderInfo {
   readonly iframeContainer?: HTMLIFrameElement;
@@ -53,7 +78,10 @@ export interface RenderInfo {
   readonly renderUI: () => ModeRenderInfo;
 }
 
-export type ToolbarConfig = Array<string | Options.ToolbarGroupOption> | string | boolean;
+export type ToolbarConfig =
+  | Array<string | Options.ToolbarGroupOption>
+  | string
+  | boolean;
 
 export interface RenderUiConfig extends RenderToolbarConfig, MenuRegistry {
   readonly sidebar: Sidebar.SidebarConfig;
@@ -69,8 +97,10 @@ export interface ThemeRenderSetup {
   readonly getPopupSinkBounds: () => Boxes.Bounds;
 }
 
-const getLazyMothership = (label: string, singleton: Singleton.Value<Gui.GuiSystem>) =>
-  singleton.get().getOrDie(`UI for ${label} has not been rendered`);
+const getLazyMothership = (
+  label: string,
+  singleton: Singleton.Value<Gui.GuiSystem>
+) => singleton.get().getOrDie(`UI for ${label} has not been rendered`);
 
 const setup = (editor: Editor, setupForTheme: ThemeRenderSetup): RenderInfo => {
   const isInline = editor.inline;
@@ -90,56 +120,60 @@ const setup = (editor: Editor, setupForTheme: ThemeRenderSetup): RenderInfo => {
 
   const platform = PlatformDetection.detect();
   const isTouch = platform.deviceType.isTouch();
-  const touchPlatformClass = 'tox-platform-touch';
-  const deviceClasses = isTouch ? [ touchPlatformClass ] : [];
+  const touchPlatformClass = "tox-platform-touch";
+  const deviceClasses = isTouch ? [touchPlatformClass] : [];
   const isToolbarBottom = Options.isToolbarLocationBottom(editor);
   const toolbarMode = Options.getToolbarMode(editor);
 
   const memAnchorBar = Memento.record({
     dom: {
-      tag: 'div',
-      classes: [ 'tox-anchorbar' ]
-    }
+      tag: "div",
+      classes: ["tox-anchorbar"],
+    },
   });
 
   const memBottomAnchorBar = Memento.record({
     dom: {
-      tag: 'div',
-      classes: [ 'tox-bottom-anchorbar' ]
-    }
+      tag: "div",
+      classes: ["tox-bottom-anchorbar"],
+    },
   });
 
-  const lazyHeader = () => lazyUiRefs.mainUi.get()
-    .map((ui) => ui.outerContainer)
-    .bind(OuterContainer.getHeader);
+  const lazyHeader = () =>
+    lazyUiRefs.mainUi
+      .get()
+      .map((ui) => ui.outerContainer)
+      .bind(OuterContainer.getHeader);
 
-  const lazyDialogSinkResult = () => Result.fromOption(
-    lazyUiRefs.dialogUi.get().map((ui) => ui.sink),
-    'UI has not been rendered'
-  );
+  const lazyDialogSinkResult = () =>
+    Result.fromOption(
+      lazyUiRefs.dialogUi.get().map((ui) => ui.sink),
+      "UI has not been rendered"
+    );
 
-  const lazyPopupSinkResult = () => Result.fromOption(
-    lazyUiRefs.popupUi.get().map((ui) => ui.sink),
-    '(popup) UI has not been rendered'
-  );
+  const lazyPopupSinkResult = () =>
+    Result.fromOption(
+      lazyUiRefs.popupUi.get().map((ui) => ui.sink),
+      "(popup) UI has not been rendered"
+    );
 
   const lazyAnchorBar = lazyUiRefs.lazyGetInOuterOrDie(
-    'anchor bar',
+    "anchor bar",
     memAnchorBar.getOpt
   );
 
   const lazyBottomAnchorBar = lazyUiRefs.lazyGetInOuterOrDie(
-    'bottom anchor bar',
+    "bottom anchor bar",
     memBottomAnchorBar.getOpt
   );
 
   const lazyToolbar = lazyUiRefs.lazyGetInOuterOrDie(
-    'toolbar',
+    "toolbar",
     OuterContainer.getToolbar
   );
 
   const lazyThrobber = lazyUiRefs.lazyGetInOuterOrDie(
-    'throbber',
+    "throbber",
     OuterContainer.getThrobber
   );
 
@@ -148,7 +182,7 @@ const setup = (editor: Editor, setupForTheme: ThemeRenderSetup): RenderInfo => {
   const backstages: Backstage.UiFactoryBackstagePair = Backstage.init(
     {
       popup: lazyPopupSinkResult,
-      dialog: lazyDialogSinkResult
+      dialog: lazyDialogSinkResult,
     },
     editor,
     lazyAnchorBar,
@@ -158,28 +192,28 @@ const setup = (editor: Editor, setupForTheme: ThemeRenderSetup): RenderInfo => {
   const makeHeaderPart = (): AlloyParts.ConfiguredPart => {
     const verticalDirAttributes = {
       attributes: {
-        [VerticalDir.Attribute]: isToolbarBottom ?
-          VerticalDir.AttributeValue.BottomToTop :
-          VerticalDir.AttributeValue.TopToBottom
-      }
+        [VerticalDir.Attribute]: isToolbarBottom
+          ? VerticalDir.AttributeValue.BottomToTop
+          : VerticalDir.AttributeValue.TopToBottom,
+      },
     };
 
     const partMenubar: AlloySpec = OuterContainer.parts.menubar({
       dom: {
-        tag: 'div',
-        classes: [ 'tox-menubar' ]
+        tag: "div",
+        classes: ["tox-menubar"],
       },
       // TINY-9223: The menu bar should scroll with the editor.
       backstage: backstages.popup,
       onEscape: () => {
         editor.focus();
-      }
+      },
     });
 
     const partToolbar: AlloySpec = OuterContainer.parts.toolbar({
       dom: {
-        tag: 'div',
-        classes: [ 'tox-toolbar' ]
+        tag: "div",
+        classes: ["tox-toolbar"],
       },
       getSink: backstages.popup.shared.getSink,
       providers: backstages.popup.shared.providers,
@@ -191,20 +225,22 @@ const setup = (editor: Editor, setupForTheme: ThemeRenderSetup): RenderInfo => {
       },
       type: toolbarMode,
       lazyToolbar,
-      lazyHeader: () => lazyHeader().getOrDie('Could not find header element'),
-      ...verticalDirAttributes
+      lazyHeader: () => lazyHeader().getOrDie("Could not find header element"),
+      ...verticalDirAttributes,
     });
 
-    const partMultipleToolbar: AlloySpec = OuterContainer.parts['multiple-toolbar']({
+    const partMultipleToolbar: AlloySpec = OuterContainer.parts[
+      "multiple-toolbar"
+    ]({
       dom: {
-        tag: 'div',
-        classes: [ 'tox-toolbar-overlord' ]
+        tag: "div",
+        classes: ["tox-toolbar-overlord"],
       },
       providers: backstages.popup.shared.providers,
       onEscape: () => {
         editor.focus();
       },
-      type: toolbarMode
+      type: toolbarMode,
     });
 
     // False should stop the menubar and toolbar rendering altogether
@@ -218,70 +254,68 @@ const setup = (editor: Editor, setupForTheme: ThemeRenderSetup): RenderInfo => {
 
     const getPartToolbar = () => {
       if (hasMultipleToolbar) {
-        return [ partMultipleToolbar ];
+        return [partMultipleToolbar];
       } else if (hasToolbar) {
-        return [ partToolbar ];
+        return [partToolbar];
       } else {
-        return [ ];
+        return [];
       }
     };
 
-    const menubarCollection = [ partPromotion, partMenubar ];
+    const menubarCollection = [partPromotion, partMenubar];
 
     return OuterContainer.parts.header({
       dom: {
-        tag: 'div',
-        classes: [ 'tox-editor-header' ]
-          .concat(hasAnyContents ? [] : [ 'tox-editor-header--empty' ]),
-        ...verticalDirAttributes
+        tag: "div",
+        classes: ["tox-editor-header"].concat(
+          hasAnyContents ? [] : ["tox-editor-header--empty"]
+        ),
+        ...verticalDirAttributes,
       },
       components: Arr.flatten<AlloySpec>([
-        hasMenubar ? menubarCollection : [ ],
+        hasMenubar ? menubarCollection : [],
         getPartToolbar(),
         // fixed_toolbar_container anchors to the editable area, else add an anchor bar
-        Options.useFixedContainer(editor) ? [ ] : [ memAnchorBar.asSpec() ]
+        Options.useFixedContainer(editor) ? [] : [memAnchorBar.asSpec()],
       ]),
       sticky: Options.isStickyToolbar(editor),
       editor,
       // TINY-9223: If using a sticky toolbar, which sink should it really go in?
-      sharedBackstage: backstages.popup.shared
+      sharedBackstage: backstages.popup.shared,
     });
   };
 
   const makePromotion = (promotionLink: boolean) => {
     return OuterContainer.parts.promotion({
       dom: {
-        tag: 'div',
-        classes: [ 'tox-promotion' ],
+        tag: "div",
+        classes: ["tox-promotion"],
       },
-      promotionLink
+      promotionLink,
     });
   };
 
   const makeSidebarDefinition = (): SimpleSpec => {
     const partSocket: AlloySpec = OuterContainer.parts.socket({
       dom: {
-        tag: 'div',
-        classes: [ 'tox-edit-area' ]
-      }
+        tag: "div",
+        classes: ["tox-edit-area"],
+      },
     });
 
     const partSidebar: AlloySpec = OuterContainer.parts.sidebar({
       dom: {
-        tag: 'div',
-        classes: [ 'tox-sidebar' ]
-      }
+        tag: "div",
+        classes: ["tox-sidebar"],
+      },
     });
 
     return {
       dom: {
-        tag: 'div',
-        classes: [ 'tox-sidebar-wrap' ]
+        tag: "div",
+        classes: ["tox-sidebar-wrap"],
       },
-      components: [
-        partSocket,
-        partSidebar
-      ]
+      components: [partSocket, partSidebar],
     };
   };
 
@@ -289,35 +323,41 @@ const setup = (editor: Editor, setupForTheme: ThemeRenderSetup): RenderInfo => {
     const uiContainer = Options.getUiContainer(editor);
 
     // TINY-3321: When the body is using a grid layout, we need to ensure the sink width is manually set
-    const isGridUiContainer = Compare.eq(SugarBody.body(), uiContainer) && Css.get(uiContainer as SugarElement<HTMLElement>, 'display') === 'grid';
+    const isGridUiContainer =
+      Compare.eq(SugarBody.body(), uiContainer) &&
+      Css.get(uiContainer as SugarElement<HTMLElement>, "display") === "grid";
 
     const sinkSpec = {
       dom: {
-        tag: 'div',
-        classes: [ 'tox', 'tox-silver-sink', 'tox-tinymce-aux' ].concat(deviceClasses),
+        tag: "div",
+        classes: ["tox", "tox-silver-sink", "tox-tinymce-aux"].concat(
+          deviceClasses
+        ),
         attributes: {
-          ...I18n.isRtl() ? { dir: 'rtl' } : {}
-        }
+          ...(I18n.isRtl() ? { dir: "rtl" } : {}),
+        },
       },
       behaviours: Behaviour.derive([
         Positioning.config({
-          useFixed: () => header.isDocked(lazyHeader)
-        })
-      ])
+          useFixed: () => header.isDocked(lazyHeader),
+        }),
+      ]),
     };
 
     const reactiveWidthSpec = {
       dom: {
-        styles: { width: document.body.clientWidth + 'px' }
+        styles: { width: document.body.clientWidth + "px" },
       },
       events: AlloyEvents.derive([
         AlloyEvents.run(SystemEvents.windowResize(), (comp) => {
-          Css.set(comp.element, 'width', document.body.clientWidth + 'px');
-        })
-      ])
+          Css.set(comp.element, "width", document.body.clientWidth + "px");
+        }),
+      ]),
     };
 
-    const sink = GuiFactory.build(Merger.deepMerge(sinkSpec, isGridUiContainer ? reactiveWidthSpec : {}));
+    const sink = GuiFactory.build(
+      Merger.deepMerge(sinkSpec, isGridUiContainer ? reactiveWidthSpec : {})
+    );
     const uiMothership = Gui.takeover(sink);
 
     lazyDialogMothership.set(uiMothership);
@@ -333,11 +373,16 @@ const setup = (editor: Editor, setupForTheme: ThemeRenderSetup): RenderInfo => {
     // page has size-unfriendly CSS for sinks (like CSS grid)
     const sinkSpec = {
       dom: {
-        tag: 'div',
-        classes: [ 'tox', 'tox-silver-sink', 'tox-silver-popup-sink', 'tox-tinymce-aux' ].concat(deviceClasses),
+        tag: "div",
+        classes: [
+          "tox",
+          "tox-silver-sink",
+          "tox-silver-popup-sink",
+          "tox-tinymce-aux",
+        ].concat(deviceClasses),
         attributes: {
-          ...I18n.isRtl() ? { dir: 'rtl' } : {}
-        }
+          ...(I18n.isRtl() ? { dir: "rtl" } : {}),
+        },
       },
       behaviours: Behaviour.derive([
         Positioning.config({
@@ -346,9 +391,9 @@ const setup = (editor: Editor, setupForTheme: ThemeRenderSetup): RenderInfo => {
           // TINY-9226: We want to limit the popup sink's bounds based on its scrolling environment. We don't
           // want it to try to position things outside of its scrolling viewport, because they will
           // just appear offscreen (hidden by the current scroll values)
-          getBounds: () => setupForTheme.getPopupSinkBounds()
-        })
-      ])
+          getBounds: () => setupForTheme.getPopupSinkBounds(),
+        }),
+      ]),
     };
 
     const sink = GuiFactory.build(sinkSpec);
@@ -365,77 +410,82 @@ const setup = (editor: Editor, setupForTheme: ThemeRenderSetup): RenderInfo => {
 
     const partThrobber: AlloySpec = OuterContainer.parts.throbber({
       dom: {
-        tag: 'div',
-        classes: [ 'tox-throbber' ]
+        tag: "div",
+        classes: ["tox-throbber"],
       },
-      backstage: backstages.popup
+      backstage: backstages.popup,
     });
 
     const partViewWrapper: AlloySpec = OuterContainer.parts.viewWrapper({
-      backstage: backstages.popup
+      backstage: backstages.popup,
     });
 
     const statusbar: Optional<AlloySpec> =
-      Options.useStatusBar(editor) && !isInline ? Optional.some(
-        renderStatusbar(editor, backstages.popup.shared.providers)
-      ) : Optional.none<AlloySpec>();
+      Options.useStatusBar(editor) && !isInline
+        ? Optional.some(
+            renderStatusbar(editor, backstages.popup.shared.providers)
+          )
+        : Optional.none<AlloySpec>();
 
     // We need the statusbar to be separate to everything else so resizing works properly
     const editorComponents = Arr.flatten<AlloySpec>([
-      isToolbarBottom ? [ ] : [ partHeader ],
+      isToolbarBottom ? [] : [partHeader],
       // Inline mode does not have a socket/sidebar
-      isInline ? [ ] : [ sidebarContainer ],
-      isToolbarBottom ? [ partHeader ] : [ ]
+      isInline ? [] : [sidebarContainer],
+      isToolbarBottom ? [partHeader] : [],
     ]);
 
     const editorContainer = OuterContainer.parts.editorContainer({
       components: Arr.flatten<AlloySpec>([
         editorComponents,
-        isInline ? [ ] : [ memBottomAnchorBar.asSpec() ]
-      ])
+        isInline ? [] : [memBottomAnchorBar.asSpec()],
+      ]),
     });
 
     // Hide the outer container if using inline mode and there's no menubar or toolbar
     const isHidden = Options.isDistractionFree(editor);
 
     const attributes = {
-      role: 'application',
-      ...I18n.isRtl() ? { dir: 'rtl' } : {},
-      ...isHidden ? { 'aria-hidden': 'true' } : {}
+      role: "application",
+      ...(I18n.isRtl() ? { dir: "rtl" } : {}),
+      ...(isHidden ? { "aria-hidden": "true" } : {}),
     };
 
     const outerContainer = GuiFactory.build(
       OuterContainer.sketch({
         dom: {
-          tag: 'div',
-          classes: [ 'tox', 'tox-tinymce' ]
-            .concat(isInline ? [ 'tox-tinymce-inline' ] : [])
-            .concat(isToolbarBottom ? [ 'tox-tinymce--toolbar-bottom' ] : [])
+          tag: "div",
+          classes: ["tox", "tox-tinymce"]
+            .concat(isInline ? ["tox-tinymce-inline"] : [])
+            .concat(isToolbarBottom ? ["tox-tinymce--toolbar-bottom"] : [])
             .concat(deviceClasses),
           styles: {
             // This is overridden by the skin, it helps avoid FOUC
-            visibility: 'hidden',
+            visibility: "hidden",
             // Hide the container if needed, but don't use "display: none" so that it still has a position
-            ...isHidden ? { opacity: '0', border: '0' } : {}
+            ...(isHidden ? { opacity: "0", border: "0" } : {}),
           },
-          attributes
+          attributes,
         },
         components: [
           editorContainer,
           // Inline mode does not have a status bar
-          ...isInline ? [] : [ partViewWrapper, ...statusbar.toArray() ],
+          ...(isInline ? [] : [partViewWrapper, ...statusbar.toArray()]),
           partThrobber,
         ],
         behaviours: Behaviour.derive([
-          UiState.toggleOnReceive(() => backstages.popup.shared.providers.checkUiComponentContext('any')),
+          UiState.toggleOnReceive(() =>
+            backstages.popup.shared.providers.checkUiComponentContext("any")
+          ),
           Disabling.config({
-            disableClass: 'tox-tinymce--disabled'
+            disableClass: "tox-tinymce--disabled",
           }),
           Keying.config({
-            mode: 'cyclic',
-            selector: '.tox-menubar, .tox-toolbar, .tox-toolbar__primary, .tox-toolbar__overflow--open, .tox-sidebar__overflow--open, .tox-statusbar__path, .tox-statusbar__wordcount, .tox-statusbar__branding a, .tox-statusbar__resize-handle'
-          })
-        ])
+            mode: "cyclic",
+            selector:
+              ".tox-menubar, .tox-toolbar, .tox-toolbar__primary, .tox-toolbar__overflow--open, .tox-sidebar__overflow--open, .tox-statusbar__path, .tox-statusbar__wordcount, .tox-statusbar__branding a, .tox-statusbar__resize-handle",
+          }),
+        ]),
       })
     );
 
@@ -448,20 +498,22 @@ const setup = (editor: Editor, setupForTheme: ThemeRenderSetup): RenderInfo => {
 
   const setEditorSize = (outerContainer: AlloyComponent) => {
     // Set height and width if they were given, though height only applies to iframe mode
-    const parsedHeight = Utils.numToPx(EditorSize.getHeightWithFallback(editor));
+    const parsedHeight = Utils.numToPx(
+      EditorSize.getHeightWithFallback(editor)
+    );
     const parsedWidth = Utils.numToPx(EditorSize.getWidthWithFallback(editor));
 
     if (!editor.inline) {
       // Update the width
-      if (Css.isValidValue('div', 'width', parsedWidth)) {
-        Css.set(outerContainer.element, 'width', parsedWidth);
+      if (Css.isValidValue("div", "width", parsedWidth)) {
+        Css.set(outerContainer.element, "width", parsedWidth);
       }
 
       // Update the height
-      if (Css.isValidValue('div', 'height', parsedHeight)) {
-        Css.set(outerContainer.element, 'height', parsedHeight);
+      if (Css.isValidValue("div", "height", parsedHeight)) {
+        Css.set(outerContainer.element, "height", parsedHeight);
       } else {
-        Css.set(outerContainer.element, 'height', '400px');
+        Css.set(outerContainer.element, "height", "400px");
       }
     }
 
@@ -469,29 +521,37 @@ const setup = (editor: Editor, setupForTheme: ThemeRenderSetup): RenderInfo => {
   };
 
   const setupShortcutsAndCommands = (outerContainer: AlloyComponent): void => {
-    editor.addShortcut('alt+F9', 'focus menubar', () => {
+    editor.addShortcut("alt+F9", "focus menubar", () => {
       OuterContainer.focusMenubar(outerContainer);
     });
 
-    editor.addShortcut('alt+F10', 'focus toolbar', () => {
+    editor.addShortcut("alt+F10", "focus toolbar", () => {
       OuterContainer.focusToolbar(outerContainer);
     });
 
-    editor.addCommand('ToggleToolbarDrawer', (_ui, options?: { skipFocus: boolean }, args?: ExecCommandArgs) => {
-      if (options?.skipFocus) {
-        Deprecations.logFeatureDeprecationWarning('skipFocus');
-        OuterContainer.toggleToolbarDrawerWithoutFocusing(outerContainer);
-      } else if (args?.skip_focus) {
-        OuterContainer.toggleToolbarDrawerWithoutFocusing(outerContainer);
-      } else {
-        OuterContainer.toggleToolbarDrawer(outerContainer);
+    editor.addCommand(
+      "ToggleToolbarDrawer",
+      (_ui, options?: { skipFocus: boolean }, args?: ExecCommandArgs) => {
+        if (options?.skipFocus) {
+          Deprecations.logFeatureDeprecationWarning("skipFocus");
+          OuterContainer.toggleToolbarDrawerWithoutFocusing(outerContainer);
+        } else if (args?.skip_focus) {
+          OuterContainer.toggleToolbarDrawerWithoutFocusing(outerContainer);
+        } else {
+          OuterContainer.toggleToolbarDrawer(outerContainer);
+        }
       }
-    });
+    );
 
-    editor.addQueryStateHandler('ToggleToolbarDrawer', () => OuterContainer.isToolbarDrawerToggled(outerContainer));
+    editor.addQueryStateHandler("ToggleToolbarDrawer", () =>
+      OuterContainer.isToolbarDrawerToggled(outerContainer)
+    );
 
-    editor.on('blur', () => {
-      if (Options.getToolbarMode(editor) === Options.ToolbarMode.floating && OuterContainer.isToolbarDrawerToggled(outerContainer)) {
+    editor.on("blur", () => {
+      if (
+        Options.getToolbarMode(editor) === Options.ToolbarMode.floating &&
+        OuterContainer.isToolbarDrawerToggled(outerContainer)
+      ) {
         OuterContainer.toggleToolbarDrawerWithoutFocusing(outerContainer);
       }
     });
@@ -499,13 +559,21 @@ const setup = (editor: Editor, setupForTheme: ThemeRenderSetup): RenderInfo => {
 
   const renderUIWithRefs = (uiRefs: ReadyUiReferences): ModeRenderInfo => {
     const { mainUi, popupUi, uiMotherships } = uiRefs;
-    Obj.map(Options.getToolbarGroups(editor), (toolbarGroupButtonConfig, name) => {
-      editor.ui.registry.addGroupToolbarButton(name, toolbarGroupButtonConfig);
-    });
+    Obj.map(
+      Options.getToolbarGroups(editor),
+      (toolbarGroupButtonConfig, name) => {
+        editor.ui.registry.addGroupToolbarButton(
+          name,
+          toolbarGroupButtonConfig
+        );
+      }
+    );
 
     // Apply Bridge types
-    const { buttons, menuItems, contextToolbars, sidebars, views } = editor.ui.registry.getAll();
-    const toolbarOpt: Optional<ToolbarConfig> = Options.getMultipleToolbarsOption(editor);
+    const { buttons, menuItems, contextToolbars, sidebars, views } =
+      editor.ui.registry.getAll();
+    const toolbarOpt: Optional<ToolbarConfig> =
+      Options.getMultipleToolbarsOption(editor);
     const rawUiConfig: RenderUiConfig = {
       menuItems,
       menus: Options.getMenus(editor),
@@ -514,7 +582,7 @@ const setup = (editor: Editor, setupForTheme: ThemeRenderSetup): RenderInfo => {
       allowToolbarGroups: toolbarMode === Options.ToolbarMode.floating,
       buttons,
       sidebar: sidebars,
-      views
+      views,
     };
 
     setupShortcutsAndCommands(mainUi.outerContainer);
@@ -524,10 +592,16 @@ const setup = (editor: Editor, setupForTheme: ThemeRenderSetup): RenderInfo => {
     header.setup(editor, backstages.popup.shared, lazyHeader);
     // This backstage is probably needed for just the bespoke dropdowns
     FormatControls.setup(editor, backstages.popup);
-    SilverContextMenu.setup(editor, backstages.popup.shared.getSink, backstages.popup);
+    SilverContextMenu.setup(
+      editor,
+      backstages.popup.shared.getSink,
+      backstages.popup
+    );
     Sidebar.setup(editor);
     Throbber.setup(editor, lazyThrobber, backstages.popup.shared);
-    ContextToolbar.register(editor, contextToolbars, popupUi.sink, { backstage: backstages.popup });
+    ContextToolbar.register(editor, contextToolbars, popupUi.sink, {
+      backstage: backstages.popup,
+    });
     TableSelectorHandles.setup(editor, popupUi.sink);
 
     const elm = editor.getElement();
@@ -548,7 +622,9 @@ const setup = (editor: Editor, setupForTheme: ThemeRenderSetup): RenderInfo => {
     const dialogUi = renderDialogUi();
     // If dialogUi and popupUi are the same, LazyUiReferences should handle deduplicating then
     // get calling getUiMotherships
-    const popupUi = Options.isSplitUiMode(editor) ? renderPopupUi() : reuseDialogUiForPopuUi(dialogUi);
+    const popupUi = Options.isSplitUiMode(editor)
+      ? renderPopupUi()
+      : reuseDialogUiForPopuUi(dialogUi);
 
     lazyUiRefs.dialogUi.set(dialogUi);
     lazyUiRefs.popupUi.set(popupUi);
@@ -559,7 +635,7 @@ const setup = (editor: Editor, setupForTheme: ThemeRenderSetup): RenderInfo => {
       popupUi,
       dialogUi,
       mainUi,
-      uiMotherships: lazyUiRefs.getUiMotherships()
+      uiMotherships: lazyUiRefs.getUiMotherships(),
     };
 
     return renderUIWithRefs(uiRefs);
@@ -569,16 +645,16 @@ const setup = (editor: Editor, setupForTheme: ThemeRenderSetup): RenderInfo => {
   return {
     popups: {
       backstage: backstages.popup,
-      getMothership: (): Gui.GuiSystem => getLazyMothership('popups', lazyPopupMothership)
+      getMothership: (): Gui.GuiSystem =>
+        getLazyMothership("popups", lazyPopupMothership),
     },
     dialogs: {
       backstage: backstages.dialog,
-      getMothership: (): Gui.GuiSystem => getLazyMothership('dialogs', lazyDialogMothership)
+      getMothership: (): Gui.GuiSystem =>
+        getLazyMothership("dialogs", lazyDialogMothership),
     },
-    renderUI
+    renderUI,
   };
 };
 
-export {
-  setup
-};
+export { setup };

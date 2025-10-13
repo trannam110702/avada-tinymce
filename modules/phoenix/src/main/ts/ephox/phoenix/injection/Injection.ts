@@ -1,18 +1,31 @@
-import type { Universe } from '@ephox/boss';
-import { Fun } from '@ephox/katamari';
+import type { Universe } from "@ephox/boss";
+import { Fun } from "avada-ephox-katamari";
 
-import { InjectPosition } from '../api/data/InjectPosition';
-import * as Split from '../api/general/Split';
+import { InjectPosition } from "../api/data/InjectPosition";
+import * as Split from "../api/general/Split";
 
-const insertAtText = <E, D>(universe: Universe<E, D>, element: E, offset: number): InjectPosition<E> => {
+const insertAtText = <E, D>(
+  universe: Universe<E, D>,
+  element: E,
+  offset: number
+): InjectPosition<E> => {
   const split = Split.split(universe, element, offset);
   const position = Split.position(universe, split);
-  return position.fold(() => {
-    return InjectPosition.invalid(element, offset);
-  }, InjectPosition.before, (before, _after) => InjectPosition.after(before), InjectPosition.after);
+  return position.fold(
+    () => {
+      return InjectPosition.invalid(element, offset);
+    },
+    InjectPosition.before,
+    (before, _after) => InjectPosition.after(before),
+    InjectPosition.after
+  );
 };
 
-const insertAtElement = <E, D>(universe: Universe<E, D>, parent: E, offset: number): InjectPosition<E> => {
+const insertAtElement = <E, D>(
+  universe: Universe<E, D>,
+  parent: E,
+  offset: number
+): InjectPosition<E> => {
   const children = universe.property().children(parent);
   const isEmptyTag = universe.property().isEmptyTag(parent);
 
@@ -40,8 +53,15 @@ const insertAtElement = <E, D>(universe: Universe<E, D>, parent: E, offset: numb
  *   - if a valid child, insert before the child.
  *   - if invalid .... invalid case.
  */
-const atStartOf = <E, D>(universe: Universe<E, D>, element: E, offset: number, injection: E): void => {
-  const insertion = universe.property().isText(element) ? insertAtText : insertAtElement;
+const atStartOf = <E, D>(
+  universe: Universe<E, D>,
+  element: E,
+  offset: number,
+  injection: E
+): void => {
+  const insertion = universe.property().isText(element)
+    ? insertAtText
+    : insertAtElement;
   const position = insertion(universe, element, offset);
 
   const onLast = (p: E) => {
@@ -62,6 +82,4 @@ const atStartOf = <E, D>(universe: Universe<E, D>, element: E, offset: number, i
   position.fold(onBefore, onAfter, onRest, onLast, onInvalid);
 };
 
-export {
-  atStartOf
-};
+export { atStartOf };

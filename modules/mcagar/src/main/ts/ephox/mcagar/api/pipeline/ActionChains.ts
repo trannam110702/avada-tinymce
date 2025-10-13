@@ -1,5 +1,5 @@
-import { Chain, FocusTools, Keyboard, NamedChain } from '@ephox/agar';
-import { Fun } from '@ephox/katamari';
+import { Chain, FocusTools, Keyboard, NamedChain } from 'avada-ephox-agar';
+import { Fun } from 'avada-ephox-katamari';
 import { SugarElement } from '@ephox/sugar';
 
 import type { Editor } from '../../alien/EditorTypes';

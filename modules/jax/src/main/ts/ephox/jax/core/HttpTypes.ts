@@ -1,14 +1,19 @@
-import type { FutureResult } from '@ephox/katamari';
+import type { FutureResult } from "avada-ephox-katamari";
 
-import type { RequestBody, ResponseBody, ResponseBodyDataTypes, ResponseType } from './HttpData';
-import type { HttpError } from './HttpError';
+import type {
+  RequestBody,
+  ResponseBody,
+  ResponseBodyDataTypes,
+  ResponseType,
+} from "./HttpData";
+import type { HttpError } from "./HttpError";
 
 export const enum HttpMethod {
-  Get = 'get',
-  Post = 'post',
-  Delete = 'delete',
-  Patch = 'patch',
-  Put = 'put'
+  Get = "get",
+  Post = "post",
+  Delete = "delete",
+  Patch = "patch",
+  Put = "put",
 }
 
 export type ProgressFunction = (loaded: number, total: number) => void;
@@ -32,12 +37,20 @@ export interface HttpResponse<T extends ResponseBody> {
 }
 
 export type JwtToken = string;
-export type JwtTokenFactory<T extends ResponseType> = (fresh: boolean) => FutureResult<JwtToken, HttpError<T>>;
+export type JwtTokenFactory<T extends ResponseType> = (
+  fresh: boolean
+) => FutureResult<JwtToken, HttpError<T>>;
 
 type Omit<T, K> = Pick<T, Exclude<keyof T, K>>;
 
-export type PostPutInit <T extends ResponseBodyDataTypes> = Omit<HttpRequest<T>, 'method'>;
-export type GetDelInit <T extends ResponseBodyDataTypes> = Omit<HttpRequest<T>, 'method' | 'body'>;
+export type PostPutInit<T extends ResponseBodyDataTypes> = Omit<
+  HttpRequest<T>,
+  "method"
+>;
+export type GetDelInit<T extends ResponseBodyDataTypes> = Omit<
+  HttpRequest<T>,
+  "method" | "body"
+>;
 
 export interface DownloadHttpRequest {
   url: string;

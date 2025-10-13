@@ -1,4 +1,4 @@
-import { Arr, Singleton, Strings, Type } from '@ephox/katamari';
+import { Arr, Singleton, Strings, Type } from 'avada-ephox-katamari';
 import { Adjustments, ResizeBehaviour, type ResizeWire, Sizes, TableConversions, TableGridSize, TableLookup, TableResize, Warehouse } from '@ephox/snooker';
 import { Attribute, Css, SugarElement } from '@ephox/sugar';
 

@@ -1,11 +1,14 @@
-import { Arr, type Optional } from '@ephox/katamari';
+import { Arr, type Optional } from "avada-ephox-katamari";
 
-import type { PlatformInfo } from '../info/PlatformInfo';
-import type { UaInfo } from '../info/UaInfo';
+import type { PlatformInfo } from "../info/PlatformInfo";
+import type { UaInfo } from "../info/UaInfo";
 
-import { Version } from './Version';
+import { Version } from "./Version";
 
-const detect = (candidates: PlatformInfo[], userAgent: any): Optional<PlatformInfo> => {
+const detect = (
+  candidates: PlatformInfo[],
+  userAgent: any
+): Optional<PlatformInfo> => {
   const agent = String(userAgent).toLowerCase();
   return Arr.find(candidates, (candidate) => {
     return candidate.search(agent);
@@ -14,12 +17,15 @@ const detect = (candidates: PlatformInfo[], userAgent: any): Optional<PlatformIn
 
 // They (browser and os) are the same at the moment, but they might
 // not stay that way.
-const detectBrowser = (browsers: PlatformInfo[], userAgent: any): Optional<UaInfo> => {
+const detectBrowser = (
+  browsers: PlatformInfo[],
+  userAgent: any
+): Optional<UaInfo> => {
   return detect(browsers, userAgent).map((browser): UaInfo => {
     const version = Version.detect(browser.versionRegexes, userAgent);
     return {
       current: browser.name,
-      version
+      version,
     };
   });
 };
@@ -29,12 +35,9 @@ const detectOs = (oses: PlatformInfo[], userAgent: any): Optional<UaInfo> => {
     const version = Version.detect(os.versionRegexes, userAgent);
     return {
       current: os.name,
-      version
+      version,
     };
   });
 };
 
-export {
-  detectBrowser,
-  detectOs
-};
+export { detectBrowser, detectOs };

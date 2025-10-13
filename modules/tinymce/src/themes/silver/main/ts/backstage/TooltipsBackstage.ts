@@ -1,5 +1,10 @@
-import { type AlloyComponent, GuiFactory, type SimpleSpec, type TooltippingTypes } from '@ephox/alloy';
-import { Fun, type Result } from '@ephox/katamari';
+import {
+  type AlloyComponent,
+  GuiFactory,
+  type SimpleSpec,
+  type TooltippingTypes,
+} from "avada-ephox-alloy";
+import { Fun, type Result } from "avada-ephox-katamari";
 
 interface TooltipConfigSpec {
   readonly tooltipText: string;
@@ -8,16 +13,17 @@ interface TooltipConfigSpec {
   readonly onSetup?: (comp: AlloyComponent) => void;
 }
 export interface TooltipsProvider {
-  readonly getConfig: (spec: TooltipConfigSpec) => TooltippingTypes.TooltippingConfigSpec;
+  readonly getConfig: (
+    spec: TooltipConfigSpec
+  ) => TooltippingTypes.TooltippingConfigSpec;
   readonly getComponents: (spec: { tooltipText: string }) => SimpleSpec[];
 }
 
 export const TooltipsBackstage = (
   getSink: () => Result<AlloyComponent, any>
 ): TooltipsProvider => {
-
   const tooltipDelay = 300;
-  const intervalDelay = tooltipDelay * 0.2;   // Arbitrary value
+  const intervalDelay = tooltipDelay * 0.2; // Arbitrary value
 
   let numActiveTooltips = 0;
 
@@ -27,25 +33,24 @@ export const TooltipsBackstage = (
     return [
       {
         dom: {
-          tag: 'div',
-          classes: [ 'tox-tooltip__body' ]
+          tag: "div",
+          classes: ["tox-tooltip__body"],
         },
-        components: [
-          GuiFactory.text(spec.tooltipText)
-        ]
-      }
+        components: [GuiFactory.text(spec.tooltipText)],
+      },
     ];
   };
 
   const getConfig = (spec: TooltipConfigSpec) => {
     return {
-      delayForShow: () => alreadyShowingTooltips() ? intervalDelay : tooltipDelay,
+      delayForShow: () =>
+        alreadyShowingTooltips() ? intervalDelay : tooltipDelay,
       delayForHide: Fun.constant(tooltipDelay),
       exclusive: true,
       lazySink: getSink,
       tooltipDom: {
-        tag: 'div',
-        classes: [ 'tox-tooltip', 'tox-tooltip--up' ]
+        tag: "div",
+        classes: ["tox-tooltip", "tox-tooltip--up"],
       },
       tooltipComponents: getComponents(spec),
       onShow: (comp: AlloyComponent, tooltip: AlloyComponent) => {
@@ -66,7 +71,6 @@ export const TooltipsBackstage = (
 
   return {
     getConfig,
-    getComponents
+    getComponents,
   };
-
 };

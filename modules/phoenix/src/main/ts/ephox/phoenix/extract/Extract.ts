@@ -1,11 +1,11 @@
-import type { Universe } from '@ephox/boss';
-import { Arr } from '@ephox/katamari';
+import type { Universe } from "@ephox/boss";
+import { Arr } from "avada-ephox-katamari";
 
-import * as Spot from '../api/data/Spot';
-import { TypedItem } from '../api/data/TypedItem';
-import type { SpotPoint } from '../api/data/Types';
+import * as Spot from "../api/data/Spot";
+import { TypedItem } from "../api/data/TypedItem";
+import type { SpotPoint } from "../api/data/Types";
 
-import * as TypedList from './TypedList';
+import * as TypedList from "./TypedList";
 
 /**
  * Flattens the item tree into an array of TypedItem representations.
@@ -19,19 +19,28 @@ import * as TypedList from './TypedList';
  *  Otherwise returns []
  * TODO: for TBIO-470 for Multi-Language spell checking: deal with the element LANG, adding language to typeditem so this nested information is not lost
  */
-const typed = <E, D>(universe: Universe<E, D>, item: E, optimise?: (e: E) => boolean): TypedItem<E, D>[] => {
+const typed = <E, D>(
+  universe: Universe<E, D>,
+  item: E,
+  optimise?: (e: E) => boolean
+): TypedItem<E, D>[] => {
   if (universe.property().isText(item)) {
-    return [ TypedItem.text(item, universe) ];
+    return [TypedItem.text(item, universe)];
   } else if (universe.property().isEmptyTag(item)) {
-    return [ TypedItem.empty(item, universe) ];
+    return [TypedItem.empty(item, universe)];
   } else if (universe.property().isNonEditable(item)) {
     return []; // Do not include this at all
   } else if (universe.property().isElement(item)) {
     const children = universe.property().children(item);
-    const boundary = universe.property().isBoundary(item) ? [ TypedItem.boundary(item, universe) ] : [];
-    const rest = optimise !== undefined && optimise(item) ? [] : Arr.bind(children, (child) => {
-      return typed(universe, child, optimise);
-    });
+    const boundary = universe.property().isBoundary(item)
+      ? [TypedItem.boundary(item, universe)]
+      : [];
+    const rest =
+      optimise !== undefined && optimise(item)
+        ? []
+        : Arr.bind(children, (child) => {
+            return typed(universe, child, optimise);
+          });
     return boundary.concat(rest).concat(boundary);
   } else {
     return [];
@@ -41,7 +50,11 @@ const typed = <E, D>(universe: Universe<E, D>, item: E, optimise?: (e: E) => boo
 /**
  * Returns just the actual elements from a call to typed().
  */
-const items = <E, D>(universe: Universe<E, D>, item: E, optimise?: (e: E) => boolean): E[] => {
+const items = <E, D>(
+  universe: Universe<E, D>,
+  item: E,
+  optimise?: (e: E) => boolean
+): E[] => {
   const typedItemList = typed(universe, item, optimise);
 
   const raw = (item: E, _universe: Universe<E, D>) => {
@@ -53,7 +66,13 @@ const items = <E, D>(universe: Universe<E, D>, item: E, optimise?: (e: E) => boo
   });
 };
 
-const extractToElem = <E, D>(universe: Universe<E, D>, child: E, offset: number, item: E, optimise?: (e: E) => boolean): SpotPoint<E> => {
+const extractToElem = <E, D>(
+  universe: Universe<E, D>,
+  child: E,
+  offset: number,
+  item: E,
+  optimise?: (e: E) => boolean
+): SpotPoint<E> => {
   const extractions = typed(universe, item, optimise);
   const prior = TypedList.dropUntil(extractions, child);
   const count = TypedList.count(prior);
@@ -66,12 +85,23 @@ const extractToElem = <E, D>(universe: Universe<E, D>, child: E, offset: number,
  *
  * To find the exact reference later, use Find.
  */
-const extract = <E, D>(universe: Universe<E, D>, child: E, offset: number, optimise?: (e: E) => boolean): SpotPoint<E> => {
-  return universe.property().parent(child).fold(() => {
-    return Spot.point(child, offset);
-  }, (parent) => {
-    return extractToElem(universe, child, offset, parent, optimise);
-  });
+const extract = <E, D>(
+  universe: Universe<E, D>,
+  child: E,
+  offset: number,
+  optimise?: (e: E) => boolean
+): SpotPoint<E> => {
+  return universe
+    .property()
+    .parent(child)
+    .fold(
+      () => {
+        return Spot.point(child, offset);
+      },
+      (parent) => {
+        return extractToElem(universe, child, offset, parent, optimise);
+      }
+    );
 };
 
 /**
@@ -80,17 +110,24 @@ const extract = <E, D>(universe: Universe<E, D>, child: E, offset: number, optim
  *
  * To find the exact reference later, use Find.
  */
-const extractTo = <E, D>(universe: Universe<E, D>, child: E, offset: number, pred: (e: E) => boolean, optimise?: (e: E) => boolean): SpotPoint<E> => {
-  return universe.up().predicate(child, pred).fold(() => {
-    return Spot.point(child, offset);
-  }, (v) => {
-    return extractToElem(universe, child, offset, v, optimise);
-  });
+const extractTo = <E, D>(
+  universe: Universe<E, D>,
+  child: E,
+  offset: number,
+  pred: (e: E) => boolean,
+  optimise?: (e: E) => boolean
+): SpotPoint<E> => {
+  return universe
+    .up()
+    .predicate(child, pred)
+    .fold(
+      () => {
+        return Spot.point(child, offset);
+      },
+      (v) => {
+        return extractToElem(universe, child, offset, v, optimise);
+      }
+    );
 };
 
-export {
-  typed,
-  items,
-  extractTo,
-  extract
-};
+export { typed, items, extractTo, extract };

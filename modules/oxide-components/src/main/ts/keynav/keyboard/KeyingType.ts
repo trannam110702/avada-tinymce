@@ -1,16 +1,29 @@
-import { Optional } from '@ephox/katamari';
-import { SugarElement } from '@ephox/sugar';
+import { Optional } from "avada-ephox-katamari";
+import { SugarElement } from "@ephox/sugar";
 
-import * as FocusManagers from './FocusManagers';
-import { FocusInsideModes, type GeneralKeyingConfig } from './KeyingModeTypes';
-import * as KeyRules from './KeyRules';
+import * as FocusManagers from "./FocusManagers";
+import { FocusInsideModes, type GeneralKeyingConfig } from "./KeyingModeTypes";
+import * as KeyRules from "./KeyRules";
 
-type GetRulesFunc<C> = (component: SugarElement<HTMLElement>, event: KeyboardEvent, keyingConfig: C) => Array<KeyRules.KeyRule<C>>;
+type GetRulesFunc<C> = (
+  component: SugarElement<HTMLElement>,
+  event: KeyboardEvent,
+  keyingConfig: C
+) => Array<KeyRules.KeyRule<C>>;
 
 export interface KeyingType {
-  readonly handleKeyup: (component: SugarElement<HTMLElement>, event: KeyboardEvent) => void;
-  readonly handleKeydown: (component: SugarElement<HTMLElement>, event: KeyboardEvent) => void;
-  readonly handleFocus: (component: SugarElement<HTMLElement>, event: FocusEvent) => void;
+  readonly handleKeyup: (
+    component: SugarElement<HTMLElement>,
+    event: KeyboardEvent
+  ) => void;
+  readonly handleKeydown: (
+    component: SugarElement<HTMLElement>,
+    event: KeyboardEvent
+  ) => void;
+  readonly handleFocus: (
+    component: SugarElement<HTMLElement>,
+    event: FocusEvent
+  ) => void;
 }
 
 export interface Handlers {
@@ -21,39 +34,62 @@ export interface Handlers {
 
 const typical = <C extends GeneralKeyingConfig>(
   config: any,
-  getKeydownRules: (comp: SugarElement<HTMLElement>, se: KeyboardEvent, keyingConfig: C) => Array<KeyRules.KeyRule<C>>,
-  getKeyupRules: (comp: SugarElement<HTMLElement>, se: KeyboardEvent, keyingConfig: C) => Array<KeyRules.KeyRule<C>>,
-  optFocusIn: (keyingConfig: C) => Optional<(comp: SugarElement<HTMLElement>, keyingConfig: C) => void>): KeyingType => {
-
+  getKeydownRules: (
+    comp: SugarElement<HTMLElement>,
+    se: KeyboardEvent,
+    keyingConfig: C
+  ) => Array<KeyRules.KeyRule<C>>,
+  getKeyupRules: (
+    comp: SugarElement<HTMLElement>,
+    se: KeyboardEvent,
+    keyingConfig: C
+  ) => Array<KeyRules.KeyRule<C>>,
+  optFocusIn: (
+    keyingConfig: C
+  ) => Optional<(comp: SugarElement<HTMLElement>, keyingConfig: C) => void>
+): KeyingType => {
   const keyingConfig: C = {
     ...config,
     focusManager: FocusManagers.dom(),
     focusInside: FocusInsideModes.OnFocusMode,
-    focusIn: optFocusIn
+    focusIn: optFocusIn,
   };
 
-  const processKey = (component: SugarElement<HTMLElement>, event: KeyboardEvent, getRules: GetRulesFunc<C>): Optional<boolean> => {
+  const processKey = (
+    component: SugarElement<HTMLElement>,
+    event: KeyboardEvent,
+    getRules: GetRulesFunc<C>
+  ): Optional<boolean> => {
     const rules = getRules(component, event, keyingConfig);
-    return KeyRules.choose(rules, event).bind((rule) => rule(component, event, keyingConfig));
+    return KeyRules.choose(rules, event).bind((rule) =>
+      rule(component, event, keyingConfig)
+    );
   };
 
-  const handleKeydown = (component: SugarElement<HTMLElement>, event: KeyboardEvent) =>
-    processKey(component, event, getKeydownRules).each(
-      (_) => {
-        // Prevent the browser's default handler when the event is already handled
-        event.preventDefault();
-        event.stopPropagation();
-      }
-    );
+  const handleKeydown = (
+    component: SugarElement<HTMLElement>,
+    event: KeyboardEvent
+  ) =>
+    processKey(component, event, getKeydownRules).each((_) => {
+      // Prevent the browser's default handler when the event is already handled
+      event.preventDefault();
+      event.stopPropagation();
+    });
 
-  const handleKeyup = (component: SugarElement<HTMLElement>, event: KeyboardEvent) =>
+  const handleKeyup = (
+    component: SugarElement<HTMLElement>,
+    event: KeyboardEvent
+  ) =>
     processKey(component, event, getKeyupRules).each(() => {
       // Prevent the browser's default handler when the event is already handled
       event.preventDefault();
       event.stopPropagation();
     });
 
-  const handleFocus = (component: SugarElement<HTMLElement>, event: FocusEvent) => {
+  const handleFocus = (
+    component: SugarElement<HTMLElement>,
+    event: FocusEvent
+  ) => {
     optFocusIn(keyingConfig).each((focusIn) => {
       focusIn(component, keyingConfig);
       event.preventDefault();
@@ -64,10 +100,8 @@ const typical = <C extends GeneralKeyingConfig>(
   return {
     handleKeydown,
     handleKeyup,
-    handleFocus
+    handleFocus,
   };
 };
 
-export {
-  typical
-};
+export { typical };

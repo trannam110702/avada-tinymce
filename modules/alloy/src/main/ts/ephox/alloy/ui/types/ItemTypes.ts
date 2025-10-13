@@ -1,11 +1,14 @@
-import type { Optional } from '@ephox/katamari';
+import type { Optional } from "avada-ephox-katamari";
 
-import type { AlloyBehaviourRecord } from '../../api/behaviour/Behaviour';
-import type { SketchBehaviours } from '../../api/component/SketchBehaviours';
-import type { AlloySpec, RawDomSchema } from '../../api/component/SpecTypes';
-import type { CompositeSketchDetail } from '../../api/ui/Sketcher';
-import type { TogglingConfigSpec } from '../../behaviour/toggling/TogglingTypes';
-import type { DomModification, DomModificationSpec } from '../../dom/DomModification';
+import type { AlloyBehaviourRecord } from "../../api/behaviour/Behaviour";
+import type { SketchBehaviours } from "../../api/component/SketchBehaviours";
+import type { AlloySpec, RawDomSchema } from "../../api/component/SpecTypes";
+import type { CompositeSketchDetail } from "../../api/ui/Sketcher";
+import type { TogglingConfigSpec } from "../../behaviour/toggling/TogglingTypes";
+import type {
+  DomModification,
+  DomModificationSpec,
+} from "../../dom/DomModification";
 
 export interface ItemDataTuple {
   value: string;
@@ -21,7 +24,7 @@ export interface ItemTogglingConfigSpec extends TogglingConfigSpec {
 export type ItemSpec = WidgetItemSpec | SeparatorItemSpec | NormalItemSpec;
 
 export interface WidgetItemSpec {
-  type: 'widget';
+  type: "widget";
   uid?: string;
   components?: AlloySpec[];
   data: ItemDataTuple; // why is this necessary?
@@ -37,14 +40,14 @@ export interface WidgetItemDetail extends ItemDetail, CompositeSketchDetail {
   components: AlloySpec[];
   builder: <WidgetItemInfo>(buildInfo: WidgetItemInfo) => AlloySpec;
   autofocus: boolean;
-  domModification: { };
+  domModification: {};
   widgetBehaviours: SketchBehaviours;
   ignoreFocus: boolean;
   data: ItemDataTuple;
 }
 
 export interface SeparatorItemSpec {
-  type: 'separator';
+  type: "separator";
   components: AlloySpec[];
   dom: RawDomSchema;
 }
@@ -56,7 +59,7 @@ export interface SeparatorItemDetail extends ItemDetail {
 }
 
 export interface NormalItemSpec {
-  type: 'item';
+  type: "item";
   data: ItemDataTuple;
   components?: AlloySpec[];
   dom: RawDomSchema;

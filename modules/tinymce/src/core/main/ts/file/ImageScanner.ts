@@ -1,10 +1,10 @@
-import { Arr, Fun, Obj, Strings, Type } from '@ephox/katamari';
+import { Arr, Fun, Obj, Strings, Type } from "avada-ephox-katamari";
 
-import Env from '../api/Env';
-import type { BlobCache, BlobInfo } from '../api/file/BlobCache';
+import Env from "../api/Env";
+import type { BlobCache, BlobInfo } from "../api/file/BlobCache";
 
-import { imageToBlobInfo } from './BlobCacheUtils';
-import type { UploadStatus } from './UploadStatus';
+import { imageToBlobInfo } from "./BlobCacheUtils";
+import type { UploadStatus } from "./UploadStatus";
 
 export interface BlobInfoImagePair {
   image: HTMLImageElement;
@@ -12,12 +12,15 @@ export interface BlobInfoImagePair {
 }
 
 export interface BlobUriError {
-  uriType: 'blob';
+  uriType: "blob";
   message: string;
 }
 
 export interface ImageScanner {
-  findAll: (elm: HTMLElement, predicate?: (img: HTMLImageElement) => boolean) => Promise<Array<BlobInfoImagePair | string | BlobUriError>>;
+  findAll: (
+    elm: HTMLElement,
+    predicate?: (img: HTMLImageElement) => boolean
+  ) => Promise<Array<BlobInfoImagePair | string | BlobUriError>>;
 }
 
 /**
@@ -28,21 +31,27 @@ export interface ImageScanner {
  */
 
 const getAllImages = (elm: HTMLElement): HTMLImageElement[] => {
-  return elm ? Arr.from(elm.getElementsByTagName('img')) : [];
+  return elm ? Arr.from(elm.getElementsByTagName("img")) : [];
 };
 
-export const ImageScanner = (uploadStatus: UploadStatus, blobCache: BlobCache): ImageScanner => {
+export const ImageScanner = (
+  uploadStatus: UploadStatus,
+  blobCache: BlobCache
+): ImageScanner => {
   const cachedPromises: Record<string, Promise<BlobInfoImagePair>> = {};
 
-  const findAll = (elm: HTMLElement, predicate: (img: HTMLImageElement) => boolean = Fun.always) => {
+  const findAll = (
+    elm: HTMLElement,
+    predicate: (img: HTMLImageElement) => boolean = Fun.always
+  ) => {
     const images = Arr.filter(getAllImages(elm), (img) => {
       const src = img.src;
 
-      if (img.hasAttribute('data-mce-bogus')) {
+      if (img.hasAttribute("data-mce-bogus")) {
         return false;
       }
 
-      if (img.hasAttribute('data-mce-placeholder')) {
+      if (img.hasAttribute("data-mce-placeholder")) {
         return false;
       }
 
@@ -50,11 +59,11 @@ export const ImageScanner = (uploadStatus: UploadStatus, blobCache: BlobCache): 
         return false;
       }
 
-      if (Strings.startsWith(src, 'blob:')) {
+      if (Strings.startsWith(src, "blob:")) {
         return !uploadStatus.isUploaded(src) && predicate(img);
       }
 
-      if (Strings.startsWith(src, 'data:')) {
+      if (Strings.startsWith(src, "data:")) {
         return predicate(img);
       }
 
@@ -68,12 +77,13 @@ export const ImageScanner = (uploadStatus: UploadStatus, blobCache: BlobCache): 
         // Since the cached promise will return the cached image
         // We need to wrap it and resolve with the actual image
         return cachedPromises[imageSrc].then((imageInfo) => {
-          if (Type.isString(imageInfo)) { // error apparently
+          if (Type.isString(imageInfo)) {
+            // error apparently
             return imageInfo;
           } else {
             return {
               image: img,
-              blobInfo: imageInfo.blobInfo
+              blobInfo: imageInfo.blobInfo,
             };
           }
         });
@@ -82,7 +92,8 @@ export const ImageScanner = (uploadStatus: UploadStatus, blobCache: BlobCache): 
           .then((blobInfo) => {
             delete cachedPromises[imageSrc];
             return { image: img, blobInfo };
-          }).catch((error) => {
+          })
+          .catch((error) => {
             delete cachedPromises[imageSrc];
             return error;
           });
@@ -97,6 +108,6 @@ export const ImageScanner = (uploadStatus: UploadStatus, blobCache: BlobCache): 
   };
 
   return {
-    findAll
+    findAll,
   };
 };

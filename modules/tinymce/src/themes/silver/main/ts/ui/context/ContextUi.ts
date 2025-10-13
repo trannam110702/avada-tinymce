@@ -1,27 +1,46 @@
 import {
-  AddEventsBehaviour, type AlloyComponent, AlloyEvents, type AlloySpec, AlloyTriggers, Behaviour, type CustomEvent, GuiFactory, InlineView, Keying, NativeEvents,
-  type SketchSpec
-} from '@ephox/alloy';
-import { Arr, Cell, Id, Optional, Result } from '@ephox/katamari';
-import { Class, Compare, Css, type EventArgs, Focus, type SugarElement, SugarShadowDom, Width } from '@ephox/sugar';
+  AddEventsBehaviour,
+  type AlloyComponent,
+  AlloyEvents,
+  type AlloySpec,
+  AlloyTriggers,
+  Behaviour,
+  type CustomEvent,
+  GuiFactory,
+  InlineView,
+  Keying,
+  NativeEvents,
+  type SketchSpec,
+} from "avada-ephox-alloy";
+import { Arr, Cell, Id, Optional, Result } from "avada-ephox-katamari";
+import {
+  Class,
+  Compare,
+  Css,
+  type EventArgs,
+  Focus,
+  type SugarElement,
+  SugarShadowDom,
+  Width,
+} from "@ephox/sugar";
 
-import * as ContextToolbarFocus from './ContextToolbarFocus';
+import * as ContextToolbarFocus from "./ContextToolbarFocus";
 
-const forwardSlideEvent = Id.generate('forward-slide');
+const forwardSlideEvent = Id.generate("forward-slide");
 export interface ForwardSlideEvent extends CustomEvent {
   readonly forwardContents: AlloySpec;
 }
 
-const backSlideEvent = Id.generate('backward-slide');
-export interface BackwardSlideEvent extends CustomEvent { }
+const backSlideEvent = Id.generate("backward-slide");
+export interface BackwardSlideEvent extends CustomEvent {}
 
-const changeSlideEvent = Id.generate('change-slide-event');
+const changeSlideEvent = Id.generate("change-slide-event");
 export interface ChangeSlideEvent extends CustomEvent {
   readonly contents: AlloySpec;
   readonly focus: Optional<SugarElement>;
 }
 
-const resizingClass = 'tox-pop--resizing';
+const resizingClass = "tox-pop--resizing";
 
 interface ContextToolbarSpec {
   readonly onEscape: () => Optional<boolean>;
@@ -36,53 +55,60 @@ export interface ContextToolbarRenderResult {
   readonly inSubtoolbar: () => boolean;
 }
 
-const renderContextToolbar = (spec: ContextToolbarSpec): ContextToolbarRenderResult => {
-  const stack = Cell<Array<{ bar: AlloyComponent; focus: Optional<SugarElement<HTMLElement>> }>>([ ]);
+const renderContextToolbar = (
+  spec: ContextToolbarSpec
+): ContextToolbarRenderResult => {
+  const stack = Cell<
+    Array<{ bar: AlloyComponent; focus: Optional<SugarElement<HTMLElement>> }>
+  >([]);
 
   const sketch = InlineView.sketch({
     dom: {
-      tag: 'div',
-      classes: [ 'tox-pop' ]
+      tag: "div",
+      classes: ["tox-pop"],
     },
     fireDismissalEventInstead: {
-      event: 'doNotDismissYet'
+      event: "doNotDismissYet",
     },
 
     onShow: (comp) => {
-      stack.set([ ]);
+      stack.set([]);
       InlineView.getContent(comp).each((c) => {
-        Css.remove(c.element, 'visibility');
+        Css.remove(c.element, "visibility");
       });
       Class.remove(comp.element, resizingClass);
-      Css.remove(comp.element, 'width');
+      Css.remove(comp.element, "width");
     },
 
     onHide: () => {
-      stack.set([ ]);
+      stack.set([]);
       spec.onHide();
     },
 
     inlineBehaviours: Behaviour.derive([
-      AddEventsBehaviour.config('context-toolbar-events', [
-        AlloyEvents.runOnSource<EventArgs<TransitionEvent>>(NativeEvents.transitionend(), (comp, se) => {
-          if (se.event.raw.propertyName === 'width') {
-            Class.remove(comp.element, resizingClass);
-            Css.remove(comp.element, 'width');
+      AddEventsBehaviour.config("context-toolbar-events", [
+        AlloyEvents.runOnSource<EventArgs<TransitionEvent>>(
+          NativeEvents.transitionend(),
+          (comp, se) => {
+            if (se.event.raw.propertyName === "width") {
+              Class.remove(comp.element, resizingClass);
+              Css.remove(comp.element, "width");
+            }
           }
-        }),
+        ),
 
         AlloyEvents.run<ChangeSlideEvent>(changeSlideEvent, (comp, se) => {
           const elem = comp.element;
           // If it was partially through a slide, clear that and measure afresh
-          Css.remove(elem, 'width');
+          Css.remove(elem, "width");
 
           const currentWidth = Width.get(elem);
           const hadFocus = Focus.search(comp.element).isSome();
 
           // Remove these so that we can property measure the width of the context form content
-          Css.remove(elem, 'left');
-          Css.remove(elem, 'right');
-          Css.remove(elem, 'max-width');
+          Css.remove(elem, "left");
+          Css.remove(elem, "right");
+          Css.remove(elem, "max-width");
 
           InlineView.setContent(comp, se.event.contents);
           Class.add(elem, resizingClass);
@@ -90,11 +116,11 @@ const renderContextToolbar = (spec: ContextToolbarSpec): ContextToolbarRenderRes
           const newWidth = Width.get(elem);
 
           // Reposition without transition to avoid it from being animated from previous position
-          Css.set(elem, 'transition', 'none');
+          Css.set(elem, "transition", "none");
           InlineView.reposition(comp);
-          Css.remove(elem, 'transition');
+          Css.remove(elem, "transition");
 
-          Css.set(elem, 'width', currentWidth + 'px');
+          Css.set(elem, "width", currentWidth + "px");
 
           se.event.focus.fold(
             () => {
@@ -116,22 +142,24 @@ const renderContextToolbar = (spec: ContextToolbarSpec): ContextToolbarRenderRes
           );
 
           setTimeout(() => {
-            Css.set(comp.element, 'width', newWidth + 'px');
+            Css.set(comp.element, "width", newWidth + "px");
           }, 0);
         }),
 
         AlloyEvents.run<ForwardSlideEvent>(forwardSlideEvent, (comp, se) => {
           InlineView.getContent(comp).each((oldContents) => {
-            stack.set(stack.get().concat([
-              {
-                bar: oldContents,
-                focus: Focus.active(SugarShadowDom.getRootNode(comp.element))
-              }
-            ]));
+            stack.set(
+              stack.get().concat([
+                {
+                  bar: oldContents,
+                  focus: Focus.active(SugarShadowDom.getRootNode(comp.element)),
+                },
+              ])
+            );
           });
           AlloyTriggers.emitWith(comp, changeSlideEvent, {
             contents: se.event.forwardContents,
-            focus: Optional.none()
+            focus: Optional.none(),
           });
         }),
 
@@ -144,35 +172,32 @@ const renderContextToolbar = (spec: ContextToolbarSpec): ContextToolbarRenderRes
               // Because we are using premade, we should have access to the same element
               // to give focus (although it isn't working)
               contents: GuiFactory.premade(last.bar),
-              focus: last.focus
+              focus: last.focus,
             });
           });
-        })
+        }),
       ]),
       Keying.config({
-        mode: 'special',
-        onEscape: (comp) => Arr.last(stack.get()).fold(
-          () =>
-            // Escape just focuses the content. It no longer closes the toolbar.
-            spec.onEscape(),
-          (_) => {
-            AlloyTriggers.emit(comp, backSlideEvent);
-            return Optional.some(true);
-          }
-        )
-      })
+        mode: "special",
+        onEscape: (comp) =>
+          Arr.last(stack.get()).fold(
+            () =>
+              // Escape just focuses the content. It no longer closes the toolbar.
+              spec.onEscape(),
+            (_) => {
+              AlloyTriggers.emit(comp, backSlideEvent);
+              return Optional.some(true);
+            }
+          ),
+      }),
     ]),
-    lazySink: () => Result.value(spec.sink)
+    lazySink: () => Result.value(spec.sink),
   });
 
   return {
     sketch,
-    inSubtoolbar: () => stack.get().length > 0
+    inSubtoolbar: () => stack.get().length > 0,
   };
 };
 
-export {
-  renderContextToolbar,
-  forwardSlideEvent,
-  backSlideEvent
-};
+export { renderContextToolbar, forwardSlideEvent, backSlideEvent };

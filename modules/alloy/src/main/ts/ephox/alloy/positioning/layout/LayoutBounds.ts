@@ -1,9 +1,9 @@
-import { Arr, Num, Obj, type Optional } from '@ephox/katamari';
-import type { SugarPosition } from '@ephox/sugar';
+import { Arr, Num, Obj, type Optional } from "avada-ephox-katamari";
+import type { SugarPosition } from "@ephox/sugar";
 
-import * as Boxes from '../../alien/Boxes';
+import * as Boxes from "../../alien/Boxes";
 
-import type { AnchorBox } from './LayoutTypes';
+import type { AnchorBox } from "./LayoutTypes";
 
 export interface BoundsRestriction {
   readonly left: Optional<number>;
@@ -16,7 +16,7 @@ export const enum AnchorBoxBounds {
   RightEdge,
   LeftEdge,
   TopEdge,
-  BottomEdge
+  BottomEdge,
 }
 
 type BoundsRestrictionKeys = keyof BoundsRestriction;
@@ -38,28 +38,42 @@ const getRestriction = (anchor: AnchorBox, restriction: Restriction) => {
 export const boundsRestriction = (
   anchor: AnchorBox,
   restrictions: Partial<Record<BoundsRestrictionKeys, Restriction>>
-): BoundsRestriction => Arr.mapToObject(
-  [ 'left', 'right', 'top', 'bottom' ],
-  (dir) => Obj.get(restrictions, dir).map(
-    (restriction) => getRestriction(anchor, restriction)
-  )
-);
+): BoundsRestriction =>
+  Arr.mapToObject(["left", "right", "top", "bottom"], (dir) =>
+    Obj.get(restrictions, dir).map((restriction) =>
+      getRestriction(anchor, restriction)
+    )
+  );
 
-export const adjustBounds = (bounds: Boxes.Bounds, restriction: BoundsRestriction, bubbleOffset: SugarPosition): Boxes.Bounds => {
+export const adjustBounds = (
+  bounds: Boxes.Bounds,
+  restriction: BoundsRestriction,
+  bubbleOffset: SugarPosition
+): Boxes.Bounds => {
   const applyRestriction = (dir: BoundsRestrictionKeys, current: number) =>
-    restriction[dir].map((pos) => {
-      const isVerticalAxis = dir === 'top' || dir === 'bottom';
-      const offset = isVerticalAxis ? bubbleOffset.top : bubbleOffset.left;
-      const comparator = dir === 'left' || dir === 'top' ? Math.max : Math.min;
-      const newPos = comparator(pos, current) + offset;
-      // Ensure the new restricted position is within the current bounds
-      return isVerticalAxis ? Num.clamp(newPos, bounds.y, bounds.bottom) : Num.clamp(newPos, bounds.x, bounds.right);
-    }).getOr(current);
+    restriction[dir]
+      .map((pos) => {
+        const isVerticalAxis = dir === "top" || dir === "bottom";
+        const offset = isVerticalAxis ? bubbleOffset.top : bubbleOffset.left;
+        const comparator =
+          dir === "left" || dir === "top" ? Math.max : Math.min;
+        const newPos = comparator(pos, current) + offset;
+        // Ensure the new restricted position is within the current bounds
+        return isVerticalAxis
+          ? Num.clamp(newPos, bounds.y, bounds.bottom)
+          : Num.clamp(newPos, bounds.x, bounds.right);
+      })
+      .getOr(current);
 
-  const adjustedLeft = applyRestriction('left', bounds.x);
-  const adjustedTop = applyRestriction('top', bounds.y);
-  const adjustedRight = applyRestriction('right', bounds.right);
-  const adjustedBottom = applyRestriction('bottom', bounds.bottom);
+  const adjustedLeft = applyRestriction("left", bounds.x);
+  const adjustedTop = applyRestriction("top", bounds.y);
+  const adjustedRight = applyRestriction("right", bounds.right);
+  const adjustedBottom = applyRestriction("bottom", bounds.bottom);
 
-  return Boxes.bounds(adjustedLeft, adjustedTop, adjustedRight - adjustedLeft, adjustedBottom - adjustedTop);
+  return Boxes.bounds(
+    adjustedLeft,
+    adjustedTop,
+    adjustedRight - adjustedLeft,
+    adjustedBottom - adjustedTop
+  );
 };

@@ -1,15 +1,19 @@
-import { after, before } from '@ephox/bedrock-client';
-import { Fun } from '@ephox/katamari';
-import { Insert, Remove, SugarElement } from '@ephox/sugar';
-import { TinyDom } from '@ephox/wrap-mcagar';
+import { after, before } from "@ephox/bedrock-client";
+import { Fun } from "avada-ephox-katamari";
+import { Insert, Remove, SugarElement } from "@ephox/sugar";
+import { TinyDom } from "@ephox/wrap-mcagar";
 
-import type Editor from 'tinymce/core/api/Editor';
+import type Editor from "tinymce/core/api/Editor";
 
 const createScrollDiv = (height: number) =>
-  SugarElement.fromHtml<HTMLElement>(`<div style="height: ${height}px;" tabindex="0" class="scroll-div"></div>`);
+  SugarElement.fromHtml<HTMLElement>(
+    `<div style="height: ${height}px;" tabindex="0" class="scroll-div"></div>`
+  );
 
 const setup = (editor: Editor, amount: number): VoidFunction => {
-  const target = editor.inline ? TinyDom.body(editor) : TinyDom.container(editor);
+  const target = editor.inline
+    ? TinyDom.body(editor)
+    : TinyDom.container(editor);
 
   const divBefore = createScrollDiv(amount);
   const divAfter = createScrollDiv(amount);
@@ -35,7 +39,4 @@ const bddSetup = (lazyEditor: () => Editor, amount: number): void => {
   });
 };
 
-export {
-  setup,
-  bddSetup
-};
+export { setup, bddSetup };

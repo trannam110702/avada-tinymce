@@ -1,19 +1,25 @@
-import { FocusTools, Keyboard, Keys, Waiter } from '@ephox/agar';
-import type { SugarElement } from '@ephox/sugar';
+import { FocusTools, Keyboard, Keys, Waiter } from "avada-ephox-agar";
+import type { SugarElement } from "@ephox/sugar";
 
 export interface Navigation {
   readonly item: string;
   readonly subitems: string[];
 }
 
-const pAssertFocusOnItem = (doc: SugarElement<Document>, text: string): Promise<SugarElement<HTMLElement>> =>
+const pAssertFocusOnItem = (
+  doc: SugarElement<Document>,
+  text: string
+): Promise<SugarElement<HTMLElement>> =>
   FocusTools.pTryOnSelector(
-    'Focus should be on: ' + text,
+    "Focus should be on: " + text,
     doc,
     `.tox-collection__item:contains(${text})`
   );
 
-const pProcessNavigation = async (doc: SugarElement<Document>, navigation: Navigation[]): Promise<void> => {
+const pProcessNavigation = async (
+  doc: SugarElement<Document>,
+  navigation: Navigation[]
+): Promise<void> => {
   if (navigation.length === 0) {
     return;
   }
@@ -50,7 +56,4 @@ const pProcessNavigation = async (doc: SugarElement<Document>, navigation: Navig
   }
 };
 
-export {
-  pAssertFocusOnItem,
-  pProcessNavigation
-};
+export { pAssertFocusOnItem, pProcessNavigation };

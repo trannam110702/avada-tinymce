@@ -1,18 +1,23 @@
-import type { Gene } from '@ephox/boss';
-import { Arr, Optional } from '@ephox/katamari';
+import type { Gene } from "avada-ephox-boss";
+import { Arr, Optional } from "avada-ephox-katamari";
 
-import type { TypedItem } from 'ephox/phoenix/api/data/TypedItem';
+import type { TypedItem } from "ephox/phoenix/api/data/TypedItem";
 
 const typeditem = (a: TypedItem<Gene, undefined>): string => {
-  return a.fold((item) => {
-    return 'boundary(' + item.id + ')';
-  }, (item) => {
-    return 'empty(' + item.id + ')';
-  }, (item) => {
-    return 'text("' + item.text + '")';
-  }, (item) => {
-    return 'text("' + item.text + '")';
-  });
+  return a.fold(
+    (item) => {
+      return "boundary(" + item.id + ")";
+    },
+    (item) => {
+      return "empty(" + item.id + ")";
+    },
+    (item) => {
+      return 'text("' + item.text + '")';
+    },
+    (item) => {
+      return 'text("' + item.text + '")';
+    }
+  );
 };
 
 const typeditems = (items: TypedItem<Gene, undefined>[]): string[] => {
@@ -32,14 +37,7 @@ const texts = (items: Gene[]): string[] => {
 };
 
 const text = (item: Gene): string => {
-  return Optional.from(item.text).getOr('');
+  return Optional.from(item.text).getOr("");
 };
 
-export {
-  typeditem,
-  typeditems,
-  ids,
-  id,
-  texts,
-  text
-};
+export { typeditem, typeditems, ids, id, texts, text };

@@ -1,6 +1,6 @@
-import type { Universe } from '@ephox/boss';
+import type { Universe } from "avada-ephox-boss";
 
-import type { Wrapter } from '../api/data/Types';
+import type { Wrapter } from "../api/data/Types";
 
 export const Wraps = <E, D>(universe: Universe<E, D>, item: E): Wrapter<E> => {
   const wrap = (contents: E) => {
@@ -9,6 +9,6 @@ export const Wraps = <E, D>(universe: Universe<E, D>, item: E): Wrapter<E> => {
 
   return {
     element: item,
-    wrap
+    wrap,
   };
 };

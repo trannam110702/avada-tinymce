@@ -1,5 +1,15 @@
-import { Arr, Fun } from '@ephox/katamari';
-import { Css, Height, InsertAll, Remove, SelectorFind, SugarElement, SugarLocation, Visibility, Width } from '@ephox/sugar';
+import { Arr, Fun } from "avada-ephox-katamari";
+import {
+  Css,
+  Height,
+  InsertAll,
+  Remove,
+  SelectorFind,
+  SugarElement,
+  SugarLocation,
+  Visibility,
+  Width,
+} from "@ephox/sugar";
 
 interface Box {
   readonly element: () => SugarElement<HTMLDivElement>;
@@ -20,30 +30,30 @@ export interface Sizers {
 
 export const Sizers = (): Sizers => {
   const box = (): Box => {
-    const r = SugarElement.fromTag('div');
+    const r = SugarElement.fromTag("div");
     Width.set(r, 8);
     Height.set(r, 8);
-    Css.set(r, 'position', 'absolute');
-    Css.set(r, 'border', '1px solid gray');
-    Css.set(r, 'z-index', '1000');
+    Css.set(r, "position", "absolute");
+    Css.set(r, "border", "1px solid gray");
+    Css.set(r, "z-index", "1000");
 
     const set = (x: number, y: number) => {
-      Css.set(r, 'left', (x - 4) + 'px');
-      Css.set(r, 'top', (y - 4) + 'px');
+      Css.set(r, "left", x - 4 + "px");
+      Css.set(r, "top", y - 4 + "px");
     };
 
     const destroy = () => {
       Remove.remove(r);
     };
 
-    const hider = Visibility.displayToggler(r, 'block');
+    const hider = Visibility.displayToggler(r, "block");
 
     return {
       element: Fun.constant(r),
       show: hider.off,
       hide: hider.on,
       set,
-      destroy
+      destroy,
     };
   };
 
@@ -51,7 +61,7 @@ export const Sizers = (): Sizers => {
   const north = box();
   const northeast = box();
   const southeast = box();
-  Css.set(southeast.element(), 'cursor', 'se-resize');
+  Css.set(southeast.element(), "cursor", "se-resize");
 
   const update = (target: SugarElement<HTMLElement>) => {
     const loc = SugarLocation.viewport(target);
@@ -69,20 +79,20 @@ export const Sizers = (): Sizers => {
     northeast.set(maxx, y);
     southeast.set(maxx, maxy);
 
-    const body = SelectorFind.first('body');
+    const body = SelectorFind.first("body");
     body.each((b) => {
-      InsertAll.append(b, [ southeast.element() ]);
+      InsertAll.append(b, [southeast.element()]);
     });
   };
 
   const hide = () => {
-    Arr.each([ northwest, north, northeast, southeast ], (x) => {
+    Arr.each([northwest, north, northeast, southeast], (x) => {
       x.hide();
     });
   };
 
   const show = () => {
-    Arr.each([ northwest, north, northeast, southeast ], (x) => {
+    Arr.each([northwest, north, northeast, southeast], (x) => {
       x.show();
     });
   };
@@ -100,6 +110,6 @@ export const Sizers = (): Sizers => {
     hide,
     show,
     update,
-    destroy
+    destroy,
   };
 };

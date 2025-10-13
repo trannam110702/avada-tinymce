@@ -1,4 +1,4 @@
-import { Assertions, Chain, Step } from '@ephox/agar';
+import { Assertions, Chain, Step } from 'avada-ephox-agar';
 
 import { Representing } from 'ephox/alloy/api/behaviour/Representing';
 import type { AlloyComponent } from 'ephox/alloy/api/component/ComponentApi';

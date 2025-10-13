@@ -1,10 +1,10 @@
-import { Cell, Fun } from '@ephox/katamari';
+import { Cell, Fun } from "avada-ephox-katamari";
 
-import { registerEventsAndFilters } from '../mode/Disabled';
-import { registerMode, setMode } from '../mode/Mode';
-import { isReadOnly, registerReadOnlyInputBlockers } from '../mode/Readonly';
+import { registerEventsAndFilters } from "../mode/Disabled";
+import { registerMode, setMode } from "../mode/Mode";
+import { isReadOnly, registerReadOnlyInputBlockers } from "../mode/Readonly";
 
-import type Editor from './Editor';
+import type Editor from "./Editor";
 
 /**
  * TinyMCE Editor Mode API.
@@ -71,18 +71,18 @@ export interface EditorModeApi {
 }
 
 export const create = (editor: Editor): EditorMode => {
-  const activeMode = Cell('design');
+  const activeMode = Cell("design");
   const availableModes = Cell<Record<string, EditorModeApi>>({
     design: {
       activate: Fun.noop,
       deactivate: Fun.noop,
-      editorReadOnly: false
+      editorReadOnly: false,
     },
     readonly: {
       activate: Fun.noop,
       deactivate: Fun.noop,
-      editorReadOnly: true
-    }
+      editorReadOnly: true,
+    },
   });
 
   registerReadOnlyInputBlockers(editor);
@@ -90,10 +90,11 @@ export const create = (editor: Editor): EditorMode => {
 
   return {
     isReadOnly: () => isReadOnly(editor),
-    set: (mode: string) => setMode(editor, availableModes.get(), activeMode, mode),
+    set: (mode: string) =>
+      setMode(editor, availableModes.get(), activeMode, mode),
     get: () => activeMode.get(),
     register: (mode: string, api: EditorModeApi) => {
       availableModes.set(registerMode(availableModes.get(), mode, api));
-    }
+    },
   };
 };

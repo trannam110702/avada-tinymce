@@ -1,16 +1,29 @@
 import {
-  AddEventsBehaviour, type AlloyComponent, AlloyEvents, type AlloySpec, Behaviour, Button, Focusing, type ItemTypes, NativeEvents, Replacing
-} from '@ephox/alloy';
-import { Cell, Fun, type Optional, Optionals } from '@ephox/katamari';
+  AddEventsBehaviour,
+  type AlloyComponent,
+  AlloyEvents,
+  type AlloySpec,
+  Behaviour,
+  Button,
+  Focusing,
+  type ItemTypes,
+  NativeEvents,
+  Replacing,
+} from "avada-ephox-alloy";
+import { Cell, Fun, type Optional, Optionals } from "avada-ephox-katamari";
 
-import type { UiFactoryBackstageProviders } from 'tinymce/themes/silver/backstage/Backstage';
-import { DisablingConfigs } from 'tinymce/themes/silver/ui/alien/DisablingConfigs';
-import { onControlAttached, onControlDetached, type OnDestroy } from 'tinymce/themes/silver/ui/controls/Controls';
-import * as UiState from 'tinymce/themes/silver/UiState';
+import type { UiFactoryBackstageProviders } from "tinymce/themes/silver/backstage/Backstage";
+import { DisablingConfigs } from "tinymce/themes/silver/ui/alien/DisablingConfigs";
+import {
+  onControlAttached,
+  onControlDetached,
+  type OnDestroy,
+} from "tinymce/themes/silver/ui/controls/Controls";
+import * as UiState from "tinymce/themes/silver/UiState";
 
-import { menuItemEventOrder, onMenuItemExecute } from '../ItemEvents';
-import type ItemResponse from '../ItemResponse';
-import type { ItemStructure } from '../structure/ItemStructure';
+import { menuItemEventOrder, onMenuItemExecute } from "../ItemEvents";
+import type ItemResponse from "../ItemResponse";
+import type { ItemStructure } from "../structure/ItemStructure";
 
 export interface ItemDataInput {
   readonly value: string;
@@ -18,7 +31,7 @@ export interface ItemDataInput {
   readonly meta: Record<string, any>;
 }
 
-export type ItemDataOutput = ItemTypes.NormalItemSpec['data'];
+export type ItemDataOutput = ItemTypes.NormalItemSpec["data"];
 
 export interface CommonMenuItemSpec<T> {
   readonly onAction: (itemApi: T) => void;
@@ -37,13 +50,20 @@ export interface CommonCollectionItemSpec {
   readonly context: string;
 }
 
-export const componentRenderPipeline: (xs: Array<Optional<AlloySpec>>) => AlloySpec[] = Optionals.cat;
+export const componentRenderPipeline: (
+  xs: Array<Optional<AlloySpec>>
+) => AlloySpec[] = Optionals.cat;
 
-const renderCommonItem = <T>(spec: CommonMenuItemSpec<T>, structure: ItemStructure, itemResponse: ItemResponse, providersBackstage: UiFactoryBackstageProviders): ItemTypes.ItemSpec => {
+const renderCommonItem = <T>(
+  spec: CommonMenuItemSpec<T>,
+  structure: ItemStructure,
+  itemResponse: ItemResponse,
+  providersBackstage: UiFactoryBackstageProviders
+): ItemTypes.ItemSpec => {
   const editorOffCell = Cell(Fun.noop);
 
   return {
-    type: 'item',
+    type: "item",
     dom: structure.dom,
     components: componentRenderPipeline(structure.optComponents),
     data: spec.data,
@@ -51,16 +71,23 @@ const renderCommonItem = <T>(spec: CommonMenuItemSpec<T>, structure: ItemStructu
     hasSubmenu: spec.triggersSubmenu,
     itemBehaviours: Behaviour.derive(
       [
-        AddEventsBehaviour.config('item-events', [
+        AddEventsBehaviour.config("item-events", [
           onMenuItemExecute(spec, itemResponse),
           onControlAttached(spec, editorOffCell),
-          onControlDetached(spec, editorOffCell)
+          onControlDetached(spec, editorOffCell),
         ]),
-        DisablingConfigs.item(() => !spec.enabled || providersBackstage.checkUiComponentContext(spec.context).shouldDisable),
-        UiState.toggleOnReceive(() => providersBackstage.checkUiComponentContext(spec.context)),
-        Replacing.config({ })
+        DisablingConfigs.item(
+          () =>
+            !spec.enabled ||
+            providersBackstage.checkUiComponentContext(spec.context)
+              .shouldDisable
+        ),
+        UiState.toggleOnReceive(() =>
+          providersBackstage.checkUiComponentContext(spec.context)
+        ),
+        Replacing.config({}),
       ].concat(spec.itemBehaviours)
-    )
+    ),
   };
 };
 
@@ -69,33 +96,38 @@ const renderCommonItem = <T>(spec: CommonMenuItemSpec<T>, structure: ItemStructu
 // from other renders because it is used for rendering a component
 // inside a dialog, not inside a menu. That's basically the reason
 // for the differences here.
-const renderCommonChoice = (spec: CommonCollectionItemSpec, structure: ItemStructure, itemResponse: ItemResponse, providersBackstage: UiFactoryBackstageProviders): AlloySpec =>
+const renderCommonChoice = (
+  spec: CommonCollectionItemSpec,
+  structure: ItemStructure,
+  itemResponse: ItemResponse,
+  providersBackstage: UiFactoryBackstageProviders
+): AlloySpec =>
   Button.sketch({
     dom: structure.dom,
     components: componentRenderPipeline(structure.optComponents),
     eventOrder: menuItemEventOrder,
-    buttonBehaviours: Behaviour.derive(
-      [
-        AddEventsBehaviour.config('item-events', [
-          AlloyEvents.run(NativeEvents.mouseover(), Focusing.focus)
-        ]),
-        DisablingConfigs.item(() => spec.disabled || providersBackstage.checkUiComponentContext(spec.context).shouldDisable),
-        UiState.toggleOnReceive(() => providersBackstage.checkUiComponentContext(spec.context))
-      ]
-    ),
-    action: spec.onAction
+    buttonBehaviours: Behaviour.derive([
+      AddEventsBehaviour.config("item-events", [
+        AlloyEvents.run(NativeEvents.mouseover(), Focusing.focus),
+      ]),
+      DisablingConfigs.item(
+        () =>
+          spec.disabled ||
+          providersBackstage.checkUiComponentContext(spec.context).shouldDisable
+      ),
+      UiState.toggleOnReceive(() =>
+        providersBackstage.checkUiComponentContext(spec.context)
+      ),
+    ]),
+    action: spec.onAction,
   });
 
 const buildData = (source: ItemDataInput): ItemDataOutput => ({
   value: source.value,
   meta: {
-    text: source.text.getOr(''),
-    ...source.meta
-  }
+    text: source.text.getOr(""),
+    ...source.meta,
+  },
 });
 
-export {
-  buildData,
-  renderCommonItem,
-  renderCommonChoice
-};
+export { buildData, renderCommonItem, renderCommonChoice };

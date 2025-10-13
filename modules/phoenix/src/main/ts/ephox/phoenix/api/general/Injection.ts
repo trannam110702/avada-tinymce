@@ -1,10 +1,13 @@
-import type { Universe } from '@ephox/boss';
+import type { Universe } from "avada-ephox-boss";
 
-import * as Injection from '../../injection/Injection';
+import * as Injection from "../../injection/Injection";
 
-type AtStartOfApi = <E, D>(universe: Universe<E, D>, element: E, offset: number, injection: E) => void;
+type AtStartOfApi = <E, D>(
+  universe: Universe<E, D>,
+  element: E,
+  offset: number,
+  injection: E
+) => void;
 const atStartOf: AtStartOfApi = Injection.atStartOf;
 
-export {
-  atStartOf
-};
+export { atStartOf };

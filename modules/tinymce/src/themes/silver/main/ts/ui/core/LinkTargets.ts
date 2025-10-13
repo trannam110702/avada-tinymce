@@ -1,7 +1,7 @@
-import { Arr, Fun, Id, Type } from '@ephox/katamari';
-import { SelectorFilter, SugarElement } from '@ephox/sugar';
+import { Arr, Fun, Id, Type } from "avada-ephox-katamari";
+import { SelectorFilter, SugarElement } from "@ephox/sugar";
 
-import Tools from 'tinymce/core/api/util/Tools';
+import Tools from "tinymce/core/api/util/Tools";
 
 /**
  * This module is enables you to get anything that you can link to in a element.
@@ -10,7 +10,7 @@ import Tools from 'tinymce/core/api/util/Tools';
  * @class tinymce.ui.LinkTargets
  */
 
-export type LinkTargetType = 'header' | 'anchor';
+export type LinkTargetType = "header" | "anchor";
 
 export interface LinkTarget {
   readonly type: LinkTargetType;
@@ -20,7 +20,8 @@ export interface LinkTarget {
   readonly attach: any; // To allow popups we have to replace the function with a placeholder
 }
 
-const isElement = (node: Node): node is HTMLElement => Type.isNonNullable(node) && node.nodeType === 1;
+const isElement = (node: Node): node is HTMLElement =>
+  Type.isNonNullable(node) && node.nodeType === 1;
 
 const trim = Tools.trim;
 const hasContentEditableState = (value: string) => {
@@ -30,7 +31,7 @@ const hasContentEditableState = (value: string) => {
         return true;
       }
 
-      if (node.getAttribute('data-mce-contenteditable') === value) {
+      if (node.getAttribute("data-mce-contenteditable") === value) {
         return true;
       }
     }
@@ -39,22 +40,28 @@ const hasContentEditableState = (value: string) => {
   };
 };
 
-const isContentEditableTrue = hasContentEditableState('true');
-const isContentEditableFalse = hasContentEditableState('false');
+const isContentEditableTrue = hasContentEditableState("true");
+const isContentEditableFalse = hasContentEditableState("false");
 
-const create = (type: LinkTargetType, title: string, url: string, level: number, attach: () => void): LinkTarget => ({
+const create = (
+  type: LinkTargetType,
+  title: string,
+  url: string,
+  level: number,
+  attach: () => void
+): LinkTarget => ({
   type,
   title,
   url,
   level,
-  attach
+  attach,
 });
 
 const isChildOfContentEditableTrue = (node: Node): boolean => {
   let tempNode: Node | null = node;
   while ((tempNode = tempNode.parentNode)) {
     const value = (tempNode as HTMLElement).contentEditable;
-    if (value && value !== 'inherit') {
+    if (value && value !== "inherit") {
       return isContentEditableTrue(tempNode);
     }
   }
@@ -63,9 +70,15 @@ const isChildOfContentEditableTrue = (node: Node): boolean => {
 };
 
 const select = (selector: string, root: HTMLElement) => {
-  return Arr.map(SelectorFilter.descendants<HTMLElement>(SugarElement.fromDom(root), selector), (element) => {
-    return element.dom;
-  });
+  return Arr.map(
+    SelectorFilter.descendants<HTMLElement>(
+      SugarElement.fromDom(root),
+      selector
+    ),
+    (element) => {
+      return element.dom;
+    }
+  );
 };
 
 const getElementText = (elm: HTMLElement): string | null => {
@@ -73,11 +86,15 @@ const getElementText = (elm: HTMLElement): string | null => {
 };
 
 const getOrGenerateId = (elm: HTMLElement): string => {
-  return elm.id ? elm.id : Id.generate('h');
+  return elm.id ? elm.id : Id.generate("h");
 };
 
 const isAnchor = (elm: HTMLElement): elm is HTMLAnchorElement => {
-  return elm && elm.nodeName === 'A' && (elm.id || (elm as HTMLAnchorElement).name) !== undefined;
+  return (
+    elm &&
+    elm.nodeName === "A" &&
+    (elm.id || (elm as HTMLAnchorElement).name) !== undefined
+  );
 };
 
 const isValidAnchor = (elm: HTMLElement): elm is HTMLAnchorElement => {
@@ -107,14 +124,26 @@ const headerTarget = (elm: HTMLElement): LinkTarget => {
     elm.id = headerId;
   };
 
-  return create('header', getElementText(elm) ?? '', '#' + headerId, getLevel(elm), attach);
+  return create(
+    "header",
+    getElementText(elm) ?? "",
+    "#" + headerId,
+    getLevel(elm),
+    attach
+  );
 };
 
 const anchorTarget = (elm: HTMLAnchorElement): LinkTarget => {
   const anchorId = elm.id || elm.name;
   const anchorText = getElementText(elm);
 
-  return create('anchor', anchorText ? anchorText : '#' + anchorId, '#' + anchorId, 0, Fun.noop);
+  return create(
+    "anchor",
+    anchorText ? anchorText : "#" + anchorId,
+    "#" + anchorId,
+    0,
+    Fun.noop
+  );
 };
 
 const getHeaderTargets = (elms: HTMLElement[]) => {
@@ -126,7 +155,7 @@ const getAnchorTargets = (elms: HTMLElement[]) => {
 };
 
 const getTargetElements = (elm: HTMLElement): HTMLElement[] => {
-  const elms = select('h1,h2,h3,h4,h5,h6,a:not([href])', elm);
+  const elms = select("h1,h2,h3,h4,h5,h6,a:not([href])", elm);
   return elms;
 };
 
@@ -136,9 +165,12 @@ const hasTitle = (target: LinkTarget): boolean => {
 
 const find = (elm: HTMLElement): LinkTarget[] => {
   const elms = getTargetElements(elm);
-  return Arr.filter(getHeaderTargets(elms).concat(getAnchorTargets(elms)), hasTitle);
+  return Arr.filter(
+    getHeaderTargets(elms).concat(getAnchorTargets(elms)),
+    hasTitle
+  );
 };
 
 export const LinkTargets = {
-  find
+  find,
 };

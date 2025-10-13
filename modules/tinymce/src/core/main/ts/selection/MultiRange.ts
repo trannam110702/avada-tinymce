@@ -1,7 +1,7 @@
-import { Arr } from '@ephox/katamari';
-import { SugarElement } from '@ephox/sugar';
+import { Arr } from "avada-ephox-katamari";
+import { SugarElement } from "@ephox/sugar";
 
-import * as RangeNodes from './RangeNodes';
+import * as RangeNodes from "./RangeNodes";
 
 const getRanges = (selection: Selection | null): Range[] => {
   const ranges: Range[] = [];
@@ -18,7 +18,7 @@ const getRanges = (selection: Selection | null): Range[] => {
 const getSelectedNodes = (ranges: Range[]): SugarElement<Node>[] => {
   return Arr.bind(ranges, (range) => {
     const node = RangeNodes.getSelectedNode(range);
-    return node ? [ SugarElement.fromDom(node) ] : [];
+    return node ? [SugarElement.fromDom(node)] : [];
   });
 };
 
@@ -26,8 +26,4 @@ const hasMultipleRanges = (selection: Selection | null): boolean => {
   return getRanges(selection).length > 1;
 };
 
-export {
-  getRanges,
-  getSelectedNodes,
-  hasMultipleRanges
-};
+export { getRanges, getSelectedNodes, hasMultipleRanges };

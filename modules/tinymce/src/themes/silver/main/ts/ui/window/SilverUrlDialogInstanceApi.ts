@@ -1,10 +1,14 @@
-import { type AlloyComponent, AlloyTriggers } from '@ephox/alloy';
-import type { Dialog } from '@ephox/bridge';
-import { Type } from '@ephox/katamari';
+import { type AlloyComponent, AlloyTriggers } from "avada-ephox-alloy";
+import type { Dialog } from "avada-ephox-bridge";
+import { Type } from "avada-ephox-katamari";
 
-import { formBlockEvent, formCloseEvent, formUnblockEvent } from '../general/FormEvents';
+import {
+  formBlockEvent,
+  formCloseEvent,
+  formUnblockEvent,
+} from "../general/FormEvents";
 
-import { bodySendMessageChannel } from './DialogChannels';
+import { bodySendMessageChannel } from "./DialogChannels";
 
 const getUrlDialogApi = (root: AlloyComponent): Dialog.UrlDialogInstanceApi => {
   const withRoot = (f: (r: AlloyComponent) => void): void => {
@@ -15,7 +19,9 @@ const getUrlDialogApi = (root: AlloyComponent): Dialog.UrlDialogInstanceApi => {
 
   const block = (message: string) => {
     if (!Type.isString(message)) {
-      throw new Error('The urlDialogInstanceAPI.block function should be passed a blocking message of type string as an argument');
+      throw new Error(
+        "The urlDialogInstanceAPI.block function should be passed a blocking message of type string as an argument"
+      );
     }
     withRoot((root) => {
       AlloyTriggers.emitWith(root, formBlockEvent, { message });
@@ -36,7 +42,7 @@ const getUrlDialogApi = (root: AlloyComponent): Dialog.UrlDialogInstanceApi => {
 
   const sendMessage = (data: any) => {
     withRoot((root) => {
-      root.getSystem().broadcastOn([ bodySendMessageChannel ], data);
+      root.getSystem().broadcastOn([bodySendMessageChannel], data);
     });
   };
 
@@ -44,10 +50,8 @@ const getUrlDialogApi = (root: AlloyComponent): Dialog.UrlDialogInstanceApi => {
     block,
     unblock,
     close,
-    sendMessage
+    sendMessage,
   };
 };
 
-export {
-  getUrlDialogApi
-};
+export { getUrlDialogApi };

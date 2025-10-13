@@ -1,7 +1,7 @@
-import { Fun, Obj, Strings, Type } from '@ephox/katamari';
+import { Fun, Obj, Strings, Type } from "avada-ephox-katamari";
 
-import type Editor from './Editor';
-import type { EditorOptions, NormalizedEditorOptions } from './OptionTypes';
+import type Editor from "./Editor";
+import type { EditorOptions, NormalizedEditorOptions } from "./OptionTypes";
 
 interface ProcessorSuccess<T> {
   valid: true;
@@ -17,15 +17,15 @@ type SimpleProcessor = (value: unknown) => boolean;
 type Processor<T> = (value: unknown) => ProcessorSuccess<T> | ProcessorError;
 
 export interface BuiltInOptionTypeMap {
-  'string': string;
-  'number': number;
-  'boolean': boolean;
-  'array': any[];
-  'function': Function;
-  'object': any;
-  'string[]': string[];
-  'object[]': any[];
-  'regexp': RegExp;
+  string: string;
+  number: number;
+  boolean: boolean;
+  array: any[];
+  function: Function;
+  object: any;
+  "string[]": string[];
+  "object[]": any[];
+  regexp: RegExp;
 }
 
 export type BuiltInOptionType = keyof BuiltInOptionTypeMap;
@@ -36,7 +36,8 @@ interface BaseOptionSpec {
   docsUrl?: string;
 }
 
-export interface BuiltInOptionSpec<K extends BuiltInOptionType> extends BaseOptionSpec {
+export interface BuiltInOptionSpec<K extends BuiltInOptionType>
+  extends BaseOptionSpec {
   processor: K;
   default?: BuiltInOptionTypeMap[K];
 }
@@ -94,8 +95,16 @@ export interface Options {
    * @param {OptionSpec} spec An option spec describing how to validate the option with other optional metadata.
    */
   register: {
-    <K extends BuiltInOptionType>(name: string, spec: BuiltInOptionSpec<K>): void;
-    <K extends keyof NormalizedEditorOptions>(name: K, spec: OptionSpec<NormalizedEditorOptions[K], EditorOptions[K]> | SimpleOptionSpec<NormalizedEditorOptions[K]>): void;
+    <K extends BuiltInOptionType>(
+      name: string,
+      spec: BuiltInOptionSpec<K>
+    ): void;
+    <K extends keyof NormalizedEditorOptions>(
+      name: K,
+      spec:
+        | OptionSpec<NormalizedEditorOptions[K], EditorOptions[K]>
+        | SimpleOptionSpec<NormalizedEditorOptions[K]>
+    ): void;
     <T, U>(name: string, spec: OptionSpec<T, U>): void;
     <T>(name: string, spec: SimpleOptionSpec<T>): void;
   };
@@ -128,7 +137,12 @@ export interface Options {
    * @param {String} name Name of a registered option.
    * @return {Boolean} True if the option value was successfully set, otherwise false.
    */
-  set: <K extends string, T>(name: K, value: K extends keyof NormalizedEditorOptions ? NormalizedEditorOptions[K] : T) => boolean;
+  set: <K extends string, T>(
+    name: K,
+    value: K extends keyof NormalizedEditorOptions
+      ? NormalizedEditorOptions[K]
+      : T
+  ) => boolean;
 
   /**
    * Clear the set value for the specified option and revert back to the default value.
@@ -163,92 +177,133 @@ const stringListProcessor: Processor<string[]> = (value: unknown) => {
   } else if (Type.isArrayOf(value, Type.isString)) {
     return { value, valid: true };
   } else {
-    return { valid: false, message: `The value must be a string[] or a comma/space separated string.` };
+    return {
+      valid: false,
+      message: `The value must be a string[] or a comma/space separated string.`,
+    };
   }
 };
 
-const getBuiltInProcessor = <K extends BuiltInOptionType>(type: K): Processor<BuiltInOptionTypeMap[K]> => {
+const getBuiltInProcessor = <K extends BuiltInOptionType>(
+  type: K
+): Processor<BuiltInOptionTypeMap[K]> => {
   const validator = (() => {
     switch (type) {
-      case 'array':
+      case "array":
         return Type.isArray;
-      case 'boolean':
+      case "boolean":
         return Type.isBoolean;
-      case 'function':
+      case "function":
         return Type.isFunction;
-      case 'number':
+      case "number":
         return Type.isNumber;
-      case 'object':
+      case "object":
         return Type.isObject;
-      case 'string':
+      case "string":
         return Type.isString;
-      case 'string[]':
+      case "string[]":
         return stringListProcessor;
-      case 'object[]':
+      case "object[]":
         return (val) => Type.isArrayOf(val, Type.isObject);
-      case 'regexp':
+      case "regexp":
         return (val) => Type.is(val, RegExp);
       default:
         return Fun.always;
     }
   })() as SimpleProcessor | Processor<BuiltInOptionTypeMap[K]>;
 
-  return (value) => processValue(value, validator, `The value must be a ${type}.`);
+  return (value) =>
+    processValue(value, validator, `The value must be a ${type}.`);
 };
 
-const isBuiltInSpec = <K extends BuiltInOptionType>(spec: unknown): spec is BuiltInOptionSpec<K> =>
+const isBuiltInSpec = <K extends BuiltInOptionType>(
+  spec: unknown
+): spec is BuiltInOptionSpec<K> =>
   Type.isString((spec as BuiltInOptionSpec<K>).processor);
 
 const getErrorMessage = (message: string, result: ProcessorError): string => {
-  const additionalText = Strings.isEmpty(result.message) ? '' : `. ${result.message}`;
+  const additionalText = Strings.isEmpty(result.message)
+    ? ""
+    : `. ${result.message}`;
   return message + additionalText;
 };
 
-const isValidResult = <T>(result: ProcessorSuccess<T> | ProcessorError): result is ProcessorSuccess<T> =>
-  result.valid;
+const isValidResult = <T>(
+  result: ProcessorSuccess<T> | ProcessorError
+): result is ProcessorSuccess<T> => result.valid;
 
-const processValue = <T, U>(value: T, processor: SimpleProcessor | Processor<U>, message: string = ''): ProcessorSuccess<U> | ProcessorError => {
+const processValue = <T, U>(
+  value: T,
+  processor: SimpleProcessor | Processor<U>,
+  message: string = ""
+): ProcessorSuccess<U> | ProcessorError => {
   const result = processor(value);
   if (Type.isBoolean(result)) {
     // Note: Need to cast here as if a boolean is returned then we're guaranteed to be returning the same value
-    return result ? { value: value as unknown as U, valid: true } : { valid: false, message };
+    return result
+      ? { value: value as unknown as U, valid: true }
+      : { valid: false, message };
   } else {
     return result;
   }
 };
 
-const processDefaultValue = <T, U>(name: string, defaultValue: T, processor: Processor<U>): U | undefined => {
+const processDefaultValue = <T, U>(
+  name: string,
+  defaultValue: T,
+  processor: Processor<U>
+): U | undefined => {
   if (!Type.isUndefined(defaultValue)) {
     const result = processValue(defaultValue, processor);
     if (isValidResult(result)) {
       return result.value;
     } else {
       // eslint-disable-next-line no-console
-      console.error(getErrorMessage(`Invalid default value passed for the "${name}" option`, result));
+      console.error(
+        getErrorMessage(
+          `Invalid default value passed for the "${name}" option`,
+          result
+        )
+      );
     }
   }
 
   return undefined;
 };
 
-const create = (editor: Editor, initialOptions: Record<string, unknown>, rawInitialOptions: Record<string, unknown> = initialOptions): Options => {
+const create = (
+  editor: Editor,
+  initialOptions: Record<string, unknown>,
+  rawInitialOptions: Record<string, unknown> = initialOptions
+): Options => {
   const registry: Record<string, OptionSpec<any, any>> = {};
   const values: Record<string, any> = {};
 
-  const setValue = <T, U>(name: string, value: T, processor: SimpleProcessor | Processor<U>): boolean => {
+  const setValue = <T, U>(
+    name: string,
+    value: T,
+    processor: SimpleProcessor | Processor<U>
+  ): boolean => {
     const result = processValue(value, processor);
     if (isValidResult(result)) {
       values[name] = result.value;
       return true;
     } else {
       // eslint-disable-next-line no-console
-      console.warn(getErrorMessage(`Invalid value passed for the ${name} option`, result));
+      console.warn(
+        getErrorMessage(`Invalid value passed for the ${name} option`, result)
+      );
       return false;
     }
   };
 
-  const register = (name: string, spec: BuiltInOptionSpec<any> | OptionSpec<any, any>) => {
-    const processor = isBuiltInSpec(spec) ? getBuiltInProcessor(spec.processor) : spec.processor;
+  const register = (
+    name: string,
+    spec: BuiltInOptionSpec<any> | OptionSpec<any, any>
+  ) => {
+    const processor = isBuiltInSpec(spec)
+      ? getBuiltInProcessor(spec.processor)
+      : spec.processor;
 
     // Process and validate the default value
     const defaultValue = processDefaultValue(name, spec.default, processor);
@@ -257,16 +312,17 @@ const create = (editor: Editor, initialOptions: Record<string, unknown>, rawInit
     registry[name] = {
       ...spec,
       default: defaultValue,
-      processor
+      processor,
     };
 
     // Setup the initial values
-    const initValue = Obj.get(values, name).orThunk(() => Obj.get(initialOptions, name));
+    const initValue = Obj.get(values, name).orThunk(() =>
+      Obj.get(initialOptions, name)
+    );
     initValue.each((value) => setValue(name, value, processor));
   };
 
-  const isRegistered = (name: string) =>
-    Obj.has(registry, name);
+  const isRegistered = (name: string) => Obj.has(registry, name);
 
   const get = (name: string) =>
     Obj.get(values, name)
@@ -276,7 +332,9 @@ const create = (editor: Editor, initialOptions: Record<string, unknown>, rawInit
   const set = <T>(name: string, value: T) => {
     if (!isRegistered(name)) {
       // eslint-disable-next-line no-console
-      console.warn(`"${name}" is not a registered option. Ensure the option has been registered before setting a value.`);
+      console.warn(
+        `"${name}" is not a registered option. Ensure the option has been registered before setting a value.`
+      );
       return false;
     } else {
       const spec = registry[name];
@@ -298,26 +356,27 @@ const create = (editor: Editor, initialOptions: Record<string, unknown>, rawInit
     return registered;
   };
 
-  const isSet = (name: string) =>
-    Obj.has(values, name);
+  const isSet = (name: string) => Obj.has(values, name);
 
   const debug = () => {
     try {
       // eslint-disable-next-line no-console
       console.log(
-        JSON.parse(JSON.stringify(rawInitialOptions, (_key, value: unknown) => {
-          if (
-            Type.isBoolean(value) ||
-            Type.isNumber(value) ||
-            Type.isString(value) ||
-            Type.isNull(value) ||
-            Type.isArray(value) ||
-            Type.isPlainObject(value)
-          ) {
-            return value;
-          }
-          return Object.prototype.toString.call(value);
-        }))
+        JSON.parse(
+          JSON.stringify(rawInitialOptions, (_key, value: unknown) => {
+            if (
+              Type.isBoolean(value) ||
+              Type.isNumber(value) ||
+              Type.isString(value) ||
+              Type.isNull(value) ||
+              Type.isArray(value) ||
+              Type.isPlainObject(value)
+            ) {
+              return value;
+            }
+            return Object.prototype.toString.call(value);
+          })
+        )
       );
     } catch (error) {
       // eslint-disable-next-line no-console
@@ -336,6 +395,4 @@ const create = (editor: Editor, initialOptions: Record<string, unknown>, rawInit
   };
 };
 
-export {
-  create
-};
+export { create };

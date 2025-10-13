@@ -1,4 +1,4 @@
-import { Arr, Optional, Optionals, Strings } from '@ephox/katamari';
+import { Arr, Optional, Optionals, Strings } from "avada-ephox-katamari";
 
 export interface ListDetail {
   readonly start: string;
@@ -10,14 +10,14 @@ const enum ListType {
   LowerAlpha,
   Numeric,
   None,
-  Unknown
+  Unknown,
 }
 
 // Example: 'AB' -> 28
 const parseAlphabeticBase26 = (str: string): number => {
-  const chars = Arr.reverse(Strings.trim(str).split(''));
+  const chars = Arr.reverse(Strings.trim(str).split(""));
   const values = Arr.map(chars, (char, i) => {
-    const charValue = char.toUpperCase().charCodeAt(0) - 'A'.charCodeAt(0) + 1;
+    const charValue = char.toUpperCase().charCodeAt(0) - "A".charCodeAt(0) + 1;
     return Math.pow(26, i) * charValue;
   });
   return Arr.foldl(values, (sum, v) => sum + v, 0);
@@ -27,13 +27,13 @@ const parseAlphabeticBase26 = (str: string): number => {
 const composeAlphabeticBase26 = (value: number): string => {
   value--;
   if (value < 0) {
-    return '';
+    return "";
   } else {
     const remainder = value % 26;
     const quotient = Math.floor(value / 26);
 
     const rest = composeAlphabeticBase26(quotient);
-    const char = String.fromCharCode('A'.charCodeAt(0) + remainder);
+    const char = String.fromCharCode("A".charCodeAt(0) + remainder);
 
     return rest + char;
   }
@@ -64,25 +64,25 @@ const parseStartValue = (start: string): Optional<ListDetail> => {
     case ListType.Numeric:
       return Optional.some({
         listStyleType: Optional.none(),
-        start
+        start,
       });
 
     case ListType.UpperAlpha:
       return Optional.some({
-        listStyleType: Optional.some('upper-alpha'),
-        start: parseAlphabeticBase26(start).toString()
+        listStyleType: Optional.some("upper-alpha"),
+        start: parseAlphabeticBase26(start).toString(),
       });
 
     case ListType.LowerAlpha:
       return Optional.some({
-        listStyleType: Optional.some('lower-alpha'),
-        start: parseAlphabeticBase26(start).toString()
+        listStyleType: Optional.some("lower-alpha"),
+        start: parseAlphabeticBase26(start).toString(),
       });
 
     case ListType.None:
       return Optional.some({
         listStyleType: Optional.none(),
-        start: ''
+        start: "",
       });
 
     case ListType.Unknown:
@@ -93,16 +93,13 @@ const parseStartValue = (start: string): Optional<ListDetail> => {
 const parseDetail = (detail: ListDetail): string => {
   const start = parseInt(detail.start, 10);
 
-  if (Optionals.is(detail.listStyleType, 'upper-alpha')) {
+  if (Optionals.is(detail.listStyleType, "upper-alpha")) {
     return composeAlphabeticBase26(start);
-  } else if (Optionals.is(detail.listStyleType, 'lower-alpha')) {
+  } else if (Optionals.is(detail.listStyleType, "lower-alpha")) {
     return composeAlphabeticBase26(start).toLowerCase();
   } else {
     return detail.start;
   }
 };
 
-export {
-  parseDetail,
-  parseStartValue
-};
+export { parseDetail, parseStartValue };

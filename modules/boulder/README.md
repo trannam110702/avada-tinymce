@@ -53,7 +53,7 @@ Note, there are many other APIs as well, but they tend to be convenience functio
 
 ### <a name="valueOf">StructureSchema.valueOf(validator)</a>
 
-- used to provide validation for any value (array, object, number etc.). The argument passed in is a `validator`, which will take the value as an argument and return `Result.value` if it should be allowed, and `Result.error` if it should not. `Result` is a data type defined by [`katamari`](https://www.npmjs.com/package/@ephox/katamari).
+- used to provide validation for any value (array, object, number etc.). The argument passed in is a `validator`, which will take the value as an argument and return `Result.value` if it should be allowed, and `Result.error` if it should not. `Result` is a data type defined by [`katamari`](https://www.npmjs.com/package/avada-ephox-katamari).
 
 ### <a name="arrOf">StructureSchema.arrOf(schema)</a>
 
@@ -77,7 +77,7 @@ Note, there are many other APIs as well, but they tend to be convenience functio
 
 ### <a name="asStruct">StructureSchema.asStruct(label, schema, obj)</a>
 
-- take a `schema` for an object and an object (`obj`), and return a [*structified*]((https://www.npmjs.com/package/@ephox/katamari) version of the object in a `Result.value` if it matches the schema. If it does not match, returns `Result.error` with the validation errors. A struct is just an object where every property is wrapped in an accessor function.
+- take a `schema` for an object and an object (`obj`), and return a [*structified*]((https://www.npmjs.com/package/avada-ephox-katamari) version of the object in a `Result.value` if it matches the schema. If it does not match, returns `Result.error` with the validation errors. A struct is just an object where every property is wrapped in an accessor function.
 
 ### <a name="asRaw">StructureSchema.asRaw(label, schema, obj)</a>
 

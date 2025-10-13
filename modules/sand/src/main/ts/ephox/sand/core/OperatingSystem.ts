@@ -1,7 +1,7 @@
-import { Fun } from '@ephox/katamari';
+import { Fun } from "avada-ephox-katamari";
 
-import { Version } from '../detect/Version';
-import type { UaInfo } from '../info/UaInfo';
+import { Version } from "../detect/Version";
+import type { UaInfo } from "../info/UaInfo";
 
 export interface OperatingSystem extends UaInfo {
   readonly isWindows: () => boolean;
@@ -14,14 +14,14 @@ export interface OperatingSystem extends UaInfo {
   readonly isChromeOS: () => boolean;
 }
 
-const windows = 'Windows';
-const ios = 'iOS';
-const android = 'Android';
-const linux = 'Linux';
-const macos = 'macOS';
-const solaris = 'Solaris';
-const freebsd = 'FreeBSD';
-const chromeos = 'ChromeOS';
+const windows = "Windows";
+const ios = "iOS";
+const android = "Android";
+const linux = "Linux";
+const macos = "macOS";
+const solaris = "Solaris";
+const freebsd = "FreeBSD";
+const chromeos = "ChromeOS";
 
 // Though there is a bit of dupe with this and Browser, trying to
 // reuse code makes it much harder to follow and change.
@@ -29,7 +29,7 @@ const chromeos = 'ChromeOS';
 const unknown = (): OperatingSystem => {
   return nu({
     current: undefined,
-    version: Version.unknown()
+    version: Version.unknown(),
   });
 };
 
@@ -51,7 +51,7 @@ const nu = (info: UaInfo): OperatingSystem => {
     isLinux: isOS(linux),
     isSolaris: isOS(solaris),
     isFreeBSD: isOS(freebsd),
-    isChromeOS: isOS(chromeos)
+    isChromeOS: isOS(chromeos),
   };
 };
 
@@ -66,5 +66,5 @@ export const OperatingSystem = {
   macos: Fun.constant(macos),
   solaris: Fun.constant(solaris),
   freebsd: Fun.constant(freebsd),
-  chromeos: Fun.constant(chromeos)
+  chromeos: Fun.constant(chromeos),
 };

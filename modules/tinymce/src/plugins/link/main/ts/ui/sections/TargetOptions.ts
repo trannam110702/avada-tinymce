@@ -1,25 +1,23 @@
-import { Optional, Type } from '@ephox/katamari';
+import { Optional, Type } from "avada-ephox-katamari";
 
-import type Editor from 'tinymce/core/api/Editor';
+import type Editor from "tinymce/core/api/Editor";
 
-import * as Options from '../../api/Options';
-import { ListOptions } from '../../core/ListOptions';
-import type { ListItem } from '../DialogTypes';
+import * as Options from "../../api/Options";
+import { ListOptions } from "../../core/ListOptions";
+import type { ListItem } from "../DialogTypes";
 
 // In current tinymce, targets can be nested menus.
 // Do we really want to support that?
 
 const fallbacks = [
-  { text: 'Current window', value: '' },
-  { text: 'New window', value: '_blank' }
+  { text: "Current window", value: "" },
+  { text: "New window", value: "_blank" },
 ];
 
 const getTargets = (editor: Editor): Optional<ListItem[]> => {
   const list = Options.getTargetList(editor);
   if (Type.isArray(list)) {
-    return ListOptions.sanitize(list).orThunk(
-      () => Optional.some(fallbacks)
-    );
+    return ListOptions.sanitize(list).orThunk(() => Optional.some(fallbacks));
   } else if (list === false) {
     return Optional.none();
   }
@@ -27,5 +25,5 @@ const getTargets = (editor: Editor): Optional<ListItem[]> => {
 };
 
 export const TargetOptions = {
-  getTargets
+  getTargets,
 };

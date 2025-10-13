@@ -1,22 +1,28 @@
-import { type AlloyComponent, Disabling, type SketchSpec, type TieredData, Tooltipping } from '@ephox/alloy';
-import { Arr, Cell, Fun, Optional } from '@ephox/katamari';
-import { Attribute } from '@ephox/sugar';
+import {
+  type AlloyComponent,
+  Disabling,
+  type SketchSpec,
+  type TieredData,
+  Tooltipping,
+} from "avada-ephox-alloy";
+import { Arr, Cell, Fun, Optional } from "avada-ephox-katamari";
+import { Attribute } from "@ephox/sugar";
 
-import type Editor from 'tinymce/core/api/Editor';
-import type { Menu } from 'tinymce/core/api/ui/Ui';
-import type { EditorEvent } from 'tinymce/core/api/util/EventDispatcher';
-import type { UiFactoryBackstage } from 'tinymce/themes/silver/backstage/Backstage';
+import type Editor from "tinymce/core/api/Editor";
+import type { Menu } from "tinymce/core/api/ui/Ui";
+import type { EditorEvent } from "tinymce/core/api/util/EventDispatcher";
+import type { UiFactoryBackstage } from "tinymce/themes/silver/backstage/Backstage";
 
-import { renderCommonDropdown } from '../../dropdown/CommonDropdown';
-import ItemResponse from '../../menus/item/ItemResponse';
-import * as NestedMenus from '../../menus/menu/NestedMenus';
-import { ToolbarButtonClasses } from '../../toolbar/button/ButtonClasses';
-import { composeUnbinders, onSetupEvent } from '../ControlUtils';
+import { renderCommonDropdown } from "../../dropdown/CommonDropdown";
+import ItemResponse from "../../menus/item/ItemResponse";
+import * as NestedMenus from "../../menus/menu/NestedMenus";
+import { ToolbarButtonClasses } from "../../toolbar/button/ButtonClasses";
+import { composeUnbinders, onSetupEvent } from "../ControlUtils";
 
-import type { SelectDataset } from './SelectDatasets';
-import type { NestedStyleFormat } from './StyleFormat';
-import * as FormatRegister from './utils/FormatRegister';
-import * as Tooltip from './utils/Tooltip';
+import type { SelectDataset } from "./SelectDatasets";
+import type { NestedStyleFormat } from "./StyleFormat";
+import * as FormatRegister from "./utils/FormatRegister";
+import * as Tooltip from "./utils/Tooltip";
 
 export interface PreviewSpec {
   readonly tag: string;
@@ -24,7 +30,7 @@ export interface PreviewSpec {
 }
 
 export interface FormatterFormatItem {
-  readonly type: 'formatter';
+  readonly type: "formatter";
   readonly title: string;
   readonly format: string;
   readonly icon?: string;
@@ -33,16 +39,19 @@ export interface FormatterFormatItem {
 }
 
 export interface SubMenuFormatItem extends NestedStyleFormat {
-  readonly type: 'submenu';
+  readonly type: "submenu";
   readonly getStyleItems: () => FormatItem[];
 }
 
 export interface SeparatorFormatItem {
-  readonly type: 'separator';
+  readonly type: "separator";
   readonly title: string;
 }
 
-export type FormatItem = FormatterFormatItem | SubMenuFormatItem | SeparatorFormatItem;
+export type FormatItem =
+  | FormatterFormatItem
+  | SubMenuFormatItem
+  | SeparatorFormatItem;
 
 export interface SelectedFormat {
   readonly title: string;
@@ -60,7 +69,9 @@ export interface SelectSpec {
   // This is used for rendering individual items with styles
   readonly getPreviewFor: FormatRegister.GetPreviewForType;
   // This is used for clicking on the item
-  readonly onAction: (item: FormatterFormatItem) => (api: Menu.ToggleMenuItemInstanceApi) => void;
+  readonly onAction: (
+    item: FormatterFormatItem
+  ) => (api: Menu.ToggleMenuItemInstanceApi) => void;
   // This is used to change the menu text
   readonly updateText: (comp: AlloyComponent) => void;
   // This is true if items should be hidden if they are not an applicable
@@ -84,35 +95,56 @@ interface BespokeSelectApi {
 
 interface BespokeMenuItems {
   readonly items: {
-    readonly validateItems: (preItems: FormatItem[]) => Menu.NestedMenuItemContents[];
-    readonly getFetch: (backstage: UiFactoryBackstage, getStyleItems: () => FormatItem[]) => (comp: AlloyComponent, callback: (menu: Optional<TieredData>) => void) => void;
+    readonly validateItems: (
+      preItems: FormatItem[]
+    ) => Menu.NestedMenuItemContents[];
+    readonly getFetch: (
+      backstage: UiFactoryBackstage,
+      getStyleItems: () => FormatItem[]
+    ) => (
+      comp: AlloyComponent,
+      callback: (menu: Optional<TieredData>) => void
+    ) => void;
   };
   readonly getStyleItems: () => FormatItem[];
 }
 
 const enum IrrelevantStyleItemResponse {
   Hide,
-  Disable
+  Disable,
 }
 
-const generateSelectItems = (backstage: UiFactoryBackstage, spec: SelectSpec) => {
-  const generateItem = (rawItem: FormatItem, response: IrrelevantStyleItemResponse, invalid: boolean, value: Optional<SelectedFormat>): Optional<Menu.NestedMenuItemContents> => {
+const generateSelectItems = (
+  backstage: UiFactoryBackstage,
+  spec: SelectSpec
+) => {
+  const generateItem = (
+    rawItem: FormatItem,
+    response: IrrelevantStyleItemResponse,
+    invalid: boolean,
+    value: Optional<SelectedFormat>
+  ): Optional<Menu.NestedMenuItemContents> => {
     const translatedText = backstage.shared.providers.translate(rawItem.title);
-    if (rawItem.type === 'separator') {
+    if (rawItem.type === "separator") {
       return Optional.some<Menu.SeparatorMenuItemSpec>({
-        type: 'separator',
-        text: translatedText
+        type: "separator",
+        text: translatedText,
       });
-    } else if (rawItem.type === 'submenu') {
-      const items = Arr.bind(rawItem.getStyleItems(), (si) => validate(si, response, value));
+    } else if (rawItem.type === "submenu") {
+      const items = Arr.bind(rawItem.getStyleItems(), (si) =>
+        validate(si, response, value)
+      );
       if (response === IrrelevantStyleItemResponse.Hide && items.length <= 0) {
         return Optional.none();
       } else {
         return Optional.some<Menu.NestedMenuItemSpec>({
-          type: 'nestedmenuitem',
+          type: "nestedmenuitem",
           text: translatedText,
           enabled: items.length > 0,
-          getSubmenuItems: () => Arr.bind(rawItem.getStyleItems(), (si) => validate(si, response, value))
+          getSubmenuItems: () =>
+            Arr.bind(rawItem.getStyleItems(), (si) =>
+              validate(si, response, value)
+            ),
         });
       }
     } else {
@@ -120,23 +152,32 @@ const generateSelectItems = (backstage: UiFactoryBackstage, spec: SelectSpec) =>
         // ONLY TOGGLEMENUITEMS HANDLE STYLE META.
         // See ToggleMenuItem and ItemStructure for how it's handled.
         // If this type ever changes, we'll need to change that too
-        type: 'togglemenuitem',
+        type: "togglemenuitem",
         text: translatedText,
         icon: rawItem.icon,
         active: rawItem.isSelected(value),
         enabled: !invalid,
         onAction: spec.onAction(rawItem),
-        ...rawItem.getStylePreview().fold(() => ({}), (preview) => ({ meta: { style: preview } as any }))
+        ...rawItem.getStylePreview().fold(
+          () => ({}),
+          (preview) => ({ meta: { style: preview } as any })
+        ),
       });
     }
   };
 
-  const validate = (item: FormatItem, response: IrrelevantStyleItemResponse, value: Optional<SelectedFormat>): Menu.NestedMenuItemContents[] => {
-    const invalid = item.type === 'formatter' && spec.isInvalid(item);
+  const validate = (
+    item: FormatItem,
+    response: IrrelevantStyleItemResponse,
+    value: Optional<SelectedFormat>
+  ): Menu.NestedMenuItemContents[] => {
+    const invalid = item.type === "formatter" && spec.isInvalid(item);
 
     // If we are making them disappear based on some setting
     if (response === IrrelevantStyleItemResponse.Hide) {
-      return invalid ? [ ] : generateItem(item, response, false, value).toArray();
+      return invalid
+        ? []
+        : generateItem(item, response, false, value).toArray();
     } else {
       return generateItem(item, response, invalid, value).toArray();
     }
@@ -144,43 +185,65 @@ const generateSelectItems = (backstage: UiFactoryBackstage, spec: SelectSpec) =>
 
   const validateItems = (preItems: FormatItem[]) => {
     const value = spec.getCurrentValue();
-    const response = spec.shouldHide ? IrrelevantStyleItemResponse.Hide : IrrelevantStyleItemResponse.Disable;
+    const response = spec.shouldHide
+      ? IrrelevantStyleItemResponse.Hide
+      : IrrelevantStyleItemResponse.Disable;
     return Arr.bind(preItems, (item) => validate(item, response, value));
   };
 
-  const getFetch = (backstage: UiFactoryBackstage, getStyleItems: () => FormatItem[]) => (comp: AlloyComponent, callback: (menu: Optional<TieredData>) => void) => {
-    const preItems = getStyleItems();
-    const items = validateItems(preItems);
-    const menu = NestedMenus.build(
-      items,
-      ItemResponse.CLOSE_ON_EXECUTE,
-      backstage,
-      {
-        isHorizontalMenu: false,
-        search: Optional.none()
-      }
-    );
-    callback(menu);
-  };
+  const getFetch =
+    (backstage: UiFactoryBackstage, getStyleItems: () => FormatItem[]) =>
+    (comp: AlloyComponent, callback: (menu: Optional<TieredData>) => void) => {
+      const preItems = getStyleItems();
+      const items = validateItems(preItems);
+      const menu = NestedMenus.build(
+        items,
+        ItemResponse.CLOSE_ON_EXECUTE,
+        backstage,
+        {
+          isHorizontalMenu: false,
+          search: Optional.none(),
+        }
+      );
+      callback(menu);
+    };
 
   return {
     validateItems,
-    getFetch
+    getFetch,
   };
 };
 
-const createMenuItems = (backstage: UiFactoryBackstage, spec: SelectSpec): BespokeMenuItems => {
+const createMenuItems = (
+  backstage: UiFactoryBackstage,
+  spec: SelectSpec
+): BespokeMenuItems => {
   const dataset = spec.dataset; // needs to be a var for tsc to understand the ternary
-  const getStyleItems = dataset.type === 'basic' ?
-    () => Arr.map(dataset.data, (d) => FormatRegister.processBasic(d, spec.isSelectedFor, spec.getPreviewFor)) :
-    dataset.getData;
+  const getStyleItems =
+    dataset.type === "basic"
+      ? () =>
+          Arr.map(dataset.data, (d) =>
+            FormatRegister.processBasic(
+              d,
+              spec.isSelectedFor,
+              spec.getPreviewFor
+            )
+          )
+      : dataset.getData;
   return {
     items: generateSelectItems(backstage, spec),
-    getStyleItems
+    getStyleItems,
   };
 };
 
-const createSelectButton = (editor: Editor, backstage: UiFactoryBackstage, spec: SelectSpec, getTooltip: (value: string) => string, textUpdateEventName: string, btnName: string): SketchSpec => {
+const createSelectButton = (
+  editor: Editor,
+  backstage: UiFactoryBackstage,
+  spec: SelectSpec,
+  getTooltip: (value: string) => string,
+  textUpdateEventName: string,
+  btnName: string
+): SketchSpec => {
   const { items, getStyleItems } = createMenuItems(backstage, spec);
   const tooltipString = Cell<string>(spec.tooltip);
 
@@ -188,21 +251,26 @@ const createSelectButton = (editor: Editor, backstage: UiFactoryBackstage, spec:
     getComponent: Fun.constant(comp),
     setTooltip: (tooltip: string) => {
       const translatedTooltip = backstage.shared.providers.translate(tooltip);
-      Attribute.set(comp.element, 'aria-label', translatedTooltip);
+      Attribute.set(comp.element, "aria-label", translatedTooltip);
       tooltipString.set(tooltip);
-    }
+    },
   });
 
   // Set the initial text when the component is attached and then update on node changes
   const onSetup = (api: BespokeSelectApi) => {
     const handler = (e: EditorEvent<{ value: string }>) =>
-      api.setTooltip(Tooltip.makeTooltipText(editor, getTooltip(e.value), e.value));
+      api.setTooltip(
+        Tooltip.makeTooltipText(editor, getTooltip(e.value), e.value)
+      );
     editor.on(textUpdateEventName, handler);
     return composeUnbinders(
-      onSetupEvent(editor, 'NodeChange', (api: BespokeSelectApi) => {
+      onSetupEvent(editor, "NodeChange", (api: BespokeSelectApi) => {
         const comp = api.getComponent();
         spec.updateText(comp);
-        Disabling.set(api.getComponent(), (!editor.selection.isEditable() || getStyleItems().length === 0));
+        Disabling.set(
+          api.getComponent(),
+          !editor.selection.isEditable() || getStyleItems().length === 0
+        );
       })(api),
       () => editor.off(textUpdateEventName, handler)
     );
@@ -210,7 +278,7 @@ const createSelectButton = (editor: Editor, backstage: UiFactoryBackstage, spec:
 
   return renderCommonDropdown(
     {
-      context: 'mode:design',
+      context: "mode:design",
       text: spec.icon.isSome() ? Optional.none() : spec.text,
       icon: spec.icon,
       ariaLabel: Optional.some(spec.tooltip),
@@ -220,23 +288,28 @@ const createSelectButton = (editor: Editor, backstage: UiFactoryBackstage, spec:
       onSetup,
       getApi,
       columns: 1,
-      presets: 'normal',
-      classes: spec.icon.isSome() ? [] : [ 'bespoke' ],
+      presets: "normal",
+      classes: spec.icon.isSome() ? [] : ["bespoke"],
       dropdownBehaviours: [
         Tooltipping.config({
           ...backstage.shared.providers.tooltips.getConfig({
             tooltipText: backstage.shared.providers.translate(spec.tooltip),
             onShow: (comp) => {
               if (spec.tooltip !== tooltipString.get()) {
-                const translatedTooltip = backstage.shared.providers.translate(tooltipString.get());
-                Tooltipping.setComponents(comp,
-                  backstage.shared.providers.tooltips.getComponents({ tooltipText: translatedTooltip })
+                const translatedTooltip = backstage.shared.providers.translate(
+                  tooltipString.get()
+                );
+                Tooltipping.setComponents(
+                  comp,
+                  backstage.shared.providers.tooltips.getComponents({
+                    tooltipText: translatedTooltip,
+                  })
                 );
               }
-            }
+            },
           }),
-        })
-      ]
+        }),
+      ],
     },
     ToolbarButtonClasses.Button,
     backstage.shared,

@@ -1,30 +1,53 @@
-import { Arr, Fun, Obj, Optional, Optionals } from '@ephox/katamari';
-import { Class, Css, Height, SugarBody, type SugarElement, SugarPosition, Width } from '@ephox/sugar';
+import { Arr, Fun, Obj, Optional, Optionals } from "avada-ephox-katamari";
+import {
+  Class,
+  Css,
+  Height,
+  SugarBody,
+  type SugarElement,
+  SugarPosition,
+  Width,
+} from "@ephox/sugar";
 
-import * as Boxes from '../../alien/Boxes';
-import * as OffsetOrigin from '../../alien/OffsetOrigin';
-import type { AlloyComponent } from '../../api/component/ComponentApi';
-import { NuPositionCss, type PositionCss } from '../../positioning/view/PositionCss';
+import * as Boxes from "../../alien/Boxes";
+import * as OffsetOrigin from "../../alien/OffsetOrigin";
+import type { AlloyComponent } from "../../api/component/ComponentApi";
+import {
+  NuPositionCss,
+  type PositionCss,
+} from "../../positioning/view/PositionCss";
 
-import type { DockingContext, DockingDecision, DockingMode, DockingState, DockingViewport, DockToBottomDecision, DockToTopDecision, InitialDockingPosition } from './DockingTypes';
+import type {
+  DockingContext,
+  DockingDecision,
+  DockingMode,
+  DockingState,
+  DockingViewport,
+  DockToBottomDecision,
+  DockToTopDecision,
+  InitialDockingPosition,
+} from "./DockingTypes";
 
 export interface StaticMorph {
-  morph: 'static';
+  morph: "static";
 }
 
 export interface AbsoluteMorph {
-  morph: 'absolute';
+  morph: "absolute";
   positionCss: PositionCss;
 }
 
 export interface FixedMorph {
-  morph: 'fixed';
+  morph: "fixed";
   positionCss: PositionCss;
 }
 
 export type MorphInfo = StaticMorph | AbsoluteMorph | FixedMorph;
 
-const appear = (component: AlloyComponent, contextualInfo: DockingContext): void => {
+const appear = (
+  component: AlloyComponent,
+  contextualInfo: DockingContext
+): void => {
   const elem = component.element;
   Class.add(elem, contextualInfo.transitionClass);
   Class.remove(elem, contextualInfo.fadeOutClass);
@@ -32,7 +55,10 @@ const appear = (component: AlloyComponent, contextualInfo: DockingContext): void
   contextualInfo.onShow(component);
 };
 
-const disappear = (component: AlloyComponent, contextualInfo: DockingContext): void => {
+const disappear = (
+  component: AlloyComponent,
+  contextualInfo: DockingContext
+): void => {
   const elem = component.element;
   Class.add(elem, contextualInfo.transitionClass);
   Class.remove(elem, contextualInfo.fadeInClass);
@@ -43,74 +69,104 @@ const disappear = (component: AlloyComponent, contextualInfo: DockingContext): v
 const isPartiallyVisible = (box: Boxes.Bounds, bounds: Boxes.Bounds): boolean =>
   box.y < bounds.bottom && box.bottom > bounds.y;
 
-const isTopCompletelyVisible = (box: Boxes.Bounds, bounds: Boxes.Bounds): boolean =>
-  box.y >= bounds.y;
+const isTopCompletelyVisible = (
+  box: Boxes.Bounds,
+  bounds: Boxes.Bounds
+): boolean => box.y >= bounds.y;
 
-const isBottomCompletelyVisible = (box: Boxes.Bounds, bounds: Boxes.Bounds): boolean =>
-  box.bottom <= bounds.bottom;
+const isBottomCompletelyVisible = (
+  box: Boxes.Bounds,
+  bounds: Boxes.Bounds
+): boolean => box.bottom <= bounds.bottom;
 
-const forceTopPosition = (winBox: Boxes.Bounds, leftX: number, viewport: DockingViewport): DockingDecision => ({
-  location: 'top',
+const forceTopPosition = (
+  winBox: Boxes.Bounds,
+  leftX: number,
+  viewport: DockingViewport
+): DockingDecision => ({
+  location: "top",
   leftX,
-  topY: viewport.bounds.y - winBox.y
+  topY: viewport.bounds.y - winBox.y,
 });
 
-const forceBottomPosition = (winBox: Boxes.Bounds, leftX: number, viewport: DockingViewport): DockingDecision => ({
-  location: 'bottom',
+const forceBottomPosition = (
+  winBox: Boxes.Bounds,
+  leftX: number,
+  viewport: DockingViewport
+): DockingDecision => ({
+  location: "bottom",
   leftX,
-  bottomY: winBox.bottom - viewport.bounds.bottom
+  bottomY: winBox.bottom - viewport.bounds.bottom,
 });
 
-const getDockedLeftPosition = (bounds: { win: Boxes.Bounds; box: Boxes.Bounds }): number => {
+const getDockedLeftPosition = (bounds: {
+  win: Boxes.Bounds;
+  box: Boxes.Bounds;
+}): number => {
   // Essentially, we are just getting the bounding client rect left here,
   // because winBox.x will be the scroll value.
   return bounds.box.x - bounds.win.x;
 };
 
-const tryDockingPosition = (modes: DockingMode[], bounds: { win: Boxes.Bounds; box: Boxes.Bounds }, viewport: DockingViewport): DockingDecision => {
+const tryDockingPosition = (
+  modes: DockingMode[],
+  bounds: { win: Boxes.Bounds; box: Boxes.Bounds },
+  viewport: DockingViewport
+): DockingDecision => {
   const winBox = bounds.win;
   const box = bounds.box;
 
   const leftX = getDockedLeftPosition(bounds);
   return Arr.findMap(modes, (mode): Optional<DockingDecision> => {
     switch (mode) {
-      case 'bottom':
-        return !isBottomCompletelyVisible(box, viewport.bounds) ? Optional.some(
-          forceBottomPosition(winBox, leftX, viewport)
-        ) : Optional.none();
-      case 'top':
-        return !isTopCompletelyVisible(box, viewport.bounds) ? Optional.some(
-          forceTopPosition(winBox, leftX, viewport)
-        ) : Optional.none();
+      case "bottom":
+        return !isBottomCompletelyVisible(box, viewport.bounds)
+          ? Optional.some(forceBottomPosition(winBox, leftX, viewport))
+          : Optional.none();
+      case "top":
+        return !isTopCompletelyVisible(box, viewport.bounds)
+          ? Optional.some(forceTopPosition(winBox, leftX, viewport))
+          : Optional.none();
 
       default:
         return Optional.none();
     }
   }).getOr({
-    location: 'no-dock'
+    location: "no-dock",
   });
 };
 
-const isVisibleForModes = (modes: DockingMode[], box: Boxes.Bounds, viewport: DockingViewport): boolean =>
+const isVisibleForModes = (
+  modes: DockingMode[],
+  box: Boxes.Bounds,
+  viewport: DockingViewport
+): boolean =>
   Arr.forall(modes, (mode) => {
     switch (mode) {
-      case 'bottom':
+      case "bottom":
         return isBottomCompletelyVisible(box, viewport.bounds);
-      case 'top':
+      case "top":
         return isTopCompletelyVisible(box, viewport.bounds);
     }
   });
 
-const getXYForRestoring = (pos: InitialDockingPosition, viewport: DockingViewport): SugarPosition => {
+const getXYForRestoring = (
+  pos: InitialDockingPosition,
+  viewport: DockingViewport
+): SugarPosition => {
   const priorY = viewport.optScrollEnv.fold(
     Fun.constant(pos.bounds.y),
-    (scrollEnv) => scrollEnv.scrollElmTop + (pos.bounds.y - scrollEnv.currentScrollTop)
+    (scrollEnv) =>
+      scrollEnv.scrollElmTop + (pos.bounds.y - scrollEnv.currentScrollTop)
   );
 
   return SugarPosition(pos.bounds.x, priorY);
 };
 
-const getXYForSaving = (box: Boxes.Bounds, viewport: DockingViewport): SugarPosition => {
+const getXYForSaving = (
+  box: Boxes.Bounds,
+  viewport: DockingViewport
+): SugarPosition => {
   const priorY = viewport.optScrollEnv.fold(
     Fun.constant(box.y),
     (scrollEnv) => box.y + scrollEnv.currentScrollTop - scrollEnv.scrollElmTop
@@ -119,16 +175,18 @@ const getXYForSaving = (box: Boxes.Bounds, viewport: DockingViewport): SugarPosi
   return SugarPosition(box.x, priorY);
 };
 
-const getPrior = (elem: SugarElement<HTMLElement>, viewport: DockingViewport, state: DockingState): Optional<{ box: Boxes.Bounds; location: 'top' | 'bottom' }> =>
-  state.getInitialPos().map(
-    (pos) => {
-      const xy = getXYForRestoring(pos, viewport);
-      return {
-        box: Boxes.bounds(xy.left, xy.top, Width.get(elem), Height.get(elem)),
-        location: pos.location
-      };
-    }
-  );
+const getPrior = (
+  elem: SugarElement<HTMLElement>,
+  viewport: DockingViewport,
+  state: DockingState
+): Optional<{ box: Boxes.Bounds; location: "top" | "bottom" }> =>
+  state.getInitialPos().map((pos) => {
+    const xy = getXYForRestoring(pos, viewport);
+    return {
+      box: Boxes.bounds(xy.left, xy.top, Width.get(elem), Height.get(elem)),
+      location: pos.location,
+    };
+  });
 
 const storePrior = (
   elem: SugarElement<HTMLElement>,
@@ -138,18 +196,13 @@ const storePrior = (
   decision: DockToTopDecision | DockToBottomDecision
 ): void => {
   const xy = getXYForSaving(box, viewport);
-  const bounds = Boxes.bounds(
-    xy.left,
-    xy.top,
-    box.width,
-    box.height
-  );
+  const bounds = Boxes.bounds(xy.left, xy.top, box.width, box.height);
 
   state.setInitialPos({
     style: Css.getAllRaw(elem),
-    position: Css.get(elem, 'position') || 'static',
+    position: Css.get(elem, "position") || "static",
     bounds,
-    location: decision.location
+    location: decision.location,
   });
 };
 
@@ -169,18 +222,24 @@ const storePriorIfNone = (
   );
 };
 
-const revertToOriginal = (elem: SugarElement<HTMLElement>, box: Boxes.Bounds, state: DockingState): Optional<StaticMorph | AbsoluteMorph> =>
+const revertToOriginal = (
+  elem: SugarElement<HTMLElement>,
+  box: Boxes.Bounds,
+  state: DockingState
+): Optional<StaticMorph | AbsoluteMorph> =>
   state.getInitialPos().bind((position) => {
     state.clearInitialPos();
 
     switch (position.position) {
-      case 'static':
+      case "static":
         return Optional.some({
-          morph: 'static'
+          morph: "static",
         });
 
-      case 'absolute':
-        const offsetParent = OffsetOrigin.getOffsetParent(elem).getOr(SugarBody.body());
+      case "absolute":
+        const offsetParent = OffsetOrigin.getOffsetParent(elem).getOr(
+          SugarBody.body()
+        );
         const offsetBox = Boxes.box(offsetParent);
         // Adding the scrollDelta here may not be the right solution. The basic problem is that the
         // rest of the code isn't considering whether its absolute or not, and where the offset parent
@@ -198,14 +257,20 @@ const revertToOriginal = (elem: SugarElement<HTMLElement>, box: Boxes.Bounds, st
         // at all by the scroller
         const scrollDelta = offsetParent.dom.scrollTop ?? 0;
         return Optional.some({
-          morph: 'absolute',
+          morph: "absolute",
           positionCss: NuPositionCss(
-            'absolute',
-            Obj.get(position.style, 'left').map((_left) => box.x - offsetBox.x),
-            Obj.get(position.style, 'top').map((_top) => box.y - offsetBox.y + scrollDelta),
-            Obj.get(position.style, 'right').map((_right) => offsetBox.right - box.right),
-            Obj.get(position.style, 'bottom').map((_bottom) => offsetBox.bottom - box.bottom)
-          )
+            "absolute",
+            Obj.get(position.style, "left").map((_left) => box.x - offsetBox.x),
+            Obj.get(position.style, "top").map(
+              (_top) => box.y - offsetBox.y + scrollDelta
+            ),
+            Obj.get(position.style, "right").map(
+              (_right) => offsetBox.right - box.right
+            ),
+            Obj.get(position.style, "bottom").map(
+              (_bottom) => offsetBox.bottom - box.bottom
+            )
+          ),
         });
 
       default:
@@ -213,40 +278,46 @@ const revertToOriginal = (elem: SugarElement<HTMLElement>, box: Boxes.Bounds, st
     }
   });
 
-const tryMorphToOriginal = (elem: SugarElement<HTMLElement>, viewport: DockingViewport, state: DockingState): Optional<MorphInfo> =>
+const tryMorphToOriginal = (
+  elem: SugarElement<HTMLElement>,
+  viewport: DockingViewport,
+  state: DockingState
+): Optional<MorphInfo> =>
   getPrior(elem, viewport, state)
     .filter(({ box }) => isVisibleForModes(state.getModes(), box, viewport))
     .bind(({ box }) => revertToOriginal(elem, box, state));
 
-const tryDecisionToFixedMorph = (decision: DockingDecision): Optional<FixedMorph> => {
+const tryDecisionToFixedMorph = (
+  decision: DockingDecision
+): Optional<FixedMorph> => {
   switch (decision.location) {
-    case 'top': {
+    case "top": {
       // We store our current position so we can revert to it once it's
       // visible again.
       return Optional.some({
-        morph: 'fixed',
+        morph: "fixed",
         positionCss: NuPositionCss(
-          'fixed',
+          "fixed",
           Optional.some(decision.leftX),
           Optional.some(decision.topY),
           Optional.none(),
           Optional.none()
-        )
+        ),
       });
     }
 
-    case 'bottom': {
+    case "bottom": {
       // We store our current position so we can revert to it once it's
       // visible again.
       return Optional.some({
-        morph: 'fixed',
+        morph: "fixed",
         positionCss: NuPositionCss(
-          'fixed',
+          "fixed",
           Optional.some(decision.leftX),
           Optional.none(),
           Optional.none(),
           Optional.some(decision.bottomY)
-        )
+        ),
       });
     }
 
@@ -255,7 +326,11 @@ const tryDecisionToFixedMorph = (decision: DockingDecision): Optional<FixedMorph
   }
 };
 
-const tryMorphToFixed = (elem: SugarElement<HTMLElement>, viewport: DockingViewport, state: DockingState): Optional<FixedMorph> => {
+const tryMorphToFixed = (
+  elem: SugarElement<HTMLElement>,
+  viewport: DockingViewport,
+  state: DockingState
+): Optional<FixedMorph> => {
   const box = Boxes.box(elem);
   const winBox = Boxes.win();
 
@@ -263,12 +338,12 @@ const tryMorphToFixed = (elem: SugarElement<HTMLElement>, viewport: DockingViewp
     state.getModes(),
     {
       win: winBox,
-      box
+      box,
     },
     viewport
   );
 
-  if (decision.location === 'top' || decision.location === 'bottom') {
+  if (decision.location === "top" || decision.location === "bottom") {
     // We are moving from undocked to docked, so store the previous location
     // so that we can restore it when we switch out of docking (back to undocked)
     storePrior(elem, box, viewport, state, decision);
@@ -293,31 +368,33 @@ const tryMorphToOriginalOrUpdateFixed = (
   // container will now be 150px, but the "fixed" toolbar will still be at "200px". So this is a morph
   // from "fixed" to "fixed", but with new coordinates. So if we can't morph to original from "fixed",
   // we try to update our "fixed" position (if we have a scrolling environment in the viewport)
-  return tryMorphToOriginal(elem, viewport, state)
-    .orThunk(() => {
-      // Importantly, we don't update our stored position for the element before "docking", because
-      // this is a transition between "docked" and "docked", not "undocked" and "docked". We want to
-      // keep our undocked position in our store, not a docked position.
-      // So we don't change our stored position. We just improve our fixed.
-      return viewport.optScrollEnv
-        .bind((_) => getPrior(elem, viewport, state))
-        .bind(
-          ({ box, location }) => {
-            const winBox = Boxes.win();
-            const leftX = getDockedLeftPosition({ win: winBox, box });
-            // Keep the same docking location
-            const decision = location === 'top'
-              ? forceTopPosition(winBox, leftX, viewport)
-              : forceBottomPosition(winBox, leftX, viewport);
-            return tryDecisionToFixedMorph(decision);
-          }
-        );
-    });
+  return tryMorphToOriginal(elem, viewport, state).orThunk(() => {
+    // Importantly, we don't update our stored position for the element before "docking", because
+    // this is a transition between "docked" and "docked", not "undocked" and "docked". We want to
+    // keep our undocked position in our store, not a docked position.
+    // So we don't change our stored position. We just improve our fixed.
+    return viewport.optScrollEnv
+      .bind((_) => getPrior(elem, viewport, state))
+      .bind(({ box, location }) => {
+        const winBox = Boxes.win();
+        const leftX = getDockedLeftPosition({ win: winBox, box });
+        // Keep the same docking location
+        const decision =
+          location === "top"
+            ? forceTopPosition(winBox, leftX, viewport)
+            : forceBottomPosition(winBox, leftX, viewport);
+        return tryDecisionToFixedMorph(decision);
+      });
+  });
 };
 
-const tryMorph = (component: AlloyComponent, viewport: DockingViewport, state: DockingState): Optional<MorphInfo> => {
+const tryMorph = (
+  component: AlloyComponent,
+  viewport: DockingViewport,
+  state: DockingState
+): Optional<MorphInfo> => {
   const elem = component.element;
-  const isDocked = Optionals.is(Css.getRaw(elem, 'position'), 'fixed');
+  const isDocked = Optionals.is(Css.getRaw(elem, "position"), "fixed");
   return isDocked
     ? tryMorphToOriginalOrUpdateFixed(elem, viewport, state)
     : tryMorphToFixed(elem, viewport, state);
@@ -326,23 +403,32 @@ const tryMorph = (component: AlloyComponent, viewport: DockingViewport, state: D
 // The difference between the "calculate" functions and the "try" functions is that the "try" functions
 // will first consider whether there is a need to morph, whereas the "calculate" functions will just
 // give you the morph details, bypassing the check to see if it's needed
-const calculateMorphToOriginal = (component: AlloyComponent, viewport: DockingViewport, state: DockingState): Optional<StaticMorph | AbsoluteMorph> => {
+const calculateMorphToOriginal = (
+  component: AlloyComponent,
+  viewport: DockingViewport,
+  state: DockingState
+): Optional<StaticMorph | AbsoluteMorph> => {
   const elem = component.element;
-  return getPrior(elem, viewport, state)
-    .bind(({ box }) => revertToOriginal(elem, box, state));
+  return getPrior(elem, viewport, state).bind(({ box }) =>
+    revertToOriginal(elem, box, state)
+  );
 };
 
 const forceDockWith = (
   elem: SugarElement<HTMLElement>,
   viewport: DockingViewport,
   state: DockingState,
-  getDecision: (winBox: Boxes.Bounds, leftX: number, v: DockingViewport) => DockingDecision
+  getDecision: (
+    winBox: Boxes.Bounds,
+    leftX: number,
+    v: DockingViewport
+  ) => DockingDecision
 ): Optional<FixedMorph> => {
   const box = Boxes.box(elem);
   const winBox = Boxes.win();
   const leftX = getDockedLeftPosition({ win: winBox, box });
   const decision = getDecision(winBox, leftX, viewport);
-  if (decision.location === 'bottom' || decision.location === 'top') {
+  if (decision.location === "bottom" || decision.location === "top") {
     // We only want to store the values if we aren't already docking. If we are already docking, then
     // we just want to move the element, without updating where it started originally
     storePriorIfNone(elem, box, viewport, state, decision);
@@ -360,5 +446,5 @@ export {
   calculateMorphToOriginal,
   forceDockWith,
   forceTopPosition,
-  forceBottomPosition
+  forceBottomPosition,
 };

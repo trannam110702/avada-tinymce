@@ -1,6 +1,14 @@
-import { type FieldProcessor, FieldSchema, StructureSchema, ValueType } from '@ephox/boulder';
-import { Result } from '@ephox/katamari';
+import {
+  type FieldProcessor,
+  FieldSchema,
+  StructureSchema,
+  ValueType,
+} from "@ephox/boulder";
+import { Result } from "avada-ephox-katamari";
 
 export default [
-  FieldSchema.requiredOf('others', StructureSchema.setOf(Result.value, ValueType.anyValue()))
+  FieldSchema.requiredOf(
+    "others",
+    StructureSchema.setOf(Result.value, ValueType.anyValue())
+  ),
 ] as FieldProcessor[];

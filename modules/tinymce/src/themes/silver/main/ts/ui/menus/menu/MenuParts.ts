@@ -1,12 +1,18 @@
-import { Menu as AlloyMenu, type RawDomSchema, type TieredMenuTypes } from '@ephox/alloy';
-import type { Toolbar } from '@ephox/bridge';
-import { Arr } from '@ephox/katamari';
+import {
+  Menu as AlloyMenu,
+  type RawDomSchema,
+  type TieredMenuTypes,
+} from "avada-ephox-alloy";
+import type { Toolbar } from "avada-ephox-bridge";
+import { Arr } from "avada-ephox-katamari";
 
-import { classForPreset } from '../item/ItemClasses';
+import { classForPreset } from "../item/ItemClasses";
 
-import { classes as getMenuClasses } from './MenuClasses';
+import { classes as getMenuClasses } from "./MenuClasses";
 
-const markers = (presets: Toolbar.PresetTypes): TieredMenuTypes.TieredMenuSpec['markers'] => {
+const markers = (
+  presets: Toolbar.PresetTypes
+): TieredMenuTypes.TieredMenuSpec["markers"] => {
   const menuClasses = getMenuClasses(presets);
 
   return {
@@ -14,44 +20,43 @@ const markers = (presets: Toolbar.PresetTypes): TieredMenuTypes.TieredMenuSpec['
     selectedMenu: menuClasses.selectedMenu,
     menu: menuClasses.menu,
     selectedItem: menuClasses.selectedItem,
-    item: classForPreset(presets)
+    item: classForPreset(presets),
   };
 };
 
-const dom = (hasIcons: boolean, columns: Toolbar.ColumnTypes, presets: Toolbar.PresetTypes): RawDomSchema => {
+const dom = (
+  hasIcons: boolean,
+  columns: Toolbar.ColumnTypes,
+  presets: Toolbar.PresetTypes
+): RawDomSchema => {
   const menuClasses = getMenuClasses(presets);
   return {
-    tag: 'div',
+    tag: "div",
     classes: Arr.flatten([
-      [ menuClasses.menu, `tox-menu-${columns}-column` ],
-      hasIcons ? [ menuClasses.hasIcons ] : [ ]
-    ])
+      [menuClasses.menu, `tox-menu-${columns}-column`],
+      hasIcons ? [menuClasses.hasIcons] : [],
+    ]),
   };
 };
 
-const components = [
-  AlloyMenu.parts.items({ })
-];
+const components = [AlloyMenu.parts.items({})];
 
 // NOTE: Up to here.
-const part = (hasIcons: boolean, columns: Toolbar.ColumnTypes, presets: Toolbar.PresetTypes): Partial<TieredMenuTypes.TieredMenuSpec> => {
+const part = (
+  hasIcons: boolean,
+  columns: Toolbar.ColumnTypes,
+  presets: Toolbar.PresetTypes
+): Partial<TieredMenuTypes.TieredMenuSpec> => {
   const menuClasses = getMenuClasses(presets);
   const d = {
-    tag: 'div',
-    classes: Arr.flatten([
-      [ menuClasses.tieredMenu ]
-    ])
+    tag: "div",
+    classes: Arr.flatten([[menuClasses.tieredMenu]]),
   };
 
   return {
     dom: d,
-    markers: markers(presets)
+    markers: markers(presets),
   };
 };
 
-export {
-  markers,
-  dom,
-  components,
-  part
-};
+export { markers, dom, components, part };

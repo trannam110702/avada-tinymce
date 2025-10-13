@@ -1,10 +1,14 @@
-import { FieldSchema, StructureSchema, ValueType } from '@ephox/boulder';
-import type { Result } from '@ephox/katamari';
+import { FieldSchema, StructureSchema, ValueType } from "@ephox/boulder";
+import type { Result } from "avada-ephox-katamari";
 
-import { type FormComponentWithLabel, formComponentWithLabelFields, type FormComponentWithLabelSpec } from './FormComponent';
+import {
+  type FormComponentWithLabel,
+  formComponentWithLabelFields,
+  type FormComponentWithLabelSpec,
+} from "./FormComponent";
 
 export interface IframeSpec extends FormComponentWithLabelSpec {
-  type: 'iframe';
+  type: "iframe";
   border?: boolean;
   sandboxed?: boolean;
   streamContent?: boolean;
@@ -12,7 +16,7 @@ export interface IframeSpec extends FormComponentWithLabelSpec {
 }
 
 export interface Iframe extends FormComponentWithLabel {
-  type: 'iframe';
+  type: "iframe";
   border: boolean;
   sandboxed: boolean;
   streamContent: boolean;
@@ -20,15 +24,17 @@ export interface Iframe extends FormComponentWithLabel {
 }
 
 const iframeFields = formComponentWithLabelFields.concat([
-  FieldSchema.defaultedBoolean('border', false),
-  FieldSchema.defaultedBoolean('sandboxed', true),
-  FieldSchema.defaultedBoolean('streamContent', false),
-  FieldSchema.defaultedBoolean('transparent', true)
+  FieldSchema.defaultedBoolean("border", false),
+  FieldSchema.defaultedBoolean("sandboxed", true),
+  FieldSchema.defaultedBoolean("streamContent", false),
+  FieldSchema.defaultedBoolean("transparent", true),
 ]);
 
 export const iframeSchema = StructureSchema.objOf(iframeFields);
 
 export const iframeDataProcessor = ValueType.string;
 
-export const createIframe = (spec: IframeSpec): Result<Iframe, StructureSchema.SchemaError<any>> =>
-  StructureSchema.asRaw<Iframe>('iframe', iframeSchema, spec);
+export const createIframe = (
+  spec: IframeSpec
+): Result<Iframe, StructureSchema.SchemaError<any>> =>
+  StructureSchema.asRaw<Iframe>("iframe", iframeSchema, spec);

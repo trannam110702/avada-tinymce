@@ -1,9 +1,9 @@
-import { Fun, Singleton } from '@ephox/katamari';
+import { Fun, Singleton } from "avada-ephox-katamari";
 
-import { type Bindable, Event } from 'ephox/porkbun/Event';
-import * as Events from 'ephox/porkbun/Events';
+import { type Bindable, Event } from "ephox/porkbun/Event";
+import * as Events from "ephox/porkbun/Events";
 
-import type { DieEvent, Outlaw, Saloon, ShootEvent } from './Types';
+import type { DieEvent, Outlaw, Saloon, ShootEvent } from "./Types";
 
 interface OutlawEvents {
   registry: {
@@ -19,21 +19,21 @@ interface OutlawEvents {
 declare const $: any;
 
 const create = (name: string): Outlaw => {
-  const container = $('<div />');
-  container.css({ width: '1px dashed gray' });
+  const container = $("<div />");
+  container.css({ width: "1px dashed gray" });
 
-  const character = $('<div />');
-  character.css({ width: '200px', float: 'left' });
+  const character = $("<div />");
+  character.css({ width: "200px", float: "left" });
 
   const img = $('<img src="images/outlaw.jpg" />');
-  img.height('200px');
+  img.height("200px");
 
-  const actions = $('<div />');
-  actions.css({ float: 'right' });
+  const actions = $("<div />");
+  actions.css({ float: "right" });
 
-  const caption = $('<p>');
+  const caption = $("<p>");
   caption.text(name);
-  caption.css({ textAlign: 'center', fontWeight: 'bold' });
+  caption.css({ textAlign: "center", fontWeight: "bold" });
 
   caption.append(actions);
   character.append(img, caption);
@@ -42,9 +42,9 @@ const create = (name: string): Outlaw => {
   const getElement = Fun.constant(container);
 
   const addAction = (text: string, action: () => void) => {
-    const button = $('<button />');
+    const button = $("<button />");
     button.text(text);
-    button.bind('click', () => {
+    button.bind("click", () => {
       action();
       button.detach();
     });
@@ -52,8 +52,8 @@ const create = (name: string): Outlaw => {
   };
 
   const events: OutlawEvents = Events.create({
-    shoot: Event([ 'target' ]),
-    die: Event([])
+    shoot: Event(["target"]),
+    die: Event([]),
   });
 
   const establishment = Singleton.value<Saloon>();
@@ -73,7 +73,7 @@ const create = (name: string): Outlaw => {
   };
 
   const die = () => {
-    img.attr('src', 'images/gravestone.jpg');
+    img.attr("src", "images/gravestone.jpg");
     actions.remove();
     events.trigger.die();
   };
@@ -90,12 +90,10 @@ const create = (name: string): Outlaw => {
     leave,
     shoot,
     die,
-    chase
+    chase,
   };
 
   return api;
 };
 
-export {
-  create
-};
+export { create };

@@ -1,14 +1,14 @@
-import { Adt } from '@ephox/katamari';
+import { Adt } from "avada-ephox-katamari";
 
 type SplittingHandler<T, U> = (item: T) => U;
 
 export interface Splitting<T> {
-  fold: <U> (
+  fold: <U>(
     onInclude: SplittingHandler<T, U>,
     onExcludeWith: SplittingHandler<T, U>,
     onExcludeWithout: SplittingHandler<T, U>
   ) => U;
-  match: <U> (branches: {
+  match: <U>(branches: {
     include: SplittingHandler<T, U>;
     excludeWith: SplittingHandler<T, U>;
     excludeWithout: SplittingHandler<T, U>;
@@ -17,13 +17,13 @@ export interface Splitting<T> {
 }
 
 const adt: {
-  include: <T> (item: T) => Splitting<T>;
-  excludeWith: <T> (item: T) => Splitting<T>;
-  excludeWithout: <T> (item: T) => Splitting<T>;
+  include: <T>(item: T) => Splitting<T>;
+  excludeWith: <T>(item: T) => Splitting<T>;
+  excludeWithout: <T>(item: T) => Splitting<T>;
 } = Adt.generate([
-  { include: [ 'item' ] },
-  { excludeWith: [ 'item' ] },
-  { excludeWithout: [ 'item' ] }
+  { include: ["item"] },
+  { excludeWith: ["item"] },
+  { excludeWithout: ["item"] },
 ]);
 
 const cata = <T, U>(
@@ -39,5 +39,5 @@ export const Splitting = {
   include: adt.include,
   excludeWith: adt.excludeWith,
   excludeWithout: adt.excludeWithout,
-  cata
+  cata,
 };

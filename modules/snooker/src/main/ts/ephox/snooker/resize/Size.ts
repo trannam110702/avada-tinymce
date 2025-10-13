@@ -1,12 +1,12 @@
-import { Adt, Strings } from '@ephox/katamari';
+import { Adt, Strings } from "avada-ephox-katamari";
 
 export interface Size {
-  fold: <T> (
+  fold: <T>(
     invalid: (raw: string) => T,
     pixels: (value: number) => T,
     percent: (value: number) => T
   ) => T;
-  match: <T> (branches: {
+  match: <T>(branches: {
     invalid: (raw: string) => T;
     pixels: (value: number) => T;
     percent: (value: number) => T;
@@ -19,28 +19,32 @@ const adt: {
   pixels: (value: number) => Size;
   percent: (value: number) => Size;
 } = Adt.generate([
-  { invalid: [ 'raw' ] },
-  { pixels: [ 'value' ] },
-  { percent: [ 'value' ] }
+  { invalid: ["raw"] },
+  { pixels: ["value"] },
+  { percent: ["value"] },
 ]);
 
-const validateFor = (suffix: string, type: (value: number) => Size, value: string): Size => {
+const validateFor = (
+  suffix: string,
+  type: (value: number) => Size,
+  value: string
+): Size => {
   const rawAmount = value.substring(0, value.length - suffix.length);
   const amount = parseFloat(rawAmount);
   return rawAmount === amount.toString() ? type(amount) : adt.invalid(value);
 };
 
 const from = (value: string): Size => {
-  if (Strings.endsWith(value, '%')) {
-    return validateFor('%', adt.percent, value);
+  if (Strings.endsWith(value, "%")) {
+    return validateFor("%", adt.percent, value);
   }
-  if (Strings.endsWith(value, 'px')) {
-    return validateFor('px', adt.pixels, value);
+  if (Strings.endsWith(value, "px")) {
+    return validateFor("px", adt.pixels, value);
   }
   return adt.invalid(value);
 };
 
 export const Size = {
   ...adt,
-  from
+  from,
 };

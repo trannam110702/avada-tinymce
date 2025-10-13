@@ -1,7 +1,7 @@
-import type { Universe } from '@ephox/boss';
-import { Optional } from '@ephox/katamari';
+import type { Universe } from "@ephox/boss";
+import { Optional } from "avada-ephox-katamari";
 
-import type { Direction } from '../api/data/Types';
+import type { Direction } from "../api/data/Types";
 
 const left = (): Direction => {
   const sibling = <E, D>(universe: Universe<E, D>, item: E) => {
@@ -9,12 +9,14 @@ const left = (): Direction => {
   };
 
   const first = <E>(children: E[]): Optional<E> => {
-    return children.length > 0 ? Optional.some(children[children.length - 1]) : Optional.none();
+    return children.length > 0
+      ? Optional.some(children[children.length - 1])
+      : Optional.none();
   };
 
   return {
     sibling,
-    first
+    first,
   };
 };
 
@@ -29,11 +31,11 @@ const right = (): Direction => {
 
   return {
     sibling,
-    first
+    first,
   };
 };
 
 export const Walkers = {
   left,
-  right
+  right,
 };

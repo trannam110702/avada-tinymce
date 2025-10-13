@@ -174,7 +174,7 @@ Components integrate with TinyMCE's Oxide design system:
 ## Dependencies
 
 ### Core Dependencies
-- `@ephox/katamari` - Functional programming utilities
+- `avada-ephox-katamari` - Functional programming utilities
 - `@ephox/sugar` - DOM manipulation utilities
 
 ### Peer Dependencies

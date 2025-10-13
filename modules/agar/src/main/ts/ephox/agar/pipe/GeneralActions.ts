@@ -1,4 +1,4 @@
-import { Fun } from '@ephox/katamari';
+import { Fun } from "avada-ephox-katamari";
 
 const debug = (): void => {
   // eslint-disable-next-line no-debugger
@@ -7,7 +7,4 @@ const debug = (): void => {
 
 const pass = Fun.noop;
 
-export {
-  debug,
-  pass
-};
+export { debug, pass };

@@ -1,6 +1,6 @@
-import type { Optional } from '@ephox/katamari';
+import type { Optional } from "avada-ephox-katamari";
 
-import * as ComponentSchema from '../../core/ComponentSchema';
+import * as ComponentSchema from "../../core/ComponentSchema";
 
 export interface FormComponentSpec {
   type: string;
@@ -20,11 +20,8 @@ export interface FormComponentWithLabel extends FormComponent {
   label: Optional<string>;
 }
 
-export const formComponentFields = [
-  ComponentSchema.type,
-  ComponentSchema.name
-];
+export const formComponentFields = [ComponentSchema.type, ComponentSchema.name];
 
 export const formComponentWithLabelFields = formComponentFields.concat([
-  ComponentSchema.optionalLabel
+  ComponentSchema.optionalLabel,
 ]);

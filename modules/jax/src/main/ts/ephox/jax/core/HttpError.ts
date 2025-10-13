@@ -1,6 +1,6 @@
-import { Result } from '@ephox/katamari';
+import { Result } from "avada-ephox-katamari";
 
-import type { ResponseType, ResponseTypeMap } from './HttpData';
+import type { ResponseType, ResponseTypeMap } from "./HttpData";
 
 export const enum HttpErrorCode {
   Created = 201,
@@ -9,7 +9,7 @@ export const enum HttpErrorCode {
   Forbidden = 403,
   NotFound = 404,
   MethodNotAllowed = 405,
-  InternalServerError = 500
+  InternalServerError = 500,
 }
 
 export interface HttpError<T extends ResponseType> {
@@ -18,4 +18,9 @@ export interface HttpError<T extends ResponseType> {
   readonly responseText: ResponseTypeMap[T];
 }
 
-export const httpError = <T extends ResponseType>(status: number, message: string, responseText: ResponseTypeMap[T]): Result<T, HttpError<T>> => Result.error<T>({ message, status, responseText });
+export const httpError = <T extends ResponseType>(
+  status: number,
+  message: string,
+  responseText: ResponseTypeMap[T]
+): Result<T, HttpError<T>> =>
+  Result.error<T>({ message, status, responseText });

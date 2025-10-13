@@ -1,7 +1,7 @@
-import { Id } from '@ephox/katamari';
+import { Id } from "avada-ephox-katamari";
 
-import type { AlloyComponent } from '../../api/component/ComponentApi';
-import type { CustomEvent } from '../../events/SimulatedEvent';
+import type { AlloyComponent } from "../../api/component/ComponentApi";
+import type { CustomEvent } from "../../events/SimulatedEvent";
 
 // The primary purpose of these events is to bubble up to the tiered menu,
 // and allow the tiered menu handlers to have a reference to
@@ -12,19 +12,22 @@ export interface OnMenuItemHighlightedEventData {
   readonly itemComp: AlloyComponent;
 }
 
-export interface OnMenuItemHighlightedEvent extends CustomEvent, OnMenuItemHighlightedEventData { }
+export interface OnMenuItemHighlightedEvent
+  extends CustomEvent,
+    OnMenuItemHighlightedEventData {}
 
 export interface OnMenuItemDehighlightedEventData {
   readonly menuComp: AlloyComponent;
   readonly itemComp: AlloyComponent;
 }
 
-export interface OnMenuItemDehighlightedEvent extends CustomEvent, OnMenuItemDehighlightedEventData { }
+export interface OnMenuItemDehighlightedEvent
+  extends CustomEvent,
+    OnMenuItemDehighlightedEventData {}
 
-const onMenuItemHighlightedEvent = Id.generate('tiered-menu-item-highlight');
-const onMenuItemDehighlightedEvent = Id.generate('tiered-menu-item-dehighlight');
+const onMenuItemHighlightedEvent = Id.generate("tiered-menu-item-highlight");
+const onMenuItemDehighlightedEvent = Id.generate(
+  "tiered-menu-item-dehighlight"
+);
 
-export {
-  onMenuItemHighlightedEvent,
-  onMenuItemDehighlightedEvent
-};
+export { onMenuItemHighlightedEvent, onMenuItemDehighlightedEvent };

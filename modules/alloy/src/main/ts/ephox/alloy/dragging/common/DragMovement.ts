@@ -1,31 +1,60 @@
-import { Fun, Num, type Optional, Optionals } from '@ephox/katamari';
-import { Css, Scroll, type SugarElement, SugarLocation, type SugarPosition, Traverse } from '@ephox/sugar';
+import { Fun, Num, type Optional, Optionals } from "avada-ephox-katamari";
+import {
+  Css,
+  Scroll,
+  type SugarElement,
+  SugarLocation,
+  type SugarPosition,
+  Traverse,
+} from "@ephox/sugar";
 
-import * as OffsetOrigin from '../../alien/OffsetOrigin';
-import type { AlloyComponent } from '../../api/component/ComponentApi';
-import * as DragCoord from '../../api/data/DragCoord';
-import * as Snappables from '../snap/Snappables';
+import * as OffsetOrigin from "../../alien/OffsetOrigin";
+import type { AlloyComponent } from "../../api/component/ComponentApi";
+import * as DragCoord from "../../api/data/DragCoord";
+import * as Snappables from "../snap/Snappables";
 
-import type { DraggingConfig, DragStartData, SnapsConfig } from './DraggingTypes';
+import type {
+  DraggingConfig,
+  DragStartData,
+  SnapsConfig,
+} from "./DraggingTypes";
 
-const getCurrentCoord = (target: SugarElement<HTMLElement>): DragCoord.CoordAdt =>
-  Optionals.lift3(Css.getRaw(target, 'left'), Css.getRaw(target, 'top'), Css.getRaw(target, 'position'), (left, top, position) => {
-    const nu = position === 'fixed' ? DragCoord.fixed : DragCoord.offset;
-    return nu(
-      parseInt(left, 10),
-      parseInt(top, 10)
-    );
-  }).getOrThunk(() => {
+const getCurrentCoord = (
+  target: SugarElement<HTMLElement>
+): DragCoord.CoordAdt =>
+  Optionals.lift3(
+    Css.getRaw(target, "left"),
+    Css.getRaw(target, "top"),
+    Css.getRaw(target, "position"),
+    (left, top, position) => {
+      const nu = position === "fixed" ? DragCoord.fixed : DragCoord.offset;
+      return nu(parseInt(left, 10), parseInt(top, 10));
+    }
+  ).getOrThunk(() => {
     const location = SugarLocation.absolute(target);
     return DragCoord.absolute(location.left, location.top);
   });
 
-const clampCoords = (component: AlloyComponent, coords: DragCoord.CoordAdt, scroll: SugarPosition, origin: SugarPosition, startData: DragStartData): DragCoord.CoordAdt => {
+const clampCoords = (
+  component: AlloyComponent,
+  coords: DragCoord.CoordAdt,
+  scroll: SugarPosition,
+  origin: SugarPosition,
+  startData: DragStartData
+): DragCoord.CoordAdt => {
   const bounds = startData.bounds;
   const absoluteCoord = DragCoord.asAbsolute(coords, scroll, origin);
 
-  const newX = Num.clamp(absoluteCoord.left, bounds.x, bounds.x + bounds.width - startData.width);
-  const newY = Num.clamp(absoluteCoord.top, bounds.y, bounds.y + bounds.height - startData.height);
+  const newX = Num.clamp(
+    absoluteCoord.left,
+    bounds.x,
+    bounds.x + bounds.width - startData.width
+  );
+  const newY = Num.clamp(
+    absoluteCoord.top,
+    bounds.y,
+    bounds.y + bounds.height - startData.height
+  );
   const newCoords = DragCoord.absolute(newX, newY);
 
   // Translate the absolute coord back into the previous type
@@ -45,25 +74,52 @@ const clampCoords = (component: AlloyComponent, coords: DragCoord.CoordAdt, scro
   );
 };
 
-const calcNewCoord = <E>(component: AlloyComponent, optSnaps: Optional<SnapsConfig<E>>, currentCoord: DragCoord.CoordAdt, scroll: SugarPosition, origin: SugarPosition, delta: SugarPosition, startData: DragStartData): DragCoord.CoordAdt => {
-  const newCoord = optSnaps.fold(() => {
-    // When not docking, use fixed coordinates.
-    const translated = DragCoord.translate(currentCoord, delta.left, delta.top);
-    const fixedCoord = DragCoord.asFixed(translated, scroll, origin);
-    return DragCoord.fixed(fixedCoord.left, fixedCoord.top);
-  }, (snapInfo) => {
-    const snapping = Snappables.moveOrSnap(component, snapInfo, currentCoord, delta, scroll, origin);
-    snapping.extra.each((extra) => {
-      snapInfo.onSensor(component, extra);
-    });
-    return snapping.coord;
-  });
+const calcNewCoord = <E>(
+  component: AlloyComponent,
+  optSnaps: Optional<SnapsConfig<E>>,
+  currentCoord: DragCoord.CoordAdt,
+  scroll: SugarPosition,
+  origin: SugarPosition,
+  delta: SugarPosition,
+  startData: DragStartData
+): DragCoord.CoordAdt => {
+  const newCoord = optSnaps.fold(
+    () => {
+      // When not docking, use fixed coordinates.
+      const translated = DragCoord.translate(
+        currentCoord,
+        delta.left,
+        delta.top
+      );
+      const fixedCoord = DragCoord.asFixed(translated, scroll, origin);
+      return DragCoord.fixed(fixedCoord.left, fixedCoord.top);
+    },
+    (snapInfo) => {
+      const snapping = Snappables.moveOrSnap(
+        component,
+        snapInfo,
+        currentCoord,
+        delta,
+        scroll,
+        origin
+      );
+      snapping.extra.each((extra) => {
+        snapInfo.onSensor(component, extra);
+      });
+      return snapping.coord;
+    }
+  );
 
   // Clamp the coords so that they are within the bounds
   return clampCoords(component, newCoord, scroll, origin, startData);
 };
 
-const dragBy = <E>(component: AlloyComponent, dragConfig: DraggingConfig<E>, startData: DragStartData, delta: SugarPosition): void => {
+const dragBy = <E>(
+  component: AlloyComponent,
+  dragConfig: DraggingConfig<E>,
+  startData: DragStartData,
+  delta: SugarPosition
+): void => {
   const target = dragConfig.getTarget(component.element);
 
   if (dragConfig.repositionTarget) {
@@ -74,7 +130,15 @@ const dragBy = <E>(component: AlloyComponent, dragConfig: DraggingConfig<E>, sta
 
     const currentCoord = getCurrentCoord(target);
 
-    const newCoord = calcNewCoord(component, dragConfig.snaps, currentCoord, scroll, origin, delta, startData);
+    const newCoord = calcNewCoord(
+      component,
+      dragConfig.snaps,
+      currentCoord,
+      scroll,
+      origin,
+      delta,
+      startData
+    );
 
     const styles = DragCoord.toStyles(newCoord, scroll, origin);
     Css.setOptions(target, styles);
@@ -83,6 +147,4 @@ const dragBy = <E>(component: AlloyComponent, dragConfig: DraggingConfig<E>, sta
   dragConfig.onDrag(component, target, delta);
 };
 
-export {
-  dragBy
-};
+export { dragBy };

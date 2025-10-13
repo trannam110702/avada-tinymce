@@ -1,8 +1,8 @@
-import { Arr } from '@ephox/katamari';
+import { Arr } from "avada-ephox-katamari";
 
-import type Editor from 'tinymce/core/api/Editor';
+import type Editor from "tinymce/core/api/Editor";
 
-import type { UiFactoryBackstageForStyleFormats } from '../../../backstage/StyleFormatsBackstage';
+import type { UiFactoryBackstageForStyleFormats } from "../../../backstage/StyleFormatsBackstage";
 
 export interface BasicSelectItem {
   readonly title: string;
@@ -11,57 +11,63 @@ export interface BasicSelectItem {
 }
 
 export interface BasicSelectDataset {
-  readonly type: 'basic';
+  readonly type: "basic";
   readonly data: Array<BasicSelectItem>;
 }
 
-export interface AdvancedSelectDataset extends UiFactoryBackstageForStyleFormats {
-  readonly type: 'advanced';
+export interface AdvancedSelectDataset
+  extends UiFactoryBackstageForStyleFormats {
+  readonly type: "advanced";
 }
 
 export type SelectDataset = BasicSelectDataset | AdvancedSelectDataset;
 
-const process = (rawFormats: string[]): BasicSelectItem[] => Arr.map(rawFormats, (item) => {
-  let title = item, format = item;
-  // Allow text=value block formats
-  const values = item.split('=');
-  if (values.length > 1) {
-    title = values[0];
-    format = values[1];
-  }
+const process = (rawFormats: string[]): BasicSelectItem[] =>
+  Arr.map(rawFormats, (item) => {
+    let title = item,
+      format = item;
+    // Allow text=value block formats
+    const values = item.split("=");
+    if (values.length > 1) {
+      title = values[0];
+      format = values[1];
+    }
 
-  return { title, format };
-});
+    return { title, format };
+  });
 
-const buildBasicStaticDataset = (data: Array<BasicSelectItem>): BasicSelectDataset => ({
-  type: 'basic',
-  data
+const buildBasicStaticDataset = (
+  data: Array<BasicSelectItem>
+): BasicSelectDataset => ({
+  type: "basic",
+  data,
 });
 
 export enum Delimiter {
   SemiColon,
-  Space
+  Space,
 }
 
 const split = (rawFormats: string, delimiter: Delimiter): string[] => {
   if (delimiter === Delimiter.SemiColon) {
-    return rawFormats.replace(/;$/, '').split(';');
+    return rawFormats.replace(/;$/, "").split(";");
   } else {
-    return rawFormats.split(' ');
+    return rawFormats.split(" ");
   }
 };
 
-const buildBasicSettingsDataset = (editor: Editor, settingName: 'block_formats' | 'font_family_formats' | 'font_size_formats', delimiter: Delimiter): BasicSelectDataset => {
+const buildBasicSettingsDataset = (
+  editor: Editor,
+  settingName: "block_formats" | "font_family_formats" | "font_size_formats",
+  delimiter: Delimiter
+): BasicSelectDataset => {
   // eslint-disable-next-line @tinymce/no-direct-editor-options
   const rawFormats = editor.options.get(settingName);
   const data = process(split(rawFormats, delimiter));
   return {
-    type: 'basic',
-    data
+    type: "basic",
+    data,
   };
 };
 
-export {
-  buildBasicSettingsDataset,
-  buildBasicStaticDataset
-};
+export { buildBasicSettingsDataset, buildBasicStaticDataset };

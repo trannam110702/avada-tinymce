@@ -1,17 +1,22 @@
-import { Fun } from '@ephox/katamari';
+import { Fun } from "avada-ephox-katamari";
 
-import type Editor from '../api/Editor';
-import type { EditorEvent } from '../api/util/EventDispatcher';
+import type Editor from "../api/Editor";
+import type { EditorEvent } from "../api/util/EventDispatcher";
 
-import { clone } from './EventUtils';
+import { clone } from "./EventUtils";
 
 interface SpecificsInput {
   data?: null | string;
   dataTransfer?: null | DataTransfer;
 }
 
-const createAndFireInputEvent = (eventType: string) =>
-  (editor: Editor, inputType: string, specifics: SpecificsInput = {}): EditorEvent<InputEvent> => {
+const createAndFireInputEvent =
+  (eventType: string) =>
+  (
+    editor: Editor,
+    inputType: string,
+    specifics: SpecificsInput = {}
+  ): EditorEvent<InputEvent> => {
     const target = editor.getBody();
     const overrides = {
       bubbles: true,
@@ -29,7 +34,7 @@ const createAndFireInputEvent = (eventType: string) =>
       srcElement: target,
       cancelable: false,
       preventDefault: Fun.noop,
-      inputType
+      inputType,
     };
 
     const input = clone(new InputEvent(eventType));
@@ -37,11 +42,8 @@ const createAndFireInputEvent = (eventType: string) =>
     return editor.dispatch(eventType, { ...input, ...overrides, ...specifics });
   };
 
-const fireInputEvent = createAndFireInputEvent('input');
+const fireInputEvent = createAndFireInputEvent("input");
 
-const fireBeforeInputEvent = createAndFireInputEvent('beforeinput');
+const fireBeforeInputEvent = createAndFireInputEvent("beforeinput");
 
-export {
-  fireInputEvent,
-  fireBeforeInputEvent
-};
+export { fireInputEvent, fireBeforeInputEvent };

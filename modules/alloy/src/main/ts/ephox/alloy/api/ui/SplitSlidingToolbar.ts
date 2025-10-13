@@ -1,38 +1,47 @@
-import { Arr } from '@ephox/katamari';
+import { Arr } from "avada-ephox-katamari";
 
-import * as AlloyParts from '../../parts/AlloyParts';
-import * as SplitToolbarUtils from '../../toolbar/SplitToolbarUtils';
-import * as SplitSlidingToolbarSchema from '../../ui/schema/SplitSlidingToolbarSchema';
+import * as AlloyParts from "../../parts/AlloyParts";
+import * as SplitToolbarUtils from "../../toolbar/SplitToolbarUtils";
+import * as SplitSlidingToolbarSchema from "../../ui/schema/SplitSlidingToolbarSchema";
 import type {
-  SplitSlidingToolbarApis, SplitSlidingToolbarDetail, SplitSlidingToolbarSketcher, SplitSlidingToolbarSpec
-} from '../../ui/types/SplitSlidingToolbarTypes';
-import * as AddEventsBehaviour from '../behaviour/AddEventsBehaviour';
-import { Coupling } from '../behaviour/Coupling';
-import { Focusing } from '../behaviour/Focusing';
-import { Keying } from '../behaviour/Keying';
-import { Sliding } from '../behaviour/Sliding';
-import { Toggling } from '../behaviour/Toggling';
-import type { AlloyComponent } from '../component/ComponentApi';
-import * as GuiFactory from '../component/GuiFactory';
-import * as SketchBehaviours from '../component/SketchBehaviours';
-import type { AlloySpec } from '../component/SpecTypes';
-import * as AlloyEvents from '../events/AlloyEvents';
-import * as AlloyTriggers from '../events/AlloyTriggers';
+  SplitSlidingToolbarApis,
+  SplitSlidingToolbarDetail,
+  SplitSlidingToolbarSketcher,
+  SplitSlidingToolbarSpec,
+} from "../../ui/types/SplitSlidingToolbarTypes";
+import * as AddEventsBehaviour from "../behaviour/AddEventsBehaviour";
+import { Coupling } from "../behaviour/Coupling";
+import { Focusing } from "../behaviour/Focusing";
+import { Keying } from "../behaviour/Keying";
+import { Sliding } from "../behaviour/Sliding";
+import { Toggling } from "../behaviour/Toggling";
+import type { AlloyComponent } from "../component/ComponentApi";
+import * as GuiFactory from "../component/GuiFactory";
+import * as SketchBehaviours from "../component/SketchBehaviours";
+import type { AlloySpec } from "../component/SpecTypes";
+import * as AlloyEvents from "../events/AlloyEvents";
+import * as AlloyTriggers from "../events/AlloyTriggers";
 
-import { Button } from './Button';
-import * as Sketcher from './Sketcher';
-import { Toolbar } from './Toolbar';
-import { ToolbarGroup } from './ToolbarGroup';
-import type { CompositeSketchFactory } from './UiSketcher';
+import { Button } from "./Button";
+import * as Sketcher from "./Sketcher";
+import { Toolbar } from "./Toolbar";
+import { ToolbarGroup } from "./ToolbarGroup";
+import type { CompositeSketchFactory } from "./UiSketcher";
 
 const isOpen = (toolbar: AlloyComponent, detail: SplitSlidingToolbarDetail) =>
-  AlloyParts.getPart(toolbar, detail, 'overflow').map(Sliding.hasGrown).getOr(false);
+  AlloyParts.getPart(toolbar, detail, "overflow")
+    .map(Sliding.hasGrown)
+    .getOr(false);
 
-const toggleToolbar = (toolbar: AlloyComponent, detail: SplitSlidingToolbarDetail, skipFocus: boolean) => {
+const toggleToolbar = (
+  toolbar: AlloyComponent,
+  detail: SplitSlidingToolbarDetail,
+  skipFocus: boolean
+) => {
   // Make sure that the toolbar needs to toggled by checking for overflow button presence
-  AlloyParts.getPart(toolbar, detail, 'overflow-button')
-    .each((oveflowButton) => {
-      AlloyParts.getPart(toolbar, detail, 'overflow').each((overf) => {
+  AlloyParts.getPart(toolbar, detail, "overflow-button").each(
+    (oveflowButton) => {
+      AlloyParts.getPart(toolbar, detail, "overflow").each((overf) => {
         refresh(toolbar, detail);
         if (Sliding.hasShrunk(overf)) {
           const fn = detail.onOpened;
@@ -55,17 +64,21 @@ const toggleToolbar = (toolbar: AlloyComponent, detail: SplitSlidingToolbarDetai
         }
         Sliding.toggleGrow(overf);
       });
-    });
+    }
+  );
 };
 
-const refresh = (toolbar: AlloyComponent, detail: SplitSlidingToolbarDetail) => {
-  AlloyParts.getPart(toolbar, detail, 'overflow').each((overflow) => {
+const refresh = (
+  toolbar: AlloyComponent,
+  detail: SplitSlidingToolbarDetail
+) => {
+  AlloyParts.getPart(toolbar, detail, "overflow").each((overflow) => {
     SplitToolbarUtils.refresh(toolbar, detail, (groups) => {
       const builtGroups = Arr.map(groups, (g) => GuiFactory.premade(g));
       Toolbar.setGroups(overflow, builtGroups);
     });
 
-    AlloyParts.getPart(toolbar, detail, 'overflow-button').each((button) => {
+    AlloyParts.getPart(toolbar, detail, "overflow-button").each((button) => {
       if (Sliding.hasGrown(overflow)) {
         Toggling.on(button);
       }
@@ -75,8 +88,11 @@ const refresh = (toolbar: AlloyComponent, detail: SplitSlidingToolbarDetail) => 
   });
 };
 
-const factory: CompositeSketchFactory<SplitSlidingToolbarDetail, SplitSlidingToolbarSpec> = (detail, components, spec, externals) => {
-  const toolbarToggleEvent = 'alloy.toolbar.toggle';
+const factory: CompositeSketchFactory<
+  SplitSlidingToolbarDetail,
+  SplitSlidingToolbarSpec
+> = (detail, components, spec, externals) => {
+  const toolbarToggleEvent = "alloy.toolbar.toggle";
 
   const doSetGroups = (toolbar: AlloyComponent, groups: AlloySpec[]) => {
     const built = Arr.map(groups, toolbar.getSystem().build);
@@ -87,33 +103,30 @@ const factory: CompositeSketchFactory<SplitSlidingToolbarDetail, SplitSlidingToo
     uid: detail.uid,
     dom: detail.dom,
     components,
-    behaviours: SketchBehaviours.augment(
-      detail.splitToolbarBehaviours,
-      [
-        Coupling.config({
-          others: {
-            overflowGroup: (toolbar) => {
-              return ToolbarGroup.sketch({
-                ...externals['overflow-group'](),
-                items: [
-                  Button.sketch({
-                    ...externals['overflow-button'](),
-                    action: (_button) => {
-                      AlloyTriggers.emit(toolbar, toolbarToggleEvent);
-                    }
-                  })
-                ]
-              });
-            }
-          }
+    behaviours: SketchBehaviours.augment(detail.splitToolbarBehaviours, [
+      Coupling.config({
+        others: {
+          overflowGroup: (toolbar) => {
+            return ToolbarGroup.sketch({
+              ...externals["overflow-group"](),
+              items: [
+                Button.sketch({
+                  ...externals["overflow-button"](),
+                  action: (_button) => {
+                    AlloyTriggers.emit(toolbar, toolbarToggleEvent);
+                  },
+                }),
+              ],
+            });
+          },
+        },
+      }),
+      AddEventsBehaviour.config("toolbar-toggle-events", [
+        AlloyEvents.run(toolbarToggleEvent, (toolbar) => {
+          toggleToolbar(toolbar, detail, false);
         }),
-        AddEventsBehaviour.config('toolbar-toggle-events', [
-          AlloyEvents.run(toolbarToggleEvent, (toolbar) => {
-            toggleToolbar(toolbar, detail, false);
-          })
-        ])
-      ]
-    ),
+      ]),
+    ]),
     apis: {
       setGroups: (toolbar: AlloyComponent, groups: AlloySpec[]) => {
         doSetGroups(toolbar, groups);
@@ -126,16 +139,20 @@ const factory: CompositeSketchFactory<SplitSlidingToolbarDetail, SplitSlidingToo
       toggleWithoutFocusing: (toolbar: AlloyComponent) => {
         toggleToolbar(toolbar, detail, true);
       },
-      isOpen: (toolbar: AlloyComponent) => isOpen(toolbar, detail)
+      isOpen: (toolbar: AlloyComponent) => isOpen(toolbar, detail),
     },
     domModification: {
-      attributes: { role: 'group' }
-    }
+      attributes: { role: "group" },
+    },
   };
 };
 
-const SplitSlidingToolbar: SplitSlidingToolbarSketcher = Sketcher.composite<SplitSlidingToolbarSpec, SplitSlidingToolbarDetail, SplitSlidingToolbarApis>({
-  name: 'SplitSlidingToolbar',
+const SplitSlidingToolbar: SplitSlidingToolbarSketcher = Sketcher.composite<
+  SplitSlidingToolbarSpec,
+  SplitSlidingToolbarDetail,
+  SplitSlidingToolbarApis
+>({
+  name: "SplitSlidingToolbar",
   configFields: SplitSlidingToolbarSchema.schema(),
   partFields: SplitSlidingToolbarSchema.parts(),
   factory,
@@ -149,8 +166,8 @@ const SplitSlidingToolbar: SplitSlidingToolbarSketcher = Sketcher.composite<Spli
     toggle: (apis, toolbar) => {
       apis.toggle(toolbar);
     },
-    isOpen: (apis, toolbar) => apis.isOpen(toolbar)
-  }
+    isOpen: (apis, toolbar) => apis.isOpen(toolbar),
+  },
 });
 
 export { SplitSlidingToolbar };

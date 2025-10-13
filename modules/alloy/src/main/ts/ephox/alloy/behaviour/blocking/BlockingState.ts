@@ -1,8 +1,8 @@
-import { Singleton } from '@ephox/katamari';
+import { Singleton } from "avada-ephox-katamari";
 
-import { nuState } from '../common/BehaviourState';
+import { nuState } from "../common/BehaviourState";
 
-import type { BlockingState } from './BlockingTypes';
+import type { BlockingState } from "./BlockingTypes";
 
 export const init = (): BlockingState => {
   const blocker = Singleton.destroyable();
@@ -15,6 +15,6 @@ export const init = (): BlockingState => {
     readState: blocker.isSet,
     blockWith,
     clear: blocker.clear,
-    isBlocked: blocker.isSet
+    isBlocked: blocker.isSet,
   });
 };

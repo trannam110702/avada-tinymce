@@ -1,6 +1,6 @@
-import { Cell, Optional, Singleton, Throttler } from '@ephox/katamari';
+import { Cell, Optional, Singleton, Throttler } from "avada-ephox-katamari";
 
-import type Editor from '../api/Editor';
+import type Editor from "../api/Editor";
 
 // This is based heavily on Alloy's TapEvent.ts, just modified to use TinyMCE's event system.
 
@@ -31,57 +31,70 @@ const setup = (editor: Editor): void => {
   const longpressFired = Cell<boolean>(false);
 
   const debounceLongpress = Throttler.last((e) => {
-    editor.dispatch('longpress', { ...e, type: 'longpress' });
+    editor.dispatch("longpress", { ...e, type: "longpress" });
     longpressFired.set(true);
   }, LONGPRESS_DELAY);
 
-  editor.on('touchstart', (e) => {
-    getTouch(e).each((touch) => {
+  editor.on(
+    "touchstart",
+    (e) => {
+      getTouch(e).each((touch) => {
+        debounceLongpress.cancel();
+
+        const data: TouchHistoryData = {
+          x: touch.clientX,
+          y: touch.clientY,
+          target: e.target,
+        };
+
+        debounceLongpress.throttle(e);
+        longpressFired.set(false);
+        startData.set(data);
+      });
+    },
+    true
+  );
+
+  editor.on(
+    "touchmove",
+    (e) => {
+      debounceLongpress.cancel();
+      getTouch(e).each((touch) => {
+        startData.on((data) => {
+          if (isFarEnough(touch, data)) {
+            startData.clear();
+            longpressFired.set(false);
+            editor.dispatch("longpresscancel");
+          }
+        });
+      });
+    },
+    true
+  );
+
+  editor.on(
+    "touchend touchcancel",
+    (e) => {
       debounceLongpress.cancel();
 
-      const data: TouchHistoryData = {
-        x: touch.clientX,
-        y: touch.clientY,
-        target: e.target
-      };
+      if (e.type === "touchcancel") {
+        return;
+      }
 
-      debounceLongpress.throttle(e);
-      longpressFired.set(false);
-      startData.set(data);
-    });
-  }, true);
-
-  editor.on('touchmove', (e) => {
-    debounceLongpress.cancel();
-    getTouch(e).each((touch) => {
-      startData.on((data) => {
-        if (isFarEnough(touch, data)) {
-          startData.clear();
-          longpressFired.set(false);
-          editor.dispatch('longpresscancel');
-        }
-      });
-    });
-  }, true);
-
-  editor.on('touchend touchcancel', (e) => {
-    debounceLongpress.cancel();
-
-    if (e.type === 'touchcancel') {
-      return;
-    }
-
-    // Cancel the touchend event if a longpress was fired, otherwise fire the tap event
-    startData.get()
-      .filter((data) => data.target.isEqualNode(e.target))
-      .each(() => {
-        if (longpressFired.get()) {
-          e.preventDefault();
-        } else {
-          editor.dispatch('tap', { ...e, type: 'tap' });
-        }
-      });
-  }, true);
+      // Cancel the touchend event if a longpress was fired, otherwise fire the tap event
+      startData
+        .get()
+        .filter((data) => data.target.isEqualNode(e.target))
+        .each(() => {
+          if (longpressFired.get()) {
+            e.preventDefault();
+          } else {
+            editor.dispatch("tap", { ...e, type: "tap" });
+          }
+        });
+    },
+    true
+  );
 };
 
 export { setup };

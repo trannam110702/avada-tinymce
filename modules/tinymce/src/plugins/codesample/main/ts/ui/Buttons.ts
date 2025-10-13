@@ -1,23 +1,28 @@
-import { Fun } from '@ephox/katamari';
+import { Fun } from "avada-ephox-katamari";
 
-import type Editor from 'tinymce/core/api/Editor';
-import type { Menu, Toolbar } from 'tinymce/core/api/ui/Ui';
+import type Editor from "tinymce/core/api/Editor";
+import type { Menu, Toolbar } from "tinymce/core/api/ui/Ui";
 
 type ControlApi = Toolbar.ToolbarButtonInstanceApi | Menu.MenuItemInstanceApi;
 
-const onSetupEditable = <T extends ControlApi>(editor: Editor, onChanged: (api: T) => void = Fun.noop) => (api: T): VoidFunction => {
-  const nodeChanged = () => {
-    api.setEnabled(editor.selection.isEditable());
-    onChanged(api);
-  };
+const onSetupEditable =
+  <T extends ControlApi>(
+    editor: Editor,
+    onChanged: (api: T) => void = Fun.noop
+  ) =>
+  (api: T): VoidFunction => {
+    const nodeChanged = () => {
+      api.setEnabled(editor.selection.isEditable());
+      onChanged(api);
+    };
 
-  editor.on('NodeChange', nodeChanged);
-  nodeChanged();
+    editor.on("NodeChange", nodeChanged);
+    nodeChanged();
 
-  return () => {
-    editor.off('NodeChange', nodeChanged);
+    return () => {
+      editor.off("NodeChange", nodeChanged);
+    };
   };
-};
 
 const isCodeSampleSelection = (editor: Editor): boolean => {
   const node = editor.selection.getStart();
@@ -25,26 +30,23 @@ const isCodeSampleSelection = (editor: Editor): boolean => {
 };
 
 const register = (editor: Editor): void => {
+  const onAction = () => editor.execCommand("codesample");
 
-  const onAction = () => editor.execCommand('codesample');
-
-  editor.ui.registry.addToggleButton('codesample', {
-    icon: 'code-sample',
-    tooltip: 'Insert/edit code sample',
+  editor.ui.registry.addToggleButton("codesample", {
+    icon: "code-sample",
+    tooltip: "Insert/edit code sample",
     onAction,
     onSetup: onSetupEditable(editor, (api) => {
       api.setActive(isCodeSampleSelection(editor));
-    })
+    }),
   });
 
-  editor.ui.registry.addMenuItem('codesample', {
-    text: 'Code sample...',
-    icon: 'code-sample',
+  editor.ui.registry.addMenuItem("codesample", {
+    text: "Code sample...",
+    icon: "code-sample",
     onAction,
-    onSetup: onSetupEditable(editor)
+    onSetup: onSetupEditable(editor),
   });
 };
 
-export {
-  register
-};
+export { register };

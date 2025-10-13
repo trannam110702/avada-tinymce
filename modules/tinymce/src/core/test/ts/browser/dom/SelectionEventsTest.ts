@@ -1,24 +1,32 @@
-import { Assertions } from '@ephox/agar';
-import { describe, it } from '@ephox/bedrock-client';
-import { Cell, Fun } from '@ephox/katamari';
-import { SugarElement } from '@ephox/sugar';
-import { TinyDom, TinyHooks, TinySelections } from '@ephox/wrap-mcagar';
-import { assert } from 'chai';
+import { Assertions } from "avada-ephox-agar";
+import { describe, it } from "@ephox/bedrock-client";
+import { Cell, Fun } from "avada-ephox-katamari";
+import { SugarElement } from "@ephox/sugar";
+import { TinyDom, TinyHooks, TinySelections } from "@ephox/wrap-mcagar";
+import { assert } from "chai";
 
-import type Editor from 'tinymce/core/api/Editor';
-import type { EditorEvent } from 'tinymce/core/api/util/EventDispatcher';
+import type Editor from "tinymce/core/api/Editor";
+import type { EditorEvent } from "tinymce/core/api/util/EventDispatcher";
 
 interface HandlerAndArgs {
   readonly eventArgs: Cell<EditorEvent<any>>;
   readonly handler: (e: EditorEvent<any>) => void;
 }
 
-describe('browser.tinymce.core.dom.SelectionEventsTest', () => {
-  const hook = TinyHooks.bddSetupLight<Editor>({
-    base_url: '/project/tinymce/js/tinymce'
-  }, [], true);
+describe("browser.tinymce.core.dom.SelectionEventsTest", () => {
+  const hook = TinyHooks.bddSetupLight<Editor>(
+    {
+      base_url: "/project/tinymce/js/tinymce",
+    },
+    [],
+    true
+  );
 
-  const bindEventMutator = (editor: Editor, eventName: string, mutator: (editor: Editor, e: EditorEvent<any>) => void): HandlerAndArgs => {
+  const bindEventMutator = (
+    editor: Editor,
+    eventName: string,
+    mutator: (editor: Editor, e: EditorEvent<any>) => void
+  ): HandlerAndArgs => {
     const eventArgs = Cell(null);
 
     const handler = (e: EditorEvent<any>) => {
@@ -29,18 +37,31 @@ describe('browser.tinymce.core.dom.SelectionEventsTest', () => {
     editor.on(eventName, handler);
     return {
       eventArgs,
-      handler
+      handler,
     };
   };
 
-  const bindEvent = (editor: Editor, eventName: string) => bindEventMutator(editor, eventName, Fun.noop);
+  const bindEvent = (editor: Editor, eventName: string) =>
+    bindEventMutator(editor, eventName, Fun.noop);
 
-  const unbindEvent = (editor: Editor, eventName: string, value: HandlerAndArgs) => {
+  const unbindEvent = (
+    editor: Editor,
+    eventName: string,
+    value: HandlerAndArgs
+  ) => {
     editor.off(eventName, value.handler);
   };
 
-  const assertSetSelectionEventArgs = (editor: Editor, expectedForward: boolean | undefined, value: HandlerAndArgs) => {
-    assert.equal(value.eventArgs.get().forward, expectedForward, 'Should be expected forward flag');
+  const assertSetSelectionEventArgs = (
+    editor: Editor,
+    expectedForward: boolean | undefined,
+    value: HandlerAndArgs
+  ) => {
+    assert.equal(
+      value.eventArgs.get().forward,
+      expectedForward,
+      "Should be expected forward flag"
+    );
     assertSelectAllRange(editor, value.eventArgs.get().range);
   };
 
@@ -65,52 +86,52 @@ describe('browser.tinymce.core.dom.SelectionEventsTest', () => {
 
   const assertSelectAllRange = (editor: Editor, actualRng: Range) => {
     Assertions.assertDomEq(
-      'Should be expected startContainer',
+      "Should be expected startContainer",
       TinyDom.body(editor),
       SugarElement.fromDom(actualRng.startContainer)
     );
 
     Assertions.assertDomEq(
-      'Should be expected endContainer',
+      "Should be expected endContainer",
       TinyDom.body(editor),
       SugarElement.fromDom(actualRng.endContainer)
     );
   };
 
-  it('SetSelectionRange event', () => {
+  it("SetSelectionRange event", () => {
     const editor = hook.editor();
-    const value = bindEvent(editor, 'SetSelectionRange');
-    editor.setContent('<p>a</p>');
+    const value = bindEvent(editor, "SetSelectionRange");
+    editor.setContent("<p>a</p>");
     setRng(editor, undefined);
     assertSetSelectionEventArgs(editor, undefined, value);
     setRng(editor, true);
     assertSetSelectionEventArgs(editor, true, value);
     setRng(editor, false);
     assertSetSelectionEventArgs(editor, false, value);
-    unbindEvent(editor, 'SetSelectionRange', value);
+    unbindEvent(editor, "SetSelectionRange", value);
   });
 
-  it('AfterSetSelectionRange event', () => {
+  it("AfterSetSelectionRange event", () => {
     const editor = hook.editor();
-    const value = bindEvent(editor, 'AfterSetSelectionRange');
-    editor.setContent('<p>a</p>');
+    const value = bindEvent(editor, "AfterSetSelectionRange");
+    editor.setContent("<p>a</p>");
     setRng(editor, undefined);
-    assert.typeOf(value.eventArgs.get().forward, 'undefined');
+    assert.typeOf(value.eventArgs.get().forward, "undefined");
     setRng(editor, true);
     assertSetSelectionEventArgs(editor, true, value);
     setRng(editor, false);
     assertSetSelectionEventArgs(editor, false, value);
-    unbindEvent(editor, 'AfterSetSelectionRange', value);
+    unbindEvent(editor, "AfterSetSelectionRange", value);
   });
 
-  it('GetSelectionRange event', () => {
+  it("GetSelectionRange event", () => {
     const editor = hook.editor();
-    const value = bindEventMutator(editor, 'GetSelectionRange', selectAll);
-    editor.setContent('<p>a</p>');
-    TinySelections.setCursor(editor, [ 0, 0 ], 0);
+    const value = bindEventMutator(editor, "GetSelectionRange", selectAll);
+    editor.setContent("<p>a</p>");
+    TinySelections.setCursor(editor, [0, 0], 0);
     getRng(editor);
     assertSelectAllRange(editor, editor.selection.getRng());
     assertSelectAllRange(editor, value.eventArgs.get().range);
-    unbindEvent(editor, 'GetSelectionRange', value);
+    unbindEvent(editor, "GetSelectionRange", value);
   });
 });

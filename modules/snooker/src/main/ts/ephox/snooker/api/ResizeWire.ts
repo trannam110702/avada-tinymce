@@ -1,5 +1,11 @@
-import { Fun } from '@ephox/katamari';
-import { type SugarElement, SugarLocation, SugarNode, SugarPosition, Traverse } from '@ephox/sugar';
+import { Fun } from "avada-ephox-katamari";
+import {
+  type SugarElement,
+  SugarLocation,
+  SugarNode,
+  SugarPosition,
+  Traverse,
+} from "@ephox/sugar";
 
 // parent: the container where the resize bars are appended
 //         this gets mouse event handlers only if it is not a child of 'view' (eg, detached/inline mode)
@@ -20,42 +26,53 @@ export interface ResizeWire {
   isResizable: ResizeCallback;
 }
 
-const only = (element: SugarElement<Document | Element>, isResizable: ResizeCallback): ResizeWire => {
+const only = (
+  element: SugarElement<Document | Element>,
+  isResizable: ResizeCallback
+): ResizeWire => {
   // If element is a 'document', use the document element ('HTML' tag) for appending.
-  const parent = SugarNode.isDocument(element) ? Traverse.documentElement(element) : element;
+  const parent = SugarNode.isDocument(element)
+    ? Traverse.documentElement(element)
+    : element;
   return {
     parent: Fun.constant(parent),
     view: Fun.constant(element),
     dragContainer: Fun.constant(parent),
     origin: Fun.constant(SugarPosition(0, 0)),
-    isResizable
+    isResizable,
   };
 };
 
-const detached = (editable: SugarElement<Element>, chrome: SugarElement<Element>, isResizable: ResizeCallback): ResizeWire => {
+const detached = (
+  editable: SugarElement<Element>,
+  chrome: SugarElement<Element>,
+  isResizable: ResizeCallback
+): ResizeWire => {
   const origin = () => SugarLocation.absolute(chrome);
   return {
     parent: Fun.constant(chrome),
     view: Fun.constant(editable),
     dragContainer: Fun.constant(chrome),
     origin,
-    isResizable
+    isResizable,
   };
 };
 
-const body = (editable: SugarElement<Element>, isResizable: ResizeCallback): ResizeWire => {
+const body = (
+  editable: SugarElement<Element>,
+  isResizable: ResizeCallback
+): ResizeWire => {
   return {
     parent: Fun.constant(editable),
     view: Fun.constant(editable),
     dragContainer: Fun.constant(editable),
     origin: () => SugarLocation.absolute(editable),
-    isResizable
+    isResizable,
   };
 };
 
 export const ResizeWire = {
   only,
   detached,
-  body
+  body,
 };
-

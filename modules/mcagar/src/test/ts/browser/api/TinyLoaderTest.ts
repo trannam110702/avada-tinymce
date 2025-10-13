@@ -1,4 +1,4 @@
-import { Assertions, Logger, Pipeline, Step, TestLogs } from '@ephox/agar';
+import { Assertions, Logger, Pipeline, Step, TestLogs } from 'avada-ephox-agar';
 import { Assert, UnitTest } from '@ephox/bedrock-client';
 
 import type { Editor } from 'ephox/mcagar/alien/EditorTypes';

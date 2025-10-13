@@ -1,10 +1,10 @@
-import { after, afterEach, before } from '@ephox/bedrock-client';
-import { Arr, Fun, Optional } from '@ephox/katamari';
-import { Insert, Remove, SugarBody, SugarElement } from '@ephox/sugar';
+import { after, afterEach, before } from "@ephox/bedrock-client";
+import { Arr, Fun, Optional } from "avada-ephox-katamari";
+import { Insert, Remove, SugarBody, SugarElement } from "@ephox/sugar";
 
-import type { Editor as EditorType } from '../../alien/EditorTypes';
-import * as Loader from '../../loader/Loader';
-import { setupTinymceBaseUrl } from '../../loader/Urls';
+import type { Editor as EditorType } from "../../alien/EditorTypes";
+import * as Loader from "../../loader/Loader";
+import { setupTinymceBaseUrl } from "../../loader/Urls";
 
 export interface Hook<T extends EditorType> {
   readonly editor: () => T;
@@ -19,7 +19,7 @@ export interface SetupElement {
   readonly teardown: () => void;
 }
 
-const hookNotRun = Fun.die('The setup hooks have not run yet');
+const hookNotRun = Fun.die("The setup hooks have not run yet");
 
 const setupHooks = <T extends EditorType = EditorType>(
   settings: Record<string, any>,
@@ -36,22 +36,26 @@ const setupHooks = <T extends EditorType = EditorType>(
     // The default timeout is 2s, that isn't enough on slow connections
     this.timeout(10000);
     setup = setupElement();
-    Loader.setup({
-      preInit: (tinymce, settings) => {
-        setupTinymceBaseUrl(tinymce, settings);
-        Arr.each(setupModules, Fun.call);
+    Loader.setup(
+      {
+        preInit: (tinymce, settings) => {
+          setupTinymceBaseUrl(tinymce, settings);
+          Arr.each(setupModules, Fun.call);
+        },
+        run: (ed, success) => {
+          lazyEditor = Fun.constant(ed);
+          teardownEditor = success;
+          if (focusOnInit) {
+            ed.focus();
+          }
+          done();
+        },
+        success: Fun.noop,
+        failure: done,
       },
-      run: (ed, success) => {
-        lazyEditor = Fun.constant(ed);
-        teardownEditor = success;
-        if (focusOnInit) {
-          ed.focus();
-        }
-        done();
-      },
-      success: Fun.noop,
-      failure: done
-    }, settings, setup.map((s) => s.element));
+      settings,
+      setup.map((s) => s.element)
+    );
   });
 
   afterEach(function () {
@@ -73,38 +77,67 @@ const setupHooks = <T extends EditorType = EditorType>(
   });
 
   return {
-    editor: () => lazyEditor()
+    editor: () => lazyEditor(),
   };
 };
 
-const bddSetup = <T extends EditorType = EditorType>(settings: Record<string, any>, setupModules: Array<() => void> = [], focusOnInit: boolean = false): Hook<T> => {
+const bddSetup = <T extends EditorType = EditorType>(
+  settings: Record<string, any>,
+  setupModules: Array<() => void> = [],
+  focusOnInit: boolean = false
+): Hook<T> => {
   return setupHooks(settings, setupModules, focusOnInit, Optional.none);
 };
 
-const bddSetupLight = <T extends EditorType = EditorType>(settings: Record<string, any>, setupModules: Array<() => void> = [], focusOnInit: boolean = false): Hook<T> => {
-  return setupHooks({
-    toolbar: '',
-    menubar: false,
-    statusbar: false,
-    ...settings
-  }, setupModules, focusOnInit, Optional.none);
+const bddSetupLight = <T extends EditorType = EditorType>(
+  settings: Record<string, any>,
+  setupModules: Array<() => void> = [],
+  focusOnInit: boolean = false
+): Hook<T> => {
+  return setupHooks(
+    {
+      toolbar: "",
+      menubar: false,
+      statusbar: false,
+      ...settings,
+    },
+    setupModules,
+    focusOnInit,
+    Optional.none
+  );
 };
 
-const bddSetupFromElement = <T extends EditorType = EditorType>(settings: Record<string, any>, setupElement: () => SetupElement, setupModules: Array<() => void> = [], focusOnInit: boolean = false): Hook<T> => {
-  return setupHooks(settings, setupModules, focusOnInit, () => Optional.some(setupElement()));
+const bddSetupFromElement = <T extends EditorType = EditorType>(
+  settings: Record<string, any>,
+  setupElement: () => SetupElement,
+  setupModules: Array<() => void> = [],
+  focusOnInit: boolean = false
+): Hook<T> => {
+  return setupHooks(settings, setupModules, focusOnInit, () =>
+    Optional.some(setupElement())
+  );
 };
 
-const bddSetupInShadowRoot = <T extends EditorType = EditorType>(settings: Record<string, any>, setupModules: Array<() => void> = [], focusOnInit: boolean = false): ShadowRootHook<T> => {
+const bddSetupInShadowRoot = <T extends EditorType = EditorType>(
+  settings: Record<string, any>,
+  setupModules: Array<() => void> = [],
+  focusOnInit: boolean = false
+): ShadowRootHook<T> => {
   let lazyShadowRoot: () => SugarElement<ShadowRoot> = hookNotRun;
   let editorDiv: Optional<SugarElement<HTMLElement>>;
   let teardown: () => void = Fun.noop;
 
   before(() => {
-    const shadowHost = SugarElement.fromTag('div', document);
+    const shadowHost = SugarElement.fromTag("div", document);
 
     Insert.append(SugarBody.body(), shadowHost);
-    const sr = SugarElement.fromDom(shadowHost.dom.attachShadow({ mode: 'open' }));
-    const div: SugarElement<HTMLElement> = SugarElement.fromTag('div', document);
+    const sr = SugarElement.fromDom(
+      shadowHost.dom.attachShadow({ mode: "open" })
+    );
+    const div: SugarElement<HTMLElement> = SugarElement.fromTag(
+      "div",
+      document
+    );
 
     Insert.append(sr, div);
 
@@ -120,17 +153,14 @@ const bddSetupInShadowRoot = <T extends EditorType = EditorType>(settings: Recor
     };
   });
 
-  const hooks = setupHooks<T>(settings, setupModules, focusOnInit, () => editorDiv.map((element) => ({ element, teardown })));
+  const hooks = setupHooks<T>(settings, setupModules, focusOnInit, () =>
+    editorDiv.map((element) => ({ element, teardown }))
+  );
 
   return {
     ...hooks,
-    shadowRoot: () => lazyShadowRoot()
+    shadowRoot: () => lazyShadowRoot(),
   };
 };
 
-export {
-  bddSetup,
-  bddSetupLight,
-  bddSetupFromElement,
-  bddSetupInShadowRoot
-};
+export { bddSetup, bddSetupLight, bddSetupFromElement, bddSetupInShadowRoot };

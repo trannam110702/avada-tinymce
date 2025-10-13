@@ -1,10 +1,10 @@
-import { Arr } from '@ephox/katamari';
+import { Arr } from "avada-ephox-katamari";
 
-import * as NodeType from '../dom/NodeType';
-import * as Zwsp from '../text/Zwsp';
+import * as NodeType from "../dom/NodeType";
+import * as Zwsp from "../text/Zwsp";
 
-import * as CaretContainer from './CaretContainer';
-import CaretPosition from './CaretPosition';
+import * as CaretContainer from "./CaretContainer";
+import CaretPosition from "./CaretPosition";
 
 interface TrimCount {
   readonly count: number;
@@ -25,7 +25,7 @@ const trimCount = (text: string): TrimCount => {
   const trimmedText = Zwsp.trim(text);
   return {
     count: text.length - trimmedText.length,
-    text: trimmedText
+    text: trimmedText,
   };
 };
 
@@ -37,12 +37,18 @@ const deleteZwspChars = (caretContainer: Text): void => {
   }
 };
 
-const removeUnchanged = (caretContainer: Node, pos: CaretPosition): CaretPosition => {
+const removeUnchanged = (
+  caretContainer: Node,
+  pos: CaretPosition
+): CaretPosition => {
   remove(caretContainer);
   return pos;
 };
 
-const removeTextAndReposition = (caretContainer: Text, pos: CaretPosition): CaretPosition => {
+const removeTextAndReposition = (
+  caretContainer: Text,
+  pos: CaretPosition
+): CaretPosition => {
   const before = trimCount(caretContainer.data.substr(0, pos.offset()));
   const after = trimCount(caretContainer.data.substr(pos.offset()));
   const text = before.text + after.text;
@@ -55,28 +61,56 @@ const removeTextAndReposition = (caretContainer: Text, pos: CaretPosition): Care
   }
 };
 
-const removeElementAndReposition = (caretContainer: Node, pos: CaretPosition): CaretPosition => {
+const removeElementAndReposition = (
+  caretContainer: Node,
+  pos: CaretPosition
+): CaretPosition => {
   const parentNode = pos.container();
-  const newPosition = Arr.indexOf(Arr.from(parentNode.childNodes), caretContainer).map((index) => {
-    return index < pos.offset() ? CaretPosition(parentNode, pos.offset() - 1) : pos;
-  }).getOr(pos);
+  const newPosition = Arr.indexOf(
+    Arr.from(parentNode.childNodes),
+    caretContainer
+  )
+    .map((index) => {
+      return index < pos.offset()
+        ? CaretPosition(parentNode, pos.offset() - 1)
+        : pos;
+    })
+    .getOr(pos);
   remove(caretContainer);
   return newPosition;
 };
 
-const removeTextCaretContainer = (caretContainer: Node, pos: CaretPosition): CaretPosition =>
-  isText(caretContainer) && pos.container() === caretContainer ? removeTextAndReposition(caretContainer, pos) : removeUnchanged(caretContainer, pos);
+const removeTextCaretContainer = (
+  caretContainer: Node,
+  pos: CaretPosition
+): CaretPosition =>
+  isText(caretContainer) && pos.container() === caretContainer
+    ? removeTextAndReposition(caretContainer, pos)
+    : removeUnchanged(caretContainer, pos);
 
-const removeElementCaretContainer = (caretContainer: Node, pos: CaretPosition): CaretPosition =>
-  pos.container() === caretContainer.parentNode ? removeElementAndReposition(caretContainer, pos) : removeUnchanged(caretContainer, pos);
+const removeElementCaretContainer = (
+  caretContainer: Node,
+  pos: CaretPosition
+): CaretPosition =>
+  pos.container() === caretContainer.parentNode
+    ? removeElementAndReposition(caretContainer, pos)
+    : removeUnchanged(caretContainer, pos);
 
-const removeAndReposition = (container: Node, pos: CaretPosition): CaretPosition =>
-  CaretPosition.isTextPosition(pos) ? removeTextCaretContainer(container, pos) : removeElementCaretContainer(container, pos);
+const removeAndReposition = (
+  container: Node,
+  pos: CaretPosition
+): CaretPosition =>
+  CaretPosition.isTextPosition(pos)
+    ? removeTextCaretContainer(container, pos)
+    : removeElementCaretContainer(container, pos);
 
 const remove = (caretContainerNode: Node | null): void => {
-  if (isElement(caretContainerNode) && CaretContainer.isCaretContainer(caretContainerNode)) {
+  if (
+    isElement(caretContainerNode) &&
+    CaretContainer.isCaretContainer(caretContainerNode)
+  ) {
     if (CaretContainer.hasContent(caretContainerNode)) {
-      caretContainerNode.removeAttribute('data-mce-caret');
+      caretContainerNode.removeAttribute("data-mce-caret");
     } else {
       removeNode(caretContainerNode);
     }
@@ -90,7 +124,4 @@ const remove = (caretContainerNode: Node | null): void => {
   }
 };
 
-export {
-  removeAndReposition,
-  remove
-};
+export { removeAndReposition, remove };

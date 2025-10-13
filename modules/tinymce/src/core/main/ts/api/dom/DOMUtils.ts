@@ -1,22 +1,35 @@
-import { Arr, Fun, Obj, Optionals, Strings, Type } from '@ephox/katamari';
-import { Attribute, Class, ContentEditable, Css, Html, Insert, Remove, Selectors, SugarElement, SugarNode, Traverse, WindowVisualViewport } from '@ephox/sugar';
+import { Arr, Fun, Obj, Optionals, Strings, Type } from "avada-ephox-katamari";
+import {
+  Attribute,
+  Class,
+  ContentEditable,
+  Css,
+  Html,
+  Insert,
+  Remove,
+  Selectors,
+  SugarElement,
+  SugarNode,
+  Traverse,
+  WindowVisualViewport,
+} from "@ephox/sugar";
 
-import * as TransparentElements from '../../content/TransparentElements';
-import * as Empty from '../../dom/Empty';
-import * as NodeType from '../../dom/NodeType';
-import * as Position from '../../dom/Position';
-import * as StyleSheetLoaderRegistry from '../../dom/StyleSheetLoaderRegistry';
-import * as TrimNode from '../../dom/TrimNode';
-import type { GeomRect } from '../geom/Rect';
-import Entities from '../html/Entities';
-import Schema from '../html/Schema';
-import Styles, { type StyleMap } from '../html/Styles';
-import type { URLConverter } from '../OptionTypes';
-import type { MappedEvent } from '../util/EventDispatcher';
-import Tools from '../util/Tools';
+import * as TransparentElements from "../../content/TransparentElements";
+import * as Empty from "../../dom/Empty";
+import * as NodeType from "../../dom/NodeType";
+import * as Position from "../../dom/Position";
+import * as StyleSheetLoaderRegistry from "../../dom/StyleSheetLoaderRegistry";
+import * as TrimNode from "../../dom/TrimNode";
+import type { GeomRect } from "../geom/Rect";
+import Entities from "../html/Entities";
+import Schema from "../html/Schema";
+import Styles, { type StyleMap } from "../html/Styles";
+import type { URLConverter } from "../OptionTypes";
+import type { MappedEvent } from "../util/EventDispatcher";
+import Tools from "../util/Tools";
 
-import EventUtils, { type EventUtilsCallback } from './EventUtils';
-import type StyleSheetLoader from './StyleSheetLoader';
+import EventUtils, { type EventUtilsCallback } from "./EventUtils";
+import type StyleSheetLoader from "./StyleSheetLoader";
 
 /**
  * Utility class for various DOM manipulation and retrieval functions.
@@ -34,12 +47,19 @@ import type StyleSheetLoader from './StyleSheetLoader';
 const each = Tools.each;
 const grep = Tools.grep;
 
-const internalStyleName = 'data-mce-style';
-const numericalCssMap = Tools.makeMap('fill-opacity font-weight line-height opacity orphans widows z-index zoom', ' ');
+const internalStyleName = "data-mce-style";
+const numericalCssMap = Tools.makeMap(
+  "fill-opacity font-weight line-height opacity orphans widows z-index zoom",
+  " "
+);
 
 interface AttrHook {
-  set (elm: Element, value: string | boolean | number | null, name: string): void;
-  get (elm: Element, name: string): string | undefined;
+  set(
+    elm: Element,
+    value: string | boolean | number | null,
+    name: string
+  ): void;
+  get(elm: Element, name: string): string | undefined;
 }
 
 interface AttrHooks {
@@ -65,13 +85,22 @@ export interface DOMUtilsSettings {
   onSetAttrib: (event: SetAttribEvent) => void;
   contentCssCors: boolean;
   referrerPolicy: ReferrerPolicy;
-  crossOrigin: (url: string, resourceType: 'script' | 'stylesheet') => string | undefined;
+  crossOrigin: (
+    url: string,
+    resourceType: "script" | "stylesheet"
+  ) => string | undefined;
 }
 
 export type Target = Node | Window;
-export type RunArguments<T extends Node = Node> = string | T | Array<string | T> | null;
-export type BoundEvent = [ Target, string, EventUtilsCallback<any>, any ];
-type Callback<K extends string> = EventUtilsCallback<MappedEvent<HTMLElementEventMap, K>>;
+export type RunArguments<T extends Node = Node> =
+  | string
+  | T
+  | Array<string | T>
+  | null;
+export type BoundEvent = [Target, string, EventUtilsCallback<any>, any];
+type Callback<K extends string> = EventUtilsCallback<
+  MappedEvent<HTMLElementEventMap, K>
+>;
 type RunResult<T, R> = T extends Array<any> ? R[] : false | R;
 
 interface DOMUtils {
@@ -101,52 +130,132 @@ interface DOMUtils {
     h: number;
   };
   getParent: {
-    <K extends keyof HTMLElementTagNameMap>(node: string | Node | null, selector: K, root?: Node): HTMLElementTagNameMap[K] | null;
-    <T extends Element>(node: string | Node | null, selector: string | ((node: Node) => node is T), root?: Node): T | null;
-    (node: string | Node | null, selector?: string | ((node: Node) => boolean | void), root?: Node): Node | null;
+    <K extends keyof HTMLElementTagNameMap>(
+      node: string | Node | null,
+      selector: K,
+      root?: Node
+    ): HTMLElementTagNameMap[K] | null;
+    <T extends Element>(
+      node: string | Node | null,
+      selector: string | ((node: Node) => node is T),
+      root?: Node
+    ): T | null;
+    (
+      node: string | Node | null,
+      selector?: string | ((node: Node) => boolean | void),
+      root?: Node
+    ): Node | null;
   };
   getParents: {
-    <K extends keyof HTMLElementTagNameMap>(elm: string | HTMLElementTagNameMap[K] | null, selector: K, root?: Node, collect?: boolean): Array<HTMLElementTagNameMap[K]>;
-    <T extends Element>(node: string | Node | null, selector: string | ((node: Node) => node is T), root?: Node, collect?: boolean): T[];
-    (elm: string | Node | null, selector?: string | ((node: Node) => boolean | void), root?: Node, collect?: boolean): Node[];
+    <K extends keyof HTMLElementTagNameMap>(
+      elm: string | HTMLElementTagNameMap[K] | null,
+      selector: K,
+      root?: Node,
+      collect?: boolean
+    ): Array<HTMLElementTagNameMap[K]>;
+    <T extends Element>(
+      node: string | Node | null,
+      selector: string | ((node: Node) => node is T),
+      root?: Node,
+      collect?: boolean
+    ): T[];
+    (
+      elm: string | Node | null,
+      selector?: string | ((node: Node) => boolean | void),
+      root?: Node,
+      collect?: boolean
+    ): Node[];
   };
   get: {
     <T extends Node>(elm: T): T;
     (elm: string): HTMLElement | null;
   };
-  getNext: (node: Node | null, selector: string | ((node: Node) => boolean)) => Node | null;
-  getPrev: (node: Node | null, selector: string | ((node: Node) => boolean)) => Node | null;
+  getNext: (
+    node: Node | null,
+    selector: string | ((node: Node) => boolean)
+  ) => Node | null;
+  getPrev: (
+    node: Node | null,
+    selector: string | ((node: Node) => boolean)
+  ) => Node | null;
   select: {
-    <K extends keyof HTMLElementTagNameMap>(selector: K, scope?: string | Node): Array<HTMLElementTagNameMap[K]>;
-    <T extends HTMLElement = HTMLElement>(selector: string, scope?: string | Node): T[];
+    <K extends keyof HTMLElementTagNameMap>(
+      selector: K,
+      scope?: string | Node
+    ): Array<HTMLElementTagNameMap[K]>;
+    <T extends HTMLElement = HTMLElement>(
+      selector: string,
+      scope?: string | Node
+    ): T[];
   };
   is: {
     <T extends Element>(elm: Node | Node[] | null, selector: string): elm is T;
     (elm: Node | Node[] | null, selector: string): boolean;
   };
-  add: (parentElm: RunArguments, name: string | Element, attrs?: Record<string, string | boolean | number | null>, html?: string | Node | null, create?: boolean) => HTMLElement;
+  add: (
+    parentElm: RunArguments,
+    name: string | Element,
+    attrs?: Record<string, string | boolean | number | null>,
+    html?: string | Node | null,
+    create?: boolean
+  ) => HTMLElement;
   create: {
-    <K extends keyof HTMLElementTagNameMap>(name: K, attrs?: Record<string, string | boolean | number | null>, html?: string | Node | null): HTMLElementTagNameMap[K];
-    (name: string, attrs?: Record<string, string | boolean | number | null>, html?: string | Node | null): HTMLElement;
+    <K extends keyof HTMLElementTagNameMap>(
+      name: K,
+      attrs?: Record<string, string | boolean | number | null>,
+      html?: string | Node | null
+    ): HTMLElementTagNameMap[K];
+    (
+      name: string,
+      attrs?: Record<string, string | boolean | number | null>,
+      html?: string | Node | null
+    ): HTMLElement;
   };
-  createHTML: (name: string, attrs?: Record<string, string | null>, html?: string) => string;
+  createHTML: (
+    name: string,
+    attrs?: Record<string, string | null>,
+    html?: string
+  ) => string;
   createFragment: (html?: string) => DocumentFragment;
   remove: {
-    <T extends Node>(node: T | T[], keepChildren?: boolean): typeof node extends Array<any> ? T[] : T;
+    <T extends Node>(
+      node: T | T[],
+      keepChildren?: boolean
+    ): typeof node extends Array<any> ? T[] : T;
     <T extends Node>(node: string, keepChildren?: boolean): T | false;
   };
   getStyle: {
     (elm: Element, name: string, computed: true): string;
-    (elm: string | Element | null, name: string, computed?: boolean): string | undefined;
+    (elm: string | Element | null, name: string, computed?: boolean):
+      | string
+      | undefined;
   };
-  setStyle: (elm: string | Element | Element[], name: string, value: string | number | null) => void;
+  setStyle: (
+    elm: string | Element | Element[],
+    name: string,
+    value: string | number | null
+  ) => void;
   setStyles: (elm: string | Element | Element[], stylesArg: StyleMap) => void;
   removeAllAttribs: (e: RunArguments<Element>) => void;
-  setAttrib: (elm: RunArguments<Element>, name: string, value: string | boolean | number | null) => void;
-  setAttribs: (elm: RunArguments<Element>, attrs: Record<string, string | boolean | number | null>) => void;
-  getAttrib: (elm: string | Element | null, name: string, defaultVal?: string) => string;
+  setAttrib: (
+    elm: RunArguments<Element>,
+    name: string,
+    value: string | boolean | number | null
+  ) => void;
+  setAttribs: (
+    elm: RunArguments<Element>,
+    attrs: Record<string, string | boolean | number | null>
+  ) => void;
+  getAttrib: (
+    elm: string | Element | null,
+    name: string,
+    defaultVal?: string
+  ) => string;
   getAttribs: (elm: string | Element) => NamedNodeMap | Attr[];
-  getPos: (elm: string | Element, rootElm?: Node) => {
+  getPos: (
+    elm: string | Element,
+    rootElm?: Node
+  ) => {
     x: number;
     y: number;
   };
@@ -157,7 +266,11 @@ interface DOMUtils {
   hasClass: (elm: string | Element, cls: string) => boolean;
   addClass: (elm: RunArguments<Element>, cls: string) => void;
   removeClass: (elm: RunArguments<Element>, cls: string) => void;
-  toggleClass: (elm: RunArguments<Element>, cls: string, state?: boolean) => void;
+  toggleClass: (
+    elm: RunArguments<Element>,
+    cls: string,
+    state?: boolean
+  ) => void;
   show: (elm: string | Node | Node[]) => void;
   hide: (elm: string | Node | Node[]) => void;
   isHidden: (elm: string | Node) => boolean;
@@ -169,33 +282,77 @@ interface DOMUtils {
   encode: (text: string) => string;
   insertAfter: {
     <T extends Node>(node: T | T[], reference: string | Node): T;
-    <T extends Node>(node: RunArguments<T>, reference: string | Node): RunResult<typeof node, T>;
+    <T extends Node>(
+      node: RunArguments<T>,
+      reference: string | Node
+    ): RunResult<typeof node, T>;
   };
   replace: {
     <T extends Node>(newElm: Node, oldElm: T | T[], keepChildren?: boolean): T;
-    <T extends Node>(newElm: Node, oldElm: RunArguments<T>, keepChildren?: boolean): false | T;
+    <T extends Node>(
+      newElm: Node,
+      oldElm: RunArguments<T>,
+      keepChildren?: boolean
+    ): false | T;
   };
   rename: {
-    <K extends keyof HTMLElementTagNameMap>(elm: Element, name: K): HTMLElementTagNameMap[K];
+    <K extends keyof HTMLElementTagNameMap>(
+      elm: Element,
+      name: K
+    ): HTMLElementTagNameMap[K];
     (elm: Element, name: string): Element;
   };
   findCommonAncestor: (a: Node, b: Node) => Node | null;
-  run <R, T extends Node>(this: DOMUtils, elm: T | T[], func: (node: T) => R, scope?: any): typeof elm extends Array<any> ? R[] : R;
-  run <R, T extends Node>(this: DOMUtils, elm: RunArguments<T>, func: (node: T) => R, scope?: any): RunResult<typeof elm, R>;
-  isEmpty: (node: Node, elements?: Record<string, any>, options?: Empty.IsEmptyOptions) => boolean;
+  run<R, T extends Node>(
+    this: DOMUtils,
+    elm: T | T[],
+    func: (node: T) => R,
+    scope?: any
+  ): typeof elm extends Array<any> ? R[] : R;
+  run<R, T extends Node>(
+    this: DOMUtils,
+    elm: RunArguments<T>,
+    func: (node: T) => R,
+    scope?: any
+  ): RunResult<typeof elm, R>;
+  isEmpty: (
+    node: Node,
+    elements?: Record<string, any>,
+    options?: Empty.IsEmptyOptions
+  ) => boolean;
   createRng: () => Range;
   nodeIndex: (node: Node, normalized?: boolean) => number;
   split: {
-    <T extends Node>(parentElm: Node, splitElm: Node, replacementElm: T): T | undefined;
+    <T extends Node>(parentElm: Node, splitElm: Node, replacementElm: T):
+      | T
+      | undefined;
     <T extends Node>(parentElm: Node, splitElm: T): T | undefined;
   };
   bind: {
-    <K extends string>(target: Target, name: K, func: Callback<K>, scope?: any): Callback<K>;
-    <K extends string>(target: Target[], name: K, func: Callback<K>, scope?: any): Callback<K>[];
+    <K extends string>(
+      target: Target,
+      name: K,
+      func: Callback<K>,
+      scope?: any
+    ): Callback<K>;
+    <K extends string>(
+      target: Target[],
+      name: K,
+      func: Callback<K>,
+      scope?: any
+    ): Callback<K>[];
   };
   unbind: {
-    <K extends string>(target: Target, name?: K, func?: EventUtilsCallback<MappedEvent<HTMLElementEventMap, K>>): EventUtils;
-    <K extends string>(target: Target[], name?: K, func?: EventUtilsCallback<MappedEvent<HTMLElementEventMap, K>>): EventUtils[];
+    <K extends string>(
+      target: Target,
+      name?: K,
+      func?: EventUtilsCallback<MappedEvent<HTMLElementEventMap, K>>
+    ): EventUtils;
+    <K extends string>(
+      target: Target[],
+      name?: K,
+      func?: EventUtilsCallback<MappedEvent<HTMLElementEventMap, K>>
+    ): EventUtils[];
   };
   fire: (target: Node | Window, name: string, evt?: {}) => EventUtils;
   dispatch: (target: Node | Window, name: string, evt?: {}) => EventUtils;
@@ -207,8 +364,12 @@ interface DOMUtils {
   dumpRng: (r: Range) => string;
 }
 
-const legacySetAttribute = (elm: SugarElement<Element>, name: string, value: string | number | boolean | null) => {
-  if (Type.isNullable(value) || value === '') {
+const legacySetAttribute = (
+  elm: SugarElement<Element>,
+  name: string,
+  value: string | number | boolean | null
+) => {
+  if (Type.isNullable(value) || value === "") {
     Attribute.remove(elm, name);
   } else {
     Attribute.set(elm, name, value);
@@ -217,13 +378,17 @@ const legacySetAttribute = (elm: SugarElement<Element>, name: string, value: str
 
 // Convert camel cased names back to hyphenated names
 const camelCaseToHyphens = (name: string): string =>
-  name.replace(/[A-Z]/g, (v) => '-' + v.toLowerCase());
+  name.replace(/[A-Z]/g, (v) => "-" + v.toLowerCase());
 
 const findNodeIndex = (node: Node | null, normalized?: boolean) => {
   let idx = 0;
 
   if (node) {
-    for (let lastNodeType = node.nodeType, tempNode = node.previousSibling; tempNode; tempNode = tempNode.previousSibling) {
+    for (
+      let lastNodeType = node.nodeType, tempNode = node.previousSibling;
+      tempNode;
+      tempNode = tempNode.previousSibling
+    ) {
       const nodeType = tempNode.nodeType;
 
       // Normalize text nodes
@@ -240,47 +405,76 @@ const findNodeIndex = (node: Node | null, normalized?: boolean) => {
   return idx;
 };
 
-const updateInternalStyleAttr = (styles: Styles, elm: SugarElement<Element>) => {
-  const rawValue = Attribute.get(elm, 'style');
+const updateInternalStyleAttr = (
+  styles: Styles,
+  elm: SugarElement<Element>
+) => {
+  const rawValue = Attribute.get(elm, "style");
   const value = styles.serialize(styles.parse(rawValue), SugarNode.name(elm));
   legacySetAttribute(elm, internalStyleName, value);
 };
 
-const convertStyleToString = (cssValue: string | number, cssName: string): string => {
+const convertStyleToString = (
+  cssValue: string | number,
+  cssName: string
+): string => {
   if (Type.isNumber(cssValue)) {
-    return Obj.has(numericalCssMap, cssName) ? cssValue + '' : cssValue + 'px';
+    return Obj.has(numericalCssMap, cssName) ? cssValue + "" : cssValue + "px";
   } else {
     return cssValue;
   }
 };
 
-const applyStyle = ($elm: SugarElement<Node>, cssName: string, cssValue: string | number | null) => {
+const applyStyle = (
+  $elm: SugarElement<Node>,
+  cssName: string,
+  cssValue: string | number | null
+) => {
   const normalizedName = camelCaseToHyphens(cssName);
-  if (Type.isNullable(cssValue) || cssValue === '') {
+  if (Type.isNullable(cssValue) || cssValue === "") {
     Css.remove($elm, normalizedName);
   } else {
-    Css.set($elm, normalizedName, convertStyleToString(cssValue, normalizedName));
+    Css.set(
+      $elm,
+      normalizedName,
+      convertStyleToString(cssValue, normalizedName)
+    );
   }
 };
 
-const setupAttrHooks = (styles: Styles, settings: Partial<DOMUtilsSettings>, getContext: () => any): AttrHooks => {
+const setupAttrHooks = (
+  styles: Styles,
+  settings: Partial<DOMUtilsSettings>,
+  getContext: () => any
+): AttrHooks => {
   const keepValues = settings.keep_values;
   const keepUrlHook: AttrHook = {
     set: (elm, value, name) => {
       const sugarElm = SugarElement.fromDom(elm);
-      if (Type.isFunction(settings.url_converter) && Type.isNonNullable(value)) {
-        value = settings.url_converter.call(settings.url_converter_scope || getContext(), String(value), name, elm);
+      if (
+        Type.isFunction(settings.url_converter) &&
+        Type.isNonNullable(value)
+      ) {
+        value = settings.url_converter.call(
+          settings.url_converter_scope || getContext(),
+          String(value),
+          name,
+          elm
+        );
       }
 
-      const internalName = 'data-mce-' + name;
+      const internalName = "data-mce-" + name;
       legacySetAttribute(sugarElm, internalName, value);
       legacySetAttribute(sugarElm, name, value);
     },
 
     get: (elm, name) => {
       const sugarElm = SugarElement.fromDom(elm);
-      return Attribute.get(sugarElm, 'data-mce-' + name) || Attribute.get(sugarElm, name);
-    }
+      return (
+        Attribute.get(sugarElm, "data-mce-" + name) ||
+        Attribute.get(sugarElm, name)
+      );
+    },
   };
 
   const attrHooks: AttrHooks = {
@@ -292,7 +486,7 @@ const setupAttrHooks = (styles: Styles, settings: Partial<DOMUtilsSettings>, get
           legacySetAttribute(sugarElm, internalStyleName, value);
         }
 
-        Attribute.remove(sugarElm, 'style');
+        Attribute.remove(sugarElm, "style");
         // If setting a style then delegate to the css api, otherwise
         // this will cause issues when using a content security policy
         if (Type.isString(value)) {
@@ -302,10 +496,12 @@ const setupAttrHooks = (styles: Styles, settings: Partial<DOMUtilsSettings>, get
 
       get: (elm) => {
         const sugarElm = SugarElement.fromDom(elm);
-        const value = Attribute.get(sugarElm, internalStyleName) || Attribute.get(sugarElm, 'style');
+        const value =
+          Attribute.get(sugarElm, internalStyleName) ||
+          Attribute.get(sugarElm, "style");
         return styles.serialize(styles.parse(value), SugarNode.name(sugarElm));
-      }
-    }
+      },
+    },
   };
 
   if (keepValues) {
@@ -324,32 +520,41 @@ const setupAttrHooks = (styles: Styles, settings: Partial<DOMUtilsSettings>, get
  * @param {Document} doc Document reference to bind the utility class to.
  * @param {settings} settings Optional settings collection.
  */
-const DOMUtils = (doc: Document, settings: Partial<DOMUtilsSettings> = {}): DOMUtils => {
+const DOMUtils = (
+  doc: Document,
+  settings: Partial<DOMUtilsSettings> = {}
+): DOMUtils => {
   const addedStyles: Record<string, boolean> = {};
   const win = window;
   const files: Record<string, boolean> = {};
   let counter = 0;
   const stdMode = true;
   const boxModel = true;
-  const styleSheetLoader = StyleSheetLoaderRegistry.instance.forElement(SugarElement.fromDom(doc), {
-    contentCssCors: settings.contentCssCors,
-    referrerPolicy: settings.referrerPolicy,
-    crossOrigin: (url) => {
-      const crossOrigin = settings.crossOrigin;
+  const styleSheetLoader = StyleSheetLoaderRegistry.instance.forElement(
+    SugarElement.fromDom(doc),
+    {
+      contentCssCors: settings.contentCssCors,
+      referrerPolicy: settings.referrerPolicy,
+      crossOrigin: (url) => {
+        const crossOrigin = settings.crossOrigin;
 
-      if (Type.isFunction(crossOrigin)) {
-        return crossOrigin(url, 'stylesheet');
-      } else {
-        return undefined;
-      }
+        if (Type.isFunction(crossOrigin)) {
+          return crossOrigin(url, "stylesheet");
+        } else {
+          return undefined;
+        }
+      },
     }
-  });
-  const boundEvents: Array<[ Target, string, Callback<any>, any ]> = [];
+  );
+  const boundEvents: Array<[Target, string, Callback<any>, any]> = [];
   const schema = settings.schema ? settings.schema : Schema({});
-  const styles = Styles({
-    url_converter: settings.url_converter,
-    url_converter_scope: settings.url_converter_scope,
-  }, settings.schema);
+  const styles = Styles(
+    {
+      url_converter: settings.url_converter,
+      url_converter_scope: settings.url_converter_scope,
+    },
+    settings.schema
+  );
 
   const events = settings.ownEvents ? new EventUtils() : EventUtils.Event;
   const blockElementsMap = schema.getBlockElements();
@@ -365,21 +570,31 @@ const DOMUtils = (doc: Document, settings: Partial<DOMUtilsSettings> = {}): DOMU
     if (Type.isString(node)) {
       return Obj.has(blockElementsMap, node);
     } else {
-      return NodeType.isElement(node) && (Obj.has(blockElementsMap, node.nodeName) || TransparentElements.isTransparentBlock(schema, node));
+      return (
+        NodeType.isElement(node) &&
+        (Obj.has(blockElementsMap, node.nodeName) ||
+          TransparentElements.isTransparentBlock(schema, node))
+      );
     }
   };
 
-  const get = <T extends Node | null | undefined>(elm: string | T): HTMLElement | T | null =>
-    elm && doc && Type.isString(elm)
-      ? doc.getElementById(elm)
-      : elm as T;
+  const get = <T extends Node | null | undefined>(
+    elm: string | T
+  ): HTMLElement | T | null =>
+    elm && doc && Type.isString(elm) ? doc.getElementById(elm) : (elm as T);
 
-  const _get = <T extends Node>(elm: string | T | null | undefined): SugarElement<T | HTMLElement> | null => {
+  const _get = <T extends Node>(
+    elm: string | T | null | undefined
+  ): SugarElement<T | HTMLElement> | null => {
     const value = get(elm);
     return Type.isNonNullable(value) ? SugarElement.fromDom(value) : null;
   };
 
-  const getAttrib = (elm: string | Element | null, name: string, defaultVal: string = ''): string => {
+  const getAttrib = (
+    elm: string | Element | null,
+    name: string,
+    defaultVal: string = ""
+  ): string => {
     let value: string | undefined;
 
     const $elm = _get(elm);
@@ -402,11 +617,15 @@ const DOMUtils = (doc: Document, settings: Partial<DOMUtilsSettings> = {}): DOMU
     return Type.isNullable(node) ? [] : node.attributes;
   };
 
-  const setAttrib = (elm: RunArguments<Element>, name: string, value: string | boolean | number | null) => {
+  const setAttrib = (
+    elm: RunArguments<Element>,
+    name: string,
+    value: string | boolean | number | null
+  ) => {
     run(elm, (e) => {
       if (NodeType.isElement(e)) {
         const $elm = SugarElement.fromDom(e);
-        const val = value === '' ? null : value;
+        const val = value === "" ? null : value;
 
         const originalValue = Attribute.get($elm, name);
         const hook = attrHooks[name];
@@ -420,7 +639,7 @@ const DOMUtils = (doc: Document, settings: Partial<DOMUtilsSettings> = {}): DOMU
           settings.onSetAttrib({
             attrElm: $elm.dom as HTMLElement, // We lie here to not break backwards compatibility
             attrName: name,
-            attrValue: val
+            attrValue: val,
           });
         }
       }
@@ -441,13 +660,18 @@ const DOMUtils = (doc: Document, settings: Partial<DOMUtilsSettings> = {}): DOMU
       x: vp.x,
       y: vp.y,
       w: vp.width,
-      h: vp.height
+      h: vp.height,
     };
   };
 
-  const getPos = (elm: string | Element | null, rootElm?: Node) => Position.getPos(doc.body, get(elm), rootElm);
+  const getPos = (elm: string | Element | null, rootElm?: Node) =>
+    Position.getPos(doc.body, get(elm), rootElm);
 
-  const setStyle = (elm: string | Element | Element[], name: string, value: string | number | null) => {
+  const setStyle = (
+    elm: string | Element | Element[],
+    name: string,
+    value: string | number | null
+  ) => {
     run(elm, (e) => {
       const $elm = SugarElement.fromDom(e);
       applyStyle($elm, name, value);
@@ -458,7 +682,10 @@ const DOMUtils = (doc: Document, settings: Partial<DOMUtilsSettings> = {}): DOMU
     });
   };
 
-  const setStyles = (elm: string | Element | Element[], stylesArg: StyleMap) => {
+  const setStyles = (
+    elm: string | Element | Element[],
+    stylesArg: StyleMap
+  ) => {
     run(elm, (e) => {
       const $elm = SugarElement.fromDom(e);
       Obj.each(stylesArg, (v, n) => {
@@ -471,10 +698,17 @@ const DOMUtils = (doc: Document, settings: Partial<DOMUtilsSettings> = {}): DOMU
     });
   };
 
-  const getStyle = (elm: string | Element | null, name: string, computed?: boolean): string | undefined => {
+  const getStyle = (
+    elm: string | Element | null,
+    name: string,
+    computed?: boolean
+  ): string | undefined => {
     const $elm = get(elm);
 
-    if (Type.isNullable($elm) || (!NodeType.isHTMLElement($elm) && !NodeType.isSVGElement($elm))) {
+    if (
+      Type.isNullable($elm) ||
+      (!NodeType.isHTMLElement($elm) && !NodeType.isSVGElement($elm))
+    ) {
       return undefined;
     }
 
@@ -484,37 +718,39 @@ const DOMUtils = (doc: Document, settings: Partial<DOMUtilsSettings> = {}): DOMU
       // Camelcase it, if needed
       name = name.replace(/-(\D)/g, (a, b) => b.toUpperCase());
 
-      if (name === 'float') {
-        name = 'cssFloat';
+      if (name === "float") {
+        name = "cssFloat";
       }
 
       return $elm.style ? ($elm.style as Record<string, any>)[name] : undefined;
     }
   };
 
-  const getSize = (elm: HTMLElement | string | null): { w: number; h: number } => {
+  const getSize = (
+    elm: HTMLElement | string | null
+  ): { w: number; h: number } => {
     const $elm = get(elm);
 
     if (!$elm) {
       return { w: 0, h: 0 };
     }
 
-    let w = getStyle($elm, 'width');
-    let h = getStyle($elm, 'height');
+    let w = getStyle($elm, "width");
+    let h = getStyle($elm, "height");
 
     // Non pixel value, then force offset/clientWidth
-    if (!w || w.indexOf('px') === -1) {
-      w = '0';
+    if (!w || w.indexOf("px") === -1) {
+      w = "0";
     }
 
     // Non pixel value, then force offset/clientWidth
-    if (!h || h.indexOf('px') === -1) {
-      h = '0';
+    if (!h || h.indexOf("px") === -1) {
+      h = "0";
     }
 
     return {
       w: parseInt(w, 10) || $elm.offsetWidth || $elm.clientWidth,
-      h: parseInt(h, 10) || $elm.offsetHeight || $elm.clientHeight
+      h: parseInt(h, 10) || $elm.offsetHeight || $elm.clientHeight,
     };
   };
 
@@ -524,35 +760,46 @@ const DOMUtils = (doc: Document, settings: Partial<DOMUtilsSettings> = {}): DOMU
     const size = getSize($elm);
 
     return {
-      x: pos.x, y: pos.y,
-      w: size.w, h: size.h
+      x: pos.x,
+      y: pos.y,
+      w: size.w,
+      h: size.h,
     };
   };
 
-  const is = <T extends Element>(elm: Node | Node[] | null, selector: string): elm is T => {
+  const is = <T extends Element>(
+    elm: Node | Node[] | null,
+    selector: string
+  ): elm is T => {
     if (!elm) {
       return false;
     }
 
-    const elms = Type.isArray(elm) ? elm : [ elm ];
+    const elms = Type.isArray(elm) ? elm : [elm];
 
     return Arr.exists(elms, (e) => {
       return Selectors.is<T>(SugarElement.fromDom(e), selector);
     });
   };
 
-  const getParents = (elm: string | Node | null, selector?: string | ((node: Node) => boolean | void), root?: Node, collect?: boolean): Node[] | null => {
+  const getParents = (
+    elm: string | Node | null,
+    selector?: string | ((node: Node) => boolean | void),
+    root?: Node,
+    collect?: boolean
+  ): Node[] | null => {
     const result: Node[] = [];
 
     let node = get(elm);
     collect = collect === undefined;
 
     // Default root on inline mode
-    const resolvedRoot = root || (getRoot().nodeName !== 'BODY' ? getRoot().parentNode : null);
+    const resolvedRoot =
+      root || (getRoot().nodeName !== "BODY" ? getRoot().parentNode : null);
 
     // Wrap node name as func
     if (Type.isString(selector)) {
-      if (selector === '*') {
+      if (selector === "*") {
         selector = NodeType.isElement;
       } else {
         const selectorVal = selector;
@@ -562,7 +809,12 @@ const DOMUtils = (doc: Document, settings: Partial<DOMUtilsSettings> = {}): DOMU
 
     while (node) {
       // TODO: Remove nullable check once TINY-6599 is complete
-      if (node === resolvedRoot || Type.isNullable(node.nodeType) || NodeType.isDocument(node) || NodeType.isDocumentFragment(node)) {
+      if (
+        node === resolvedRoot ||
+        Type.isNullable(node.nodeType) ||
+        NodeType.isDocument(node) ||
+        NodeType.isDocumentFragment(node)
+      ) {
         break;
       }
 
@@ -570,7 +822,7 @@ const DOMUtils = (doc: Document, settings: Partial<DOMUtilsSettings> = {}): DOMU
         if (collect) {
           result.push(node);
         } else {
-          return [ node ];
+          return [node];
         }
       }
 
@@ -580,12 +832,20 @@ const DOMUtils = (doc: Document, settings: Partial<DOMUtilsSettings> = {}): DOMU
     return collect ? result : null;
   };
 
-  const getParent = (node: string | Node | null, selector?: string | ((node: Node) => boolean | void), root?: Node): Node | null => {
+  const getParent = (
+    node: string | Node | null,
+    selector?: string | ((node: Node) => boolean | void),
+    root?: Node
+  ): Node | null => {
     const parents = getParents(node, selector, root, false);
     return parents && parents.length > 0 ? parents[0] : null;
   };
 
-  const _findSib = (node: Node | null, selector: string | ((node: Node) => boolean), name: 'previousSibling' | 'nextSibling') => {
+  const _findSib = (
+    node: Node | null,
+    selector: string | ((node: Node) => boolean),
+    name: "previousSibling" | "nextSibling"
+  ) => {
     let func = selector;
 
     if (node) {
@@ -607,9 +867,15 @@ const DOMUtils = (doc: Document, settings: Partial<DOMUtilsSettings> = {}): DOMU
     return null;
   };
 
-  const getNext = (node: Node | null, selector: string | ((node: Node) => boolean)) => _findSib(node, selector, 'nextSibling');
+  const getNext = (
+    node: Node | null,
+    selector: string | ((node: Node) => boolean)
+  ) => _findSib(node, selector, "nextSibling");
 
-  const getPrev = (node: Node | null, selector: string | ((node: Node) => boolean)) => _findSib(node, selector, 'previousSibling');
+  const getPrev = (
+    node: Node | null,
+    selector: string | ((node: Node) => boolean)
+  ) => _findSib(node, selector, "previousSibling");
 
   const isParentNode = (node: Node): node is ParentNode =>
     Type.isFunction((node as any).querySelectorAll);
@@ -619,7 +885,12 @@ const DOMUtils = (doc: Document, settings: Partial<DOMUtilsSettings> = {}): DOMU
     return isParentNode(elm) ? Arr.from(elm.querySelectorAll(selector)) : [];
   };
 
-  const run = function <R, T extends Node> (this: any, elm: RunArguments<T>, func: (node: T, i?: number) => R, scope?: any): RunResult<typeof elm, R> {
+  const run = function <R, T extends Node>(
+    this: any,
+    elm: RunArguments<T>,
+    func: (node: T, i?: number) => R,
+    scope?: any
+  ): RunResult<typeof elm, R> {
     const context = scope ?? this;
 
     if (Type.isArray(elm)) {
@@ -639,7 +910,10 @@ const DOMUtils = (doc: Document, settings: Partial<DOMUtilsSettings> = {}): DOMU
     }
   };
 
-  const setAttribs = (elm: RunArguments<Element>, attrs: Record<string, string | boolean | number | null>) => {
+  const setAttribs = (
+    elm: RunArguments<Element>,
+    attrs: Record<string, string | boolean | number | null>
+  ) => {
     run(elm, ($elm) => {
       Obj.each(attrs, (value, name) => {
         setAttrib($elm, name, value);
@@ -654,7 +928,13 @@ const DOMUtils = (doc: Document, settings: Partial<DOMUtilsSettings> = {}): DOMU
     });
   };
 
-  const add = (parentElm: RunArguments, name: string | Element, attrs?: Record<string, string | boolean | number | null>, html?: string | Node | null, create?: boolean): HTMLElement =>
+  const add = (
+    parentElm: RunArguments,
+    name: string | Element,
+    attrs?: Record<string, string | boolean | number | null>,
+    html?: string | Node | null,
+    create?: boolean
+  ): HTMLElement =>
     run(parentElm, (parentElm) => {
       const newElm = Type.isString(name) ? doc.createElement(name) : name;
 
@@ -673,30 +953,37 @@ const DOMUtils = (doc: Document, settings: Partial<DOMUtilsSettings> = {}): DOMU
       return !create ? parentElm.appendChild(newElm) : newElm;
     }) as HTMLElement;
 
-  const create = (name: string, attrs?: Record<string, string | boolean | number | null>, html?: string | Node | null): HTMLElement =>
-    add(doc.createElement(name), name, attrs, html, true);
+  const create = (
+    name: string,
+    attrs?: Record<string, string | boolean | number | null>,
+    html?: string | Node | null
+  ): HTMLElement => add(doc.createElement(name), name, attrs, html, true);
 
   const decode = Entities.decode;
   const encode = Entities.encodeAllRaw;
 
-  const createHTML = (name: string, attrs?: Record<string, string | null>, html: string = ''): string => {
-    let outHtml = '<' + name;
+  const createHTML = (
+    name: string,
+    attrs?: Record<string, string | null>,
+    html: string = ""
+  ): string => {
+    let outHtml = "<" + name;
 
     for (const key in attrs) {
       if (Obj.hasNonNullableKey(attrs, key)) {
-        outHtml += ' ' + key + '="' + encode(attrs[key]) + '"';
+        outHtml += " " + key + '="' + encode(attrs[key]) + '"';
       }
     }
 
     if (Strings.isEmpty(html) && Obj.has(schema.getVoidElements(), name)) {
-      return outHtml + ' />';
+      return outHtml + " />";
     } else {
-      return outHtml + '>' + html + '</' + name + '>';
+      return outHtml + ">" + html + "</" + name + ">";
     }
   };
 
   const createFragment = (html?: string): DocumentFragment => {
-    const container = doc.createElement('div');
+    const container = doc.createElement("div");
     const frag = doc.createDocumentFragment();
 
     // Append the container to the fragment so as to remove it from
@@ -718,7 +1005,10 @@ const DOMUtils = (doc: Document, settings: Partial<DOMUtilsSettings> = {}): DOMU
     return frag;
   };
 
-  const remove = <T extends Node>(node: string | T | T[], keepChildren?: boolean): RunResult<typeof node, T> => {
+  const remove = <T extends Node>(
+    node: string | T | T[],
+    keepChildren?: boolean
+  ): RunResult<typeof node, T> => {
     return run(node, (n) => {
       const $node = SugarElement.fromDom(n);
 
@@ -739,16 +1029,19 @@ const DOMUtils = (doc: Document, settings: Partial<DOMUtilsSettings> = {}): DOMU
     });
   };
 
-  const removeAllAttribs = (e: RunArguments<Element>) => run(e, (e) => {
-    const attrs = e.attributes;
-    for (let i = attrs.length - 1; i >= 0; i--) {
-      e.removeAttributeNode(attrs.item(i) as Attr);
-    }
-  });
+  const removeAllAttribs = (e: RunArguments<Element>) =>
+    run(e, (e) => {
+      const attrs = e.attributes;
+      for (let i = attrs.length - 1; i >= 0; i--) {
+        e.removeAttributeNode(attrs.item(i) as Attr);
+      }
+    });
 
-  const parseStyle = (cssText: string): Record<string, string> => styles.parse(cssText);
+  const parseStyle = (cssText: string): Record<string, string> =>
+    styles.parse(cssText);
 
-  const serializeStyle = (stylesArg: StyleMap, name?: string) => styles.serialize(stylesArg, name);
+  const serializeStyle = (stylesArg: StyleMap, name?: string) =>
+    styles.serialize(stylesArg, name);
 
   const addStyle = (cssText: string) => {
     // Prevent inline from loading the same styles twice
@@ -761,11 +1054,13 @@ const DOMUtils = (doc: Document, settings: Partial<DOMUtilsSettings> = {}): DOMU
     }
 
     // Create style element if needed
-    let styleElm = doc.getElementById('mceDefaultStyles') as HTMLStyleElement | null;
+    let styleElm = doc.getElementById(
+      "mceDefaultStyles"
+    ) as HTMLStyleElement | null;
     if (!styleElm) {
-      styleElm = doc.createElement('style');
-      styleElm.id = 'mceDefaultStyles';
-      styleElm.type = 'text/css';
+      styleElm = doc.createElement("style");
+      styleElm.id = "mceDefaultStyles";
+      styleElm.type = "text/css";
 
       const head = doc.head;
       if (head.firstChild) {
@@ -785,22 +1080,26 @@ const DOMUtils = (doc: Document, settings: Partial<DOMUtilsSettings> = {}): DOMU
 
   const loadCSS = (urls: string) => {
     if (!urls) {
-      urls = '';
+      urls = "";
     }
 
-    Arr.each(urls.split(','), (url) => {
+    Arr.each(urls.split(","), (url) => {
       files[url] = true;
       styleSheetLoader.load(url).catch(Fun.noop);
     });
   };
 
-  const toggleClass = (elm: RunArguments<Element>, cls: string, state?: boolean) => {
+  const toggleClass = (
+    elm: RunArguments<Element>,
+    cls: string,
+    state?: boolean
+  ) => {
     run(elm, (e) => {
       if (NodeType.isElement(e)) {
         const $elm = SugarElement.fromDom(e);
         // TINY-4520: DomQuery used to handle specifying multiple classes and the
         // formatter relies on it due to the changes made for TINY-7227
-        const classes = cls.split(' ');
+        const classes = cls.split(" ");
         Arr.each(classes, (c) => {
           if (Type.isNonNullable(state)) {
             const fn = state ? Class.add : Class.remove;
@@ -825,32 +1124,39 @@ const DOMUtils = (doc: Document, settings: Partial<DOMUtilsSettings> = {}): DOMU
     const $elm = _get(elm);
     // TINY-4520: DomQuery used to handle specifying multiple classes and the
     // formatter relies on it due to the changes made for TINY-7227
-    const classes = cls.split(' ');
-    return Type.isNonNullable($elm) && Arr.forall(classes, (c) => Class.has($elm, c));
+    const classes = cls.split(" ");
+    return (
+      Type.isNonNullable($elm) && Arr.forall(classes, (c) => Class.has($elm, c))
+    );
   };
 
   const show = (elm: string | Node | Node[]) => {
-    run(elm, (e) => Css.remove(SugarElement.fromDom(e), 'display'));
+    run(elm, (e) => Css.remove(SugarElement.fromDom(e), "display"));
   };
 
   const hide = (elm: string | Node | Node[]) => {
-    run(elm, (e) => Css.set(SugarElement.fromDom(e), 'display', 'none'));
+    run(elm, (e) => Css.set(SugarElement.fromDom(e), "display", "none"));
   };
 
   const isHidden = (elm: string | Node): boolean => {
     const $elm = _get(elm);
-    return Type.isNonNullable($elm) && Optionals.is(Css.getRaw($elm, 'display'), 'none');
+    return (
+      Type.isNonNullable($elm) &&
+      Optionals.is(Css.getRaw($elm, "display"), "none")
+    );
   };
 
-  const uniqueId = (prefix?: string) => (!prefix ? 'mce_' : prefix) + (counter++);
+  const uniqueId = (prefix?: string) => (!prefix ? "mce_" : prefix) + counter++;
 
   const getOuterHTML = (elm: string | Node): string => {
     const $elm = _get(elm);
 
     if (Type.isNonNullable($elm)) {
-      return NodeType.isElement($elm.dom) ? $elm.dom.outerHTML : Html.getOuter($elm);
+      return NodeType.isElement($elm.dom)
+        ? $elm.dom.outerHTML
+        : Html.getOuter($elm);
     } else {
-      return '';
+      return "";
     }
   };
 
@@ -862,7 +1168,10 @@ const DOMUtils = (doc: Document, settings: Partial<DOMUtilsSettings> = {}): DOMU
     });
   };
 
-  const insertAfter = <T extends Node>(node: RunArguments<T>, reference: string | Node): RunResult<typeof node, T> => {
+  const insertAfter = <T extends Node>(
+    node: RunArguments<T>,
+    reference: string | Node
+  ): RunResult<typeof node, T> => {
     const referenceNode = get(reference);
 
     return run(node, (node) => {
@@ -881,20 +1190,28 @@ const DOMUtils = (doc: Document, settings: Partial<DOMUtilsSettings> = {}): DOMU
     });
   };
 
-  const replace = <T extends Node>(newElm: Node, oldElm: RunArguments<T>, keepChildren?: boolean) => run<T, T>(oldElm, (elm) => {
-    const replacee = Type.isArray(oldElm) ? newElm.cloneNode(true) : newElm;
+  const replace = <T extends Node>(
+    newElm: Node,
+    oldElm: RunArguments<T>,
+    keepChildren?: boolean
+  ) =>
+    run<T, T>(oldElm, (elm) => {
+      const replacee = Type.isArray(oldElm) ? newElm.cloneNode(true) : newElm;
 
-    if (keepChildren) {
-      each(grep(elm.childNodes), (node) => {
-        replacee.appendChild(node);
-      });
-    }
+      if (keepChildren) {
+        each(grep(elm.childNodes), (node) => {
+          replacee.appendChild(node);
+        });
+      }
 
-    elm.parentNode?.replaceChild(replacee, elm);
-    return elm;
-  }) as T;
+      elm.parentNode?.replaceChild(replacee, elm);
+      return elm;
+    }) as T;
 
-  const rename = <K extends keyof HTMLElementTagNameMap>(elm: Element, name: K): HTMLElementTagNameMap[K] => {
+  const rename = <K extends keyof HTMLElementTagNameMap>(
+    elm: Element,
+    name: K
+  ): HTMLElementTagNameMap[K] => {
     if (elm.nodeName !== name.toUpperCase()) {
       // Rename block element
       const newElm = create(name) as HTMLElementTagNameMap[K];
@@ -936,7 +1253,11 @@ const DOMUtils = (doc: Document, settings: Partial<DOMUtilsSettings> = {}): DOMU
     }
   };
 
-  const isEmpty = (node: Node, elements?: Record<string, boolean>, options?: Empty.IsEmptyOptions) => {
+  const isEmpty = (
+    node: Node,
+    elements?: Record<string, boolean>,
+    options?: Empty.IsEmptyOptions
+  ) => {
     if (Type.isPlainObject(elements)) {
       const isContent = (node: Node): boolean => {
         const name = node.nodeName.toLowerCase();
@@ -950,7 +1271,11 @@ const DOMUtils = (doc: Document, settings: Partial<DOMUtilsSettings> = {}): DOMU
 
   const createRng = () => doc.createRange();
 
-  const split = <T extends Node>(parentElm: Node, splitElm: T, replacementElm?: T): T | undefined => {
+  const split = <T extends Node>(
+    parentElm: Node,
+    splitElm: T,
+    replacementElm?: T
+  ): T | undefined => {
     let range = createRng();
     let beforeFragment: DocumentFragment;
     let afterFragment: DocumentFragment;
@@ -969,7 +1294,10 @@ const DOMUtils = (doc: Document, settings: Partial<DOMUtilsSettings> = {}): DOMU
       afterFragment = range.extractContents();
 
       // Insert before chunk
-      parentNode.insertBefore(TrimNode.trimNode(self, beforeFragment, schema), parentElm);
+      parentNode.insertBefore(
+        TrimNode.trimNode(self, beforeFragment, schema),
+        parentElm
+      );
 
       // Insert middle chunk
       if (replacementElm) {
@@ -980,7 +1308,10 @@ const DOMUtils = (doc: Document, settings: Partial<DOMUtilsSettings> = {}): DOMU
       }
 
       // Insert after chunk
-      parentNode.insertBefore(TrimNode.trimNode(self, afterFragment, schema), parentElm);
+      parentNode.insertBefore(
+        TrimNode.trimNode(self, afterFragment, schema),
+        parentElm
+      );
       remove(parentElm);
 
       return replacementElm || splitElm;
@@ -989,7 +1320,12 @@ const DOMUtils = (doc: Document, settings: Partial<DOMUtilsSettings> = {}): DOMU
     }
   };
 
-  const bind = <K extends string>(target: Target | Target[], name: K, func: Callback<K>, scope?: any): Callback<K> | Callback<K>[] => {
+  const bind = <K extends string>(
+    target: Target | Target[],
+    name: K,
+    func: Callback<K>,
+    scope?: any
+  ): Callback<K> | Callback<K>[] => {
     if (Type.isArray(target)) {
       let i = target.length;
       const rv: Callback<K>[] = [];
@@ -1002,14 +1338,18 @@ const DOMUtils = (doc: Document, settings: Partial<DOMUtilsSettings> = {}): DOMU
     } else {
       // Collect all window/document events bound by editor instance
       if (settings.collect && (target === doc || target === win)) {
-        boundEvents.push([ target, name, func, scope ]);
+        boundEvents.push([target, name, func, scope]);
       }
 
       return events.bind(target, name, func, scope || self);
     }
   };
 
-  const unbind = <K extends string>(target: Target | Target[], name: K, func: EventUtilsCallback<MappedEvent<HTMLElementEventMap, K>>): EventUtils | EventUtils[] => {
+  const unbind = <K extends string>(
+    target: Target | Target[],
+    name: K,
+    func: EventUtilsCallback<MappedEvent<HTMLElementEventMap, K>>
+  ): EventUtils | EventUtils[] => {
     if (Type.isArray(target)) {
       let i = target.length;
       const rv = [] as EventUtils[];
@@ -1025,9 +1365,13 @@ const DOMUtils = (doc: Document, settings: Partial<DOMUtilsSettings> = {}): DOMU
         let i = boundEvents.length;
 
         while (i--) {
-          const [ boundTarget, boundName, boundFunc ] = boundEvents[i];
+          const [boundTarget, boundName, boundFunc] = boundEvents[i];
 
-          if (target === boundTarget && (!name || name === boundName) && (!func || func === boundFunc)) {
+          if (
+            target === boundTarget &&
+            (!name || name === boundName) &&
+            (!func || func === boundFunc)
+          ) {
             events.unbind(boundTarget, boundName, boundFunc);
           }
         }
@@ -1036,19 +1380,21 @@ const DOMUtils = (doc: Document, settings: Partial<DOMUtilsSettings> = {}): DOMU
     }
   };
 
-  const dispatch = (target: Target, name: string, evt?: {}) => events.dispatch(target, name, evt);
-  const fire = (target: Target, name: string, evt?: {}) => events.dispatch(target, name, evt);
+  const dispatch = (target: Target, name: string, evt?: {}) =>
+    events.dispatch(target, name, evt);
+  const fire = (target: Target, name: string, evt?: {}) =>
+    events.dispatch(target, name, evt);
 
   const getContentEditable = (node: Node) => {
     if (node && NodeType.isHTMLElement(node)) {
       // Check for fake content editable
-      const contentEditable = node.getAttribute('data-mce-contenteditable');
-      if (contentEditable && contentEditable !== 'inherit') {
+      const contentEditable = node.getAttribute("data-mce-contenteditable");
+      if (contentEditable && contentEditable !== "inherit") {
         return contentEditable;
       }
 
       // Check for real content editable
-      return node.contentEditable !== 'inherit' ? node.contentEditable : null;
+      return node.contentEditable !== "inherit" ? node.contentEditable : null;
     } else {
       return null;
     }
@@ -1058,7 +1404,11 @@ const DOMUtils = (doc: Document, settings: Partial<DOMUtilsSettings> = {}): DOMU
     const root = getRoot();
     let state: string | null = null;
 
-    for (let tempNode: Node | null = node; tempNode && tempNode !== root; tempNode = tempNode.parentNode) {
+    for (
+      let tempNode: Node | null = node;
+      tempNode && tempNode !== root;
+      tempNode = tempNode.parentNode
+    ) {
       state = getContentEditable(tempNode);
 
       if (state !== null) {
@@ -1072,7 +1422,11 @@ const DOMUtils = (doc: Document, settings: Partial<DOMUtilsSettings> = {}): DOMU
   const isEditable = (node: Node | null | undefined) => {
     if (Type.isNonNullable(node)) {
       const scope = NodeType.isElement(node) ? node : node.parentElement;
-      return Type.isNonNullable(scope) && NodeType.isHTMLElement(scope) && ContentEditable.isEditable(SugarElement.fromDom(scope));
+      return (
+        Type.isNonNullable(scope) &&
+        NodeType.isHTMLElement(scope) &&
+        ContentEditable.isEditable(SugarElement.fromDom(scope))
+      );
     } else {
       return false;
     }
@@ -1084,7 +1438,7 @@ const DOMUtils = (doc: Document, settings: Partial<DOMUtilsSettings> = {}): DOMU
       let i = boundEvents.length;
 
       while (i--) {
-        const [ boundTarget, boundName, boundFunc ] = boundEvents[i];
+        const [boundTarget, boundName, boundFunc] = boundEvents[i];
         events.unbind(boundTarget, boundName, boundFunc);
       }
     }
@@ -1100,12 +1454,15 @@ const DOMUtils = (doc: Document, settings: Partial<DOMUtilsSettings> = {}): DOMU
     return node === parent || parent.contains(node);
   };
 
-  const dumpRng = (r: Range) => (
-    'startContainer: ' + r.startContainer.nodeName +
-    ', startOffset: ' + r.startOffset +
-    ', endContainer: ' + r.endContainer.nodeName +
-    ', endOffset: ' + r.endOffset
-  );
+  const dumpRng = (r: Range) =>
+    "startContainer: " +
+    r.startContainer.nodeName +
+    ", startOffset: " +
+    r.startOffset +
+    ", endContainer: " +
+    r.endContainer.nodeName +
+    ", endOffset: " +
+    r.endOffset;
 
   // eslint-disable-next-line consistent-this
   const self: DOMUtils = {
@@ -1120,7 +1477,7 @@ const DOMUtils = (doc: Document, settings: Partial<DOMUtilsSettings> = {}): DOMU
     styles,
     schema,
     events,
-    isBlock: isBlock as DOMUtils['isBlock'],
+    isBlock: isBlock as DOMUtils["isBlock"],
 
     root: null,
 
@@ -1186,7 +1543,7 @@ const DOMUtils = (doc: Document, settings: Partial<DOMUtilsSettings> = {}): DOMU
      * @param {Node} root Optional root element, never go beyond this point.
      * @return {Array} Array of nodes or null if it wasn't found.
      */
-    getParents: getParents as DOMUtils['getParents'],
+    getParents: getParents as DOMUtils["getParents"],
 
     /**
      * Returns the specified element by ID or the input element if it isn't a string.
@@ -1345,7 +1702,7 @@ const DOMUtils = (doc: Document, settings: Partial<DOMUtilsSettings> = {}): DOMU
      * @param {Boolean} computed Computed style.
      * @return {String} Current style or computed style value of an element.
      */
-    getStyle: getStyle as DOMUtils['getStyle'],
+    getStyle: getStyle as DOMUtils["getStyle"],
 
     /**
      * Sets multiple styles on the specified element(s).
@@ -1744,7 +2101,7 @@ const DOMUtils = (doc: Document, settings: Partial<DOMUtilsSettings> = {}): DOMU
      * @param {Object} scope Optional scope to execute the function in.
      * @return {Function} Function callback handler the same as the one passed in.
      */
-    bind: bind as DOMUtils['bind'],
+    bind: bind as DOMUtils["bind"],
 
     /**
      * Removes the specified event handler by name and function from an element or collection of elements.
@@ -1756,7 +2113,7 @@ const DOMUtils = (doc: Document, settings: Partial<DOMUtilsSettings> = {}): DOMU
      * @return {Boolean/Array} Bool state of true if the handler was removed, or an array of states if multiple input elements
      * were passed in.
      */
-    unbind: unbind as DOMUtils['unbind'],
+    unbind: unbind as DOMUtils["unbind"],
 
     /**
      * Fires the specified event name and optional object on the specified target.
@@ -1803,7 +2160,7 @@ const DOMUtils = (doc: Document, settings: Partial<DOMUtilsSettings> = {}): DOMU
      */
     destroy,
     isChildOf,
-    dumpRng
+    dumpRng,
   };
 
   const attrHooks = setupAttrHooks(styles, settings, Fun.constant(self));

@@ -1,11 +1,11 @@
-import { Arr, Optional } from '@ephox/katamari';
+import { Arr, Optional } from "avada-ephox-katamari";
 
-import type { SugarElement } from '../../api/node/SugarElement';
-import * as SugarNode from '../../api/node/SugarNode';
-import * as Traverse from '../../api/search/Traverse';
-import * as Geometry from '../alien/Geometry';
+import type { SugarElement } from "../../api/node/SugarElement";
+import * as SugarNode from "../../api/node/SugarNode";
+import * as Traverse from "../../api/search/Traverse";
+import * as Geometry from "../alien/Geometry";
 
-import * as TextPoint from './TextPoint';
+import * as TextPoint from "./TextPoint";
 
 /**
  * Future idea:
@@ -18,22 +18,39 @@ import * as TextPoint from './TextPoint';
  * (repartee does something similar).
  */
 
-const searchInChildren = (doc: SugarElement<Document>, node: SugarElement<Node>, x: number, y: number): Optional<Range> => {
+const searchInChildren = (
+  doc: SugarElement<Document>,
+  node: SugarElement<Node>,
+  x: number,
+  y: number
+): Optional<Range> => {
   const r = doc.dom.createRange();
   const nodes = Traverse.children(node);
   return Arr.findMap(nodes, (n) => {
     // slight mutation because we assume creating ranges is expensive
     r.selectNode(n.dom);
-    return Geometry.inRect(r.getBoundingClientRect(), x, y) ?
-      locateNode(doc, n, x, y) :
-      Optional.none<Range>();
+    return Geometry.inRect(r.getBoundingClientRect(), x, y)
+      ? locateNode(doc, n, x, y)
+      : Optional.none<Range>();
   });
 };
 
-const locateNode = (doc: SugarElement<Document>, node: SugarElement<Node>, x: number, y: number): Optional<Range> =>
-  SugarNode.isText(node) ? TextPoint.locate(doc, node, x, y) : searchInChildren(doc, node, x, y);
+const locateNode = (
+  doc: SugarElement<Document>,
+  node: SugarElement<Node>,
+  x: number,
+  y: number
+): Optional<Range> =>
+  SugarNode.isText(node)
+    ? TextPoint.locate(doc, node, x, y)
+    : searchInChildren(doc, node, x, y);
 
-const locate = (doc: SugarElement<Document>, node: SugarElement<Node>, x: number, y: number): Optional<Range> => {
+const locate = (
+  doc: SugarElement<Document>,
+  node: SugarElement<Node>,
+  x: number,
+  y: number
+): Optional<Range> => {
   const r = doc.dom.createRange();
   r.selectNode(node.dom);
   const rect = r.getBoundingClientRect();

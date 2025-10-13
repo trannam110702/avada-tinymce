@@ -1,5 +1,5 @@
-import type { Universe } from '@ephox/boss';
-import type { Optional } from '@ephox/katamari';
+import type { Universe } from "@ephox/boss";
+import type { Optional } from "avada-ephox-katamari";
 
 export interface SpotPoint<E> {
   readonly element: E;
@@ -38,7 +38,12 @@ export interface Direction {
   readonly first: <E>(children: E[]) => Optional<E>;
 }
 
-export type Transition = <E, D>(universe: Universe<E, D>, item: E, direction: Direction, _transition?: Transition) => Optional<Traverse<E>>;
+export type Transition = <E, D>(
+  universe: Universe<E, D>,
+  item: E,
+  direction: Direction,
+  _transition?: Transition
+) => Optional<Traverse<E>>;
 
 export interface Traverse<E> {
   readonly item: E;

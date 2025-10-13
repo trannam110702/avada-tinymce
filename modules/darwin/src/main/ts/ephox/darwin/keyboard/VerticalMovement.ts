@@ -1,4 +1,4 @@
-import { Optional } from '@ephox/katamari';
+import { Optional } from 'avada-ephox-katamari';
 import { DomGather } from '@ephox/phoenix';
 import { Awareness, Compare, CursorPosition, PredicateExists, SelectorFilter, SelectorFind, type SimRange, type SugarElement, Traverse } from '@ephox/sugar';
 

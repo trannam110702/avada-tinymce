@@ -1,10 +1,10 @@
-import { Type } from '@ephox/katamari';
+import { Type } from "avada-ephox-katamari";
 
-import * as Namespace from '../../html/Namespace';
+import * as Namespace from "../../html/Namespace";
 
-import type { Attributes, default as AstNode } from './Node';
-import Schema from './Schema';
-import Writer, { type WriterSettings } from './Writer';
+import type { Attributes, default as AstNode } from "./Node";
+import Schema from "./Schema";
+import Writer, { type WriterSettings } from "./Writer";
 
 export interface HtmlSerializerSettings extends WriterSettings {
   inner?: boolean;
@@ -24,10 +24,13 @@ interface HtmlSerializer {
  * tinymce.html.Serializer().serialize(tinymce.html.DomParser().parse('<p>text</p>'));
  */
 
-const HtmlSerializer = (settings: HtmlSerializerSettings = {}, schema: Schema = Schema()): HtmlSerializer => {
+const HtmlSerializer = (
+  settings: HtmlSerializerSettings = {},
+  schema: Schema = Schema()
+): HtmlSerializer => {
   const writer = Writer(settings);
 
-  settings.validate = 'validate' in settings ? settings.validate : true;
+  settings.validate = "validate" in settings ? settings.validate : true;
 
   /**
    * Serializes the specified node into a string.
@@ -44,12 +47,12 @@ const HtmlSerializer = (settings: HtmlSerializerSettings = {}, schema: Schema = 
     const handlers: Record<number, (node: AstNode) => void> = {
       // #text
       3: (node) => {
-        writer.text(node.value ?? '', node.raw);
+        writer.text(node.value ?? "", node.raw);
       },
 
       // #comment
       8: (node) => {
-        writer.comment(node.value ?? '');
+        writer.comment(node.value ?? "");
       },
 
       // Processing instruction
@@ -59,12 +62,12 @@ const HtmlSerializer = (settings: HtmlSerializerSettings = {}, schema: Schema = 
 
       // Doctype
       10: (node) => {
-        writer.doctype(node.value ?? '');
+        writer.doctype(node.value ?? "");
       },
 
       // CDATA
       4: (node) => {
-        writer.cdata(node.value ?? '');
+        writer.cdata(node.value ?? "");
       },
 
       // Document fragment
@@ -75,7 +78,7 @@ const HtmlSerializer = (settings: HtmlSerializerSettings = {}, schema: Schema = 
             walk(tempNode);
           } while ((tempNode = tempNode.next));
         }
-      }
+      },
     };
 
     writer.reset();
@@ -95,7 +98,11 @@ const HtmlSerializer = (settings: HtmlSerializerSettings = {}, schema: Schema = 
 
           const elementRule = schema.getElementRule(node.name);
           if (elementRule) {
-            for (let i = 0, l = elementRule.attributesOrder.length; i < l; i++) {
+            for (
+              let i = 0, l = elementRule.attributesOrder.length;
+              i < l;
+              i++
+            ) {
               const attrName: string = elementRule.attributesOrder[i];
 
               if (attrName in attrs.map) {
@@ -134,8 +141,12 @@ const HtmlSerializer = (settings: HtmlSerializerSettings = {}, schema: Schema = 
               // Pre and textarea elements treat the first newline character as optional and will omit it. As such, if the content starts
               // with a newline we need to add in an additional newline to prevent the current newline in the value being treated as optional
               // See https://html.spec.whatwg.org/multipage/syntax.html#element-restrictions
-              if ((name === 'pre' || name === 'textarea') && child.type === 3 && child.value?.[0] === '\n') {
-                writer.text('\n', true);
+              if (
+                (name === "pre" || name === "textarea") &&
+                child.type === 3 &&
+                child.value?.[0] === "\n"
+              ) {
+                writer.text("\n", true);
               }
 
               do {
@@ -164,9 +175,8 @@ const HtmlSerializer = (settings: HtmlSerializerSettings = {}, schema: Schema = 
   };
 
   return {
-    serialize
+    serialize,
   };
 };
 
 export default HtmlSerializer;
-

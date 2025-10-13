@@ -1,18 +1,21 @@
-import { Fun, Optional } from '@ephox/katamari';
-import { PlatformDetection } from '@ephox/sand';
+import { Fun, Optional } from "avada-ephox-katamari";
+import { PlatformDetection } from "@ephox/sand";
 
-import type Editor from '../api/Editor';
-import type { EditorEvent } from '../api/util/EventDispatcher';
-import VK from '../api/util/VK';
-import type { Bookmark } from '../bookmark/BookmarkTypes';
-import * as NodeType from '../dom/NodeType';
-import * as InsertNewLine from '../newline/InsertNewLine';
-import { endTypingLevelIgnoreLocks } from '../undo/TypingState';
+import type Editor from "../api/Editor";
+import type { EditorEvent } from "../api/util/EventDispatcher";
+import VK from "../api/util/VK";
+import type { Bookmark } from "../bookmark/BookmarkTypes";
+import * as NodeType from "../dom/NodeType";
+import * as InsertNewLine from "../newline/InsertNewLine";
+import { endTypingLevelIgnoreLocks } from "../undo/TypingState";
 
 const platform = PlatformDetection.detect();
 const isIOSSafari = platform.os.isiOS() && platform.browser.isSafari();
 
-const handleEnterKeyEvent = (editor: Editor, event: EditorEvent<KeyboardEvent>) => {
+const handleEnterKeyEvent = (
+  editor: Editor,
+  event: EditorEvent<KeyboardEvent>
+) => {
   if (event.isDefaultPrevented()) {
     return;
   }
@@ -36,7 +39,8 @@ const isCaretAfterKoreanCharacter = (rng: Range): boolean => {
     // Hangul Compatibility Jamo: \u3130-\u318F
     // Hangul Jamo Extended-A: \uA960-\uA97F
     // Hangul Jamo Extended-B: \uD7B0-\uD7FF
-    const koreanCharRegex = /^[\uAC00-\uD7AF\u1100-\u11FF\u3130-\u318F\uA960-\uA97F\uD7B0-\uD7FF]$/;
+    const koreanCharRegex =
+      /^[\uAC00-\uD7AF\u1100-\u11FF\u3130-\u318F\uA960-\uA97F\uD7B0-\uD7FF]$/;
     const char = startContainer.data.charAt(rng.startOffset - 1);
     return koreanCharRegex.test(char);
   } else {
@@ -52,16 +56,24 @@ const setup = (editor: Editor): void => {
     editor.undoManager.add();
   };
 
-  const iOSSafariKeyupOverride = (editor: Editor, event: EditorEvent<KeyboardEvent>): void => {
+  const iOSSafariKeyupOverride = (
+    editor: Editor,
+    event: EditorEvent<KeyboardEvent>
+  ): void => {
     editor.undoManager.undo();
-    iOSSafariKeydownBookmark.fold(Fun.noop, (b) => editor.selection.moveToBookmark(b));
+    iOSSafariKeydownBookmark.fold(Fun.noop, (b) =>
+      editor.selection.moveToBookmark(b)
+    );
     handleEnterKeyEvent(editor, event);
     iOSSafariKeydownBookmark = Optional.none();
   };
 
-  editor.on('keydown', (event: EditorEvent<KeyboardEvent>) => {
+  editor.on("keydown", (event: EditorEvent<KeyboardEvent>) => {
     if (event.keyCode === VK.ENTER) {
-      if (isIOSSafari && isCaretAfterKoreanCharacter(editor.selection.getRng())) {
+      if (
+        isIOSSafari &&
+        isCaretAfterKoreanCharacter(editor.selection.getRng())
+      ) {
         // TINY-9746: iOS Safari composes Korean characters by deleting the previous partial character and inserting
         // the composed character. If the native Enter keypress event is not fired, iOS Safari will continue to compose across
         // our custom newline by deleting it and inserting the composed character on the previous line, causing a bug. The workaround
@@ -74,14 +86,13 @@ const setup = (editor: Editor): void => {
     }
   });
 
-  editor.on('keyup', (event: EditorEvent<KeyboardEvent>) => {
+  editor.on("keyup", (event: EditorEvent<KeyboardEvent>) => {
     if (event.keyCode === VK.ENTER) {
-      iOSSafariKeydownBookmark.each(() => iOSSafariKeyupOverride(editor, event));
+      iOSSafariKeydownBookmark.each(() =>
+        iOSSafariKeyupOverride(editor, event)
+      );
     }
   });
 };
 
-export {
-  setup,
-  isCaretAfterKoreanCharacter
-};
+export { setup, isCaretAfterKoreanCharacter };

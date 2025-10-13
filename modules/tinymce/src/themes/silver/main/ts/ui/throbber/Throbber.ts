@@ -7,8 +7,8 @@ import {
   DomFactory,
   Replacing,
   type SketchSpec,
-} from "@ephox/alloy";
-import { Arr, Cell, Optional, Singleton, Type } from "@ephox/katamari";
+} from "avada-ephox-alloy";
+import { Arr, Cell, Optional, Singleton, Type } from "avada-ephox-katamari";
 import {
   Attribute,
   Class,

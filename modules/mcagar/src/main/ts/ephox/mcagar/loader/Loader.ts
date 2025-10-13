@@ -1,5 +1,5 @@
-import type { TestLogs } from '@ephox/agar';
-import { Arr, Fun, FutureResult, Global, Id, type Optional, Result, Type } from '@ephox/katamari';
+import type { TestLogs } from 'avada-ephox-agar';
+import { Arr, Fun, FutureResult, Global, Id, type Optional, Result, Type } from 'avada-ephox-katamari';
 import { Attribute, DomEvent, Insert, Remove, SelectorFilter, SugarBody, SugarElement, SugarHead, SugarShadowDom } from '@ephox/sugar';
 
 import type { Editor } from '../alien/EditorTypes';

@@ -1,14 +1,18 @@
-import { Arr } from '@ephox/katamari';
+import { Arr } from "avada-ephox-katamari";
 
-import type { PRange } from '../pattern/Types';
+import type { PRange } from "../pattern/Types";
 
-import * as Query from './Query';
-import * as Translate from './Translate';
+import * as Query from "./Query";
+import * as Translate from "./Translate";
 
 /**
  * After subdivide has split the unit, update the resulting PositionArray based on the unit start position.
  */
-const divide = <T extends PRange>(unit: T, positions: number[], subdivide: (unit: T, positions: number[]) => T[]): T[] => {
+const divide = <T extends PRange>(
+  unit: T,
+  positions: number[],
+  subdivide: (unit: T, positions: number[]) => T[]
+): T[] => {
   const mini = subdivide(unit, positions);
   return Translate.translate(mini, unit.start);
 };
@@ -16,20 +20,22 @@ const divide = <T extends PRange>(unit: T, positions: number[], subdivide: (unit
 /**
  * Adds extra split points into a PositionArray, using subdivide to split if necessary
  */
-const splits = <T extends PRange>(parray: T[], positions: number[], subdivide: (unit: T, positions: number[]) => T[]): T[] => {
+const splits = <T extends PRange>(
+  parray: T[],
+  positions: number[],
+  subdivide: (unit: T, positions: number[]) => T[]
+): T[] => {
   if (positions.length === 0) {
     return parray;
   }
 
   return Arr.bind(parray, (unit) => {
     const relevant = Arr.bind(positions, (pos) => {
-      return Query.inUnit(unit, pos) ? [ pos - unit.start ] : [];
+      return Query.inUnit(unit, pos) ? [pos - unit.start] : [];
     });
 
-    return relevant.length > 0 ? divide(unit, relevant, subdivide) : [ unit ];
+    return relevant.length > 0 ? divide(unit, relevant, subdivide) : [unit];
   });
 };
 
-export {
-  splits
-};
+export { splits };

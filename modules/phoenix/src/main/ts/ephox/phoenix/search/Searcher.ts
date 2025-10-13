@@ -1,15 +1,15 @@
-import type { Universe } from '@ephox/boss';
-import { Arr, Optional } from '@ephox/katamari';
-import { Pattern, PositionArray, Search } from '@ephox/polaris';
+import type { Universe } from "@ephox/boss";
+import { Arr, Optional } from "avada-ephox-katamari";
+import { Pattern, PositionArray, Search } from "@ephox/polaris";
 
-import { NamedPattern } from '../api/data/NamedPattern';
-import * as Spot from '../api/data/Spot';
-import type { TypedItem } from '../api/data/TypedItem';
-import type { SearchResult, SpotRange } from '../api/data/Types';
-import * as Family from '../api/general/Family';
-import * as TypedList from '../extract/TypedList';
+import { NamedPattern } from "../api/data/NamedPattern";
+import * as Spot from "../api/data/Spot";
+import type { TypedItem } from "../api/data/TypedItem";
+import type { SearchResult, SpotRange } from "../api/data/Types";
+import * as Family from "../api/general/Family";
+import * as TypedList from "../extract/TypedList";
 
-import * as MatchSplitter from './MatchSplitter';
+import * as MatchSplitter from "./MatchSplitter";
 
 const gen = <E, D>(universe: Universe<E, D>, input: E[]): SpotRange<E>[] => {
   return PositionArray.generate(input, (unit, offset) => {
@@ -25,11 +25,16 @@ const gen = <E, D>(universe: Universe<E, D>, input: E[]): SpotRange<E>[] => {
  *
  * Returns a list of matches.
  */
-const run = <E, D>(universe: Universe<E, D>, elements: E[], patterns: NamedPattern[], optimise?: (e: E) => boolean): SearchResult<E>[] => {
+const run = <E, D>(
+  universe: Universe<E, D>,
+  elements: E[],
+  patterns: NamedPattern[],
+  optimise?: (e: E) => boolean
+): SearchResult<E>[] => {
   const sections = Family.group(universe, elements, optimise);
   const result = Arr.bind(sections, (x: TypedItem<E, D>[]) => {
     const input = TypedList.justText(x);
-    const text = Arr.map(input, universe.property().getText).join('');
+    const text = Arr.map(input, universe.property().getText).join("");
 
     const matches = Search.findmany(text, patterns);
     const plist = gen(universe, input);
@@ -43,7 +48,12 @@ const run = <E, D>(universe: Universe<E, D>, elements: E[], patterns: NamedPatte
 /**
  * Runs a search for one or more words
  */
-const safeWords = <E, D>(universe: Universe<E, D>, elements: E[], words: string[], optimise?: (e: E) => boolean): SearchResult<E>[] => {
+const safeWords = <E, D>(
+  universe: Universe<E, D>,
+  elements: E[],
+  words: string[],
+  optimise?: (e: E) => boolean
+): SearchResult<E>[] => {
   const patterns = Arr.map(words, (word) => {
     const pattern = Pattern.safeword(word);
     return NamedPattern(word, pattern);
@@ -54,13 +64,14 @@ const safeWords = <E, D>(universe: Universe<E, D>, elements: E[], words: string[
 /**
  * Runs a search for a single token
  */
-const safeToken = <E, D>(universe: Universe<E, D>, elements: E[], token: string, optimise?: (e: E) => boolean): SearchResult<E>[] => {
+const safeToken = <E, D>(
+  universe: Universe<E, D>,
+  elements: E[],
+  token: string,
+  optimise?: (e: E) => boolean
+): SearchResult<E>[] => {
   const pattern = NamedPattern(token, Pattern.safetoken(token));
-  return run(universe, elements, [ pattern ], optimise);
+  return run(universe, elements, [pattern], optimise);
 };
 
-export {
-  safeWords,
-  safeToken,
-  run
-};
+export { safeWords, safeToken, run };

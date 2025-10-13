@@ -1,12 +1,18 @@
-import { Obj, Type } from '@ephox/katamari';
-import { Css, Height, SugarElement, type SugarPosition, Width } from '@ephox/sugar';
+import { Obj, Type } from "avada-ephox-katamari";
+import {
+  Css,
+  Height,
+  SugarElement,
+  type SugarPosition,
+  Width,
+} from "@ephox/sugar";
 
-import type Editor from 'tinymce/core/api/Editor';
+import type Editor from "tinymce/core/api/Editor";
 
-import * as Events from '../../api/Events';
-import * as Options from '../../api/Options';
+import * as Events from "../../api/Events";
+import * as Options from "../../api/Options";
 
-import * as Utils from './Utils';
+import * as Utils from "./Utils";
 
 export interface EditorDimensions {
   readonly height: number;
@@ -14,7 +20,9 @@ export interface EditorDimensions {
 }
 
 export enum ResizeTypes {
-  None, Both, Vertical
+  None,
+  Both,
+  Vertical,
 }
 
 export const getOriginalDimensions = (editor: Editor): EditorDimensions => {
@@ -27,7 +35,12 @@ export const getOriginalDimensions = (editor: Editor): EditorDimensions => {
   };
 };
 
-export const getDimensions = (editor: Editor, deltas: SugarPosition, resizeType: ResizeTypes, originalDimentions: EditorDimensions): EditorDimensions => {
+export const getDimensions = (
+  editor: Editor,
+  deltas: SugarPosition,
+  resizeType: ResizeTypes,
+  originalDimentions: EditorDimensions
+): EditorDimensions => {
   const dimensions = {
     height: Utils.calcCappedSize(
       originalDimentions.height + deltas.top,
@@ -37,21 +50,30 @@ export const getDimensions = (editor: Editor, deltas: SugarPosition, resizeType:
     width:
       resizeType === ResizeTypes.Both
         ? Utils.calcCappedSize(
-          originalDimentions.width + deltas.left,
-          Options.getMinWidthOption(editor),
-          Options.getMaxWidthOption(editor)
-        )
+            originalDimentions.width + deltas.left,
+            Options.getMinWidthOption(editor),
+            Options.getMaxWidthOption(editor)
+          )
         : originalDimentions.width,
   };
 
   return dimensions;
 };
 
-export const resize = (editor: Editor, deltas: SugarPosition, resizeType: ResizeTypes): EditorDimensions => {
+export const resize = (
+  editor: Editor,
+  deltas: SugarPosition,
+  resizeType: ResizeTypes
+): EditorDimensions => {
   const container = SugarElement.fromDom(editor.getContainer());
 
   const originalDimentions = getOriginalDimensions(editor);
-  const dimensions = getDimensions(editor, deltas, resizeType, originalDimentions);
+  const dimensions = getDimensions(
+    editor,
+    deltas,
+    resizeType,
+    originalDimentions
+  );
   Obj.each(dimensions, (val, dim) => {
     if (Type.isNumber(val)) {
       Css.set(container, dim, Utils.numToPx(val));

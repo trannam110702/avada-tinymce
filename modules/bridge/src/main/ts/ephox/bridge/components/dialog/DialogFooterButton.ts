@@ -1,9 +1,13 @@
-import { FieldSchema, StructureSchema } from '@ephox/boulder';
-import type { Optional, Result } from '@ephox/katamari';
+import { FieldSchema, StructureSchema } from "@ephox/boulder";
+import type { Optional, Result } from "avada-ephox-katamari";
 
-import * as ComponentSchema from '../../core/ComponentSchema';
+import * as ComponentSchema from "../../core/ComponentSchema";
 
-import { type DialogToggleMenuItem, dialogToggleMenuItemSchema, type DialogToggleMenuItemSpec } from './ToggleMenuItem';
+import {
+  type DialogToggleMenuItem,
+  dialogToggleMenuItemSchema,
+  type DialogToggleMenuItemSpec,
+} from "./ToggleMenuItem";
 
 export type DialogFooterMenuButtonItemSpec = DialogToggleMenuItemSpec;
 export type DialogFooterToggleMenuItem = DialogToggleMenuItem;
@@ -11,56 +15,61 @@ export type DialogFooterToggleMenuItem = DialogToggleMenuItem;
 // Note: This interface doesn't extend from a common button interface as this is only a configuration that specifies a button, but it's not by itself a button.
 interface BaseDialogFooterButtonSpec {
   name?: string;
-  align?: 'start' | 'end';
+  align?: "start" | "end";
   /** @deprecated use `buttonType: "primary"` instead */
   primary?: boolean;
   enabled?: boolean;
   icon?: string;
-  buttonType?: 'primary' | 'secondary';
+  buttonType?: "primary" | "secondary";
   context?: string;
 }
 
-export interface DialogFooterNormalButtonSpec extends BaseDialogFooterButtonSpec {
-  type: 'submit' | 'cancel' | 'custom';
+export interface DialogFooterNormalButtonSpec
+  extends BaseDialogFooterButtonSpec {
+  type: "submit" | "cancel" | "custom";
   text: string;
 }
 
 export interface DialogFooterMenuButtonSpec extends BaseDialogFooterButtonSpec {
-  type: 'menu';
+  type: "menu";
   text?: string;
   tooltip?: string;
   icon?: string;
   items: DialogFooterMenuButtonItemSpec[];
 }
 
-export interface DialogFooterToggleButtonSpec extends BaseDialogFooterButtonSpec {
-  type: 'togglebutton';
+export interface DialogFooterToggleButtonSpec
+  extends BaseDialogFooterButtonSpec {
+  type: "togglebutton";
   tooltip?: string;
   icon?: string;
   text?: string;
   active?: boolean;
 }
 
-export type DialogFooterButtonSpec = DialogFooterNormalButtonSpec | DialogFooterMenuButtonSpec | DialogFooterToggleButtonSpec;
+export type DialogFooterButtonSpec =
+  | DialogFooterNormalButtonSpec
+  | DialogFooterMenuButtonSpec
+  | DialogFooterToggleButtonSpec;
 
 interface BaseDialogFooterButton {
   name: string;
-  align: 'start' | 'end';
+  align: "start" | "end";
   /** @deprecated use `buttonType: "primary"` instead */
   primary: boolean;
   enabled: boolean;
   icon: Optional<string>;
-  buttonType: Optional<'primary' | 'secondary'>;
+  buttonType: Optional<"primary" | "secondary">;
   context: string;
 }
 
 export interface DialogFooterNormalButton extends BaseDialogFooterButton {
-  type: 'submit' | 'cancel' | 'custom';
+  type: "submit" | "cancel" | "custom";
   text: string;
 }
 
 export interface DialogFooterMenuButton extends BaseDialogFooterButton {
-  type: 'menu';
+  type: "menu";
   text: Optional<string>;
   tooltip: Optional<string>;
   icon: Optional<string>;
@@ -68,64 +77,70 @@ export interface DialogFooterMenuButton extends BaseDialogFooterButton {
 }
 
 export interface DialogFooterToggleButton extends BaseDialogFooterButton {
-  type: 'togglebutton';
+  type: "togglebutton";
   tooltip: Optional<string>;
   text: Optional<string>;
   active: boolean;
 }
 
-export type DialogFooterButton = DialogFooterNormalButton | DialogFooterMenuButton | DialogFooterToggleButton;
+export type DialogFooterButton =
+  | DialogFooterNormalButton
+  | DialogFooterMenuButton
+  | DialogFooterToggleButton;
 
 const baseFooterButtonFields = [
-  ComponentSchema.generatedName('button'),
+  ComponentSchema.generatedName("button"),
   ComponentSchema.optionalIcon,
-  FieldSchema.defaultedStringEnum('align', 'end', [ 'start', 'end' ]),
+  FieldSchema.defaultedStringEnum("align", "end", ["start", "end"]),
   // this should be removed, but must live here because FieldSchema doesn't have a way to manage deprecated fields
   ComponentSchema.primary,
   ComponentSchema.enabled,
   // this should be defaulted to `secondary` but the implementation needs to manage the deprecation
-  FieldSchema.optionStringEnum('buttonType', [ 'primary', 'secondary' ]),
-  FieldSchema.defaultedString('context', 'mode:design')
+  FieldSchema.optionStringEnum("buttonType", ["primary", "secondary"]),
+  FieldSchema.defaultedString("context", "mode:design"),
 ];
 
 export const dialogFooterButtonFields = [
   ...baseFooterButtonFields,
-  ComponentSchema.text
+  ComponentSchema.text,
 ];
 
 const normalFooterButtonFields = [
-  FieldSchema.requiredStringEnum('type', [ 'submit', 'cancel', 'custom' ]),
-  ...dialogFooterButtonFields
+  FieldSchema.requiredStringEnum("type", ["submit", "cancel", "custom"]),
+  ...dialogFooterButtonFields,
 ];
 
 const menuFooterButtonFields = [
-  FieldSchema.requiredStringEnum('type', [ 'menu' ]),
+  FieldSchema.requiredStringEnum("type", ["menu"]),
   ComponentSchema.optionalText,
   ComponentSchema.optionalTooltip,
   ComponentSchema.optionalIcon,
-  FieldSchema.requiredArrayOf('items', dialogToggleMenuItemSchema),
-  ...baseFooterButtonFields
+  FieldSchema.requiredArrayOf("items", dialogToggleMenuItemSchema),
+  ...baseFooterButtonFields,
 ];
 
 const toggleButtonSpecFields = [
   ...baseFooterButtonFields,
-  FieldSchema.requiredStringEnum('type', [ 'togglebutton' ]),
+  FieldSchema.requiredStringEnum("type", ["togglebutton"]),
   ComponentSchema.optionalTooltip,
   ComponentSchema.optionalIcon,
   ComponentSchema.optionalText,
-  FieldSchema.defaultedBoolean('active', false)
+  FieldSchema.defaultedBoolean("active", false),
 ];
 
-export const dialogFooterButtonSchema = StructureSchema.choose(
-  'type',
-  {
-    submit: normalFooterButtonFields,
-    cancel: normalFooterButtonFields,
-    custom: normalFooterButtonFields,
-    menu: menuFooterButtonFields,
-    togglebutton: toggleButtonSpecFields
-  }
-);
+export const dialogFooterButtonSchema = StructureSchema.choose("type", {
+  submit: normalFooterButtonFields,
+  cancel: normalFooterButtonFields,
+  custom: normalFooterButtonFields,
+  menu: menuFooterButtonFields,
+  togglebutton: toggleButtonSpecFields,
+});
 
-export const createDialogFooterButton = (spec: DialogFooterButtonSpec): Result<DialogFooterButton, StructureSchema.SchemaError<any>> =>
-  StructureSchema.asRaw<DialogFooterButton>('dialogfooterbutton', dialogFooterButtonSchema, spec);
+export const createDialogFooterButton = (
+  spec: DialogFooterButtonSpec
+): Result<DialogFooterButton, StructureSchema.SchemaError<any>> =>
+  StructureSchema.asRaw<DialogFooterButton>(
+    "dialogfooterbutton",
+    dialogFooterButtonSchema,
+    spec
+  );

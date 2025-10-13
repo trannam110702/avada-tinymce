@@ -1,25 +1,27 @@
-import { StructureSchema } from '@ephox/boulder';
-import type { Optional, Result } from '@ephox/katamari';
+import { StructureSchema } from "@ephox/boulder";
+import type { Optional, Result } from "avada-ephox-katamari";
 
-import * as ComponentSchema from '../../core/ComponentSchema';
+import * as ComponentSchema from "../../core/ComponentSchema";
 
 export interface SeparatorMenuItemSpec {
-  type?: 'separator';
+  type?: "separator";
   text?: string;
 }
 
 // tslint:disable-next-line:no-empty-interface
-export interface SeparatorMenuItemInstanceApi { }
+export interface SeparatorMenuItemInstanceApi {}
 
 export interface SeparatorMenuItem {
-  type: 'separator';
+  type: "separator";
   text: Optional<string>;
 }
 
 export const separatorMenuItemSchema = StructureSchema.objOf([
   ComponentSchema.type,
-  ComponentSchema.optionalText
+  ComponentSchema.optionalText,
 ]);
 
-export const createSeparatorMenuItem = (spec: SeparatorMenuItemSpec): Result<SeparatorMenuItem, StructureSchema.SchemaError<any>> =>
-  StructureSchema.asRaw('separatormenuitem', separatorMenuItemSchema, spec);
+export const createSeparatorMenuItem = (
+  spec: SeparatorMenuItemSpec
+): Result<SeparatorMenuItem, StructureSchema.SchemaError<any>> =>
+  StructureSchema.asRaw("separatormenuitem", separatorMenuItemSchema, spec);

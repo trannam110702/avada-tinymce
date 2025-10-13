@@ -1,17 +1,17 @@
-import { GuiFactory, type ItemTypes } from '@ephox/alloy';
-import type { Menu } from '@ephox/bridge';
+import { GuiFactory, type ItemTypes } from "avada-ephox-alloy";
+import type { Menu } from "avada-ephox-bridge";
 
-import * as ItemClasses from '../ItemClasses';
+import * as ItemClasses from "../ItemClasses";
 
-const renderSeparatorItem = (spec: Menu.SeparatorMenuItem): ItemTypes.ItemSpec => ({
-  type: 'separator',
+const renderSeparatorItem = (
+  spec: Menu.SeparatorMenuItem
+): ItemTypes.ItemSpec => ({
+  type: "separator",
   dom: {
-    tag: 'div',
-    classes: [ ItemClasses.selectableClass, ItemClasses.groupHeadingClass ]
+    tag: "div",
+    classes: [ItemClasses.selectableClass, ItemClasses.groupHeadingClass],
   },
-  components: spec.text.map(GuiFactory.text).toArray()
+  components: spec.text.map(GuiFactory.text).toArray(),
 });
 
-export {
-  renderSeparatorItem
-};
+export { renderSeparatorItem };

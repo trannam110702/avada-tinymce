@@ -1,10 +1,13 @@
-import { Arr, Optional } from '@ephox/katamari';
+import { Arr, Optional } from "avada-ephox-katamari";
 
-import type Editor from 'tinymce/core/api/Editor';
+import type Editor from "tinymce/core/api/Editor";
 
-import type { BasicSelectItem } from '../SelectDatasets';
+import type { BasicSelectItem } from "../SelectDatasets";
 
-export const findNearest = (editor: Editor, getStyles: () => BasicSelectItem[]): Optional<BasicSelectItem> => {
+export const findNearest = (
+  editor: Editor,
+  getStyles: () => BasicSelectItem[]
+): Optional<BasicSelectItem> => {
   const styles = getStyles();
   const formats = Arr.map(styles, (style) => style.format);
 

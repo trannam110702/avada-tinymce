@@ -1,17 +1,32 @@
-import { Arr, Fun, Merger, Obj, Optional, Thunk, Type } from '@ephox/katamari';
+import {
+  Arr,
+  Fun,
+  Merger,
+  Obj,
+  Optional,
+  Thunk,
+  Type,
+} from "avada-ephox-katamari";
 
-import { SimpleResult, SimpleResultType } from '../alien/SimpleResult';
-import { type FieldPresence, FieldPresenceTag, required } from '../api/FieldPresence';
-import { ResultCombine } from '../combine/ResultCombine';
+import { SimpleResult, SimpleResultType } from "../alien/SimpleResult";
+import {
+  type FieldPresence,
+  FieldPresenceTag,
+  required,
+} from "../api/FieldPresence";
+import { ResultCombine } from "../combine/ResultCombine";
 
-import * as FieldProcessor from './FieldProcessor';
-import type { FieldProcessor as FieldProcessorType } from './FieldProcessor';
-import * as SchemaError from './SchemaError';
-import type { SchemaError as SchemaErrorType } from './SchemaError';
-import { value } from './Utils';
+import * as FieldProcessor from "./FieldProcessor";
+import type { FieldProcessor as FieldProcessorType } from "./FieldProcessor";
+import * as SchemaError from "./SchemaError";
+import type { SchemaError as SchemaErrorType } from "./SchemaError";
+import { value } from "./Utils";
 
 export type ValueValidator = (a) => SimpleResult<string, any>;
-export type PropExtractor = (path: string[], val: any) => SimpleResult<SchemaErrorType[], any>;
+export type PropExtractor = (
+  path: string[],
+  val: any
+) => SimpleResult<SchemaErrorType[], any>;
 export interface StructureProcessor {
   readonly extract: PropExtractor;
   readonly toString: () => string;
@@ -22,13 +37,23 @@ type OptionBundle<T> = SimpleResult<SchemaErrorType[], Optional<T>>;
 type SimpleBundler<T, U> = (val: T) => SimpleBundle<U>;
 type OptionBundler<T, U> = (val: Optional<T>) => OptionBundle<U>;
 
-const output = (newKey: string, value: any): FieldProcessorType => FieldProcessor.customField(newKey, Fun.constant(value));
+const output = (newKey: string, value: any): FieldProcessorType =>
+  FieldProcessor.customField(newKey, Fun.constant(value));
 
-const snapshot = (newKey: string): FieldProcessorType => FieldProcessor.customField(newKey, Fun.identity);
+const snapshot = (newKey: string): FieldProcessorType =>
+  FieldProcessor.customField(newKey, Fun.identity);
 
-const requiredAccess = <T, U>(path: string[], obj: Record<string, T>, key: string, bundle: SimpleBundler<T, U>): SimpleBundle<U> =>
+const requiredAccess = <T, U>(
+  path: string[],
+  obj: Record<string, T>,
+  key: string,
+  bundle: SimpleBundler<T, U>
+): SimpleBundle<U> =>
   // In required mode, if it is undefined, it is an error.
-  Obj.get(obj, key).fold(() => SchemaError.missingRequired(path, key, obj), bundle);
+  Obj.get(obj, key).fold(
+    () => SchemaError.missingRequired(path, key, obj),
+    bundle
+  );
 
 const fallbackAccess = <T, U>(
   obj: Record<string, T>,
@@ -40,8 +65,11 @@ const fallbackAccess = <T, U>(
   return bundle(v);
 };
 
-const optionAccess = <T, U>(obj: Record<string, T>, key: string, bundle: OptionBundler<T, U>): OptionBundle<U> =>
-  bundle(Obj.get(obj, key));
+const optionAccess = <T, U>(
+  obj: Record<string, T>,
+  key: string,
+  bundle: OptionBundler<T, U>
+): OptionBundle<U> => bundle(Obj.get(obj, key));
 
 const optionDefaultedAccess = <T, U>(
   obj: Record<string, T | true>,
@@ -49,7 +77,9 @@ const optionDefaultedAccess = <T, U>(
   fallback: (obj: Record<string, T | true>) => T,
   bundle: OptionBundler<T, U>
 ): OptionBundle<U> => {
-  const opt = Obj.get(obj, key).map((val) => val === true ? fallback(obj) : val);
+  const opt = Obj.get(obj, key).map((val) =>
+    val === true ? fallback(obj) : val
+  );
   return bundle(opt);
 };
 
@@ -60,15 +90,17 @@ const extractField = <T, U>(
   key: string,
   prop: StructureProcessor
 ): SimpleResult<SchemaErrorType[], U | Optional<U>> => {
-  const bundle = (av: T): SimpleBundle<U> => prop.extract(path.concat([ key ]), av);
+  const bundle = (av: T): SimpleBundle<U> =>
+    prop.extract(path.concat([key]), av);
 
-  const bundleAsOption = (optValue: Optional<T>): OptionBundle<U> => optValue.fold(
-    () => SimpleResult.svalue(Optional.none()),
-    (ov) => {
-      const result = prop.extract(path.concat([ key ]), ov);
-      return SimpleResult.map(result, Optional.some);
-    }
-  );
+  const bundleAsOption = (optValue: Optional<T>): OptionBundle<U> =>
+    optValue.fold(
+      () => SimpleResult.svalue(Optional.none()),
+      (ov) => {
+        const result = prop.extract(path.concat([key]), ov);
+        return SimpleResult.map(result, Optional.some);
+      }
+    );
 
   switch (field.tag) {
     case FieldPresenceTag.Required:
@@ -102,11 +134,15 @@ const extractFields = <T, U>(
       field,
       (key, newKey, presence, prop) => {
         const result = extractField<T, U>(presence, path, obj, key, prop);
-        SimpleResult.fold(result, (err) => {
-          errors.push(...err);
-        }, (res) => {
-          success[newKey] = res;
-        });
+        SimpleResult.fold(
+          result,
+          (err) => {
+            errors.push(...err);
+          },
+          (res) => {
+            success[newKey] = res;
+          }
+        );
       },
       (newKey, instantiator) => {
         success[newKey] = instantiator(obj);
@@ -114,83 +150,109 @@ const extractFields = <T, U>(
     );
   }
 
-  return errors.length > 0 ? SimpleResult.serror(errors) : SimpleResult.svalue(success);
+  return errors.length > 0
+    ? SimpleResult.serror(errors)
+    : SimpleResult.svalue(success);
 };
 
-const valueThunk = (getDelegate: () => StructureProcessor): StructureProcessor => {
-  const extract = (path: string[], val: any) => getDelegate().extract(path, val);
+const valueThunk = (
+  getDelegate: () => StructureProcessor
+): StructureProcessor => {
+  const extract = (path: string[], val: any) =>
+    getDelegate().extract(path, val);
 
   const toString = () => getDelegate().toString();
 
   return {
     extract,
-    toString
+    toString,
   };
 };
 
 // This is because Obj.keys can return things where the key is set to undefined.
-const getSetKeys = (obj: Record<string, unknown>) => Obj.keys(Obj.filter(obj, Type.isNonNullable));
+const getSetKeys = (obj: Record<string, unknown>) =>
+  Obj.keys(Obj.filter(obj, Type.isNonNullable));
 
 const objOfOnly = (fields: FieldProcessorType[]): StructureProcessor => {
   const delegate = objOf(fields);
 
-  const fieldNames = Arr.foldr(fields, (acc, value) => {
-    return FieldProcessor.fold(
-      value,
-      (key) => Merger.deepMerge(acc, { [key]: true }),
-      Fun.constant(acc)
-    );
-  }, {} as Record<string, boolean>);
+  const fieldNames = Arr.foldr(
+    fields,
+    (acc, value) => {
+      return FieldProcessor.fold(
+        value,
+        (key) => Merger.deepMerge(acc, { [key]: true }),
+        Fun.constant(acc)
+      );
+    },
+    {} as Record<string, boolean>
+  );
 
   const extract = (path: string[], o: Record<string, any> | boolean) => {
     const keys = Type.isBoolean(o) ? [] : getSetKeys(o);
-    const extra = Arr.filter(keys, (k) => !Obj.hasNonNullableKey(fieldNames, k));
+    const extra = Arr.filter(
+      keys,
+      (k) => !Obj.hasNonNullableKey(fieldNames, k)
+    );
 
-    return extra.length === 0 ? delegate.extract(path, o) : SchemaError.unsupportedFields(path, extra);
+    return extra.length === 0
+      ? delegate.extract(path, o)
+      : SchemaError.unsupportedFields(path, extra);
   };
 
   return {
     extract,
-    toString: delegate.toString
+    toString: delegate.toString,
   };
 };
 
 const objOf = (values: FieldProcessorType[]): StructureProcessor => {
-  const extract = (path: string[], o: Record<string, any>) => extractFields(path, o, values);
+  const extract = (path: string[], o: Record<string, any>) =>
+    extractFields(path, o, values);
 
   const toString = () => {
-    const fieldStrings = Arr.map(values, (value) => FieldProcessor.fold(
-      value,
-      (key, _okey, _presence, prop) => key + ' -> ' + prop.toString(),
-      (newKey, _instantiator) => 'state(' + newKey + ')'
-    ));
-    return 'obj{\n' + fieldStrings.join('\n') + '}';
+    const fieldStrings = Arr.map(values, (value) =>
+      FieldProcessor.fold(
+        value,
+        (key, _okey, _presence, prop) => key + " -> " + prop.toString(),
+        (newKey, _instantiator) => "state(" + newKey + ")"
+      )
+    );
+    return "obj{\n" + fieldStrings.join("\n") + "}";
   };
 
   return {
     extract,
-    toString
+    toString,
   };
 };
 
 const arrOf = (prop: StructureProcessor): StructureProcessor => {
   const extract = (path, array) => {
-    const results = Arr.map(array, (a, i) => prop.extract(path.concat([ '[' + i + ']' ]), a));
+    const results = Arr.map(array, (a, i) =>
+      prop.extract(path.concat(["[" + i + "]"]), a)
+    );
     return ResultCombine.consolidateArr(results);
   };
 
-  const toString = () => 'array(' + prop.toString() + ')';
+  const toString = () => "array(" + prop.toString() + ")";
 
   return {
     extract,
-    toString
+    toString,
   };
 };
 
-const oneOf = (props: StructureProcessor[], rawF?: (x: any) => any): StructureProcessor => {
+const oneOf = (
+  props: StructureProcessor[],
+  rawF?: (x: any) => any
+): StructureProcessor => {
   // If f is not supplied, then use identity.
   const f = rawF !== undefined ? rawF : Fun.identity;
-  const extract = (path: string[], val: any): SimpleResult<SchemaErrorType[], any> => {
+  const extract = (
+    path: string[],
+    val: any
+  ): SimpleResult<SchemaErrorType[], any> => {
     const errors: Array<SimpleResult<SchemaErrorType[], any>> = [];
 
     // Return on first match
@@ -199,7 +261,7 @@ const oneOf = (props: StructureProcessor[], rawF?: (x: any) => any): StructurePr
       if (res.stype === SimpleResultType.Value) {
         return {
           stype: SimpleResultType.Value,
-          svalue: f(res.svalue)
+          svalue: f(res.svalue),
         };
       }
       errors.push(res);
@@ -209,16 +271,21 @@ const oneOf = (props: StructureProcessor[], rawF?: (x: any) => any): StructurePr
     return ResultCombine.consolidateArr(errors);
   };
 
-  const toString = () => 'oneOf(' + Arr.map(props, (prop) => prop.toString()).join(', ') + ')';
+  const toString = () =>
+    "oneOf(" + Arr.map(props, (prop) => prop.toString()).join(", ") + ")";
 
   return {
     extract,
-    toString
+    toString,
   };
 };
 
-const setOf = (validator: ValueValidator, prop: StructureProcessor): StructureProcessor => {
-  const validateKeys = (path, keys) => arrOf(value(validator)).extract(path, keys);
+const setOf = (
+  validator: ValueValidator,
+  prop: StructureProcessor
+): StructureProcessor => {
+  const validateKeys = (path, keys) =>
+    arrOf(value(validator)).extract(path, keys);
   const extract = (path, o) => {
     //
     const keys = Obj.keys(o);
@@ -232,31 +299,40 @@ const setOf = (validator: ValueValidator, prop: StructureProcessor): StructurePr
     });
   };
 
-  const toString = () => 'setOf(' + prop.toString() + ')';
+  const toString = () => "setOf(" + prop.toString() + ")";
 
   return {
     extract,
-    toString
+    toString,
   };
 };
 
 // retriever is passed in. See funcOrDie in StructureSchema
-const func = (args: string[], _schema: StructureProcessor, retriever: (obj: any) => any): StructureProcessor => {
+const func = (
+  args: string[],
+  _schema: StructureProcessor,
+  retriever: (obj: any) => any
+): StructureProcessor => {
   const delegate = value((f) => {
-    return Type.isFunction(f) ? SimpleResult.svalue<any, () => any>((...gArgs: any[]) => {
-      const allowedArgs = gArgs.slice(0, args.length);
-      const o = f.apply(null, allowedArgs);
-      return retriever(o);
-    }) : SimpleResult.serror('Not a function');
+    return Type.isFunction(f)
+      ? SimpleResult.svalue<any, () => any>((...gArgs: any[]) => {
+          const allowedArgs = gArgs.slice(0, args.length);
+          const o = f.apply(null, allowedArgs);
+          return retriever(o);
+        })
+      : SimpleResult.serror("Not a function");
   });
 
   return {
     extract: delegate.extract,
-    toString: Fun.constant('function')
+    toString: Fun.constant("function"),
   };
 };
 
-const thunk = (_desc: string, processor: () => StructureProcessor): StructureProcessor => {
+const thunk = (
+  _desc: string,
+  processor: () => StructureProcessor
+): StructureProcessor => {
   const getP = Thunk.cached(processor);
 
   const extract = (path: string[], val: any) => getP().extract(path, val);
@@ -265,7 +341,7 @@ const thunk = (_desc: string, processor: () => StructureProcessor): StructurePro
 
   return {
     extract,
-    toString
+    toString,
   };
 };
 
@@ -273,16 +349,14 @@ const arrOfObj = Fun.compose(arrOf, objOf);
 
 export {
   valueThunk,
-
   objOf,
   objOfOnly,
   arrOf,
   oneOf,
   setOf,
   arrOfObj,
-
   output,
   snapshot,
   thunk,
-  func
+  func,
 };

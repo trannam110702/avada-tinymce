@@ -5,29 +5,31 @@
  Make sure that if making changes to this file, the other files are updated as well
  */
 
-import { CellOpSelection } from '@ephox/darwin';
-import { Optional } from '@ephox/katamari';
-import type { RunOperation } from '@ephox/snooker';
-import type { SugarElement } from '@ephox/sugar';
+import { CellOpSelection } from "avada-ephox-darwin";
+import { Optional } from "avada-ephox-katamari";
+import type { RunOperation } from "@ephox/snooker";
+import type { SugarElement } from "@ephox/sugar";
 
-import { ephemera } from '../selection/Ephemera';
+import { ephemera } from "../selection/Ephemera";
 
-const noMenu = (cell: SugarElement<HTMLTableCellElement | HTMLTableCaptionElement>): RunOperation.CombinedTargets => ({
+const noMenu = (
+  cell: SugarElement<HTMLTableCellElement | HTMLTableCaptionElement>
+): RunOperation.CombinedTargets => ({
   element: cell,
   mergable: Optional.none(),
   unmergable: Optional.none(),
-  selection: [ cell ]
+  selection: [cell],
 });
 
-const forMenu = (selectedCells: SugarElement<HTMLTableCellElement>[], table: SugarElement<HTMLTableElement>, cell: SugarElement<HTMLTableCellElement>): RunOperation.CombinedTargets => ({
+const forMenu = (
+  selectedCells: SugarElement<HTMLTableCellElement>[],
+  table: SugarElement<HTMLTableElement>,
+  cell: SugarElement<HTMLTableCellElement>
+): RunOperation.CombinedTargets => ({
   element: cell,
   mergable: CellOpSelection.mergable(table, selectedCells, ephemera),
   unmergable: CellOpSelection.unmergable(selectedCells),
-  selection: CellOpSelection.selection(selectedCells)
+  selection: CellOpSelection.selection(selectedCells),
 });
 
-export {
-  noMenu,
-  forMenu
-};
-
+export { noMenu, forMenu };

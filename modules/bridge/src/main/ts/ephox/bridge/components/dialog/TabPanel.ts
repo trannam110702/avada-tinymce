@@ -1,10 +1,10 @@
-import { FieldSchema, StructureSchema } from '@ephox/boulder';
-import type { Result } from '@ephox/katamari';
+import { FieldSchema, StructureSchema } from "@ephox/boulder";
+import type { Result } from "avada-ephox-katamari";
 
-import * as ComponentSchema from '../../core/ComponentSchema';
+import * as ComponentSchema from "../../core/ComponentSchema";
 
-import type { BodyComponent, BodyComponentSpec } from './BodyComponent';
-import { itemSchema } from './Panel';
+import type { BodyComponent, BodyComponentSpec } from "./BodyComponent";
+import { itemSchema } from "./Panel";
 
 export interface TabSpec {
   name?: string;
@@ -13,7 +13,7 @@ export interface TabSpec {
 }
 
 export interface TabPanelSpec {
-  type: 'tabpanel';
+  type: "tabpanel";
   tabs: TabSpec[];
 }
 
@@ -24,22 +24,24 @@ export interface Tab {
 }
 
 export interface TabPanel {
-  type: 'tabpanel';
+  type: "tabpanel";
   tabs: Tab[];
 }
 
 export const tabFields = [
-  ComponentSchema.generatedName('tab'),
+  ComponentSchema.generatedName("tab"),
   ComponentSchema.title,
-  FieldSchema.requiredArrayOf('items', itemSchema)
+  FieldSchema.requiredArrayOf("items", itemSchema),
 ];
 
 export const tabPanelFields = [
   ComponentSchema.type,
-  FieldSchema.requiredArrayOfObj('tabs', tabFields)
+  FieldSchema.requiredArrayOfObj("tabs", tabFields),
 ];
 
 export const tabPanelSchema = StructureSchema.objOf(tabPanelFields);
 
-export const createTabPanel = (spec: TabPanelSpec): Result<TabPanel, StructureSchema.SchemaError<any>> =>
-  StructureSchema.asRaw<TabPanel>('tabpanel', tabPanelSchema, spec);
+export const createTabPanel = (
+  spec: TabPanelSpec
+): Result<TabPanel, StructureSchema.SchemaError<any>> =>
+  StructureSchema.asRaw<TabPanel>("tabpanel", tabPanelSchema, spec);

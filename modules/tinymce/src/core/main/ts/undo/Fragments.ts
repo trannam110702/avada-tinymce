@@ -1,10 +1,10 @@
-import { Arr, Fun } from '@ephox/katamari';
+import { Arr, Fun } from "avada-ephox-katamari";
 
-import Entities from '../api/html/Entities';
-import * as NodeType from '../dom/NodeType';
-import * as Zwsp from '../text/Zwsp';
+import Entities from "../api/html/Entities";
+import * as NodeType from "../dom/NodeType";
+import * as Zwsp from "../text/Zwsp";
 
-import * as Diff from './Diff';
+import * as Diff from "./Diff";
 
 /**
  * This module reads and applies html fragments from/to dom nodes.
@@ -19,16 +19,16 @@ const getOuterHtml = (elm: Node): string => {
   } else if (NodeType.isText(elm)) {
     return Entities.encodeRaw(elm.data, false);
   } else if (NodeType.isComment(elm)) {
-    return '<!--' + elm.data + '-->';
+    return "<!--" + elm.data + "-->";
   }
 
-  return '';
+  return "";
 };
 
 const createFragment = (html: string): DocumentFragment => {
   let node;
 
-  const container = document.createElement('div');
+  const container = document.createElement("div");
   const frag = document.createDocumentFragment();
 
   if (html) {
@@ -74,9 +74,15 @@ const applyDiff = (diff: Diff.Diff<string>[], elm: Element) => {
 };
 
 const read = (elm: Element, trimZwsp?: boolean): string[] =>
-  Arr.filter(Arr.map(Arr.from(elm.childNodes), trimZwsp ? Fun.compose(Zwsp.trim, getOuterHtml) : getOuterHtml), (item) => {
-    return item.length > 0;
-  });
+  Arr.filter(
+    Arr.map(
+      Arr.from(elm.childNodes),
+      trimZwsp ? Fun.compose(Zwsp.trim, getOuterHtml) : getOuterHtml
+    ),
+    (item) => {
+      return item.length > 0;
+    }
+  );
 
 const write = (fragments: string[], elm: Element): Element => {
   const currentFragments = Arr.map(Arr.from(elm.childNodes), getOuterHtml);
@@ -84,7 +90,4 @@ const write = (fragments: string[], elm: Element): Element => {
   return elm;
 };
 
-export {
-  read,
-  write
-};
+export { read, write };

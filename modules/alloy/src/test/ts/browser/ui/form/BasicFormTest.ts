@@ -1,4 +1,4 @@
-import { ApproxStructure, Assertions, GeneralSteps, Logger, Step } from '@ephox/agar';
+import { ApproxStructure, Assertions, GeneralSteps, Logger, Step } from 'avada-ephox-agar';
 import { UnitTest } from '@ephox/bedrock-client';
 import { Value } from '@ephox/sugar';
 

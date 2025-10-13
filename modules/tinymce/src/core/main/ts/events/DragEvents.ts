@@ -1,21 +1,34 @@
-import { DataTransfer, DataTransferEvent, DataTransferMode } from '@ephox/dragster';
-import { Fun, Type } from '@ephox/katamari';
+import {
+  DataTransfer,
+  DataTransferEvent,
+  DataTransferMode,
+} from "@ephox/dragster";
+import { Fun, Type } from "avada-ephox-katamari";
 
-import type { EditorEvent } from '../api/util/EventDispatcher';
+import type { EditorEvent } from "../api/util/EventDispatcher";
 
-export type DragEventType = 'dragstart' | 'drop' | 'dragend';
+export type DragEventType = "dragstart" | "drop" | "dragend";
 
 const getTargetProps = (target: Element) => ({ target, srcElement: target });
 
-const makeDndEventFromMouseEvent = (type: DragEventType, mouseEvent: EditorEvent<MouseEvent>, target: Element, dataTransfer: DataTransfer): DragEvent => ({
+const makeDndEventFromMouseEvent = (
+  type: DragEventType,
+  mouseEvent: EditorEvent<MouseEvent>,
+  target: Element,
+  dataTransfer: DataTransfer
+): DragEvent => ({
   ...mouseEvent,
   dataTransfer,
   type,
-  ...getTargetProps(target)
+  ...getTargetProps(target),
 });
 
-const makeDndEvent = (type: DragEventType, target: Element, dataTransfer: DataTransfer): DragEvent => {
-  const fail = Fun.die('Function not supported on simulated event.');
+const makeDndEvent = (
+  type: DragEventType,
+  target: Element,
+  dataTransfer: DataTransfer
+): DragEvent => {
+  const fail = Fun.die("Function not supported on simulated event.");
 
   const event = {
     // Event
@@ -72,19 +85,22 @@ const makeDndEvent = (type: DragEventType, target: Element, dataTransfer: DataTr
     // DragEvent
     dataTransfer,
 
-    ...getTargetProps(target)
+    ...getTargetProps(target),
   };
 
   return event;
 };
 
-const makeDataTransferCopyForDragEvent = (dataTransfer: DataTransfer, eventType: DragEventType): DataTransfer => {
+const makeDataTransferCopyForDragEvent = (
+  dataTransfer: DataTransfer,
+  eventType: DragEventType
+): DataTransfer => {
   const copy = DataTransfer.cloneDataTransfer(dataTransfer);
   // TINY-9601: Set mode as per https://html.spec.whatwg.org/dev/dnd.html#concept-dnd-rw
-  if (eventType === 'dragstart') {
+  if (eventType === "dragstart") {
     DataTransferEvent.setDragstartEvent(copy);
     DataTransferMode.setReadWriteMode(copy);
-  } else if (eventType === 'drop') {
+  } else if (eventType === "drop") {
     DataTransferEvent.setDropEvent(copy);
     DataTransferMode.setReadOnlyMode(copy);
   } else {
@@ -94,8 +110,23 @@ const makeDataTransferCopyForDragEvent = (dataTransfer: DataTransfer, eventType:
   return copy;
 };
 
-export const makeDragEvent = (type: DragEventType, target: Element, dataTransfer: DataTransfer, mouseEvent?: EditorEvent<MouseEvent>): DragEvent => {
+export const makeDragEvent = (
+  type: DragEventType,
+  target: Element,
+  dataTransfer: DataTransfer,
+  mouseEvent?: EditorEvent<MouseEvent>
+): DragEvent => {
   // TINY-9601: Get copy for each new event to prevent undesired mutations on dispatched DataTransfer objects
-  const dataTransferForDispatch = makeDataTransferCopyForDragEvent(dataTransfer, type);
-  return Type.isUndefined(mouseEvent) ? makeDndEvent(type, target, dataTransferForDispatch) : makeDndEventFromMouseEvent(type, mouseEvent, target, dataTransferForDispatch);
+  const dataTransferForDispatch = makeDataTransferCopyForDragEvent(
+    dataTransfer,
+    type
+  );
+  return Type.isUndefined(mouseEvent)
+    ? makeDndEvent(type, target, dataTransferForDispatch)
+    : makeDndEventFromMouseEvent(
+        type,
+        mouseEvent,
+        target,
+        dataTransferForDispatch
+      );
 };

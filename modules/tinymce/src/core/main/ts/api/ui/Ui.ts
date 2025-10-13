@@ -1,9 +1,14 @@
 import {
-  PublicDialog as Dialog, PublicInlineContent as InlineContent, PublicMenu as Menu, PublicSidebar as Sidebar, PublicView as View, PublicToolbar as Toolbar,
-  type Registry as BridgeRegistry
-} from '@ephox/bridge';
+  PublicDialog as Dialog,
+  PublicInlineContent as InlineContent,
+  PublicMenu as Menu,
+  PublicSidebar as Sidebar,
+  PublicView as View,
+  PublicToolbar as Toolbar,
+  type Registry as BridgeRegistry,
+} from "avada-ephox-bridge";
 
-import type StyleSheetLoader from '../dom/StyleSheetLoader';
+import type StyleSheetLoader from "../dom/StyleSheetLoader";
 
 type Registry = BridgeRegistry.Registry;
 

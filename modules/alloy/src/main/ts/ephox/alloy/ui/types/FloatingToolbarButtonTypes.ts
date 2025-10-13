@@ -1,15 +1,27 @@
-import type { Future, Optional } from '@ephox/katamari';
+import type { Future, Optional } from "avada-ephox-katamari";
 
-import type { Bounds } from '../../alien/Boxes';
-import type { LazySink } from '../../api/component/CommonTypes';
-import type { AlloyComponent } from '../../api/component/ComponentApi';
-import type { AlloySpec, SimpleOrSketchSpec } from '../../api/component/SpecTypes';
-import type { CompositeSketch, CompositeSketchDetail, CompositeSketchSpec } from '../../api/ui/Sketcher';
-import type { HasLayoutAnchor, HasLayoutAnchorSpec } from '../../positioning/mode/Anchoring';
+import type { Bounds } from "../../alien/Boxes";
+import type { LazySink } from "../../api/component/CommonTypes";
+import type { AlloyComponent } from "../../api/component/ComponentApi";
+import type {
+  AlloySpec,
+  SimpleOrSketchSpec,
+} from "../../api/component/SpecTypes";
+import type {
+  CompositeSketch,
+  CompositeSketchDetail,
+  CompositeSketchSpec,
+} from "../../api/ui/Sketcher";
+import type {
+  HasLayoutAnchor,
+  HasLayoutAnchorSpec,
+} from "../../positioning/mode/Anchoring";
 
-import type { ToolbarSpec } from './ToolbarTypes';
+import type { ToolbarSpec } from "./ToolbarTypes";
 
-export interface FloatingToolbarButtonDetail extends CompositeSketchDetail, HasLayoutAnchor {
+export interface FloatingToolbarButtonDetail
+  extends CompositeSketchDetail,
+    HasLayoutAnchor {
   lazySink: LazySink;
   fetch: () => Future<AlloySpec[]>;
   getBounds: Optional<() => Bounds>;
@@ -25,15 +37,22 @@ export interface FloatingToolbarButtonDetail extends CompositeSketchDetail, HasL
 }
 
 export interface FloatingToolbarButtonApis {
-  setGroups: (floatingToolbarButton: AlloyComponent, groups: AlloySpec[]) => Optional<AlloyComponent>;
+  setGroups: (
+    floatingToolbarButton: AlloyComponent,
+    groups: AlloySpec[]
+  ) => Optional<AlloyComponent>;
   reposition: (floatingToolbarButton: AlloyComponent) => void;
   toggle: (floatingToolbarButton: AlloyComponent) => void;
   toggleWithoutFocusing: (floatingToolbarButton: AlloyComponent) => void;
-  getToolbar: (floatingToolbarButton: AlloyComponent) => Optional<AlloyComponent>;
+  getToolbar: (
+    floatingToolbarButton: AlloyComponent
+  ) => Optional<AlloyComponent>;
   isOpen: (floatingToolbarButton: AlloyComponent) => boolean;
 }
 
-export interface FloatingToolbarButtonSpec extends CompositeSketchSpec, HasLayoutAnchorSpec {
+export interface FloatingToolbarButtonSpec
+  extends CompositeSketchSpec,
+    HasLayoutAnchorSpec {
   lazySink: LazySink;
   fetch: () => Future<AlloySpec[]>;
   getBounds?: () => Bounds;
@@ -53,4 +72,6 @@ export interface FloatingToolbarButtonSpec extends CompositeSketchSpec, HasLayou
   onToggled?: (comp: AlloyComponent, state: boolean) => void;
 }
 
-export interface FloatingToolbarButtonSketcher extends CompositeSketch<FloatingToolbarButtonSpec>, FloatingToolbarButtonApis { }
+export interface FloatingToolbarButtonSketcher
+  extends CompositeSketch<FloatingToolbarButtonSpec>,
+    FloatingToolbarButtonApis {}

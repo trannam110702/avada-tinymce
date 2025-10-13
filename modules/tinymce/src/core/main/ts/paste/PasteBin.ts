@@ -1,7 +1,7 @@
-import { Arr, Cell, Type } from '@ephox/katamari';
+import { Arr, Cell, Type } from "avada-ephox-katamari";
 
-import type Editor from '../api/Editor';
-import Env from '../api/Env';
+import type Editor from "../api/Editor";
+import Env from "../api/Env";
 
 interface PasteBin {
   readonly create: () => void;
@@ -11,7 +11,7 @@ interface PasteBin {
   readonly getLastRng: () => Range | null;
 }
 
-const pasteBinDefaultContent = '%MCEPASTEBIN%';
+const pasteBinDefaultContent = "%MCEPASTEBIN%";
 
 /*
  * Creates a paste bin element as close as possible to the current caret location and places the focus inside that element
@@ -25,21 +25,31 @@ const create = (editor: Editor, lastRngCell: Cell<Range | null>): void => {
   lastRngCell.set(selection.getRng());
 
   // Create a pastebin
-  const pasteBinElm = dom.add(editor.getBody(), 'div', {
-    'id': 'mcepastebin',
-    'class': 'mce-pastebin',
-    'contentEditable': true,
-    'data-mce-bogus': 'all',
-    'style': 'position: fixed; top: 50%; width: 10px; height: 10px; overflow: hidden; opacity: 0'
-  }, pasteBinDefaultContent);
+  const pasteBinElm = dom.add(
+    editor.getBody(),
+    "div",
+    {
+      id: "mcepastebin",
+      class: "mce-pastebin",
+      contentEditable: true,
+      "data-mce-bogus": "all",
+      style:
+        "position: fixed; top: 50%; width: 10px; height: 10px; overflow: hidden; opacity: 0",
+    },
+    pasteBinDefaultContent
+  );
 
   // Move paste bin out of sight since the controlSelection rect gets displayed otherwise on Gecko
   if (Env.browser.isFirefox()) {
-    dom.setStyle(pasteBinElm, 'left', dom.getStyle(body, 'direction', true) === 'rtl' ? 0xFFFF : -0xFFFF);
+    dom.setStyle(
+      pasteBinElm,
+      "left",
+      dom.getStyle(body, "direction", true) === "rtl" ? 0xffff : -0xffff
+    );
   }
 
   // Prevent focus events from bubbling fixed FocusManager issues
-  dom.bind(pasteBinElm, 'beforedeactivate focusin focusout', (e) => {
+  dom.bind(pasteBinElm, "beforedeactivate focusin focusout", (e) => {
     e.stopPropagation();
   });
 
@@ -73,10 +83,10 @@ const remove = (editor: Editor, lastRngCell: Cell<Range | null>) => {
 };
 
 const getEl = (editor: Editor): HTMLElement | null =>
-  editor.dom.get('mcepastebin');
+  editor.dom.get("mcepastebin");
 
 const isPasteBin = (elm: Node | null): elm is HTMLElement =>
-  Type.isNonNullable(elm) && (elm as HTMLElement).id === 'mcepastebin';
+  Type.isNonNullable(elm) && (elm as HTMLElement).id === "mcepastebin";
 
 /*
  * Returns the contents of the paste bin as a HTML string.
@@ -93,7 +103,10 @@ const getHtml = (editor: Editor): string => {
   };
 
   // find only top level elements (there might be more nested inside them as well, see TINY-1162)
-  const [ pasteBinElm, ...pasteBinClones ] = Arr.filter(editor.getBody().childNodes, isPasteBin);
+  const [pasteBinElm, ...pasteBinClones] = Arr.filter(
+    editor.getBody().childNodes,
+    isPasteBin
+  );
 
   // if clones were found, move their content into the first bin
   Arr.each(pasteBinClones, (pasteBinClone) => {
@@ -104,14 +117,14 @@ const getHtml = (editor: Editor): string => {
   // paste bin (with styles and attributes) and uses it as a default  wrapper for
   // the chunks of the content, here we cycle over the whole paste bin and replace
   // those wrappers with a basic div
-  const dirtyWrappers = dom.select('div[id=mcepastebin]', pasteBinElm);
+  const dirtyWrappers = dom.select("div[id=mcepastebin]", pasteBinElm);
   for (let i = dirtyWrappers.length - 1; i >= 0; i--) {
-    const cleanWrapper = dom.create('div');
+    const cleanWrapper = dom.create("div");
     pasteBinElm.insertBefore(cleanWrapper, dirtyWrappers[i]);
     copyAndRemove(cleanWrapper, dirtyWrappers[i]);
   }
 
-  return pasteBinElm ? pasteBinElm.innerHTML : '';
+  return pasteBinElm ? pasteBinElm.innerHTML : "";
 };
 
 const isDefaultPasteBinContent = (content: string): boolean =>
@@ -125,11 +138,8 @@ const PasteBin = (editor: Editor): PasteBin => {
     remove: () => remove(editor, lastRng),
     getEl: () => getEl(editor),
     getHtml: () => getHtml(editor),
-    getLastRng: lastRng.get
+    getLastRng: lastRng.get,
   };
 };
 
-export {
-  PasteBin,
-  isDefaultPasteBinContent
-};
+export { PasteBin, isDefaultPasteBinContent };

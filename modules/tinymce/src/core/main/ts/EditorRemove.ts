@@ -1,9 +1,9 @@
-import { Optional, Type } from '@ephox/katamari';
+import { Optional, Type } from "avada-ephox-katamari";
 
-import DOMUtils from './api/dom/DOMUtils';
-import type EditorSelection from './api/dom/Selection';
-import type Editor from './api/Editor';
-import * as Events from './api/Events';
+import DOMUtils from "./api/dom/DOMUtils";
+import type EditorSelection from "./api/dom/Selection";
+import type Editor from "./api/Editor";
+import * as Events from "./api/Events";
 
 type Nullable<T> = {
   [P in keyof T]: T[P] | null;
@@ -12,14 +12,18 @@ type Nullable<T> = {
 const DOM = DOMUtils.DOM;
 
 const restoreOriginalStyles = (editor: Editor) => {
-  DOM.setStyle(editor.id, 'display', editor.orgDisplay);
+  DOM.setStyle(editor.id, "display", editor.orgDisplay);
 };
 
 const safeDestroy = (x: any) => Optional.from(x).each((x) => x.destroy());
 
 const clearDomReferences = (editor: Editor) => {
   const ed = editor as Nullable<Editor>;
-  ed.contentAreaContainer = ed.formElement = ed.container = ed.editorContainer = null;
+  ed.contentAreaContainer =
+    ed.formElement =
+    ed.container =
+    ed.editorContainer =
+      null;
   ed.bodyElement = ed.contentDocument = ed.contentWindow = null;
   ed.iframeElement = ed.targetElm = null;
 
@@ -31,14 +35,16 @@ const clearDomReferences = (editor: Editor) => {
 };
 
 const restoreForm = (editor: Editor) => {
-  const form = editor.formElement as HTMLFormElement & { _mceOldSubmit?: VoidFunction };
+  const form = editor.formElement as HTMLFormElement & {
+    _mceOldSubmit?: VoidFunction;
+  };
   if (form) {
     if (form._mceOldSubmit) {
       form.submit = form._mceOldSubmit;
       delete form._mceOldSubmit;
     }
 
-    DOM.unbind(form, 'submit reset', editor.formEventDelegate);
+    DOM.unbind(form, "submit reset", editor.formEventDelegate);
   }
 };
 
@@ -90,7 +96,7 @@ const destroy = (editor: Editor, automatic?: boolean): void => {
   }
 
   if (!automatic) {
-    editor.editorManager.off('beforeunload', editor._beforeUnload);
+    editor.editorManager.off("beforeunload", editor._beforeUnload);
 
     // Manual destroy
     if (editor.theme && editor.theme.destroy) {
@@ -107,7 +113,4 @@ const destroy = (editor: Editor, automatic?: boolean): void => {
   editor.destroyed = true;
 };
 
-export {
-  remove,
-  destroy
-};
+export { remove, destroy };

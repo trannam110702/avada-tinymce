@@ -1,7 +1,7 @@
-import { Fun } from '@ephox/katamari';
+import { Fun } from "avada-ephox-katamari";
 
-import type { Browser } from '../core/Browser';
-import type { OperatingSystem } from '../core/OperatingSystem';
+import type { Browser } from "../core/Browser";
+import type { OperatingSystem } from "../core/OperatingSystem";
 
 export interface DeviceType {
   readonly isiPad: () => boolean;
@@ -15,15 +15,22 @@ export interface DeviceType {
   readonly isDesktop: () => boolean;
 }
 
-export const DeviceType = (os: OperatingSystem, browser: Browser, userAgent: string, mediaMatch: (query: string) => boolean): DeviceType => {
+export const DeviceType = (
+  os: OperatingSystem,
+  browser: Browser,
+  userAgent: string,
+  mediaMatch: (query: string) => boolean
+): DeviceType => {
   const isiPad = os.isiOS() && /ipad/i.test(userAgent) === true;
   const isiPhone = os.isiOS() && !isiPad;
   const isMobile = os.isiOS() || os.isAndroid();
-  const isTouch = isMobile || mediaMatch('(pointer:coarse)');
-  const isTablet = isiPad || !isiPhone && isMobile && mediaMatch('(min-device-width:768px)');
-  const isPhone = isiPhone || isMobile && !isTablet;
+  const isTouch = isMobile || mediaMatch("(pointer:coarse)");
+  const isTablet =
+    isiPad || (!isiPhone && isMobile && mediaMatch("(min-device-width:768px)"));
+  const isPhone = isiPhone || (isMobile && !isTablet);
 
-  const iOSwebview = browser.isSafari() && os.isiOS() && /safari/i.test(userAgent) === false;
+  const iOSwebview =
+    browser.isSafari() && os.isiOS() && /safari/i.test(userAgent) === false;
   const isDesktop = !isPhone && !isTablet && !iOSwebview;
 
   return {
@@ -35,6 +42,6 @@ export const DeviceType = (os: OperatingSystem, browser: Browser, userAgent: str
     isAndroid: os.isAndroid,
     isiOS: os.isiOS,
     isWebView: Fun.constant(iOSwebview),
-    isDesktop: Fun.constant(isDesktop)
+    isDesktop: Fun.constant(isDesktop),
   };
 };

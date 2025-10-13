@@ -1,13 +1,13 @@
-import { Fun } from '@ephox/katamari';
-import { Focus } from '@ephox/sugar';
+import { Fun } from "avada-ephox-katamari";
+import { Focus } from "@ephox/sugar";
 
-import { Focusing } from '../../api/behaviour/Focusing';
-import type { AlloyComponent } from '../../api/component/ComponentApi';
-import * as AlloyTriggers from '../../api/events/AlloyTriggers';
+import { Focusing } from "../../api/behaviour/Focusing";
+import type { AlloyComponent } from "../../api/component/ComponentApi";
+import * as AlloyTriggers from "../../api/events/AlloyTriggers";
 
-const hoverEvent = 'alloy.item-hover';
-const focusEvent = 'alloy.item-focus';
-const toggledEvent = 'alloy.item-toggled';
+const hoverEvent = "alloy.item-hover";
+const focusEvent = "alloy.item-focus";
+const toggledEvent = "alloy.item-toggled";
 
 const onHover = (item: AlloyComponent): void => {
   // Firstly, check that the focus isn't already inside the item. This
@@ -35,11 +35,4 @@ const hover = Fun.constant(hoverEvent);
 const focus = Fun.constant(focusEvent);
 const toggled = Fun.constant(toggledEvent);
 
-export {
-  hover,
-  focus,
-  toggled,
-  onHover,
-  onFocus,
-  onToggled
-};
+export { hover, focus, toggled, onHover, onFocus, onToggled };

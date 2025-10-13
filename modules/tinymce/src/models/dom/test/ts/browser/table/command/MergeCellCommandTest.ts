@@ -1,5 +1,5 @@
 import { describe, it } from '@ephox/bedrock-client';
-import { Arr } from '@ephox/katamari';
+import { Arr } from 'avada-ephox-katamari';
 import { Css, Dimension, SelectorFilter, SelectorFind, type SugarElement } from '@ephox/sugar';
 import { TinyDom, TinyHooks, TinyState } from '@ephox/wrap-mcagar';
 import { assert } from 'chai';

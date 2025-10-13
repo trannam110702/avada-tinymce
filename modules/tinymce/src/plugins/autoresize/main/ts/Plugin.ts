@@ -1,10 +1,10 @@
-import { Cell } from '@ephox/katamari';
+import { Cell } from "avada-ephox-katamari";
 
-import PluginManager from 'tinymce/core/api/PluginManager';
+import PluginManager from "tinymce/core/api/PluginManager";
 
-import * as Commands from './api/Commands';
-import * as Options from './api/Options';
-import * as Resize from './core/Resize';
+import * as Commands from "./api/Commands";
+import * as Options from "./api/Options";
+import * as Resize from "./core/Resize";
 
 /**
  * This class contains all core logic for the autoresize plugin.
@@ -14,12 +14,12 @@ import * as Resize from './core/Resize';
  */
 
 export default (): void => {
-  PluginManager.add('autoresize', (editor) => {
+  PluginManager.add("autoresize", (editor) => {
     Options.register(editor);
     // If autoresize is enabled, disable resize if the user hasn't explicitly enabled it
     // TINY-8288: This currently does nothing because of a bug in the theme
-    if (!editor.options.isSet('resize')) {
-      editor.options.set('resize', false);
+    if (!editor.options.isSet("resize")) {
+      editor.options.set("resize", false);
     }
     if (!editor.inline) {
       const oldSize = Cell<Resize.ResizeData>({

@@ -1,7 +1,7 @@
-import { Id, Obj } from '@ephox/katamari';
-import type { SugarElement } from '@ephox/sugar';
+import { Id, Obj } from "avada-ephox-katamari";
+import type { SugarElement } from "@ephox/sugar";
 
-const attrName = Id.generate('dom-data');
+const attrName = Id.generate("dom-data");
 // This module stores information on the DOM node directly. This is so that it is automatically
 // garbage collected rather than stored in a separate list that needs to be in sync with the DOM.
 // We don't want people to use this very often (it's used for ForeignGui), and we especially don't
@@ -14,6 +14,4 @@ const getOrCreate = <A>(element: SugarElement<Node>, f: () => A): A => {
   return data;
 };
 
-export {
-  getOrCreate
-};
+export { getOrCreate };

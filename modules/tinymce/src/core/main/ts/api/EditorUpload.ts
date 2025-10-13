@@ -1,17 +1,29 @@
-import { Arr, Strings, Type } from '@ephox/katamari';
-import { Attribute, Insert, Remove, SugarElement, SugarElements, SugarNode, Traverse } from '@ephox/sugar';
+import { Arr, Strings, Type } from "avada-ephox-katamari";
+import {
+  Attribute,
+  Insert,
+  Remove,
+  SugarElement,
+  SugarElements,
+  SugarNode,
+  Traverse,
+} from "@ephox/sugar";
 
-import * as ErrorReporter from '../ErrorReporter';
-import { type BlobInfoImagePair, type BlobUriError, ImageScanner } from '../file/ImageScanner';
-import type { Uploader } from '../file/Uploader';
-import { UploadStatus } from '../file/UploadStatus';
-import * as Rtc from '../Rtc';
+import * as ErrorReporter from "../ErrorReporter";
+import {
+  type BlobInfoImagePair,
+  type BlobUriError,
+  ImageScanner,
+} from "../file/ImageScanner";
+import type { Uploader } from "../file/Uploader";
+import { UploadStatus } from "../file/UploadStatus";
+import * as Rtc from "../Rtc";
 
-import type Editor from './Editor';
-import Env from './Env';
-import { BlobCache, type BlobInfo } from './file/BlobCache';
-import * as Options from './Options';
-import { createUploader, openNotification } from './util/ImageUploader';
+import type Editor from "./Editor";
+import Env from "./Env";
+import { BlobCache, type BlobInfo } from "./file/BlobCache";
+import * as Options from "./Options";
+import { createUploader, openNotification } from "./util/ImageUploader";
 
 /**
  * TinyMCE Editor Upload API
@@ -100,14 +112,16 @@ interface EditorUpload {
 }
 
 const isEmptyForPadding = (editor: Editor, element: SugarElement<any>) =>
-  editor.dom.isEmpty(element.dom) && Type.isNonNullable(editor.schema.getTextBlockElements()[SugarNode.name(element)]);
+  editor.dom.isEmpty(element.dom) &&
+  Type.isNonNullable(
+    editor.schema.getTextBlockElements()[SugarNode.name(element)]
+  );
 
-const addPaddingToEmpty = (editor: Editor) =>
-  (element: SugarElement<any>) => {
-    if (isEmptyForPadding(editor, element)) {
-      Insert.append(element, SugarElement.fromHtml('<br data-mce-bogus="1" />'));
-    }
-  };
+const addPaddingToEmpty = (editor: Editor) => (element: SugarElement<any>) => {
+  if (isEmptyForPadding(editor, element)) {
+    Insert.append(element, SugarElement.fromHtml('<br data-mce-bogus="1" />'));
+  }
+};
 
 const EditorUpload = (editor: Editor): EditorUpload => {
   const blobCache = BlobCache();
@@ -115,7 +129,7 @@ const EditorUpload = (editor: Editor): EditorUpload => {
   const uploadStatus = UploadStatus();
   const urlFilters: Array<(img: HTMLImageElement) => boolean> = [];
 
-  const aliveGuard = <T, R> (callback: (result: T) => R) => {
+  const aliveGuard = <T, R>(callback: (result: T) => R) => {
     return (result: T) => {
       if (editor.selection) {
         return callback(result);
@@ -125,17 +139,25 @@ const EditorUpload = (editor: Editor): EditorUpload => {
     };
   };
 
-  const cacheInvalidator = (url: string): string => url + (url.indexOf('?') === -1 ? '?' : '&') + (new Date()).getTime();
+  const cacheInvalidator = (url: string): string =>
+    url + (url.indexOf("?") === -1 ? "?" : "&") + new Date().getTime();
 
   // Replaces strings without regexps to avoid FF regexp to big issue
-  const replaceString = (content: string, search: string, replace: string): string => {
+  const replaceString = (
+    content: string,
+    search: string,
+    replace: string
+  ): string => {
     let index = 0;
 
     do {
       index = content.indexOf(search, index);
 
       if (index !== -1) {
-        content = content.substring(0, index) + replace + content.substr(index + search.length);
+        content =
+          content.substring(0, index) +
+          replace +
+          content.substr(index + search.length);
         index += replace.length - search.length + 1;
       }
     } while (index !== -1);
@@ -143,36 +165,55 @@ const EditorUpload = (editor: Editor): EditorUpload => {
     return content;
   };
 
-  const replaceImageUrl = (content: string, targetUrl: string, replacementUrl: string): string => {
-    const replacementString = `src="${replacementUrl}"${replacementUrl === Env.transparentSrc ? ' data-mce-placeholder="1"' : ''}`;
+  const replaceImageUrl = (
+    content: string,
+    targetUrl: string,
+    replacementUrl: string
+  ): string => {
+    const replacementString = `src="${replacementUrl}"${
+      replacementUrl === Env.transparentSrc ? ' data-mce-placeholder="1"' : ""
+    }`;
 
     content = replaceString(content, `src="${targetUrl}"`, replacementString);
 
-    content = replaceString(content, 'data-mce-src="' + targetUrl + '"', 'data-mce-src="' + replacementUrl + '"');
+    content = replaceString(
+      content,
+      'data-mce-src="' + targetUrl + '"',
+      'data-mce-src="' + replacementUrl + '"'
+    );
 
     return content;
   };
 
   const replaceUrlInUndoStack = (targetUrl: string, replacementUrl: string) => {
     Arr.each(editor.undoManager.data, (level) => {
-      if (level.type === 'fragmented') {
+      if (level.type === "fragmented") {
         level.fragments = Arr.map(level.fragments, (fragment) =>
           replaceImageUrl(fragment, targetUrl, replacementUrl)
         );
       } else {
-        level.content = replaceImageUrl(level.content, targetUrl, replacementUrl);
+        level.content = replaceImageUrl(
+          level.content,
+          targetUrl,
+          replacementUrl
+        );
       }
     });
   };
 
-  const replaceImageUriInView = (image: HTMLImageElement, resultUri: string) => {
-    const src = editor.convertURL(resultUri, 'src');
+  const replaceImageUriInView = (
+    image: HTMLImageElement,
+    resultUri: string
+  ) => {
+    const src = editor.convertURL(resultUri, "src");
 
     replaceUrlInUndoStack(image.src, resultUri);
 
     Attribute.setAll(SugarElement.fromDom(image), {
-      'src': Options.shouldReuseFileName(editor) ? cacheInvalidator(resultUri) : resultUri,
-      'data-mce-src': src
+      src: Options.shouldReuseFileName(editor)
+        ? cacheInvalidator(resultUri)
+        : resultUri,
+      "data-mce-src": src,
     });
   };
 
@@ -181,67 +222,88 @@ const EditorUpload = (editor: Editor): EditorUpload => {
       uploader = createUploader(editor, uploadStatus);
     }
 
-    return scanForImages().then(aliveGuard((imageInfos) => {
-      const blobInfos = Arr.map(imageInfos, (imageInfo) => imageInfo.blobInfo);
+    return scanForImages().then(
+      aliveGuard((imageInfos) => {
+        const blobInfos = Arr.map(
+          imageInfos,
+          (imageInfo) => imageInfo.blobInfo
+        );
 
-      return uploader.upload(blobInfos, openNotification(editor)).then(aliveGuard((result) => {
-        const imagesToRemove: HTMLImageElement[] = [];
-        let shouldDispatchChange = false;
+        return uploader.upload(blobInfos, openNotification(editor)).then(
+          aliveGuard((result) => {
+            const imagesToRemove: HTMLImageElement[] = [];
+            let shouldDispatchChange = false;
 
-        const filteredResult: UploadResult[] = Arr.map(result, (uploadInfo, index) => {
-          const { blobInfo, image } = imageInfos[index];
-          let removed = false;
+            const filteredResult: UploadResult[] = Arr.map(
+              result,
+              (uploadInfo, index) => {
+                const { blobInfo, image } = imageInfos[index];
+                let removed = false;
 
-          if (uploadInfo.status && Options.shouldReplaceBlobUris(editor)) {
-            if (uploadInfo.url && !Strings.contains(image.src, uploadInfo.url)) {
-              shouldDispatchChange = true;
+                if (
+                  uploadInfo.status &&
+                  Options.shouldReplaceBlobUris(editor)
+                ) {
+                  if (
+                    uploadInfo.url &&
+                    !Strings.contains(image.src, uploadInfo.url)
+                  ) {
+                    shouldDispatchChange = true;
+                  }
+                  blobCache.removeByUri(image.src);
+                  if (Rtc.isRtc(editor)) {
+                    // RTC handles replacing the image URL through callback events
+                  } else {
+                    replaceImageUriInView(image, uploadInfo.url);
+                  }
+                } else if (uploadInfo.error) {
+                  if (uploadInfo.error.remove) {
+                    replaceUrlInUndoStack(image.src, Env.transparentSrc);
+                    imagesToRemove.push(image);
+                    removed = true;
+                  }
+
+                  ErrorReporter.uploadError(editor, uploadInfo.error.message);
+                }
+
+                return {
+                  element: image,
+                  status: uploadInfo.status,
+                  uploadUri: uploadInfo.url,
+                  blobInfo,
+                  removed,
+                };
+              }
+            );
+
+            if (imagesToRemove.length > 0 && !Rtc.isRtc(editor)) {
+              editor.undoManager.transact(() => {
+                Arr.each(
+                  SugarElements.fromDom(imagesToRemove),
+                  (sugarElement) => {
+                    const parentOpt = Traverse.parent(sugarElement);
+                    Remove.remove(sugarElement);
+                    // This needs a more editor-wide fix, see issue TINY-9802. Short version: Removing the image resulted in empty <p> elements, which confused the editor.
+                    parentOpt.each(addPaddingToEmpty(editor));
+                    blobCache.removeByUri(sugarElement.dom.src);
+                  }
+                );
+              });
+            } else if (shouldDispatchChange) {
+              editor.undoManager.dispatchChange();
             }
-            blobCache.removeByUri(image.src);
-            if (Rtc.isRtc(editor)) {
-              // RTC handles replacing the image URL through callback events
-            } else {
-              replaceImageUriInView(image, uploadInfo.url);
-            }
-          } else if (uploadInfo.error) {
-            if (uploadInfo.error.remove) {
-              replaceUrlInUndoStack(image.src, Env.transparentSrc);
-              imagesToRemove.push(image);
-              removed = true;
-            }
 
-            ErrorReporter.uploadError(editor, uploadInfo.error.message);
-          }
-
-          return {
-            element: image,
-            status: uploadInfo.status,
-            uploadUri: uploadInfo.url,
-            blobInfo,
-            removed
-          };
-        });
-
-        if (imagesToRemove.length > 0 && !Rtc.isRtc(editor)) {
-          editor.undoManager.transact(() => {
-            Arr.each(SugarElements.fromDom(imagesToRemove), (sugarElement) => {
-              const parentOpt = Traverse.parent(sugarElement);
-              Remove.remove(sugarElement);
-              // This needs a more editor-wide fix, see issue TINY-9802. Short version: Removing the image resulted in empty <p> elements, which confused the editor.
-              parentOpt.each(addPaddingToEmpty(editor));
-              blobCache.removeByUri(sugarElement.dom.src);
-            });
-          });
-        } else if (shouldDispatchChange) {
-          editor.undoManager.dispatchChange();
-        }
-
-        return filteredResult;
-      }));
-    }));
+            return filteredResult;
+          })
+        );
+      })
+    );
   };
 
   const uploadImagesAuto = () =>
-    Options.isAutomaticUploadsEnabled(editor) ? uploadImages() : Promise.resolve([]);
+    Options.isAutomaticUploadsEnabled(editor)
+      ? uploadImages()
+      : Promise.resolve([]);
 
   const isValidDataUriImage = (imgElm: HTMLImageElement) =>
     Arr.forall(urlFilters, (filter) => filter(imgElm));
@@ -255,32 +317,40 @@ const EditorUpload = (editor: Editor): EditorUpload => {
       imageScanner = ImageScanner(uploadStatus, blobCache);
     }
 
-    return imageScanner.findAll(editor.getBody(), isValidDataUriImage).then(aliveGuard((result) => {
-      const filteredResult = Arr.filter(result, (resultItem): resultItem is BlobInfoImagePair => {
-        // ImageScanner internally converts images that it finds, but it may fail to do so if image source is inaccessible.
-        // In such case resultItem will contain appropriate text error message, instead of image data.
-        if (Type.isString(resultItem)) {
-          ErrorReporter.displayError(editor, resultItem);
-          return false;
-        } else if ((resultItem as BlobUriError).uriType === 'blob') {
-          return false;
+    return imageScanner.findAll(editor.getBody(), isValidDataUriImage).then(
+      aliveGuard((result) => {
+        const filteredResult = Arr.filter(
+          result,
+          (resultItem): resultItem is BlobInfoImagePair => {
+            // ImageScanner internally converts images that it finds, but it may fail to do so if image source is inaccessible.
+            // In such case resultItem will contain appropriate text error message, instead of image data.
+            if (Type.isString(resultItem)) {
+              ErrorReporter.displayError(editor, resultItem);
+              return false;
+            } else if ((resultItem as BlobUriError).uriType === "blob") {
+              return false;
+            } else {
+              return true;
+            }
+          }
+        );
+
+        if (Rtc.isRtc(editor)) {
+          // RTC is set up so that image sources are only ever blob
         } else {
-          return true;
+          Arr.each(filteredResult, (resultItem) => {
+            replaceUrlInUndoStack(
+              resultItem.image.src,
+              resultItem.blobInfo.blobUri()
+            );
+            resultItem.image.src = resultItem.blobInfo.blobUri();
+            resultItem.image.removeAttribute("data-mce-src");
+          });
         }
-      });
 
-      if (Rtc.isRtc(editor)) {
-        // RTC is set up so that image sources are only ever blob
-      } else {
-        Arr.each(filteredResult, (resultItem) => {
-          replaceUrlInUndoStack(resultItem.image.src, resultItem.blobInfo.blobUri());
-          resultItem.image.src = resultItem.blobInfo.blobUri();
-          resultItem.image.removeAttribute('data-mce-src');
-        });
-      }
-
-      return filteredResult;
-    }));
+        return filteredResult;
+      })
+    );
   };
 
   const destroy = () => {
@@ -300,21 +370,29 @@ const EditorUpload = (editor: Editor): EditorUpload => {
       let blobInfo = blobCache.getByUri(blobUri);
 
       if (!blobInfo) {
-        blobInfo = Arr.foldl(editor.editorManager.get(), (result: BlobInfo | undefined, editor: Editor) => {
-          return result || editor.editorUpload && editor.editorUpload.blobCache.getByUri(blobUri);
-        }, undefined);
+        blobInfo = Arr.foldl(
+          editor.editorManager.get(),
+          (result: BlobInfo | undefined, editor: Editor) => {
+            return (
+              result ||
+              (editor.editorUpload &&
+                editor.editorUpload.blobCache.getByUri(blobUri))
+            );
+          },
+          undefined
+        );
       }
 
       if (blobInfo) {
         const blob: Blob = blobInfo.blob();
-        return 'src="data:' + blob.type + ';base64,' + blobInfo.base64() + '"';
+        return 'src="data:' + blob.type + ";base64," + blobInfo.base64() + '"';
       }
 
       return match;
     });
   };
 
-  editor.on('SetContent', () => {
+  editor.on("SetContent", () => {
     if (Options.isAutomaticUploadsEnabled(editor)) {
       // eslint-disable-next-line @typescript-eslint/no-floating-promises
       uploadImagesAuto();
@@ -324,22 +402,22 @@ const EditorUpload = (editor: Editor): EditorUpload => {
     }
   });
 
-  editor.on('RawSaveContent', (e) => {
+  editor.on("RawSaveContent", (e) => {
     e.content = replaceBlobUris(e.content);
   });
 
-  editor.on('GetContent', (e) => {
-    if (e.source_view || e.format === 'raw' || e.format === 'tree') {
+  editor.on("GetContent", (e) => {
+    if (e.source_view || e.format === "raw" || e.format === "tree") {
       return;
     }
 
     e.content = replaceBlobUris(e.content);
   });
 
-  editor.on('PostRender', () => {
-    editor.parser.addNodeFilter('img', (images) => {
+  editor.on("PostRender", () => {
+    editor.parser.addNodeFilter("img", (images) => {
       Arr.each(images, (img) => {
-        const src = img.attr('src');
+        const src = img.attr("src");
 
         if (!src || blobCache.getByUri(src)) {
           return;
@@ -347,7 +425,7 @@ const EditorUpload = (editor: Editor): EditorUpload => {
 
         const resultUri = uploadStatus.getResultUri(src);
         if (resultUri) {
-          img.attr('src', resultUri);
+          img.attr("src", resultUri);
         }
       });
     });
@@ -359,7 +437,7 @@ const EditorUpload = (editor: Editor): EditorUpload => {
     uploadImages,
     uploadImagesAuto,
     scanForImages,
-    destroy
+    destroy,
   };
 };
 

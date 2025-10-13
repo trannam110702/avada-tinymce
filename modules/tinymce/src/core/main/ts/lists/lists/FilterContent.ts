@@ -1,14 +1,14 @@
-import { Arr } from '@ephox/katamari';
+import { Arr } from "avada-ephox-katamari";
 
-import type Editor from '../../api/Editor';
-import AstNode from '../../api/html/Node';
+import type Editor from "../../api/Editor";
+import AstNode from "../../api/html/Node";
 
 const isTextNode = (node: AstNode) => node.type === 3;
 const isEmpty = (nodeBuffer: AstNode[]) => nodeBuffer.length === 0;
 
 const wrapInvalidChildren = (list: AstNode) => {
   const insertListItem = (buffer: AstNode[], refNode?: AstNode) => {
-    const li = AstNode.create('li');
+    const li = AstNode.create("li");
     Arr.each(buffer, (node) => li.append(node));
     if (refNode) {
       list.insert(li, refNode, true);
@@ -19,7 +19,7 @@ const wrapInvalidChildren = (list: AstNode) => {
 
   const reducer = (buffer: AstNode[], node: AstNode): AstNode[] => {
     if (isTextNode(node)) {
-      return [ ...buffer, node ];
+      return [...buffer, node];
     } else if (!isEmpty(buffer) && !isTextNode(node)) {
       insertListItem(buffer, node);
       return [];
@@ -35,12 +35,12 @@ const wrapInvalidChildren = (list: AstNode) => {
 };
 
 const setup = (editor: Editor): void => {
-  editor.on('PreInit', () => {
+  editor.on("PreInit", () => {
     const { parser } = editor;
-    parser.addNodeFilter('ul,ol', (nodes) => Arr.each(nodes, wrapInvalidChildren));
+    parser.addNodeFilter("ul,ol", (nodes) =>
+      Arr.each(nodes, wrapInvalidChildren)
+    );
   });
 };
 
-export {
-  setup
-};
+export { setup };

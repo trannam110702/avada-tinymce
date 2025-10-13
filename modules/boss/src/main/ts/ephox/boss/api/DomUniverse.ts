@@ -1,25 +1,38 @@
-import { Arr, Fun, Optional } from '@ephox/katamari';
+import { Arr, Fun, Optional } from "avada-ephox-katamari";
 import {
-  Attribute, Compare, Css, Insert, InsertAll, PredicateFilter, PredicateFind, Remove, SelectorFilter, SelectorFind, SugarElement, SugarNode,
-  SugarText, Traverse
-} from '@ephox/sugar';
+  Attribute,
+  Compare,
+  Css,
+  Insert,
+  InsertAll,
+  PredicateFilter,
+  PredicateFind,
+  Remove,
+  SelectorFilter,
+  SelectorFind,
+  SugarElement,
+  SugarNode,
+  SugarText,
+  Traverse,
+} from "@ephox/sugar";
 
-import TagBoundaries from '../common/TagBoundaries';
+import TagBoundaries from "../common/TagBoundaries";
 
-import type { Universe } from './Universe';
+import type { Universe } from "./Universe";
 
 export default (): Universe<SugarElement, Document> => {
   const clone = (element: SugarElement<Node>) => {
     return SugarElement.fromDom(element.dom.cloneNode(false));
   };
 
-  const document = (element: SugarElement<Node>) => Traverse.documentOrOwner(element).dom;
+  const document = (element: SugarElement<Node>) =>
+    Traverse.documentOrOwner(element).dom;
 
   const isBoundary = (element: SugarElement) => {
     if (!SugarNode.isElement(element)) {
       return false;
     }
-    if (SugarNode.name(element) === 'body') {
+    if (SugarNode.name(element) === "body") {
       return true;
     }
     return Arr.contains(TagBoundaries, SugarNode.name(element));
@@ -29,52 +42,73 @@ export default (): Universe<SugarElement, Document> => {
     if (!SugarNode.isElement(element)) {
       return false;
     }
-    return Arr.contains([ 'br', 'img', 'hr', 'input' ], SugarNode.name(element));
+    return Arr.contains(["br", "img", "hr", "input"], SugarNode.name(element));
   };
 
-  const isNonEditable = (element: SugarElement) => SugarNode.isElement(element) && Attribute.get(element, 'contenteditable') === 'false';
+  const isNonEditable = (element: SugarElement) =>
+    SugarNode.isElement(element) &&
+    Attribute.get(element, "contenteditable") === "false";
 
-  const comparePosition = (element: SugarElement<Node>, other: SugarElement<Node>) => {
+  const comparePosition = (
+    element: SugarElement<Node>,
+    other: SugarElement<Node>
+  ) => {
     return element.dom.compareDocumentPosition(other.dom);
   };
 
-  const copyAttributesTo = (source: SugarElement, destination: SugarElement) => {
+  const copyAttributesTo = (
+    source: SugarElement,
+    destination: SugarElement
+  ) => {
     const as = Attribute.clone(source);
     Attribute.setAll(destination, as);
   };
 
   const isSpecial = (element: SugarElement<Node>) => {
     const tag = SugarNode.name(element);
-    return Arr.contains([
-      'script', 'noscript', 'iframe', 'noframes', 'noembed', 'title', 'style', 'textarea', 'xmp'
-    ], tag);
+    return Arr.contains(
+      [
+        "script",
+        "noscript",
+        "iframe",
+        "noframes",
+        "noembed",
+        "title",
+        "style",
+        "textarea",
+        "xmp",
+      ],
+      tag
+    );
   };
 
   const getLanguage = (element: SugarElement<Node>): Optional<string> =>
-    SugarNode.isElement(element) ? Attribute.getOpt(element, 'lang') : Optional.none();
+    SugarNode.isElement(element)
+      ? Attribute.getOpt(element, "lang")
+      : Optional.none();
 
   return {
     up: Fun.constant({
       selector: SelectorFind.ancestor,
       closest: SelectorFind.closest,
       predicate: PredicateFind.ancestor,
-      all: Traverse.parents
+      all: Traverse.parents,
     }),
     down: Fun.constant({
       selector: SelectorFilter.descendants,
-      predicate: PredicateFilter.descendants
+      predicate: PredicateFilter.descendants,
     }),
     styles: Fun.constant({
       get: Css.get,
       getRaw: Css.getRaw,
       set: Css.set,
-      remove: Css.remove
+      remove: Css.remove,
     }),
     attrs: Fun.constant({
       get: Attribute.get,
       set: Attribute.set,
       remove: Attribute.remove,
-      copyTo: copyAttributesTo
+      copyTo: copyAttributesTo,
     }),
     insert: Fun.constant({
       before: Insert.before,
@@ -83,21 +117,21 @@ export default (): Universe<SugarElement, Document> => {
       append: Insert.append,
       appendAll: InsertAll.append,
       prepend: Insert.prepend,
-      wrap: Insert.wrap
+      wrap: Insert.wrap,
     }),
     remove: Fun.constant({
       unwrap: Remove.unwrap,
-      remove: Remove.remove
+      remove: Remove.remove,
     }),
     create: Fun.constant({
       nu: SugarElement.fromTag,
       clone,
-      text: SugarElement.fromText
+      text: SugarElement.fromText,
     }),
     query: Fun.constant({
       comparePosition,
       prevSibling: Traverse.prevSibling,
-      nextSibling: Traverse.nextSibling
+      nextSibling: Traverse.nextSibling,
     }),
     property: Fun.constant({
       children: Traverse.children,
@@ -113,9 +147,9 @@ export default (): Universe<SugarElement, Document> => {
       setText: SugarText.set,
       isBoundary,
       isEmptyTag,
-      isNonEditable
+      isNonEditable,
     }),
     eq: Compare.eq,
-    is: Compare.is
+    is: Compare.is,
   };
 };

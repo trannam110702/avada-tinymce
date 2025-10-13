@@ -1,15 +1,23 @@
-import { ApproxStructure, Assertions, FocusTools, Mouse, TestStore, UiFinder, Waiter } from '@ephox/agar';
-import { before, describe, it } from '@ephox/bedrock-client';
-import { SugarBody, SugarDocument } from '@ephox/sugar';
-import { assert } from 'chai';
+import {
+  ApproxStructure,
+  Assertions,
+  FocusTools,
+  Mouse,
+  TestStore,
+  UiFinder,
+  Waiter,
+} from "avada-ephox-agar";
+import { before, describe, it } from "@ephox/bedrock-client";
+import { SugarBody, SugarDocument } from "@ephox/sugar";
+import { assert } from "chai";
 
-import type { Dialog } from 'tinymce/core/api/ui/Ui';
-import type { WindowManagerImpl } from 'tinymce/core/api/WindowManager';
-import * as WindowManager from 'tinymce/themes/silver/ui/dialog/WindowManager';
+import type { Dialog } from "tinymce/core/api/ui/Ui";
+import type { WindowManagerImpl } from "tinymce/core/api/WindowManager";
+import * as WindowManager from "tinymce/themes/silver/ui/dialog/WindowManager";
 
-import * as TestExtras from '../../module/TestExtras';
+import * as TestExtras from "../../module/TestExtras";
 
-describe('headless.tinymce.themes.silver.window.SilverDialogTest', () => {
+describe("headless.tinymce.themes.silver.window.SilverDialogTest", () => {
   const store = TestStore();
   const extrasHook = TestExtras.bddSetup();
   let windowManager: WindowManagerImpl;
@@ -19,39 +27,47 @@ describe('headless.tinymce.themes.silver.window.SilverDialogTest', () => {
   });
 
   const openDialogAndAssertInitialData = () => {
-    dialogApi = windowManager.open({
-      title: 'Silver Test Modal Dialog',
-      body: {
-        type: 'panel',
-        items: [
+    dialogApi = windowManager.open(
+      {
+        title: "Silver Test Modal Dialog",
+        body: {
+          type: "panel",
+          items: [
+            {
+              type: "input",
+              name: "fred",
+              label: "Freds Input",
+            },
+          ],
+        },
+        buttons: [
           {
-            type: 'input',
-            name: 'fred',
-            label: 'Freds Input'
-          }
-        ]
+            type: "custom",
+            name: "barny",
+            text: "Barny Text",
+            align: "start",
+            primary: true,
+          },
+        ],
+        initialData: {
+          fred: "said hello pebbles",
+        },
+        onSubmit: store.adder("onSubmit"),
+        onClose: store.adder("onClose"),
+        onChange: store.adder("onChange"),
+        onAction: store.adder("onAction"),
       },
-      buttons: [
-        {
-          type: 'custom',
-          name: 'barny',
-          text: 'Barny Text',
-          align: 'start',
-          primary: true
-        }
-      ],
-      initialData: {
-        fred: 'said hello pebbles'
-      },
-      onSubmit: store.adder('onSubmit'),
-      onClose: store.adder('onClose'),
-      onChange: store.adder('onChange'),
-      onAction: store.adder('onAction')
-    }, {}, () => store.adder('closeWindow')());
+      {},
+      () => store.adder("closeWindow")()
+    );
 
-    assert.deepEqual(dialogApi.getData(), {
-      fred: 'said hello pebbles'
-    }, 'Initial data');
+    assert.deepEqual(
+      dialogApi.getData(),
+      {
+        fred: "said hello pebbles",
+      },
+      "Initial data"
+    );
   };
 
   const closeDialog = () => {
@@ -60,30 +76,35 @@ describe('headless.tinymce.themes.silver.window.SilverDialogTest', () => {
   };
 
   const assertScrollLock = (enabled: boolean) => {
-    Assertions.assertStructure(`"tox-dialog__scroll-disable" ${enabled ? 'should' : 'should not'} exist on the body`,
-      ApproxStructure.build((s, str, arr) => s.element('body', {
-        classes: [ enabled ? arr.has('tox-dialog__disable-scroll') : arr.not('tox-dialog__disable-scroll') ]
-      })),
+    Assertions.assertStructure(
+      `"tox-dialog__scroll-disable" ${
+        enabled ? "should" : "should not"
+      } exist on the body`,
+      ApproxStructure.build((s, str, arr) =>
+        s.element("body", {
+          classes: [
+            enabled
+              ? arr.has("tox-dialog__disable-scroll")
+              : arr.not("tox-dialog__disable-scroll"),
+          ],
+        })
+      ),
       SugarBody.body()
     );
   };
 
-  it('Open a dialog, assert initial focus, close and assert events', async () => {
+  it("Open a dialog, assert initial focus, close and assert events", async () => {
     openDialogAndAssertInitialData();
     await FocusTools.pTryOnSelector(
-      'Focus should start on the input',
+      "Focus should start on the input",
       SugarDocument.getDocument(),
-      'input'
+      "input"
     );
     assertScrollLock(true);
-    dialogApi.setEnabled('barny', false);
+    dialogApi.setEnabled("barny", false);
     closeDialog();
-    await Waiter.pTryUntil(
-      'Waiting for all dialog events when closing',
-      () => store.assertEq('Checking stuff', [
-        'closeWindow',
-        'onClose'
-      ])
+    await Waiter.pTryUntil("Waiting for all dialog events when closing", () =>
+      store.assertEq("Checking stuff", ["closeWindow", "onClose"])
     );
     assertScrollLock(false);
   });

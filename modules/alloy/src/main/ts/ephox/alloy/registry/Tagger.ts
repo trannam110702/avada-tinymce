@@ -1,8 +1,8 @@
-import { Fun, Id, Optional } from '@ephox/katamari';
-import { type SugarElement, SugarNode } from '@ephox/sugar';
+import { Fun, Id, Optional } from "avada-ephox-katamari";
+import { type SugarElement, SugarNode } from "@ephox/sugar";
 
-import * as AlloyTags from '../ephemera/AlloyTags';
-import * as AlloyLogger from '../log/AlloyLogger';
+import * as AlloyTags from "../ephemera/AlloyTags";
+import * as AlloyLogger from "../log/AlloyLogger";
 
 const prefix = AlloyTags.prefix();
 const idAttr = AlloyTags.idAttr();
@@ -16,7 +16,7 @@ const write = (label: string, elem: SugarElement<Element>): string => {
 const writeOnly = (elem: SugarElement<Node>, uid: string | null): void => {
   Object.defineProperty(elem.dom, idAttr, {
     value: uid,
-    writable: true
+    writable: true,
   });
 };
 
@@ -25,7 +25,10 @@ const read = (elem: SugarElement<Node>): Optional<string> => {
   return Optional.from(id);
 };
 
-const readOrDie = (elem: SugarElement<Node>): string => read(elem).getOrDie('Could not find alloy uid in: ' + AlloyLogger.element(elem));
+const readOrDie = (elem: SugarElement<Node>): string =>
+  read(elem).getOrDie(
+    "Could not find alloy uid in: " + AlloyLogger.element(elem)
+  );
 
 const generate = (prefix: string): string => Id.generate(prefix);
 
@@ -37,12 +40,4 @@ const revoke = (elem: SugarElement<Node>): void => {
 // TODO: Consider deprecating.
 const attribute: () => string = Fun.constant(idAttr);
 
-export {
-  revoke,
-  write,
-  writeOnly,
-  read,
-  readOrDie,
-  generate,
-  attribute
-};
+export { revoke, write, writeOnly, read, readOrDie, generate, attribute };

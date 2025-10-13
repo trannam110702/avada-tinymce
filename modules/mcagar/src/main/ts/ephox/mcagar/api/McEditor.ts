@@ -1,5 +1,5 @@
-import { Chain } from '@ephox/agar';
-import { Global, Id, Type } from '@ephox/katamari';
+import { Chain } from 'avada-ephox-agar';
+import { Global, Id, Type } from 'avada-ephox-katamari';
 import { Attribute, Insert, Remove, Selectors, SugarBody, SugarElement, SugarShadowDom } from '@ephox/sugar';
 
 import type { Editor as EditorType } from '../alien/EditorTypes';

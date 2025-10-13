@@ -20,15 +20,15 @@
     "LICENSE.txt"
   ],
   "dependencies": {
-    "@ephox/boss": "^7.0.0",
-    "@ephox/katamari": "^10.0.0",
+    "avada-ephox-boss": "^7.0.0",
+    "avada-ephox-katamari": "^10.0.0",
     "@ephox/phoenix": "^9.0.0",
     "@ephox/polaris": "^7.0.0",
     "@ephox/sugar": "^10.0.0"
   },
   "devDependencies": {
-    "@ephox/agar": "^9.0.0",
-    "@ephox/katamari-assertions": "^5.0.0"
+    "avada-ephox-agar": "^9.0.0",
+    "avada-ephox-katamari-assertions": "^5.0.0"
   },
   "author": "Ephox Corporation DBA Tiny Technologies, Inc",
   "license": "GPL-2.0-or-later",

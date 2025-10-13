@@ -1,8 +1,8 @@
-import type { Universe } from '@ephox/boss';
-import { Arr, Optional } from '@ephox/katamari';
-import { Strings } from '@ephox/polaris';
+import type { Universe } from "@ephox/boss";
+import { Arr, Optional } from "avada-ephox-katamari";
+import { Strings } from "@ephox/polaris";
 
-import { TextSplit } from '../api/data/TextSplit';
+import { TextSplit } from "../api/data/TextSplit";
 
 const tokens = <E, D>(universe: Universe<E, D>, item: E, ps: number[]) => {
   const text = universe.property().getText(item);
@@ -17,7 +17,11 @@ const tokens = <E, D>(universe: Universe<E, D>, item: E, ps: number[]) => {
  *   pos at end:        (some(item), none)
  *   item is not text:  (none, some(item))
  */
-const split = <E, D>(universe: Universe<E, D>, item: E, position: number): TextSplit<E> => {
+const split = <E, D>(
+  universe: Universe<E, D>,
+  item: E,
+  position: number
+): TextSplit<E> => {
   if (!universe.property().isText(item)) {
     return TextSplit(Optional.none(), Optional.some(item));
   }
@@ -28,7 +32,7 @@ const split = <E, D>(universe: Universe<E, D>, item: E, position: number): TextS
     return TextSplit(Optional.some(item), Optional.none());
   }
 
-  const parts = tokens(universe, item, [ position ]);
+  const parts = tokens(universe, item, [position]);
   universe.property().setText(item, parts[0]);
   const after = universe.create().text(parts[1]);
   universe.insert().after(item, after);
@@ -40,7 +44,12 @@ const split = <E, D>(universe: Universe<E, D>, item: E, position: number): TextS
  *
  * If no split is required, return the item.
  */
-const splitByPair = <E, D>(universe: Universe<E, D>, item: E, start: number, end: number): E => {
+const splitByPair = <E, D>(
+  universe: Universe<E, D>,
+  item: E,
+  start: number,
+  end: number
+): E => {
   if (!universe.property().isText(item) || start === end) {
     return item;
   }
@@ -53,7 +62,7 @@ const splitByPair = <E, D>(universe: Universe<E, D>, item: E, start: number, end
     return item;
   }
 
-  const parts = tokens(universe, item, [ start, end ]);
+  const parts = tokens(universe, item, [start, end]);
 
   // Rewrite the item to be the first section of the split
   universe.property().setText(item, parts[0]);
@@ -71,7 +80,4 @@ const splitByPair = <E, D>(universe: Universe<E, D>, item: E, start: number, end
   return start === 0 ? item : middle;
 };
 
-export {
-  split,
-  splitByPair
-};
+export { split, splitByPair };

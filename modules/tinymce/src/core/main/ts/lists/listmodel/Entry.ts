@@ -1,7 +1,13 @@
-import { Arr, type Optional } from '@ephox/katamari';
-import { Attribute, Replication, type SugarElement, SugarNode, Traverse } from '@ephox/sugar';
+import { Arr, type Optional } from "avada-ephox-katamari";
+import {
+  Attribute,
+  Replication,
+  type SugarElement,
+  SugarNode,
+  Traverse,
+} from "@ephox/sugar";
 
-import { hasLastChildList, type ListType } from './Util';
+import { hasLastChildList, type ListType } from "./Util";
 
 /*
 General workflow: Parse lists to entries -> Manipulate entries -> Compose entries to lists
@@ -47,32 +53,44 @@ export interface EntryComment {
   isComment: true;
 }
 
-const isEntryList = (entry: Entry): entry is EntryList => 'listAttributes' in entry;
+const isEntryList = (entry: Entry): entry is EntryList =>
+  "listAttributes" in entry;
 
-const isEntryComment = (entry: Entry): entry is EntryComment => 'isComment' in entry;
+const isEntryComment = (entry: Entry): entry is EntryComment =>
+  "isComment" in entry;
 
-const isEntryFragment = (entry: Entry): entry is EntryFragment => 'isFragment' in entry;
+const isEntryFragment = (entry: Entry): entry is EntryFragment =>
+  "isFragment" in entry;
 
 const isIndented = (entry: Entry): boolean => entry.depth > 0;
 
 const isSelected = (entry: Entry): boolean => entry.isSelected;
 
-const cloneItemContent = (li: SugarElement<HTMLElement>): SugarElement<Node>[] => {
+const cloneItemContent = (
+  li: SugarElement<HTMLElement>
+): SugarElement<Node>[] => {
   const children = Traverse.children(li);
   const content = hasLastChildList(li) ? children.slice(0, -1) : children;
   return Arr.map(content, Replication.deep);
 };
 
-const createEntry = (li: SugarElement, depth: number, isSelected: boolean): Optional<Entry> => Traverse.parent(li).filter(SugarNode.isElement).map((list) => ({
-  depth,
-  dirty: false,
-  isSelected,
-  content: cloneItemContent(li),
-  itemAttributes: Attribute.clone(li),
-  listAttributes: Attribute.clone(list),
-  listType: SugarNode.name(list) as ListType,
-  isInPreviousLi: false
-}));
+const createEntry = (
+  li: SugarElement,
+  depth: number,
+  isSelected: boolean
+): Optional<Entry> =>
+  Traverse.parent(li)
+    .filter(SugarNode.isElement)
+    .map((list) => ({
+      depth,
+      dirty: false,
+      isSelected,
+      content: cloneItemContent(li),
+      itemAttributes: Attribute.clone(li),
+      listAttributes: Attribute.clone(list),
+      listType: SugarNode.name(list) as ListType,
+      isInPreviousLi: false,
+    }));
 
 export {
   createEntry,
@@ -80,5 +98,5 @@ export {
   isEntryFragment,
   isEntryList,
   isIndented,
-  isSelected
+  isSelected,
 };

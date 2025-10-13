@@ -20,10 +20,10 @@
     "LICENSE.txt"
   ],
   "dependencies": {
-    "@ephox/katamari": "^10.0.0"
+    "avada-ephox-katamari": "^10.0.0"
   },
   "devDependencies": {
-    "@ephox/katamari-assertions": "^5.0.0"
+    "avada-ephox-katamari-assertions": "^5.0.0"
   },
   "scripts": {
     "prepublishOnly": "tsc -b",

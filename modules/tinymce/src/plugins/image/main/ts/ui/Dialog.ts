@@ -1,21 +1,29 @@
-import { Arr, Merger, Optional, Strings, Type } from '@ephox/katamari';
+import { Arr, Merger, Optional, Strings, Type } from "avada-ephox-katamari";
 
-import type Editor from 'tinymce/core/api/Editor';
-import type { BlobInfo } from 'tinymce/core/api/file/BlobCache';
-import type { StyleMap } from 'tinymce/core/api/html/Styles';
-import type { Dialog as DialogType } from 'tinymce/core/api/ui/Ui';
-import ImageUploader, { type UploadResult } from 'tinymce/core/api/util/ImageUploader';
+import type Editor from "tinymce/core/api/Editor";
+import type { BlobInfo } from "tinymce/core/api/file/BlobCache";
+import type { StyleMap } from "tinymce/core/api/html/Styles";
+import type { Dialog as DialogType } from "tinymce/core/api/ui/Ui";
+import ImageUploader, {
+  type UploadResult,
+} from "tinymce/core/api/util/ImageUploader";
 
-import { getStyleValue, type ImageData } from '../core/ImageData';
-import { normalizeCss as doNormalizeCss } from '../core/ImageSelection';
-import { ListUtils } from '../core/ListUtils';
-import * as Utils from '../core/Utils';
+import { getStyleValue, type ImageData } from "../core/ImageData";
+import { normalizeCss as doNormalizeCss } from "../core/ImageSelection";
+import { ListUtils } from "../core/ListUtils";
+import * as Utils from "../core/Utils";
 
-import { AdvTab } from './AdvTab';
-import { collect } from './DialogInfo';
-import type { API, ImageDialogData, ImageDialogInfo, ImageMeta, ListValue } from './DialogTypes';
-import { MainTab } from './MainTab';
-import { UploadTab } from './UploadTab';
+import { AdvTab } from "./AdvTab";
+import { collect } from "./DialogInfo";
+import type {
+  API,
+  ImageDialogData,
+  ImageDialogInfo,
+  ImageMeta,
+  ListValue,
+} from "./DialogTypes";
+import { MainTab } from "./MainTab";
+import { UploadTab } from "./UploadTab";
 
 interface ChangeEvent {
   readonly name: string;
@@ -29,7 +37,11 @@ interface Size {
 interface Helpers {
   readonly imageSize: (url: string) => Promise<Size>;
   readonly addToBlobCache: (blobInfo: BlobInfo) => void;
-  readonly createBlobCache: (file: File, blobUri: string, dataUrl: string) => BlobInfo;
+  readonly createBlobCache: (
+    file: File,
+    blobUri: string,
+    dataUrl: string
+  ) => BlobInfo;
   readonly alertErr: (message: string, callback: () => void) => void;
   readonly normalizeCss: (cssText: string | undefined) => string;
   readonly parseStyle: (cssText: string) => StyleMap;
@@ -46,20 +58,20 @@ interface ImageDialogState {
 const createState = (info: ImageDialogInfo): ImageDialogState => ({
   prevImage: ListUtils.findEntry(info.imageList, info.image.src),
   prevAlt: info.image.alt,
-  open: true
+  open: true,
 });
 
 const fromImageData = (image: ImageData): ImageDialogData => ({
   src: {
     value: image.src,
-    meta: { }
+    meta: {},
   },
   images: image.src,
   alt: image.alt,
   title: image.title,
   dimensions: {
     width: image.width,
-    height: image.height
+    height: image.height,
   },
   classes: image.class,
   caption: image.caption,
@@ -69,12 +81,18 @@ const fromImageData = (image: ImageData): ImageDialogData => ({
   hspace: image.hspace,
   borderstyle: image.borderStyle,
   fileinput: [],
-  isDecorative: image.isDecorative
+  isDecorative: image.isDecorative,
 });
 
-const toImageData = (data: ImageDialogData, removeEmptyAlt: boolean): ImageData => ({
+const toImageData = (
+  data: ImageDialogData,
+  removeEmptyAlt: boolean
+): ImageData => ({
   src: data.src.value,
-  alt: (data.alt === null || data.alt.length === 0) && removeEmptyAlt ? null : data.alt,
+  alt:
+    (data.alt === null || data.alt.length === 0) && removeEmptyAlt
+      ? null
+      : data.alt,
   title: data.title,
   width: data.dimensions.width,
   height: data.dimensions.height,
@@ -85,10 +103,13 @@ const toImageData = (data: ImageDialogData, removeEmptyAlt: boolean): ImageData 
   vspace: data.vspace,
   border: data.border,
   borderStyle: data.borderstyle,
-  isDecorative: data.isDecorative
+  isDecorative: data.isDecorative,
 });
 
-const addPrependUrl2 = (info: ImageDialogInfo, srcURL: string): Optional<string> => {
+const addPrependUrl2 = (
+  info: ImageDialogInfo,
+  srcURL: string
+): Optional<string> => {
   // Add the prependURL
   if (!/^(?:[a-zA-Z]+:)?\/\//.test(srcURL)) {
     return info.prependURL.bind((prependUrl) => {
@@ -104,11 +125,15 @@ const addPrependUrl2 = (info: ImageDialogInfo, srcURL: string): Optional<string>
 const addPrependUrl = (info: ImageDialogInfo, api: API) => {
   const data = api.getData();
   addPrependUrl2(info, data.src.value).each((srcURL) => {
-    api.setData({ src: { value: srcURL, meta: data.src.meta }});
+    api.setData({ src: { value: srcURL, meta: data.src.meta } });
   });
 };
 
-const formFillFromMeta2 = (info: ImageDialogInfo, data: ImageDialogData, meta: ImageMeta): void => {
+const formFillFromMeta2 = (
+  info: ImageDialogInfo,
+  data: ImageDialogData,
+  meta: ImageMeta
+): void => {
   if (info.hasDescription && Type.isString(meta.alt)) {
     data.alt = meta.alt;
   }
@@ -165,14 +190,20 @@ const formFillFromMeta = (info: ImageDialogInfo, api: API): void => {
   }
 };
 
-const calculateImageSize = (helpers: Helpers, info: ImageDialogInfo, state: ImageDialogState, api: API): void => {
+const calculateImageSize = (
+  helpers: Helpers,
+  info: ImageDialogInfo,
+  state: ImageDialogState,
+  api: API
+): void => {
   const data = api.getData();
   const url = data.src.value;
   const meta = data.src.meta || {};
 
   if (!meta.width && !meta.height && info.hasDimensions) {
     if (Strings.isNotEmpty(url)) {
-      helpers.imageSize(url)
+      helpers
+        .imageSize(url)
         .then((size) => {
           if (state.open) {
             api.setData({ dimensions: size });
@@ -181,32 +212,48 @@ const calculateImageSize = (helpers: Helpers, info: ImageDialogInfo, state: Imag
         // eslint-disable-next-line no-console
         .catch((e) => console.error(e));
     } else {
-      api.setData({ dimensions: { width: '', height: '' }});
+      api.setData({ dimensions: { width: "", height: "" } });
     }
   }
 };
 
-const updateImagesDropdown = (info: ImageDialogInfo, state: ImageDialogState, api: API): void => {
+const updateImagesDropdown = (
+  info: ImageDialogInfo,
+  state: ImageDialogState,
+  api: API
+): void => {
   const data = api.getData();
   const image = ListUtils.findEntry(info.imageList, data.src.value);
   state.prevImage = image;
-  api.setData({ images: image.map((entry) => entry.value).getOr('') });
+  api.setData({ images: image.map((entry) => entry.value).getOr("") });
 };
 
-const changeSrc = (helpers: Helpers, info: ImageDialogInfo, state: ImageDialogState, api: API): void => {
+const changeSrc = (
+  helpers: Helpers,
+  info: ImageDialogInfo,
+  state: ImageDialogState,
+  api: API
+): void => {
   addPrependUrl(info, api);
   formFillFromMeta(info, api);
   calculateImageSize(helpers, info, state, api);
   updateImagesDropdown(info, state, api);
 };
 
-const changeImages = (helpers: Helpers, info: ImageDialogInfo, state: ImageDialogState, api: API): void => {
+const changeImages = (
+  helpers: Helpers,
+  info: ImageDialogInfo,
+  state: ImageDialogState,
+  api: API
+): void => {
   const data = api.getData();
   const image = ListUtils.findEntry(info.imageList, data.images);
   image.each((img) => {
-    const updateAlt = data.alt === '' || state.prevImage.map((image) => image.text === data.alt).getOr(false);
+    const updateAlt =
+      data.alt === "" ||
+      state.prevImage.map((image) => image.text === data.alt).getOr(false);
     if (updateAlt) {
-      if (img.value === '') {
+      if (img.value === "") {
         api.setData({ src: img, alt: state.prevAlt });
       } else {
         api.setData({ src: img, alt: img.text });
@@ -219,13 +266,19 @@ const changeImages = (helpers: Helpers, info: ImageDialogInfo, state: ImageDialo
   changeSrc(helpers, info, state, api);
 };
 
-const changeFileInput = (helpers: Helpers, info: ImageDialogInfo, state: ImageDialogState, api: API): void => {
+const changeFileInput = (
+  helpers: Helpers,
+  info: ImageDialogInfo,
+  state: ImageDialogState,
+  api: API
+): void => {
   const data = api.getData();
-  api.block('Uploading image'); // What msg do we pass to the lock?
-  Arr.head(data.fileinput)
-    .fold(() => {
+  api.block("Uploading image"); // What msg do we pass to the lock?
+  Arr.head(data.fileinput).fold(
+    () => {
       api.unblock();
-    }, (file) => {
+    },
+    (file) => {
       const blobUri: string = URL.createObjectURL(file);
       const finalize = () => {
         api.unblock();
@@ -233,137 +286,176 @@ const changeFileInput = (helpers: Helpers, info: ImageDialogInfo, state: ImageDi
       };
 
       const updateSrcAndSwitchTab = (url: string) => {
-        api.setData({ src: { value: url, meta: {}}});
-        api.showTab('general');
+        api.setData({ src: { value: url, meta: {} } });
+        api.showTab("general");
         changeSrc(helpers, info, state, api);
-        api.focus('src');
+        api.focus("src");
       };
 
       // eslint-disable-next-line @typescript-eslint/no-floating-promises
       Utils.blobToDataUri(file).then((dataUrl) => {
         const blobInfo = helpers.createBlobCache(file, blobUri, dataUrl);
         if (info.automaticUploads) {
-          helpers.uploadImage(blobInfo).then((result) => {
-            updateSrcAndSwitchTab(result.url);
-            finalize();
-          }).catch((err) => {
-            finalize();
-            helpers.alertErr(err, () => {
-              api.focus('fileinput');
+          helpers
+            .uploadImage(blobInfo)
+            .then((result) => {
+              updateSrcAndSwitchTab(result.url);
+              finalize();
+            })
+            .catch((err) => {
+              finalize();
+              helpers.alertErr(err, () => {
+                api.focus("fileinput");
+              });
             });
-          });
         } else {
           helpers.addToBlobCache(blobInfo);
           updateSrcAndSwitchTab(blobInfo.blobUri());
           api.unblock();
         }
       });
-    });
+    }
+  );
 };
 
-const changeHandler = (helpers: Helpers, info: ImageDialogInfo, state: ImageDialogState) => (api: API, evt: ChangeEvent): void => {
-  if (evt.name === 'src') {
-    changeSrc(helpers, info, state, api);
-  } else if (evt.name === 'images') {
-    changeImages(helpers, info, state, api);
-  } else if (evt.name === 'alt') {
-    state.prevAlt = api.getData().alt;
-  } else if (evt.name === 'fileinput') {
-    changeFileInput(helpers, info, state, api);
-  } else if (evt.name === 'isDecorative') {
-    api.setEnabled('alt', !api.getData().isDecorative);
-  }
-};
+const changeHandler =
+  (helpers: Helpers, info: ImageDialogInfo, state: ImageDialogState) =>
+  (api: API, evt: ChangeEvent): void => {
+    if (evt.name === "src") {
+      changeSrc(helpers, info, state, api);
+    } else if (evt.name === "images") {
+      changeImages(helpers, info, state, api);
+    } else if (evt.name === "alt") {
+      state.prevAlt = api.getData().alt;
+    } else if (evt.name === "fileinput") {
+      changeFileInput(helpers, info, state, api);
+    } else if (evt.name === "isDecorative") {
+      api.setEnabled("alt", !api.getData().isDecorative);
+    }
+  };
 
 const closeHandler = (state: ImageDialogState) => (): void => {
   state.open = false;
 };
 
-const makeDialogBody = (info: ImageDialogInfo): DialogType.TabPanelSpec | DialogType.PanelSpec => {
+const makeDialogBody = (
+  info: ImageDialogInfo
+): DialogType.TabPanelSpec | DialogType.PanelSpec => {
   if (info.hasAdvTab || info.hasUploadUrl || info.hasUploadHandler) {
     const tabPanel: DialogType.TabPanelSpec = {
-      type: 'tabpanel',
+      type: "tabpanel",
       tabs: Arr.flatten([
-        [ MainTab.makeTab(info) ],
-        info.hasAdvTab ? [ AdvTab.makeTab(info) ] : [],
-        info.hasUploadTab && (info.hasUploadUrl || info.hasUploadHandler) ? [ UploadTab.makeTab(info) ] : []
-      ])
+        [MainTab.makeTab(info)],
+        info.hasAdvTab ? [AdvTab.makeTab(info)] : [],
+        info.hasUploadTab && (info.hasUploadUrl || info.hasUploadHandler)
+          ? [UploadTab.makeTab(info)]
+          : [],
+      ]),
     };
     return tabPanel;
   } else {
     const panel: DialogType.PanelSpec = {
-      type: 'panel',
-      items: MainTab.makeItems(info)
+      type: "panel",
+      items: MainTab.makeItems(info),
     };
     return panel;
   }
 };
 
-const submitHandler = (editor: Editor, info: ImageDialogInfo, helpers: Helpers) => (api: API): void => {
-  const data: ImageDialogData = Merger.deepMerge(fromImageData(info.image), api.getData());
+const submitHandler =
+  (editor: Editor, info: ImageDialogInfo, helpers: Helpers) =>
+  (api: API): void => {
+    const data: ImageDialogData = Merger.deepMerge(
+      fromImageData(info.image),
+      api.getData()
+    );
 
-  // The data architecture relies on passing everything through the style field for validation.
-  // Since the style field was removed that process must be simulated on submit.
-  const finalData = {
-    ...data,
-    style: getStyleValue(helpers.normalizeCss, toImageData(data, false))
+    // The data architecture relies on passing everything through the style field for validation.
+    // Since the style field was removed that process must be simulated on submit.
+    const finalData = {
+      ...data,
+      style: getStyleValue(helpers.normalizeCss, toImageData(data, false)),
+    };
+
+    editor.execCommand(
+      "mceUpdateImage",
+      false,
+      toImageData(finalData, info.hasAccessibilityOptions)
+    );
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
+    editor.editorUpload.uploadImagesAuto();
+
+    api.close();
   };
 
-  editor.execCommand('mceUpdateImage', false, toImageData(finalData, info.hasAccessibilityOptions));
-  // eslint-disable-next-line @typescript-eslint/no-floating-promises
-  editor.editorUpload.uploadImagesAuto();
-
-  api.close();
-};
-
-const imageSize = (editor: Editor) => (url: string): Promise<Size> => {
-  // If the URL isn't safe then don't attempt to load it to get the sizes
-  if (!Utils.isSafeImageUrl(editor, url)) {
-    return Promise.resolve({ width: '', height: '' });
-  } else {
-    return Utils.getImageSize(editor.documentBaseURI.toAbsolute(url)).then((dimensions) => ({
-      width: String(dimensions.width),
-      height: String(dimensions.height)
-    }));
-  }
-};
-
-const createBlobCache = (editor: Editor) => (file: File, blobUri: string, dataUrl: string): BlobInfo =>
-  editor.editorUpload.blobCache.create({
-    blob: file,
-    blobUri,
-    name: file.name?.replace(/\.[^\.]+$/, ''),
-    filename: file.name,
-    base64: dataUrl.split(',')[1]
-  });
-
-const addToBlobCache = (editor: Editor) => (blobInfo: BlobInfo): void => {
-  editor.editorUpload.blobCache.add(blobInfo);
-};
-
-const alertErr = (editor: Editor) => (message: string, callback: () => void): void => {
-  editor.windowManager.alert(message, callback);
-};
-
-const normalizeCss = (editor: Editor) => (cssText: string | undefined): string =>
-  doNormalizeCss(editor, cssText);
-
-const parseStyle = (editor: Editor) => (cssText: string): StyleMap =>
-  editor.dom.parseStyle(cssText);
-
-const serializeStyle = (editor: Editor) => (stylesArg: StyleMap, name?: string): string =>
-  editor.dom.serializeStyle(stylesArg, name);
-
-const uploadImage = (editor: Editor) => (blobInfo: BlobInfo): Promise<UploadResult> =>
-  ImageUploader(editor).upload([ blobInfo ], false).then((results) => {
-    if (results.length === 0) {
-      return Promise.reject('Failed to upload image');
-    } else if (results[0].status === false) {
-      return Promise.reject(results[0].error?.message);
+const imageSize =
+  (editor: Editor) =>
+  (url: string): Promise<Size> => {
+    // If the URL isn't safe then don't attempt to load it to get the sizes
+    if (!Utils.isSafeImageUrl(editor, url)) {
+      return Promise.resolve({ width: "", height: "" });
     } else {
-      return results[0];
+      return Utils.getImageSize(editor.documentBaseURI.toAbsolute(url)).then(
+        (dimensions) => ({
+          width: String(dimensions.width),
+          height: String(dimensions.height),
+        })
+      );
     }
-  });
+  };
+
+const createBlobCache =
+  (editor: Editor) =>
+  (file: File, blobUri: string, dataUrl: string): BlobInfo =>
+    editor.editorUpload.blobCache.create({
+      blob: file,
+      blobUri,
+      name: file.name?.replace(/\.[^\.]+$/, ""),
+      filename: file.name,
+      base64: dataUrl.split(",")[1],
+    });
+
+const addToBlobCache =
+  (editor: Editor) =>
+  (blobInfo: BlobInfo): void => {
+    editor.editorUpload.blobCache.add(blobInfo);
+  };
+
+const alertErr =
+  (editor: Editor) =>
+  (message: string, callback: () => void): void => {
+    editor.windowManager.alert(message, callback);
+  };
+
+const normalizeCss =
+  (editor: Editor) =>
+  (cssText: string | undefined): string =>
+    doNormalizeCss(editor, cssText);
+
+const parseStyle =
+  (editor: Editor) =>
+  (cssText: string): StyleMap =>
+    editor.dom.parseStyle(cssText);
+
+const serializeStyle =
+  (editor: Editor) =>
+  (stylesArg: StyleMap, name?: string): string =>
+    editor.dom.serializeStyle(stylesArg, name);
+
+const uploadImage =
+  (editor: Editor) =>
+  (blobInfo: BlobInfo): Promise<UploadResult> =>
+    ImageUploader(editor)
+      .upload([blobInfo], false)
+      .then((results) => {
+        if (results.length === 0) {
+          return Promise.reject("Failed to upload image");
+        } else if (results[0].status === false) {
+          return Promise.reject(results[0].error?.message);
+        } else {
+          return results[0];
+        }
+      });
 
 export const Dialog = (editor: Editor): { open: () => void } => {
   const helpers: Helpers = {
@@ -374,7 +466,7 @@ export const Dialog = (editor: Editor): { open: () => void } => {
     normalizeCss: normalizeCss(editor),
     parseStyle: parseStyle(editor),
     serializeStyle: serializeStyle(editor),
-    uploadImage: uploadImage(editor)
+    uploadImage: uploadImage(editor),
   };
   const open = () => {
     // eslint-disable-next-line @typescript-eslint/no-floating-promises
@@ -382,31 +474,31 @@ export const Dialog = (editor: Editor): { open: () => void } => {
       .then((info: ImageDialogInfo): DialogType.DialogSpec<ImageDialogData> => {
         const state = createState(info);
         return {
-          title: 'Insert/Edit Image',
-          size: 'normal',
+          title: "Insert/Edit Image",
+          size: "normal",
           body: makeDialogBody(info),
           buttons: [
             {
-              type: 'cancel',
-              name: 'cancel',
-              text: 'Cancel'
+              type: "cancel",
+              name: "cancel",
+              text: "Cancel",
             },
             {
-              type: 'submit',
-              name: 'save',
-              text: 'Save',
-              primary: true
-            }
+              type: "submit",
+              name: "save",
+              text: "Save",
+              primary: true,
+            },
           ],
           initialData: fromImageData(info.image),
           onSubmit: submitHandler(editor, info, helpers),
           onChange: changeHandler(helpers, info, state),
-          onClose: closeHandler(state)
+          onClose: closeHandler(state),
         };
       })
       .then(editor.windowManager.open);
   };
   return {
-    open
+    open,
   };
 };

@@ -1,12 +1,12 @@
-import { Adt } from '@ephox/katamari';
+import { Adt } from "avada-ephox-katamari";
 
 export interface ZonePosition<E> {
-  fold: <T> (
+  fold: <T>(
     aboveView: (item: E) => T,
     inView: (item: E) => T,
     belowView: (item: E) => T
   ) => T;
-  match: <T> (branches: {
+  match: <T>(branches: {
     aboveView: (item: E) => T;
     inView: (item: E) => T;
     belowView: (item: E) => T;
@@ -19,16 +19,21 @@ const adt: {
   inView: <E>(item: E) => ZonePosition<E>;
   belowView: <E>(item: E) => ZonePosition<E>;
 } = Adt.generate([
-  { aboveView: [ 'item' ] },
-  { inView: [ 'item' ] },
-  { belowView: [ 'item' ] }
+  { aboveView: ["item"] },
+  { inView: ["item"] },
+  { belowView: ["item"] },
 ]);
 
-const cata = <E, T>(subject: ZonePosition<E>, onAbove: (item: E) => T, onIn: (item: E) => T, onBelow: (item: E) => T): T => {
+const cata = <E, T>(
+  subject: ZonePosition<E>,
+  onAbove: (item: E) => T,
+  onIn: (item: E) => T,
+  onBelow: (item: E) => T
+): T => {
   return subject.fold(onAbove, onIn, onBelow);
 };
 
 export const ZonePosition = {
   ...adt,
-  cata
+  cata,
 };

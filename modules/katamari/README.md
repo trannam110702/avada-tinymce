@@ -4,11 +4,11 @@
 
 # Installation
 
-`katamari` is available as an `npm` package. You can install it via the npm package `@ephox/katamari`
+`katamari` is available as an `npm` package. You can install it via the npm package `avada-ephox-katamari`
 
 ## Install from npm
 
-`npm install @ephox/katamari`.
+`npm install avada-ephox-katamari`.
 
 
 # Usage

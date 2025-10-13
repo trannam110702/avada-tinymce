@@ -1,5 +1,5 @@
-import type { Universe } from '@ephox/boss';
-import { Arr, Fun, Optional } from '@ephox/katamari';
+import type { Universe } from "@ephox/boss";
+import { Arr, Fun, Optional } from "avada-ephox-katamari";
 
 interface SubsetAncestors<E> {
   readonly firstpath: E[];
@@ -7,17 +7,22 @@ interface SubsetAncestors<E> {
   readonly shared: Optional<E>;
 }
 
-const eq = <E, D>(universe: Universe<E, D>, item: E): (e: E) => boolean => {
+const eq = <E, D>(universe: Universe<E, D>, item: E): ((e: E) => boolean) => {
   return Fun.curry(universe.eq, item);
 };
 
-const unsafeSubset = <E, D>(universe: Universe<E, D>, common: E, ps1: E[], ps2: E[]): Optional<E[]> => {
+const unsafeSubset = <E, D>(
+  universe: Universe<E, D>,
+  common: E,
+  ps1: E[],
+  ps2: E[]
+): Optional<E[]> => {
   const children = universe.property().children(common);
   if (universe.eq(common, ps1[0])) {
-    return Optional.some([ ps1[0] ]);
+    return Optional.some([ps1[0]]);
   }
   if (universe.eq(common, ps2[0])) {
-    return Optional.some([ ps2[0] ]);
+    return Optional.some([ps2[0]]);
   }
 
   const finder = (ps: E[]) => {
@@ -26,7 +31,8 @@ const unsafeSubset = <E, D>(universe: Universe<E, D>, common: E, ps1: E[], ps2: 
 
     // find the child of common in the ps array
     const index = Arr.findIndex(topDown, eq(universe, common)).getOr(-1);
-    const item = index < topDown.length - 1 ? topDown[index + 1] : topDown[index];
+    const item =
+      index < topDown.length - 1 ? topDown[index + 1] : topDown[index];
 
     // find the index of that child in the common children
     return Arr.findIndex(children, eq(universe, item));
@@ -48,20 +54,28 @@ const unsafeSubset = <E, D>(universe: Universe<E, D>, common: E, ps1: E[], ps2: 
 };
 
 // Note: this can be exported if it is required in the future.
-const ancestors = <E, D>(universe: Universe<E, D>, start: E, end: E, isRoot: (x: E) => boolean = Fun.never): SubsetAncestors<E> => {
+const ancestors = <E, D>(
+  universe: Universe<E, D>,
+  start: E,
+  end: E,
+  isRoot: (x: E) => boolean = Fun.never
+): SubsetAncestors<E> => {
   // Inefficient if no isRoot is supplied.
   // TODO: Andy knows there is a graph-based algorithm to find a common parent, but can't remember it
   //        This also includes something to get the subset after finding the common parent
-  const ps1 = [ start ].concat(universe.up().all(start));
-  const ps2 = [ end ].concat(universe.up().all(end));
+  const ps1 = [start].concat(universe.up().all(start));
+  const ps2 = [end].concat(universe.up().all(end));
 
   const prune = (path: E[]) => {
     const index = Arr.findIndex(path, isRoot);
-    return index.fold(() => {
-      return path;
-    }, (ind) => {
-      return path.slice(0, ind + 1);
-    });
+    return index.fold(
+      () => {
+        return path;
+      },
+      (ind) => {
+        return path.slice(0, ind + 1);
+      }
+    );
   };
 
   const pruned1 = prune(ps1);
@@ -74,7 +88,7 @@ const ancestors = <E, D>(universe: Universe<E, D>, start: E, end: E, isRoot: (x:
   return {
     firstpath: pruned1,
     secondpath: pruned2,
-    shared
+    shared,
   };
 };
 
@@ -83,14 +97,15 @@ const ancestors = <E, D>(universe: Universe<E, D>, start: E, end: E, isRoot: (x:
  *
  * Then return all children of the common element such that start and end are included.
  */
-const subset = <E, D>(universe: Universe<E, D>, start: E, end: E): Optional<E[]> => {
+const subset = <E, D>(
+  universe: Universe<E, D>,
+  start: E,
+  end: E
+): Optional<E[]> => {
   const ancs = ancestors(universe, start, end);
   return ancs.shared.bind((shared) => {
     return unsafeSubset(universe, shared, ancs.firstpath, ancs.secondpath);
   });
 };
 
-export {
-  subset,
-  ancestors
-};
+export { subset, ancestors };

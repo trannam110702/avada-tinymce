@@ -1,28 +1,38 @@
-import { Arr } from '@ephox/katamari';
+import { Arr } from "avada-ephox-katamari";
 
-import * as DragImage from './DragImage';
-import * as Event from './Event';
-import * as Files from './Files';
-import * as Items from './Items';
-import * as Mode from './Mode';
+import * as DragImage from "./DragImage";
+import * as Event from "./Event";
+import * as Files from "./Files";
+import * as Items from "./Items";
+import * as Mode from "./Mode";
 
-type DropEffect = DataTransfer['dropEffect'];
-type EffectAllowed = DataTransfer['effectAllowed'];
+type DropEffect = DataTransfer["dropEffect"];
+type EffectAllowed = DataTransfer["effectAllowed"];
 
-const validDropEffects: DropEffect[] = [ 'none', 'copy', 'link', 'move' ];
-const validEffectAlloweds: EffectAllowed[] = [ 'none', 'copy', 'copyLink', 'copyMove', 'link', 'linkMove', 'move', 'all', 'uninitialized' ];
+const validDropEffects: DropEffect[] = ["none", "copy", "link", "move"];
+const validEffectAlloweds: EffectAllowed[] = [
+  "none",
+  "copy",
+  "copyLink",
+  "copyMove",
+  "link",
+  "linkMove",
+  "move",
+  "all",
+  "uninitialized",
+];
 
 const createDataTransfer = (): DataTransfer => {
   const dataTransferImpl = new window.DataTransfer();
-  let dropEffect: DropEffect = 'move';
-  let effectAllowed: EffectAllowed = 'all';
+  let dropEffect: DropEffect = "move";
+  let effectAllowed: EffectAllowed = "all";
 
   const dataTransfer: DataTransfer = {
     get dropEffect() {
       return dropEffect;
     },
 
-    set dropEffect(effect: DataTransfer['dropEffect']) {
+    set dropEffect(effect: DataTransfer["dropEffect"]) {
       if (Arr.contains(validDropEffects, effect)) {
         dropEffect = effect;
       }
@@ -32,10 +42,13 @@ const createDataTransfer = (): DataTransfer => {
       return effectAllowed;
     },
 
-    set effectAllowed(allowed: DataTransfer['effectAllowed']) {
+    set effectAllowed(allowed: DataTransfer["effectAllowed"]) {
       // TINY-9601: Only allow setting effectAllowed to a valid value in a dragstart event
       // https://developer.mozilla.org/en-US/docs/Web/API/DataTransfer/effectAllowed
-      if (Event.isInDragStartEvent(dataTransfer) && Arr.contains(validEffectAlloweds, allowed)) {
+      if (
+        Event.isInDragStartEvent(dataTransfer) &&
+        Arr.contains(validEffectAlloweds, allowed)
+      ) {
         effectAllowed = allowed;
       }
     },
@@ -65,7 +78,7 @@ const createDataTransfer = (): DataTransfer => {
 
     getData: (format: string): string => {
       if (Mode.isInProtectedMode(dataTransfer)) {
-        return '';
+        return "";
       } else {
         return dataTransferImpl.getData(format);
       }
@@ -81,7 +94,7 @@ const createDataTransfer = (): DataTransfer => {
       if (Mode.isInReadWriteMode(dataTransfer)) {
         dataTransferImpl.clearData(format);
       }
-    }
+    },
   };
 
   Mode.setReadWriteMode(dataTransfer);
@@ -102,10 +115,12 @@ const cloneDataTransfer = (original: DataTransfer): DataTransfer => {
 
   clone.dropEffect = original.dropEffect;
   clone.effectAllowed = original.effectAllowed;
-  DragImage.getDragImage(original).each((imageData) => clone.setDragImage(imageData.image, imageData.x, imageData.y));
+  DragImage.getDragImage(original).each((imageData) =>
+    clone.setDragImage(imageData.image, imageData.x, imageData.y)
+  );
 
   Arr.each(original.types, (type) => {
-    if (type !== 'Files') {
+    if (type !== "Files") {
       clone.setData(type, original.getData(type));
     }
   });

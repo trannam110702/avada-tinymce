@@ -1,4 +1,4 @@
-import { Optional, Strings } from '@ephox/katamari';
+import { Optional, Strings } from "avada-ephox-katamari";
 
 /**
  * Converts blob/uris back and forth.
@@ -15,15 +15,17 @@ interface DataUriResult {
 
 const blobUriToBlob = (url: string): Promise<Blob> =>
   fetch(url)
-    .then((res) => res.ok ? res.blob() : Promise.reject())
-    .catch(() => Promise.reject({
-      message: `Cannot convert ${url} to Blob. Resource might not exist or is inaccessible.`,
-      uriType: 'blob'
-    }));
+    .then((res) => (res.ok ? res.blob() : Promise.reject()))
+    .catch(() =>
+      Promise.reject({
+        message: `Cannot convert ${url} to Blob. Resource might not exist or is inaccessible.`,
+        uriType: "blob",
+      })
+    );
 
 const extractBase64Data = (data: string): string => {
   const matches = /([a-z0-9+\/=\s]+)/i.exec(data);
-  return matches ? matches[1] : '';
+  return matches ? matches[1] : "";
 };
 
 const decodeData = (data: string): string => {
@@ -35,25 +37,31 @@ const decodeData = (data: string): string => {
 };
 
 const parseDataUri = (uri: string): Optional<DataUriResult> => {
-  const [ type, ...rest ] = uri.split(',');
-  const data = rest.join(',');
+  const [type, ...rest] = uri.split(",");
+  const data = rest.join(",");
 
   const matches = /data:([^/]+\/[^;]+)(;.+)?/.exec(type);
   if (matches) {
-    const base64Encoded = matches[2] === ';base64';
+    const base64Encoded = matches[2] === ";base64";
     const decodedData = decodeData(data);
-    const extractedData = base64Encoded ? extractBase64Data(decodedData) : decodedData;
+    const extractedData = base64Encoded
+      ? extractBase64Data(decodedData)
+      : decodedData;
     return Optional.some({
       type: matches[1],
       data: extractedData,
-      base64Encoded
+      base64Encoded,
     });
   } else {
     return Optional.none();
   }
 };
 
-const buildBlob = (type: string, data: string, base64Encoded: boolean = true): Optional<Blob> => {
+const buildBlob = (
+  type: string,
+  data: string,
+  base64Encoded: boolean = true
+): Optional<Blob> => {
   let str = data;
 
   if (base64Encoded) {
@@ -71,27 +79,26 @@ const buildBlob = (type: string, data: string, base64Encoded: boolean = true): O
     arr[i] = str.charCodeAt(i);
   }
 
-  return Optional.some(new Blob([ arr ], { type }));
+  return Optional.some(new Blob([arr], { type }));
 };
 
 const dataUriToBlob = (uri: string): Promise<Blob> => {
   return new Promise((resolve, reject) => {
     parseDataUri(uri)
-      .bind(({ type, data, base64Encoded }) => buildBlob(type, data, base64Encoded))
-      .fold(
-        () => reject('Invalid data URI'),
-        resolve
-      );
+      .bind(({ type, data, base64Encoded }) =>
+        buildBlob(type, data, base64Encoded)
+      )
+      .fold(() => reject("Invalid data URI"), resolve);
   });
 };
 
 const uriToBlob = (url: string): Promise<Blob> => {
-  if (Strings.startsWith(url, 'blob:')) {
+  if (Strings.startsWith(url, "blob:")) {
     return blobUriToBlob(url);
-  } else if (Strings.startsWith(url, 'data:')) {
+  } else if (Strings.startsWith(url, "data:")) {
     return dataUriToBlob(url);
   } else {
-    return Promise.reject('Unknown URI format');
+    return Promise.reject("Unknown URI format");
   }
 };
 
@@ -111,9 +118,4 @@ const blobToDataUri = (blob: Blob): Promise<string> => {
   });
 };
 
-export {
-  buildBlob,
-  uriToBlob,
-  blobToDataUri,
-  parseDataUri
-};
+export { buildBlob, uriToBlob, blobToDataUri, parseDataUri };

@@ -1,21 +1,44 @@
-import type { Optional } from '@ephox/katamari';
+import type { Optional } from "avada-ephox-katamari";
 
-import type * as Behaviour from '../../api/behaviour/Behaviour';
-import type { AlloyComponent } from '../../api/component/ComponentApi';
+import type * as Behaviour from "../../api/behaviour/Behaviour";
+import type { AlloyComponent } from "../../api/component/ComponentApi";
 
-import type { TransitionRoute } from './TransitionApis';
+import type { TransitionRoute } from "./TransitionApis";
 
-export interface TransitioningBehaviour extends Behaviour.AlloyBehaviour<TransitioningConfigSpec, TransitioningConfig> {
-  config: (config: TransitioningConfigSpec) => Behaviour.NamedConfiguredBehaviour<TransitioningConfigSpec, TransitioningConfig>;
-  findRoute: (comp: AlloyComponent, route: TransitionRoute) => Optional<TransitionProperties>;
+export interface TransitioningBehaviour
+  extends Behaviour.AlloyBehaviour<
+    TransitioningConfigSpec,
+    TransitioningConfig
+  > {
+  config: (
+    config: TransitioningConfigSpec
+  ) => Behaviour.NamedConfiguredBehaviour<
+    TransitioningConfigSpec,
+    TransitioningConfig
+  >;
+  findRoute: (
+    comp: AlloyComponent,
+    route: TransitionRoute
+  ) => Optional<TransitionProperties>;
   disableTransition: (comp: AlloyComponent) => void;
   getCurrentRoute: (comp: AlloyComponent) => Optional<TransitionRoute>;
   jumpTo: (comp: AlloyComponent, destination: string) => void;
   progressTo: (comp: AlloyComponent, destination: string) => void;
   getState: (comp: AlloyComponent) => Optional<string>;
-  createRoutes: (routes: Record<string, TransitionPropertiesSpec>) => TransitioningConfigSpec['routes'];
-  createBistate: (first: string, second: string, transitions: TransitionPropertiesSpec) => TransitioningConfigSpec['routes'];
-  createTristate: (first: string, second: string, third: string, transitions: TransitionPropertiesSpec) => TransitioningConfigSpec['routes'];
+  createRoutes: (
+    routes: Record<string, TransitionPropertiesSpec>
+  ) => TransitioningConfigSpec["routes"];
+  createBistate: (
+    first: string,
+    second: string,
+    transitions: TransitionPropertiesSpec
+  ) => TransitioningConfigSpec["routes"];
+  createTristate: (
+    first: string,
+    second: string,
+    third: string,
+    transitions: TransitionPropertiesSpec
+  ) => TransitioningConfigSpec["routes"];
 }
 
 export interface TransitioningConfig extends Behaviour.BehaviourConfigDetail {
@@ -49,4 +72,4 @@ export interface TransitionPropertiesSpec {
   };
 }
 
-export type TransitioningInitialState = 'before' | 'current' | 'after';
+export type TransitioningInitialState = "before" | "current" | "after";

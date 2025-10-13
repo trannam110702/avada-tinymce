@@ -1,12 +1,12 @@
-import { Arr, Fun } from '@ephox/katamari';
+import { Arr, Fun } from "avada-ephox-katamari";
 
-import type Editor from './api/Editor';
-import * as Options from './api/Options';
-import Delay from './api/util/Delay';
-import * as RangeCompare from './selection/RangeCompare';
-import type { RangeLikeObject } from './selection/RangeTypes';
-import * as SelectionBookmark from './selection/SelectionBookmark';
-import { hasAnyRanges } from './selection/SelectionUtils';
+import type Editor from "./api/Editor";
+import * as Options from "./api/Options";
+import Delay from "./api/util/Delay";
+import * as RangeCompare from "./selection/RangeCompare";
+import type { RangeLikeObject } from "./selection/RangeTypes";
+import * as SelectionBookmark from "./selection/SelectionBookmark";
+import { hasAnyRanges } from "./selection/SelectionUtils";
 
 /**
  * This class handles the nodechange event dispatching both manual and through selection change events.
@@ -25,8 +25,8 @@ class NodeChange {
     const self = this;
 
     // Gecko doesn't support the "selectionchange" event
-    if (!('onselectionchange' in editor.getDoc())) {
-      editor.on('NodeChange click mouseup keyup focus', (e) => {
+    if (!("onselectionchange" in editor.getDoc())) {
+      editor.on("NodeChange click mouseup keyup focus", (e) => {
         // Since DOM Ranges mutate on modification
         // of the DOM we need to clone it's contents
         const nativeRng = editor.selection.getRng();
@@ -34,13 +34,13 @@ class NodeChange {
           startContainer: nativeRng.startContainer,
           startOffset: nativeRng.startOffset,
           endContainer: nativeRng.endContainer,
-          endOffset: nativeRng.endOffset
+          endOffset: nativeRng.endOffset,
         };
 
         // Always treat nodechange as a selectionchange since applying
         // formatting to the current range wouldn't update the range but it's parent
-        if (e.type === 'nodechange' || !RangeCompare.isEq(fakeRng, lastRng)) {
-          editor.dispatch('SelectionChange');
+        if (e.type === "nodechange" || !RangeCompare.isEq(fakeRng, lastRng)) {
+          editor.dispatch("SelectionChange");
         }
 
         lastRng = fakeRng;
@@ -49,14 +49,14 @@ class NodeChange {
 
     // IE has a bug where it fires a selectionchange on right click that has a range at the start of the body
     // When the contextmenu event fires the selection is located at the right location
-    editor.on('contextmenu', () => {
+    editor.on("contextmenu", () => {
       SelectionBookmark.store(editor);
 
-      editor.dispatch('SelectionChange');
+      editor.dispatch("SelectionChange");
     });
 
     // Selection change is delayed ~200ms on IE when you click inside the current range
-    editor.on('SelectionChange', () => {
+    editor.on("SelectionChange", () => {
       const startElm = editor.selection.getStart(true);
 
       // When focusout from after cef element to other input element the startelm can be undefined
@@ -64,17 +64,21 @@ class NodeChange {
         return;
       }
 
-      if (hasAnyRanges(editor) && !self.isSameElementPath(startElm) && editor.dom.isChildOf(startElm, editor.getBody())) {
+      if (
+        hasAnyRanges(editor) &&
+        !self.isSameElementPath(startElm) &&
+        editor.dom.isChildOf(startElm, editor.getBody())
+      ) {
         editor.nodeChanged({ selectionChange: true });
       }
     });
 
     // Fire an extra nodeChange on mouseup for compatibility reasons
-    editor.on('mouseup', (e) => {
+    editor.on("mouseup", (e) => {
       if (!e.isDefaultPrevented() && hasAnyRanges(editor)) {
         // Delay nodeChanged call for WebKit edge case issue where the range
         // isn't updated until after you click outside a selected image
-        if (editor.selection.getNode().nodeName === 'IMG') {
+        if (editor.selection.getNode().nodeName === "IMG") {
           Delay.setEditorTimeout(editor, () => {
             editor.nodeChanged();
           });
@@ -98,13 +102,21 @@ class NodeChange {
     let node: Element | undefined;
 
     // Fix for bug #1896577 it seems that this can not be fired while the editor is loading
-    if (editor.initialized && selection && !Options.shouldDisableNodeChange(editor) && !Options.isDisabled(editor)) {
+    if (
+      editor.initialized &&
+      selection &&
+      !Options.shouldDisableNodeChange(editor) &&
+      !Options.isDisabled(editor)
+    ) {
       // Get start node
       const root = editor.getBody();
       node = selection.getStart(true) || root;
 
       // Make sure the node is within the editor root or is the editor root
-      if (node.ownerDocument !== editor.getDoc() || !editor.dom.isChildOf(node, root)) {
+      if (
+        node.ownerDocument !== editor.getDoc() ||
+        !editor.dom.isChildOf(node, root)
+      ) {
         node = root;
       }
 
@@ -119,10 +131,10 @@ class NodeChange {
         }
       });
 
-      editor.dispatch('NodeChange', {
+      editor.dispatch("NodeChange", {
         ...args,
         element: node,
-        parents
+        parents,
       });
     }
   }
@@ -137,7 +149,9 @@ class NodeChange {
     let i: number;
     const editor = this.editor;
 
-    const currentPath = Arr.reverse(editor.dom.getParents(startElm, Fun.always, editor.getBody()));
+    const currentPath = Arr.reverse(
+      editor.dom.getParents(startElm, Fun.always, editor.getBody())
+    );
     if (currentPath.length === this.lastPath.length) {
       for (i = currentPath.length; i >= 0; i--) {
         if (currentPath[i] !== this.lastPath[i]) {
@@ -157,6 +171,4 @@ class NodeChange {
   }
 }
 
-export {
-  NodeChange
-};
+export { NodeChange };

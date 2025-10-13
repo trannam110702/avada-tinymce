@@ -1,6 +1,6 @@
-import { Unicode } from '@ephox/katamari';
+import { Unicode } from "avada-ephox-katamari";
 
-import type Editor from '../api/Editor';
+import type Editor from "../api/Editor";
 
 /**
  * Utility functions for working with zero width space
@@ -17,11 +17,7 @@ import type Editor from '../api/Editor';
 const ZWSP = Unicode.zeroWidth;
 const isZwsp = Unicode.isZwsp;
 const trim = Unicode.removeZwsp;
-const insert = (editor: Editor): void => editor.insertContent(ZWSP, { preserve_zwsp: true });
+const insert = (editor: Editor): void =>
+  editor.insertContent(ZWSP, { preserve_zwsp: true });
 
-export {
-  isZwsp,
-  ZWSP,
-  trim,
-  insert
-};
+export { isZwsp, ZWSP, trim, insert };

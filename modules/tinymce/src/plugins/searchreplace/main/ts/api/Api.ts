@@ -1,12 +1,17 @@
-import type { Cell } from '@ephox/katamari';
+import type { Cell } from "avada-ephox-katamari";
 
-import type Editor from 'tinymce/core/api/Editor';
+import type Editor from "tinymce/core/api/Editor";
 
-import * as Actions from '../core/Actions';
+import * as Actions from "../core/Actions";
 
 export interface Api {
   readonly done: (keepEditorSelection?: boolean) => Range | undefined;
-  readonly find: (text: string, matchCase: boolean, wholeWord: boolean, inSelection?: boolean) => number;
+  readonly find: (
+    text: string,
+    matchCase: boolean,
+    wholeWord: boolean,
+    inSelection?: boolean
+  ) => number;
   readonly next: () => void;
   readonly prev: () => void;
   readonly replace: (text: string, forward?: boolean, all?: boolean) => boolean;
@@ -17,8 +22,20 @@ const get = (editor: Editor, currentState: Cell<Actions.SearchState>): Api => {
     return Actions.done(editor, currentState, keepEditorSelection);
   };
 
-  const find = (text: string, matchCase: boolean, wholeWord: boolean, inSelection: boolean = false) => {
-    return Actions.find(editor, currentState, text, matchCase, wholeWord, inSelection);
+  const find = (
+    text: string,
+    matchCase: boolean,
+    wholeWord: boolean,
+    inSelection: boolean = false
+  ) => {
+    return Actions.find(
+      editor,
+      currentState,
+      text,
+      matchCase,
+      wholeWord,
+      inSelection
+    );
   };
 
   const next = () => {
@@ -38,10 +55,8 @@ const get = (editor: Editor, currentState: Cell<Actions.SearchState>): Api => {
     find,
     next,
     prev,
-    replace
+    replace,
   };
 };
 
-export {
-  get
-};
+export { get };

@@ -1,4 +1,4 @@
-import { Pipeline, Step } from '@ephox/agar';
+import { Pipeline, Step } from 'avada-ephox-agar';
 import { UnitTest } from '@ephox/bedrock-client';
 
 import type { Editor } from 'ephox/mcagar/alien/EditorTypes';

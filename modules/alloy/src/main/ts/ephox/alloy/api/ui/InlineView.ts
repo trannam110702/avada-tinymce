@@ -1,56 +1,76 @@
-import { FieldSchema } from '@ephox/boulder';
-import { Arr, Fun, Optional } from '@ephox/katamari';
-import type { SugarElement } from '@ephox/sugar';
+import { FieldSchema } from "@ephox/boulder";
+import { Arr, Fun, Optional } from "avada-ephox-katamari";
+import type { SugarElement } from "@ephox/sugar";
 
-import type * as Boxes from '../../alien/Boxes';
-import * as ComponentStructure from '../../alien/ComponentStructure';
-import type { PlacementSpec } from '../../behaviour/positioning/PositioningTypes';
-import * as Fields from '../../data/Fields';
-import * as Layout from '../../positioning/layout/Layout';
-import * as Dismissal from '../../sandbox/Dismissal';
-import * as Reposition from '../../sandbox/Reposition';
-import type { InlineMenuSpec, InlineViewApis, InlineViewDetail, InlineViewSketcher, InlineViewSpec } from '../../ui/types/InlineViewTypes';
-import { Positioning } from '../behaviour/Positioning';
-import { Receiving } from '../behaviour/Receiving';
-import { Representing } from '../behaviour/Representing';
-import { Sandboxing } from '../behaviour/Sandboxing';
-import type { LazySink } from '../component/CommonTypes';
-import type { AlloyComponent } from '../component/ComponentApi';
-import * as SketchBehaviours from '../component/SketchBehaviours';
-import type { AlloySpec, SketchSpec } from '../component/SpecTypes';
-import * as SystemEvents from '../events/SystemEvents';
+import type * as Boxes from "../../alien/Boxes";
+import * as ComponentStructure from "../../alien/ComponentStructure";
+import type { PlacementSpec } from "../../behaviour/positioning/PositioningTypes";
+import * as Fields from "../../data/Fields";
+import * as Layout from "../../positioning/layout/Layout";
+import * as Dismissal from "../../sandbox/Dismissal";
+import * as Reposition from "../../sandbox/Reposition";
+import type {
+  InlineMenuSpec,
+  InlineViewApis,
+  InlineViewDetail,
+  InlineViewSketcher,
+  InlineViewSpec,
+} from "../../ui/types/InlineViewTypes";
+import { Positioning } from "../behaviour/Positioning";
+import { Receiving } from "../behaviour/Receiving";
+import { Representing } from "../behaviour/Representing";
+import { Sandboxing } from "../behaviour/Sandboxing";
+import type { LazySink } from "../component/CommonTypes";
+import type { AlloyComponent } from "../component/ComponentApi";
+import * as SketchBehaviours from "../component/SketchBehaviours";
+import type { AlloySpec, SketchSpec } from "../component/SpecTypes";
+import * as SystemEvents from "../events/SystemEvents";
 
-import * as Sketcher from './Sketcher';
-import { tieredMenu as TieredMenu } from './TieredMenu';
-import type { SingleSketchFactory } from './UiSketcher';
+import * as Sketcher from "./Sketcher";
+import { tieredMenu as TieredMenu } from "./TieredMenu";
+import type { SingleSketchFactory } from "./UiSketcher";
 
 interface InlineViewPositionState {
-  mode: 'position';
+  mode: "position";
   config: PlacementSpec;
   getBounds: () => Optional<Boxes.Bounds>;
 }
 
 interface InlineViewMenuState {
-  mode: 'menu';
+  mode: "menu";
   menu: InlineMenuSpec;
 }
 
 type InlineViewState = InlineViewMenuState | InlineViewPositionState;
 
-const makeMenu = (detail: InlineViewDetail, menuSandbox: AlloyComponent, placementSpec: PlacementSpec, menuSpec: InlineMenuSpec, getBounds: () => Optional<Boxes.Bounds>) => {
-  const lazySink: () => ReturnType<LazySink> = () => detail.lazySink(menuSandbox);
+const makeMenu = (
+  detail: InlineViewDetail,
+  menuSandbox: AlloyComponent,
+  placementSpec: PlacementSpec,
+  menuSpec: InlineMenuSpec,
+  getBounds: () => Optional<Boxes.Bounds>
+) => {
+  const lazySink: () => ReturnType<LazySink> = () =>
+    detail.lazySink(menuSandbox);
 
-  const layouts = menuSpec.type === 'horizontal' ? { layouts: {
-    onLtr: () => Layout.belowOrAbove(),
-    onRtl: () => Layout.belowOrAboveRtl()
-  }} : { };
+  const layouts =
+    menuSpec.type === "horizontal"
+      ? {
+          layouts: {
+            onLtr: () => Layout.belowOrAbove(),
+            onRtl: () => Layout.belowOrAboveRtl(),
+          },
+        }
+      : {};
 
-  const isFirstTierSubmenu = (triggeringPaths: string[]) => triggeringPaths.length === 2; // primary and first tier menu === 2 items
-  const getSubmenuLayouts = (triggeringPaths: string[]) => isFirstTierSubmenu(triggeringPaths) ? layouts : { };
+  const isFirstTierSubmenu = (triggeringPaths: string[]) =>
+    triggeringPaths.length === 2; // primary and first tier menu === 2 items
+  const getSubmenuLayouts = (triggeringPaths: string[]) =>
+    isFirstTierSubmenu(triggeringPaths) ? layouts : {};
 
   return TieredMenu.sketch({
     dom: {
-      tag: 'div'
+      tag: "div",
     },
 
     data: menuSpec.data,
@@ -70,35 +90,55 @@ const makeMenu = (detail: InlineViewDetail, menuSandbox: AlloyComponent, placeme
     },
 
     onOpenMenu: (tmenu, menu) => {
-      Positioning.positionWithinBounds(lazySink().getOrDie(), menu, placementSpec, getBounds());
+      Positioning.positionWithinBounds(
+        lazySink().getOrDie(),
+        menu,
+        placementSpec,
+        getBounds()
+      );
     },
 
     onOpenSubmenu: (tmenu, item, submenu, triggeringPaths) => {
       const sink = lazySink().getOrDie();
       Positioning.position(sink, submenu, {
         anchor: {
-          type: 'submenu',
+          type: "submenu",
           item,
-          ...getSubmenuLayouts(triggeringPaths)
-        }
+          ...getSubmenuLayouts(triggeringPaths),
+        },
       });
     },
 
     onRepositionMenu: (tmenu, primaryMenu, submenuTriggers) => {
       const sink = lazySink().getOrDie();
-      Positioning.positionWithinBounds(sink, primaryMenu, placementSpec, getBounds());
+      Positioning.positionWithinBounds(
+        sink,
+        primaryMenu,
+        placementSpec,
+        getBounds()
+      );
       Arr.each(submenuTriggers, (st) => {
         const submenuLayouts = getSubmenuLayouts(st.triggeringPath);
         Positioning.position(sink, st.triggeredMenu, {
-          anchor: { type: 'submenu', item: st.triggeringItem, ...submenuLayouts }
+          anchor: {
+            type: "submenu",
+            item: st.triggeringItem,
+            ...submenuLayouts,
+          },
         });
       });
-    }
+    },
   });
 };
 
-const factory: SingleSketchFactory<InlineViewDetail, InlineViewSpec> = (detail: InlineViewDetail, spec): SketchSpec => {
-  const isPartOfRelated = (sandbox: AlloyComponent, queryElem: SugarElement<Node>) => {
+const factory: SingleSketchFactory<InlineViewDetail, InlineViewSpec> = (
+  detail: InlineViewDetail,
+  spec
+): SketchSpec => {
+  const isPartOfRelated = (
+    sandbox: AlloyComponent,
+    queryElem: SugarElement<Node>
+  ) => {
     const related = detail.getRelated(sandbox);
     return related.exists((rel) => ComponentStructure.isPartOf(rel, queryElem));
   };
@@ -108,33 +148,64 @@ const factory: SingleSketchFactory<InlineViewDetail, InlineViewSpec> = (detail: 
     Sandboxing.setContent(sandbox, thing);
   };
 
-  const showAt = (sandbox: AlloyComponent, thing: AlloySpec, placementSpec: PlacementSpec) => {
+  const showAt = (
+    sandbox: AlloyComponent,
+    thing: AlloySpec,
+    placementSpec: PlacementSpec
+  ) => {
     const getBounds = Optional.none;
     showWithinBounds(sandbox, thing, placementSpec, getBounds);
   };
 
-  const showWithinBounds = (sandbox: AlloyComponent, thing: AlloySpec, placementSpec: PlacementSpec, getBounds: () => Optional<Boxes.Bounds>) => {
+  const showWithinBounds = (
+    sandbox: AlloyComponent,
+    thing: AlloySpec,
+    placementSpec: PlacementSpec,
+    getBounds: () => Optional<Boxes.Bounds>
+  ) => {
     const sink = detail.lazySink(sandbox).getOrDie();
-    Sandboxing.openWhileCloaked(sandbox, thing, () => Positioning.positionWithinBounds(sink, sandbox, placementSpec, getBounds()));
-    Representing.setValue(sandbox, Optional.some({
-      mode: 'position',
-      config: placementSpec,
-      getBounds
-    }));
+    Sandboxing.openWhileCloaked(sandbox, thing, () =>
+      Positioning.positionWithinBounds(
+        sink,
+        sandbox,
+        placementSpec,
+        getBounds()
+      )
+    );
+    Representing.setValue(
+      sandbox,
+      Optional.some({
+        mode: "position",
+        config: placementSpec,
+        getBounds,
+      })
+    );
   };
 
   // TODO AP-191 write a test for showMenuAt
-  const showMenuAt = (sandbox: AlloyComponent, placementSpec: PlacementSpec, menuSpec: InlineMenuSpec) => {
+  const showMenuAt = (
+    sandbox: AlloyComponent,
+    placementSpec: PlacementSpec,
+    menuSpec: InlineMenuSpec
+  ) => {
     showMenuWithinBounds(sandbox, placementSpec, menuSpec, Optional.none);
   };
 
-  const showMenuWithinBounds = (sandbox: AlloyComponent, placementSpec: PlacementSpec, menuSpec: InlineMenuSpec, getBounds: () => Optional<Boxes.Bounds>) => {
+  const showMenuWithinBounds = (
+    sandbox: AlloyComponent,
+    placementSpec: PlacementSpec,
+    menuSpec: InlineMenuSpec,
+    getBounds: () => Optional<Boxes.Bounds>
+  ) => {
     const menu = makeMenu(detail, sandbox, placementSpec, menuSpec, getBounds);
     Sandboxing.open(sandbox, menu);
-    Representing.setValue(sandbox, Optional.some({
-      mode: 'menu',
-      menu
-    }));
+    Representing.setValue(
+      sandbox,
+      Optional.some({
+        mode: "menu",
+        menu,
+      })
+    );
   };
 
   const hide = (sandbox: AlloyComponent) => {
@@ -144,18 +215,24 @@ const factory: SingleSketchFactory<InlineViewDetail, InlineViewSpec> = (detail: 
     }
   };
 
-  const getContent = (sandbox: AlloyComponent): Optional<AlloyComponent> => Sandboxing.getState(sandbox);
+  const getContent = (sandbox: AlloyComponent): Optional<AlloyComponent> =>
+    Sandboxing.getState(sandbox);
 
   const reposition = (sandbox: AlloyComponent) => {
     if (Sandboxing.isOpen(sandbox)) {
       Representing.getValue(sandbox).each((state: InlineViewState) => {
         switch (state.mode) {
-          case 'menu':
+          case "menu":
             Sandboxing.getState(sandbox).each(TieredMenu.repositionMenus);
             break;
-          case 'position':
+          case "position":
             const sink = detail.lazySink(sandbox).getOrDie();
-            Positioning.positionWithinBounds(sink, sandbox, state.config, state.getBounds());
+            Positioning.positionWithinBounds(
+              sink,
+              sandbox,
+              state.config,
+              state.getBounds()
+            );
             break;
         }
       });
@@ -171,72 +248,84 @@ const factory: SingleSketchFactory<InlineViewDetail, InlineViewSpec> = (detail: 
     hide,
     getContent,
     reposition,
-    isOpen: Sandboxing.isOpen
+    isOpen: Sandboxing.isOpen,
   };
 
   return {
     uid: detail.uid,
     dom: detail.dom,
-    behaviours: SketchBehaviours.augment(
-      detail.inlineBehaviours,
-      [
-        Sandboxing.config({
-          isPartOf: (sandbox, data, queryElem) => {
-            return ComponentStructure.isPartOf(data, queryElem) || isPartOfRelated(sandbox, queryElem);
-          },
-          getAttachPoint: (sandbox) => {
-            return detail.lazySink(sandbox).getOrDie();
-          },
-          onOpen: (sandbox) => {
-            detail.onShow(sandbox);
-          },
-          onClose: (sandbox) => {
-            detail.onHide(sandbox);
-          }
-        }),
-        Representing.config({
-          store: {
-            mode: 'memory',
-            initialValue: Optional.none()
-          }
-        }),
-        Receiving.config({
-          channels: {
-            ...Dismissal.receivingChannel({
-              isExtraPart: spec.isExtraPart,
-              ...detail.fireDismissalEventInstead.map((fe) => ({ fireEventInstead: { event: fe.event }} as any)).getOr({ })
-            }),
-            ...Reposition.receivingChannel({
-              ...detail.fireRepositionEventInstead.map((fe) => ({ fireEventInstead: { event: fe.event }} as any)).getOr({ }),
-              doReposition: reposition
-            })
-          }
-        })
-      ]
-    ),
+    behaviours: SketchBehaviours.augment(detail.inlineBehaviours, [
+      Sandboxing.config({
+        isPartOf: (sandbox, data, queryElem) => {
+          return (
+            ComponentStructure.isPartOf(data, queryElem) ||
+            isPartOfRelated(sandbox, queryElem)
+          );
+        },
+        getAttachPoint: (sandbox) => {
+          return detail.lazySink(sandbox).getOrDie();
+        },
+        onOpen: (sandbox) => {
+          detail.onShow(sandbox);
+        },
+        onClose: (sandbox) => {
+          detail.onHide(sandbox);
+        },
+      }),
+      Representing.config({
+        store: {
+          mode: "memory",
+          initialValue: Optional.none(),
+        },
+      }),
+      Receiving.config({
+        channels: {
+          ...Dismissal.receivingChannel({
+            isExtraPart: spec.isExtraPart,
+            ...detail.fireDismissalEventInstead
+              .map((fe) => ({ fireEventInstead: { event: fe.event } } as any))
+              .getOr({}),
+          }),
+          ...Reposition.receivingChannel({
+            ...detail.fireRepositionEventInstead
+              .map((fe) => ({ fireEventInstead: { event: fe.event } } as any))
+              .getOr({}),
+            doReposition: reposition,
+          }),
+        },
+      }),
+    ]),
     eventOrder: detail.eventOrder,
 
-    apis
+    apis,
   };
 };
 
-const InlineView: InlineViewSketcher = Sketcher.single<InlineViewSpec, InlineViewDetail, InlineViewApis>({
-  name: 'InlineView',
+const InlineView: InlineViewSketcher = Sketcher.single<
+  InlineViewSpec,
+  InlineViewDetail,
+  InlineViewApis
+>({
+  name: "InlineView",
   configFields: [
-    FieldSchema.required('lazySink'),
-    Fields.onHandler('onShow'),
-    Fields.onHandler('onHide'),
-    FieldSchema.optionFunction('onEscape'),
-    SketchBehaviours.field('inlineBehaviours', [ Sandboxing, Representing, Receiving ]),
-    FieldSchema.optionObjOf('fireDismissalEventInstead', [
-      FieldSchema.defaulted('event', SystemEvents.dismissRequested())
+    FieldSchema.required("lazySink"),
+    Fields.onHandler("onShow"),
+    Fields.onHandler("onHide"),
+    FieldSchema.optionFunction("onEscape"),
+    SketchBehaviours.field("inlineBehaviours", [
+      Sandboxing,
+      Representing,
+      Receiving,
     ]),
-    FieldSchema.optionObjOf('fireRepositionEventInstead', [
-      FieldSchema.defaulted('event', SystemEvents.repositionRequested())
+    FieldSchema.optionObjOf("fireDismissalEventInstead", [
+      FieldSchema.defaulted("event", SystemEvents.dismissRequested()),
     ]),
-    FieldSchema.defaulted('getRelated', Optional.none),
-    FieldSchema.defaulted('isExtraPart', Fun.never),
-    FieldSchema.defaulted('eventOrder', Optional.none)
+    FieldSchema.optionObjOf("fireRepositionEventInstead", [
+      FieldSchema.defaulted("event", SystemEvents.repositionRequested()),
+    ]),
+    FieldSchema.defaulted("getRelated", Optional.none),
+    FieldSchema.defaulted("isExtraPart", Fun.never),
+    FieldSchema.defaulted("eventOrder", Optional.none),
   ],
   factory,
   apis: {
@@ -262,8 +351,8 @@ const InlineView: InlineViewSketcher = Sketcher.single<InlineViewSpec, InlineVie
     },
     reposition: (apis, component) => {
       apis.reposition(component);
-    }
-  }
+    },
+  },
 });
 
 export { InlineView };

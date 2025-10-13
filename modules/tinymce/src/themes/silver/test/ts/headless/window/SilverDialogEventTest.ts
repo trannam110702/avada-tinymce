@@ -1,76 +1,84 @@
-import { Mouse, type TestStore, UiFinder, Waiter } from '@ephox/agar';
-import { type AlloyComponent, Behaviour, GuiFactory, ModalDialog, Positioning, type TooltippingTypes } from '@ephox/alloy';
-import { before, beforeEach, describe, it } from '@ephox/bedrock-client';
-import { ValueType } from '@ephox/boulder';
-import type { DialogManager } from '@ephox/bridge';
-import { Fun, Optional, Result } from '@ephox/katamari';
-import { SugarBody } from '@ephox/sugar';
+import { Mouse, type TestStore, UiFinder, Waiter } from "avada-ephox-agar";
+import {
+  type AlloyComponent,
+  Behaviour,
+  GuiFactory,
+  ModalDialog,
+  Positioning,
+  type TooltippingTypes,
+} from "avada-ephox-alloy";
+import { before, beforeEach, describe, it } from "@ephox/bedrock-client";
+import { ValueType } from "@ephox/boulder";
+import type { DialogManager } from "avada-ephox-bridge";
+import { Fun, Optional, Result } from "avada-ephox-katamari";
+import { SugarBody } from "@ephox/sugar";
 
-import I18n from 'tinymce/core/api/util/I18n';
-import type { UiFactoryBackstage, UiFactoryBackstageProviders } from 'tinymce/themes/silver/backstage/Backstage';
-import { renderDialog } from 'tinymce/themes/silver/ui/window/SilverDialog';
+import I18n from "tinymce/core/api/util/I18n";
+import type {
+  UiFactoryBackstage,
+  UiFactoryBackstageProviders,
+} from "tinymce/themes/silver/backstage/Backstage";
+import { renderDialog } from "tinymce/themes/silver/ui/window/SilverDialog";
 
-import * as GuiSetup from '../../module/GuiSetup';
+import * as GuiSetup from "../../module/GuiSetup";
 
-describe('headless.tinymce.themes.silver.window.SilverDialogEventTest', () => {
+describe("headless.tinymce.themes.silver.window.SilverDialogEventTest", () => {
   const hook = GuiSetup.bddSetup(() =>
     // Build the sink for the component
     GuiFactory.build({
       dom: {
-        tag: 'div'
+        tag: "div",
       },
-      behaviours: Behaviour.derive([
-        Positioning.config({})
-      ])
+      behaviours: Behaviour.derive([Positioning.config({})]),
     })
   );
 
   const dialogSpec = (store: TestStore): DialogManager.DialogInit<{}> => ({
     internalDialog: {
-      title: 'test dialog',
-      size: 'normal',
+      title: "test dialog",
+      size: "normal",
       body: {
-        type: 'panel',
+        type: "panel",
         items: [],
-        classes: []
+        classes: [],
       },
       buttons: [
         {
-          context: 'any',
-          type: 'cancel',
-          name: 'cancel',
-          text: 'Cancel',
-          align: 'end',
+          context: "any",
+          type: "cancel",
+          name: "cancel",
+          text: "Cancel",
+          align: "end",
           primary: false,
-          buttonType: Optional.some('secondary'),
+          buttonType: Optional.some("secondary"),
           enabled: true,
-          icon: Optional.none()
+          icon: Optional.none(),
         },
         {
-          context: 'any',
-          type: 'submit',
-          name: 'save',
-          text: 'Save',
-          align: 'end',
+          context: "any",
+          type: "submit",
+          name: "save",
+          text: "Save",
+          align: "end",
           primary: true,
-          buttonType: Optional.some('primary'),
+          buttonType: Optional.some("primary"),
           enabled: true,
-          icon: Optional.none()
-        }
+          icon: Optional.none(),
+        },
       ],
       initialData: {},
       onChange: Fun.noop,
       onAction: Fun.noop,
       onTabChange: Fun.noop,
       onSubmit: (api) => {
-        store.adder('onSubmit')();
+        store.adder("onSubmit")();
         api.close();
       },
-      onClose: store.adder('onClose'),
-      onCancel: store.adder('onCancel')
+      onClose: store.adder("onClose"),
+      onCancel: store.adder("onCancel"),
     },
     initialData: {},
-    dataValidator: ValueType.anyValue()
+    dataValidator: ValueType.anyValue(),
   });
 
   let dialog: AlloyComponent;
@@ -78,12 +86,10 @@ describe('headless.tinymce.themes.silver.window.SilverDialogEventTest', () => {
     const getTooltipComponents = () => [
       {
         dom: {
-          tag: 'div',
+          tag: "div",
         },
-        components: [
-          GuiFactory.text('Test')
-        ]
-      }
+        components: [GuiFactory.text("Test")],
+      },
     ];
 
     const store = hook.store();
@@ -93,13 +99,16 @@ describe('headless.tinymce.themes.silver.window.SilverDialogEventTest', () => {
       dialogSpec(store),
       {
         redial: () => dialogSpec(store),
-        closeWindow: () => store.adder('closeWindow')
+        closeWindow: () => store.adder("closeWindow"),
       },
       {
         shared: {
           getSink: () => Result.value(sink),
           providers: {
-            checkUiComponentContext: Fun.constant({ contextType: 'any', shouldDisable: false }),
+            checkUiComponentContext: Fun.constant({
+              contextType: "any",
+              shouldDisable: false,
+            }),
             icons: () => ({}),
             menuItems: () => ({}),
             translate: I18n.translate,
@@ -109,17 +118,17 @@ describe('headless.tinymce.themes.silver.window.SilverDialogEventTest', () => {
               getConfig: (): TooltippingTypes.TooltippingConfigSpec => {
                 return {
                   lazySink: () => Result.value(hook.component()),
-                  tooltipDom: { tag: 'div' },
-                  tooltipComponents: getTooltipComponents()
+                  tooltipDom: { tag: "div" },
+                  tooltipComponents: getTooltipComponents(),
                 };
               },
               getComponents: getTooltipComponents,
-            }
-          } as UiFactoryBackstageProviders
+            },
+          } as UiFactoryBackstageProviders,
         },
         dialog: {
-          isDraggableModal: Fun.never
-        }
+          isDraggableModal: Fun.never,
+        },
       } as UiFactoryBackstage
     );
 
@@ -130,21 +139,34 @@ describe('headless.tinymce.themes.silver.window.SilverDialogEventTest', () => {
     hook.store().clear();
   });
 
-  const pOpenDialogAndClick = async (selector: string, expectedSequence: string[]) => {
+  const pOpenDialogAndClick = async (
+    selector: string,
+    expectedSequence: string[]
+  ) => {
     const store = hook.store();
     const sink = hook.component();
     ModalDialog.show(dialog);
     await Waiter.pTryUntil(
-      'Waiting for blocker to disappear after clicking close', () => UiFinder.exists(SugarBody.body(), '.tox-dialog-wrap')
+      "Waiting for blocker to disappear after clicking close",
+      () => UiFinder.exists(SugarBody.body(), ".tox-dialog-wrap")
     );
     Mouse.clickOn(sink.element, selector);
-    store.assertEq('Check event sequence', expectedSequence);
+    store.assertEq("Check event sequence", expectedSequence);
     ModalDialog.hide(dialog);
   };
 
-  it('Test events for the Submit button', () => pOpenDialogAndClick('button.tox-button:contains(Save)', [ 'onSubmit', 'onClose' ]));
+  it("Test events for the Submit button", () =>
+    pOpenDialogAndClick("button.tox-button:contains(Save)", [
+      "onSubmit",
+      "onClose",
+    ]));
 
-  it('Test events for the Cancel button', () => pOpenDialogAndClick('button.tox-button:contains(Cancel)', [ 'onCancel', 'onClose' ]));
+  it("Test events for the Cancel button", () =>
+    pOpenDialogAndClick("button.tox-button:contains(Cancel)", [
+      "onCancel",
+      "onClose",
+    ]));
 
-  it('Test events for the X button', () => pOpenDialogAndClick('[aria-label="Close"]', [ 'onCancel', 'onClose' ]));
+  it("Test events for the X button", () =>
+    pOpenDialogAndClick('[aria-label="Close"]', ["onCancel", "onClose"]));
 });

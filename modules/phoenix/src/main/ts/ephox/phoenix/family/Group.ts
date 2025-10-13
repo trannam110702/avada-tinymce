@@ -1,14 +1,18 @@
-import type { Universe } from '@ephox/boss';
-import { Arr } from '@ephox/katamari';
-import { Arrays, Splitting } from '@ephox/polaris';
+import type { Universe } from "@ephox/boss";
+import { Arr } from "avada-ephox-katamari";
+import { Arrays, Splitting } from "@ephox/polaris";
 
-import type { TypedItem } from '../api/data/TypedItem';
-import * as Extract from '../api/general/Extract';
+import type { TypedItem } from "../api/data/TypedItem";
+import * as Extract from "../api/general/Extract";
 
 /**
  * Return an array of arrays split by boundaries (exclude) or empty tags (include).
  */
-const group = <E, D>(universe: Universe<E, D>, items: E[], optimise?: (e: E) => boolean): TypedItem<E, D>[][] => {
+const group = <E, D>(
+  universe: Universe<E, D>,
+  items: E[],
+  optimise?: (e: E) => boolean
+): TypedItem<E, D>[][] => {
   const extractions = Arr.bind(items, (item) => {
     return Extract.from(universe, item, optimise);
   });
@@ -20,7 +24,7 @@ const group = <E, D>(universe: Universe<E, D>, items: E[], optimise?: (e: E) => 
       boundary: () => Splitting.excludeWithout(item),
       empty: () => Splitting.excludeWith(item),
       text: () => Splitting.include(item),
-      nonEditable: () => Splitting.excludeWithout(item)
+      nonEditable: () => Splitting.excludeWithout(item),
     });
   });
 
@@ -29,6 +33,4 @@ const group = <E, D>(universe: Universe<E, D>, items: E[], optimise?: (e: E) => 
   });
 };
 
-export {
-  group
-};
+export { group };

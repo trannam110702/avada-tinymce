@@ -1,8 +1,8 @@
-import { Fun } from '@ephox/katamari';
+import { Fun } from "avada-ephox-katamari";
 
-import { SugarElement } from './SugarElement';
-import * as SugarNode from './SugarNode';
-import { getShadowHost, getShadowRoot } from './SugarShadowDom';
+import { SugarElement } from "./SugarElement";
+import * as SugarNode from "./SugarNode";
+import { getShadowHost, getShadowRoot } from "./SugarShadowDom";
 
 // Node.contains() is very, very, very good performance
 // http://jsperf.com/closest-vs-contains/5
@@ -30,13 +30,9 @@ const body = (): SugarElement<HTMLElement> =>
 const getBody = (doc: SugarElement<Document>): SugarElement<HTMLElement> => {
   const b = doc.dom.body;
   if (b === null || b === undefined) {
-    throw new Error('Body is not available yet');
+    throw new Error("Body is not available yet");
   }
   return SugarElement.fromDom(b);
 };
 
-export {
-  body,
-  getBody,
-  inBody
-};
+export { body, getBody, inBody };

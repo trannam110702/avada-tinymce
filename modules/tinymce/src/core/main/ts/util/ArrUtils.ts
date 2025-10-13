@@ -1,4 +1,4 @@
-import { Obj, Type } from '@ephox/katamari';
+import { Obj, Type } from "avada-ephox-katamari";
 
 /**
  * Array utility class.
@@ -7,11 +7,22 @@ import { Obj, Type } from '@ephox/katamari';
  * @class tinymce.util.Arr
  */
 
-export type ArrayCallback<T, R> = (this: any, x: T, i: number, xs: ArrayLike<T>) => R;
-export type ObjCallback<T, R> = (this: any, value: T, key: string, obj: Record<string, T>) => R;
+export type ArrayCallback<T, R> = (
+  this: any,
+  x: T,
+  i: number,
+  xs: ArrayLike<T>
+) => R;
+export type ObjCallback<T, R> = (
+  this: any,
+  value: T,
+  key: string,
+  obj: Record<string, T>
+) => R;
 
-const isArrayLike = <T>(o: Record<string, T> | ArrayLike<T>): o is ArrayLike<T> =>
-  o.length !== undefined;
+const isArrayLike = <T>(
+  o: Record<string, T> | ArrayLike<T>
+): o is ArrayLike<T> => o.length !== undefined;
 
 const isArray = Array.isArray;
 
@@ -28,9 +39,21 @@ const toArray = <T>(obj: ArrayLike<T>): T[] => {
 };
 
 const each: {
-  <T>(arr: ArrayLike<T> | null | undefined, cb: ArrayCallback<T, void | boolean>, scope?: any): boolean;
-  <T>(obj: Record<string, T> | null | undefined, cb: ObjCallback<T, void | boolean>, scope?: any): boolean;
-} = <T>(o: ArrayLike<T> | Record<string, T> | null | undefined, cb: ArrayCallback<T, void | boolean> | ObjCallback<T, void | boolean>, s?: any): boolean => {
+  <T>(
+    arr: ArrayLike<T> | null | undefined,
+    cb: ArrayCallback<T, void | boolean>,
+    scope?: any
+  ): boolean;
+  <T>(
+    obj: Record<string, T> | null | undefined,
+    cb: ObjCallback<T, void | boolean>,
+    scope?: any
+  ): boolean;
+} = <T>(
+  o: ArrayLike<T> | Record<string, T> | null | undefined,
+  cb: ArrayCallback<T, void | boolean> | ObjCallback<T, void | boolean>,
+  s?: any
+): boolean => {
   if (!o) {
     return false;
   }
@@ -40,7 +63,9 @@ const each: {
   if (isArrayLike(o)) {
     // Indexed arrays, needed for Safari
     for (let n = 0, l = o.length; n < l; n++) {
-      if ((cb as ArrayCallback<T, void | boolean>).call(s, o[n], n, o) === false) {
+      if (
+        (cb as ArrayCallback<T, void | boolean>).call(s, o[n], n, o) === false
+      ) {
         return false;
       }
     }
@@ -48,7 +73,9 @@ const each: {
     // Hashtables
     for (const n in o) {
       if (Obj.has(o, n)) {
-        if ((cb as ObjCallback<T, void | boolean>).call(s, o[n], n, o) === false) {
+        if (
+          (cb as ObjCallback<T, void | boolean>).call(s, o[n], n, o) === false
+        ) {
           return false;
         }
       }
@@ -73,7 +100,10 @@ const map: {
 
 const filter: {
   <T>(arr: ArrayLike<T> | null | undefined, f?: ArrayCallback<T, boolean>): T[];
-  <T>(obj: Record<string, T> | null | undefined, f?: ObjCallback<T, boolean>): T[];
+  <T>(
+    obj: Record<string, T> | null | undefined,
+    f?: ObjCallback<T, boolean>
+  ): T[];
 } = <T>(a: any, f?: any): T[] => {
   const o: T[] = [];
 
@@ -99,9 +129,24 @@ const indexOf = <T>(a: ArrayLike<T>, v: T): number => {
 };
 
 const reduce: {
-  <T, R>(collection: ArrayLike<T>, iteratee: (acc: R, item: T, index: number) => R, accumulator: R, thisArg?: any): R;
-  <T>(collection: ArrayLike<T>, iteratee: (acc: T, item: T, index: number) => T, accumulator?: undefined, thisArg?: any): T;
-} = <R>(collection: ArrayLike<R>, iteratee: (acc: R, item: R, index: number) => R, accumulator?: R, thisArg?: any): R => {
+  <T, R>(
+    collection: ArrayLike<T>,
+    iteratee: (acc: R, item: T, index: number) => R,
+    accumulator: R,
+    thisArg?: any
+  ): R;
+  <T>(
+    collection: ArrayLike<T>,
+    iteratee: (acc: T, item: T, index: number) => T,
+    accumulator?: undefined,
+    thisArg?: any
+  ): T;
+} = <R>(
+  collection: ArrayLike<R>,
+  iteratee: (acc: R, item: R, index: number) => R,
+  accumulator?: R,
+  thisArg?: any
+): R => {
   let acc: R = Type.isUndefined(accumulator) ? collection[0] : accumulator;
 
   for (let i = 0; i < collection.length; i++) {
@@ -111,7 +156,11 @@ const reduce: {
   return acc;
 };
 
-const findIndex = <T>(array: ArrayLike<T>, predicate: ArrayCallback<T, boolean>, thisArg?: any): number => {
+const findIndex = <T>(
+  array: ArrayLike<T>,
+  predicate: ArrayCallback<T, boolean>,
+  thisArg?: any
+): number => {
   for (let i = 0, l = array.length; i < l; i++) {
     if (predicate.call(thisArg, array[i], i, array)) {
       return i;
@@ -121,7 +170,11 @@ const findIndex = <T>(array: ArrayLike<T>, predicate: ArrayCallback<T, boolean>,
   return -1;
 };
 
-const find = <T>(array: ArrayLike<T>, predicate: ArrayCallback<T, boolean>, thisArg?: any): T | undefined => {
+const find = <T>(
+  array: ArrayLike<T>,
+  predicate: ArrayCallback<T, boolean>,
+  thisArg?: any
+): T | undefined => {
   const idx = findIndex(array, predicate, thisArg);
 
   if (idx !== -1) {
@@ -145,5 +198,5 @@ export {
   reduce,
   findIndex,
   find,
-  last
+  last,
 };

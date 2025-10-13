@@ -1,18 +1,28 @@
-import { Arr } from '@ephox/katamari';
-import { Html, SugarElement, SugarNode, Traverse } from '@ephox/sugar';
+import { Arr } from "avada-ephox-katamari";
+import { Html, SugarElement, SugarNode, Traverse } from "@ephox/sugar";
 
-import type { AlloySpec, RawDomSchema, SimpleSpec, SketchSpec } from './SpecTypes';
+import type {
+  AlloySpec,
+  RawDomSchema,
+  SimpleSpec,
+  SketchSpec,
+} from "./SpecTypes";
 
 const getAttrs = (elem: SugarElement<Element>): Record<string, string> => {
-  const attributes = elem.dom.attributes !== undefined ? elem.dom.attributes : [ ];
-  return Arr.foldl(attributes, (b, attr) => {
-    // Make class go through the class path. Do not list it as an attribute.
-    if (attr.name === 'class') {
-      return b;
-    } else {
-      return { ...b, [attr.name]: attr.value };
-    }
-  }, {});
+  const attributes =
+    elem.dom.attributes !== undefined ? elem.dom.attributes : [];
+  return Arr.foldl(
+    attributes,
+    (b, attr) => {
+      // Make class go through the class path. Do not list it as an attribute.
+      if (attr.name === "class") {
+        return b;
+      } else {
+        return { ...b, [attr.name]: attr.value };
+      }
+    },
+    {}
+  );
 };
 
 const getClasses = (elem: SugarElement<Element>): string[] =>
@@ -24,42 +34,48 @@ const fromHtml = (html: string): RawDomSchema => {
   const children = Traverse.children(elem);
   const attrs = getAttrs(elem);
   const classes = getClasses(elem);
-  const contents = children.length === 0 ? { } : { innerHtml: Html.get(elem) };
+  const contents = children.length === 0 ? {} : { innerHtml: Html.get(elem) };
 
   return {
     tag: SugarNode.name(elem),
     classes,
     attributes: attrs,
-    ...contents
+    ...contents,
   };
 };
 
-const sketch = <T>(sketcher: { sketch: (spec: { dom: RawDomSchema } & T) => SketchSpec }, html: string, config: T): SketchSpec =>
+const sketch = <T>(
+  sketcher: { sketch: (spec: { dom: RawDomSchema } & T) => SketchSpec },
+  html: string,
+  config: T
+): SketchSpec =>
   sketcher.sketch({
     dom: fromHtml(html),
-    ...config
+    ...config,
   });
 
-const dom = (tag: string, classes: string[], attributes = { }, styles = { }): RawDomSchema => ({
+const dom = (
+  tag: string,
+  classes: string[],
+  attributes = {},
+  styles = {}
+): RawDomSchema => ({
   tag,
   classes,
   attributes,
-  styles
+  styles,
 });
 
-const simple = (tag: string, classes: string[], components: AlloySpec[]): SimpleSpec => ({
+const simple = (
+  tag: string,
+  classes: string[],
+  components: AlloySpec[]
+): SimpleSpec => ({
   dom: {
     tag,
-    classes
+    classes,
   },
-  components
+  components,
 });
 
-export {
-  getAttrs,
-  getClasses,
-  fromHtml,
-  sketch,
-  simple,
-  dom
-};
+export { getAttrs, getClasses, fromHtml, sketch, simple, dom };

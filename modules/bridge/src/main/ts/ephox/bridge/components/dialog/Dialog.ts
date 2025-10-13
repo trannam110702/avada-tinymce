@@ -1,9 +1,9 @@
-import { FieldSchema, StructureSchema } from '@ephox/boulder';
-import { Fun, type Result } from '@ephox/katamari';
+import { FieldSchema, StructureSchema } from "@ephox/boulder";
+import { Fun, type Result } from "avada-ephox-katamari";
 
-import * as FooterButton from './DialogFooterButton';
-import * as Panel from './Panel';
-import * as TabPanel from './TabPanel';
+import * as FooterButton from "./DialogFooterButton";
+import * as Panel from "./Panel";
+import * as TabPanel from "./TabPanel";
 
 export type DialogDataItem = any;
 export type DialogData = Record<string, DialogDataItem>;
@@ -35,14 +35,27 @@ export interface DialogTabChangeDetails {
   oldTabName: string;
 }
 
-export type DialogActionHandler<T extends DialogData> = (api: DialogInstanceApi<T>, details: DialogActionDetails) => void;
-export type DialogChangeHandler<T extends DialogData> = (api: DialogInstanceApi<T>, details: DialogChangeDetails<T>) => void;
-export type DialogSubmitHandler<T extends DialogData> = (api: DialogInstanceApi<T>) => void;
+export type DialogActionHandler<T extends DialogData> = (
+  api: DialogInstanceApi<T>,
+  details: DialogActionDetails
+) => void;
+export type DialogChangeHandler<T extends DialogData> = (
+  api: DialogInstanceApi<T>,
+  details: DialogChangeDetails<T>
+) => void;
+export type DialogSubmitHandler<T extends DialogData> = (
+  api: DialogInstanceApi<T>
+) => void;
 export type DialogCloseHandler = () => void;
-export type DialogCancelHandler<T extends DialogData> = (api: DialogInstanceApi<T>) => void;
-export type DialogTabChangeHandler<T extends DialogData> = (api: DialogInstanceApi<T>, details: DialogTabChangeDetails) => void;
+export type DialogCancelHandler<T extends DialogData> = (
+  api: DialogInstanceApi<T>
+) => void;
+export type DialogTabChangeHandler<T extends DialogData> = (
+  api: DialogInstanceApi<T>,
+  details: DialogTabChangeDetails
+) => void;
 
-export type DialogSize = 'normal' | 'medium' | 'large';
+export type DialogSize = "normal" | "medium" | "large";
 export interface DialogSpec<T extends DialogData> {
   title: string;
   size?: DialogSize;
@@ -87,21 +100,26 @@ export const dialogButtonFields = FooterButton.dialogFooterButtonFields;
 export const dialogButtonSchema = FooterButton.dialogFooterButtonSchema;
 
 export const dialogSchema = StructureSchema.objOf([
-  FieldSchema.requiredString('title'),
-  FieldSchema.requiredOf('body', StructureSchema.chooseProcessor('type', {
-    panel: Panel.panelSchema,
-    tabpanel: TabPanel.tabPanelSchema
-  })),
-  FieldSchema.defaultedString('size', 'normal'),
-  FieldSchema.defaultedArrayOf('buttons', [], dialogButtonSchema),
-  FieldSchema.defaulted('initialData', {}),
-  FieldSchema.defaultedFunction('onAction', Fun.noop),
-  FieldSchema.defaultedFunction('onChange', Fun.noop),
-  FieldSchema.defaultedFunction('onSubmit', Fun.noop),
-  FieldSchema.defaultedFunction('onClose', Fun.noop),
-  FieldSchema.defaultedFunction('onCancel', Fun.noop),
-  FieldSchema.defaultedFunction('onTabChange', Fun.noop)
+  FieldSchema.requiredString("title"),
+  FieldSchema.requiredOf(
+    "body",
+    StructureSchema.chooseProcessor("type", {
+      panel: Panel.panelSchema,
+      tabpanel: TabPanel.tabPanelSchema,
+    })
+  ),
+  FieldSchema.defaultedString("size", "normal"),
+  FieldSchema.defaultedArrayOf("buttons", [], dialogButtonSchema),
+  FieldSchema.defaulted("initialData", {}),
+  FieldSchema.defaultedFunction("onAction", Fun.noop),
+  FieldSchema.defaultedFunction("onChange", Fun.noop),
+  FieldSchema.defaultedFunction("onSubmit", Fun.noop),
+  FieldSchema.defaultedFunction("onClose", Fun.noop),
+  FieldSchema.defaultedFunction("onCancel", Fun.noop),
+  FieldSchema.defaultedFunction("onTabChange", Fun.noop),
 ]);
 
-export const createDialog = <T extends DialogData>(spec: DialogSpec<T>): Result<Dialog<T>, StructureSchema.SchemaError<any>> =>
-  StructureSchema.asRaw('dialog', dialogSchema, spec);
+export const createDialog = <T extends DialogData>(
+  spec: DialogSpec<T>
+): Result<Dialog<T>, StructureSchema.SchemaError<any>> =>
+  StructureSchema.asRaw("dialog", dialogSchema, spec);

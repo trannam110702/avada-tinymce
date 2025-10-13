@@ -1,22 +1,26 @@
-import { Id, Optional } from '@ephox/katamari';
+import { Id, Optional } from "avada-ephox-katamari";
 
 const enum Mode {
   ReadWrite,
   Protected,
-  ReadOnly
+  ReadOnly,
 }
 
-const modeId: string = Id.generate('mode');
+const modeId: string = Id.generate("mode");
 
-const setMode = (mode: Mode) => (transfer: DataTransfer): void => {
-  const dt: any = transfer;
-  dt[modeId] = mode;
-};
+const setMode =
+  (mode: Mode) =>
+  (transfer: DataTransfer): void => {
+    const dt: any = transfer;
+    dt[modeId] = mode;
+  };
 
-const checkMode = (expectedMode: Mode) => (transfer: DataTransfer): boolean => {
-  const dt: any = transfer;
-  return Optional.from(dt[modeId]).exists((mode) => mode === expectedMode);
-};
+const checkMode =
+  (expectedMode: Mode) =>
+  (transfer: DataTransfer): boolean => {
+    const dt: any = transfer;
+    return Optional.from(dt[modeId]).exists((mode) => mode === expectedMode);
+  };
 
 const setReadWriteMode = setMode(Mode.ReadWrite);
 const setProtectedMode = setMode(Mode.Protected);
@@ -32,5 +36,5 @@ export {
   setReadOnlyMode,
   isInReadWriteMode,
   isInProtectedMode,
-  isInReadOnlyMode
+  isInReadOnlyMode,
 };

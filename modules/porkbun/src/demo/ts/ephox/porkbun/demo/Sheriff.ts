@@ -1,27 +1,27 @@
-import { Fun } from '@ephox/katamari';
+import { Fun } from "avada-ephox-katamari";
 
-import type { Saloon, Sherif, ShootingEvent } from './Types';
+import type { Saloon, Sherif, ShootingEvent } from "./Types";
 
 declare const $: any;
 
 const create = (): Sherif => {
-  const container = $('<div />');
+  const container = $("<div />");
   container.css({
-    float: 'left',
-    width: '200px',
-    textAlign: 'center'
+    float: "left",
+    width: "200px",
+    textAlign: "center",
   });
 
   const img = $('<img src="images/chuck-norris.jpg" />');
-  img.height('200px');
+  img.height("200px");
 
-  const caption = $('<p>Sheriff</p>');
-  caption.css({ textAlign: 'center', fontWeight: 'bold' });
+  const caption = $("<p>Sheriff</p>");
+  caption.css({ textAlign: "center", fontWeight: "bold" });
 
   const chaseButton = $('<button disabled="true">Give chase</button>');
 
-  const actions = $('<div />');
-  actions.css({ float: 'right' });
+  const actions = $("<div />");
+  actions.css({ float: "right" });
 
   actions.append(chaseButton);
   caption.append(actions);
@@ -34,8 +34,8 @@ const create = (): Sherif => {
   };
 
   const shooting = (event: ShootingEvent) => {
-    chaseButton.attr('disabled', false);
-    chaseButton.bind('click', () => {
+    chaseButton.attr("disabled", false);
+    chaseButton.bind("click", () => {
       chaseButton.detach();
       event.shooter.chase();
     });
@@ -43,10 +43,8 @@ const create = (): Sherif => {
 
   return {
     getElement,
-    watch
+    watch,
   };
 };
 
-export {
-  create
-};
+export { create };

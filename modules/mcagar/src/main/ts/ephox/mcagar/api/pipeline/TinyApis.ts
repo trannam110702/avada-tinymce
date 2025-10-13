@@ -1,5 +1,5 @@
-import { Assertions, Chain, type Cursors, Step, type StructAssert, Waiter } from '@ephox/agar';
-import { Fun } from '@ephox/katamari';
+import { Assertions, Chain, type Cursors, Step, type StructAssert, Waiter } from 'avada-ephox-agar';
+import { Fun } from 'avada-ephox-katamari';
 
 import type { Editor } from '../../alien/EditorTypes';
 import * as Options from '../../alien/Options';

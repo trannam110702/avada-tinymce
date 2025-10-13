@@ -1,6 +1,6 @@
-import { Fun } from '@ephox/katamari';
+import { Fun } from "avada-ephox-katamari";
 
-import { getDemoRegistry } from '../buttons/DemoRegistry';
+import { getDemoRegistry } from "../buttons/DemoRegistry";
 
 /*
 export interface ToolbarButtonApi {
@@ -28,19 +28,19 @@ export interface ToolbarSplitButtonApi {
 */
 
 const editor = {
-  on: (_s: string, _f: Function) => { }
+  on: (_s: string, _f: Function) => {},
 };
 
 export const registerAdvListItems = (): void => {
-  getDemoRegistry().addSplitButton('bullist', {
-    type: 'splitbutton',
-    tooltip: 'Unordered Lists',
-    icon: '',
-    text: 'Bullet List',
+  getDemoRegistry().addSplitButton("bullist", {
+    type: "splitbutton",
+    tooltip: "Unordered Lists",
+    icon: "",
+    text: "Bullet List",
     // FIX: disabled does not seem to be supported.
     // disabled: false,
     onSetup: (buttonApi: any) => {
-      editor.on('NodeChange', (e: any) => {
+      editor.on("NodeChange", (e: any) => {
         // Set the active state based on something
         const state = e;
         // FIX: This is missing.
@@ -52,9 +52,9 @@ export const registerAdvListItems = (): void => {
       // apply basic list command
     },
 
-    fetch: (_callback) => { },
+    fetch: (_callback) => {},
     onItemAction: (_buttonApi) => {
       // apply list format that was chosen (specialised list command)
-    }
+    },
   });
 };

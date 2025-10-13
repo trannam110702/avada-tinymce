@@ -1,9 +1,18 @@
-import { type FieldProcessor, FieldSchema, StructureSchema, ValueType } from '@ephox/boulder';
-import type { Result } from '@ephox/katamari';
+import {
+  type FieldProcessor,
+  FieldSchema,
+  StructureSchema,
+  ValueType,
+} from "@ephox/boulder";
+import type { Result } from "avada-ephox-katamari";
 
-import * as ComponentSchema from '../../core/ComponentSchema';
+import * as ComponentSchema from "../../core/ComponentSchema";
 
-import { type FormComponentWithLabel, formComponentWithLabelFields, type FormComponentWithLabelSpec } from './FormComponent';
+import {
+  type FormComponentWithLabel,
+  formComponentWithLabelFields,
+  type FormComponentWithLabelSpec,
+} from "./FormComponent";
 
 export interface ListBoxSingleItemSpec {
   text: string;
@@ -18,7 +27,7 @@ export interface ListBoxNestedItemSpec {
 export type ListBoxItemSpec = ListBoxNestedItemSpec | ListBoxSingleItemSpec;
 
 export interface ListBoxSpec extends FormComponentWithLabelSpec {
-  type: 'listbox';
+  type: "listbox";
   items: ListBoxItemSpec[];
   disabled?: boolean;
   context?: string;
@@ -37,36 +46,38 @@ interface ListBoxNestedItem {
 export type ListBoxItem = ListBoxNestedItem | ListBoxSingleItem;
 
 export interface ListBox extends FormComponentWithLabel {
-  type: 'listbox';
+  type: "listbox";
   items: ListBoxItem[];
   enabled: boolean;
   context: string;
 }
 
-const listBoxSingleItemFields = [
-  ComponentSchema.text,
-  ComponentSchema.value
-];
+const listBoxSingleItemFields = [ComponentSchema.text, ComponentSchema.value];
 
 const listBoxNestedItemFields = [
   ComponentSchema.text,
-  FieldSchema.requiredArrayOf('items', StructureSchema.thunkOf('items', () => listBoxItemSchema))
+  FieldSchema.requiredArrayOf(
+    "items",
+    StructureSchema.thunkOf("items", () => listBoxItemSchema)
+  ),
 ];
 
 const listBoxItemSchema = StructureSchema.oneOf([
   StructureSchema.objOf(listBoxSingleItemFields),
-  StructureSchema.objOf(listBoxNestedItemFields)
+  StructureSchema.objOf(listBoxNestedItemFields),
 ]);
 
 const listBoxFields: FieldProcessor[] = formComponentWithLabelFields.concat([
-  FieldSchema.requiredArrayOf('items', listBoxItemSchema),
+  FieldSchema.requiredArrayOf("items", listBoxItemSchema),
   ComponentSchema.enabled,
-  FieldSchema.defaultedString('context', 'mode:design')
+  FieldSchema.defaultedString("context", "mode:design"),
 ]);
 
 export const listBoxSchema = StructureSchema.objOf(listBoxFields);
 
 export const listBoxDataProcessor = ValueType.string;
 
-export const createListBox = (spec: ListBoxSpec): Result<ListBox, StructureSchema.SchemaError<any>> =>
-  StructureSchema.asRaw<ListBox>('listbox', listBoxSchema, spec);
+export const createListBox = (
+  spec: ListBoxSpec
+): Result<ListBox, StructureSchema.SchemaError<any>> =>
+  StructureSchema.asRaw<ListBox>("listbox", listBoxSchema, spec);

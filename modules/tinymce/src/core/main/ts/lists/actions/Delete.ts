@@ -1,25 +1,40 @@
-import { Arr, Optional, Optionals, Type } from '@ephox/katamari';
-import { Compare, ContentEditable, PredicateFind, Remove, SugarElement, SugarNode } from '@ephox/sugar';
+import { Arr, Optional, Optionals, Type } from "avada-ephox-katamari";
+import {
+  Compare,
+  ContentEditable,
+  PredicateFind,
+  Remove,
+  SugarElement,
+  SugarNode,
+} from "@ephox/sugar";
 
-import type DOMUtils from '../../api/dom/DOMUtils';
-import RangeUtils from '../../api/dom/RangeUtils';
-import DomTreeWalker from '../../api/dom/TreeWalker';
-import type Editor from '../../api/Editor';
-import * as NodeStructureBookmark from '../../bookmark/NodeStructureBookmark';
-import * as NodeType from '../lists/NodeType';
-import * as NormalizeLists from '../lists/NormalizeLists';
-import * as ListRangeUtils from '../lists/RangeUtils';
-import * as Selection from '../lists/Selection';
-import * as Util from '../lists/Util';
+import type DOMUtils from "../../api/dom/DOMUtils";
+import RangeUtils from "../../api/dom/RangeUtils";
+import DomTreeWalker from "../../api/dom/TreeWalker";
+import type Editor from "../../api/Editor";
+import * as NodeStructureBookmark from "../../bookmark/NodeStructureBookmark";
+import * as NodeType from "../lists/NodeType";
+import * as NormalizeLists from "../lists/NormalizeLists";
+import * as ListRangeUtils from "../lists/RangeUtils";
+import * as Selection from "../lists/Selection";
+import * as Util from "../lists/Util";
 
-import { flattenListSelection, outdentListSelection } from './Indentation';
-import * as ToggleList from './ToggleList';
+import { flattenListSelection, outdentListSelection } from "./Indentation";
+import * as ToggleList from "./ToggleList";
 
-const findNextCaretContainer = (editor: Editor, rng: Range, isForward: boolean, root: Node): Node | null => {
+const findNextCaretContainer = (
+  editor: Editor,
+  rng: Range,
+  isForward: boolean,
+  root: Node
+): Node | null => {
   let node: Node | null | undefined = rng.startContainer;
   const offset = rng.startOffset;
 
-  if (NodeType.isTextNode(node) && (isForward ? offset < node.data.length : offset > 0)) {
+  if (
+    NodeType.isTextNode(node) &&
+    (isForward ? offset < node.data.length : offset > 0)
+  ) {
     return node;
   }
 
@@ -37,9 +52,11 @@ const findNextCaretContainer = (editor: Editor, rng: Range, isForward: boolean, 
     }
   }
 
-  const walkFn = isForward ? walker.next.bind(walker) : walker.prev2.bind(walker);
+  const walkFn = isForward
+    ? walker.next.bind(walker)
+    : walker.prev2.bind(walker);
   while ((node = walkFn())) {
-    if (node.nodeName === 'LI' && !node.hasChildNodes()) {
+    if (node.nodeName === "LI" && !node.hasChildNodes()) {
       return node;
     }
 
@@ -57,14 +74,22 @@ const findNextCaretContainer = (editor: Editor, rng: Range, isForward: boolean, 
 
 const hasOnlyOneBlockChild = (dom: DOMUtils, elm: Element): boolean => {
   const childNodes = elm.childNodes;
-  return childNodes.length === 1 && !NodeType.isListNode(childNodes[0]) && dom.isBlock(childNodes[0]);
+  return (
+    childNodes.length === 1 &&
+    !NodeType.isListNode(childNodes[0]) &&
+    dom.isBlock(childNodes[0])
+  );
 };
 
 const isUnwrappable = (node: Node | null): node is HTMLElement =>
   Optional.from(node)
     .map(SugarElement.fromDom)
     .filter(SugarNode.isHTMLElement)
-    .exists((el) => ContentEditable.isEditable(el) && !Arr.contains([ 'details' ], SugarNode.name(el)));
+    .exists(
+      (el) =>
+        ContentEditable.isEditable(el) &&
+        !Arr.contains(["details"], SugarNode.name(el))
+    );
 
 const unwrapSingleBlockChild = (dom: DOMUtils, elm: Element): void => {
   if (hasOnlyOneBlockChild(dom, elm) && isUnwrappable(elm.firstChild)) {
@@ -72,10 +97,16 @@ const unwrapSingleBlockChild = (dom: DOMUtils, elm: Element): void => {
   }
 };
 
-const moveChildren = (dom: DOMUtils, fromElm: Element, toElm: Element): void => {
+const moveChildren = (
+  dom: DOMUtils,
+  fromElm: Element,
+  toElm: Element
+): void => {
   let node;
 
-  const targetElm = hasOnlyOneBlockChild(dom, toElm) ? toElm.firstChild as HTMLElement : toElm;
+  const targetElm = hasOnlyOneBlockChild(dom, toElm)
+    ? (toElm.firstChild as HTMLElement)
+    : toElm;
   unwrapSingleBlockChild(dom, fromElm);
 
   if (!NodeType.isEmpty(dom, fromElm, true)) {
@@ -85,11 +116,18 @@ const moveChildren = (dom: DOMUtils, fromElm: Element, toElm: Element): void => 
   }
 };
 
-const mergeLiElements = (dom: DOMUtils, fromElm: Element, toElm: Element): void => {
+const mergeLiElements = (
+  dom: DOMUtils,
+  fromElm: Element,
+  toElm: Element
+): void => {
   let listNode: HTMLElement | undefined;
   const ul = fromElm.parentNode as Node;
 
-  if (!NodeType.isChildOfBody(dom, fromElm) || !NodeType.isChildOfBody(dom, toElm)) {
+  if (
+    !NodeType.isChildOfBody(dom, fromElm) ||
+    !NodeType.isChildOfBody(dom, toElm)
+  ) {
     return;
   }
 
@@ -118,9 +156,14 @@ const mergeLiElements = (dom: DOMUtils, fromElm: Element, toElm: Element): void 
     toElm.appendChild(listNode);
   }
 
-  const contains = Compare.contains(SugarElement.fromDom(toElm), SugarElement.fromDom(fromElm));
+  const contains = Compare.contains(
+    SugarElement.fromDom(toElm),
+    SugarElement.fromDom(fromElm)
+  );
 
-  const nestedLists = contains ? dom.getParents(fromElm, NodeType.isListNode, toElm) : [];
+  const nestedLists = contains
+    ? dom.getParents(fromElm, NodeType.isListNode, toElm)
+    : [];
 
   dom.remove(fromElm);
 
@@ -131,13 +174,22 @@ const mergeLiElements = (dom: DOMUtils, fromElm: Element, toElm: Element): void 
   });
 };
 
-const mergeIntoEmptyLi = (editor: Editor, fromLi: HTMLLIElement, toLi: HTMLLIElement): void => {
+const mergeIntoEmptyLi = (
+  editor: Editor,
+  fromLi: HTMLLIElement,
+  toLi: HTMLLIElement
+): void => {
   Remove.empty(SugarElement.fromDom(toLi));
   mergeLiElements(editor.dom, fromLi, toLi);
   editor.selection.setCursorLocation(toLi, 0);
 };
 
-const mergeForward = (editor: Editor, rng: Range, fromLi: HTMLLIElement, toLi: HTMLLIElement): void => {
+const mergeForward = (
+  editor: Editor,
+  rng: Range,
+  fromLi: HTMLLIElement,
+  toLi: HTMLLIElement
+): void => {
   const dom = editor.dom;
 
   if (dom.isEmpty(toLi)) {
@@ -149,18 +201,27 @@ const mergeForward = (editor: Editor, rng: Range, fromLi: HTMLLIElement, toLi: H
   }
 };
 
-const mergeBackward = (editor: Editor, rng: Range, fromLi: HTMLLIElement, toLi: HTMLLIElement): void => {
+const mergeBackward = (
+  editor: Editor,
+  rng: Range,
+  fromLi: HTMLLIElement,
+  toLi: HTMLLIElement
+): void => {
   const bookmark = NodeStructureBookmark.createBookmark(rng);
   mergeLiElements(editor.dom, fromLi, toLi);
   const resolvedBookmark = NodeStructureBookmark.resolveBookmark(bookmark);
   editor.selection.setRng(resolvedBookmark);
 };
 
-const backspaceDeleteFromListToListCaret = (editor: Editor, isForward: boolean): boolean => {
-  const dom = editor.dom, selection = editor.selection;
+const backspaceDeleteFromListToListCaret = (
+  editor: Editor,
+  isForward: boolean
+): boolean => {
+  const dom = editor.dom,
+    selection = editor.selection;
   const selectionStartElm = selection.getStart();
   const root = Selection.getClosestEditingHost(editor, selectionStartElm);
-  const li = dom.getParent(selection.getStart(), 'LI', root) as HTMLLIElement;
+  const li = dom.getParent(selection.getStart(), "LI", root) as HTMLLIElement;
 
   if (li) {
     const ul = li.parentElement;
@@ -169,8 +230,14 @@ const backspaceDeleteFromListToListCaret = (editor: Editor, isForward: boolean):
     }
 
     const rng = ListRangeUtils.normalizeRange(selection.getRng());
-    const otherLi = dom.getParent(findNextCaretContainer(editor, rng, isForward, root), 'LI', root) as HTMLLIElement;
-    const willMergeParentIntoChild = otherLi && (isForward ? dom.isChildOf(li, otherLi) : dom.isChildOf(otherLi, li));
+    const otherLi = dom.getParent(
+      findNextCaretContainer(editor, rng, isForward, root),
+      "LI",
+      root
+    ) as HTMLLIElement;
+    const willMergeParentIntoChild =
+      otherLi &&
+      (isForward ? dom.isChildOf(li, otherLi) : dom.isChildOf(otherLi, li));
 
     if (otherLi && otherLi !== li && !willMergeParentIntoChild) {
       editor.undoManager.transact(() => {
@@ -188,7 +255,10 @@ const backspaceDeleteFromListToListCaret = (editor: Editor, isForward: boolean):
       return true;
     } else if (willMergeParentIntoChild && !isForward && otherLi !== li) {
       const commonAncestorParent = rng.commonAncestorContainer.parentElement;
-      if (!commonAncestorParent || dom.isChildOf(otherLi, commonAncestorParent)) {
+      if (
+        !commonAncestorParent ||
+        dom.isChildOf(otherLi, commonAncestorParent)
+      ) {
         return false;
       }
 
@@ -196,7 +266,8 @@ const backspaceDeleteFromListToListCaret = (editor: Editor, isForward: boolean):
         const bookmark = NodeStructureBookmark.createBookmark(rng);
         moveChildren(dom, commonAncestorParent, otherLi);
         commonAncestorParent.remove();
-        const resolvedBookmark = NodeStructureBookmark.resolveBookmark(bookmark);
+        const resolvedBookmark =
+          NodeStructureBookmark.resolveBookmark(bookmark);
         editor.selection.setRng(resolvedBookmark);
       });
 
@@ -224,7 +295,10 @@ const removeBlock = (dom: DOMUtils, block: Element, root: Node): void => {
   }
 };
 
-const backspaceDeleteIntoListCaret = (editor: Editor, isForward: boolean): boolean => {
+const backspaceDeleteIntoListCaret = (
+  editor: Editor,
+  isForward: boolean
+): boolean => {
   const dom = editor.dom;
   const selectionStartElm = editor.selection.getStart();
   const root = Selection.getClosestEditingHost(editor, selectionStartElm);
@@ -232,14 +306,28 @@ const backspaceDeleteIntoListCaret = (editor: Editor, isForward: boolean): boole
 
   if (block && dom.isEmpty(block, undefined, { checkRootAsContent: true })) {
     const rng = ListRangeUtils.normalizeRange(editor.selection.getRng());
-    const nextCaretContainer = findNextCaretContainer(editor, rng, isForward, root);
-    const otherLi = dom.getParent(nextCaretContainer, 'LI', root);
+    const nextCaretContainer = findNextCaretContainer(
+      editor,
+      rng,
+      isForward,
+      root
+    );
+    const otherLi = dom.getParent(nextCaretContainer, "LI", root);
 
     if (nextCaretContainer && otherLi) {
-      const findValidElement = (element: SugarElement<Node>) => Arr.contains([ 'td', 'th', 'caption' ], SugarNode.name(element));
+      const findValidElement = (element: SugarElement<Node>) =>
+        Arr.contains(["td", "th", "caption"], SugarNode.name(element));
       const findRoot = (node: SugarElement<Node>) => node.dom === root;
-      const otherLiCell = PredicateFind.closest(SugarElement.fromDom(otherLi), findValidElement, findRoot);
-      const caretCell = PredicateFind.closest(SugarElement.fromDom(rng.startContainer), findValidElement, findRoot);
+      const otherLiCell = PredicateFind.closest(
+        SugarElement.fromDom(otherLi),
+        findValidElement,
+        findRoot
+      );
+      const caretCell = PredicateFind.closest(
+        SugarElement.fromDom(rng.startContainer),
+        findValidElement,
+        findRoot
+      );
 
       if (!Optionals.equals(otherLiCell, caretCell, Compare.eq)) {
         return false;
@@ -261,15 +349,25 @@ const backspaceDeleteIntoListCaret = (editor: Editor, isForward: boolean): boole
 };
 
 const backspaceDeleteCaret = (editor: Editor, isForward: boolean): boolean => {
-  return backspaceDeleteFromListToListCaret(editor, isForward) || backspaceDeleteIntoListCaret(editor, isForward);
+  return (
+    backspaceDeleteFromListToListCaret(editor, isForward) ||
+    backspaceDeleteIntoListCaret(editor, isForward)
+  );
 };
 
 const hasListSelection = (editor: Editor): boolean => {
   const selectionStartElm = editor.selection.getStart();
   const root = Selection.getClosestEditingHost(editor, selectionStartElm);
-  const startListParent = editor.dom.getParent(selectionStartElm, 'LI,DT,DD', root);
+  const startListParent = editor.dom.getParent(
+    selectionStartElm,
+    "LI,DT,DD",
+    root
+  );
 
-  return Type.isNonNullable(startListParent) || Selection.getSelectedListItems(editor).length > 0;
+  return (
+    Type.isNonNullable(startListParent) ||
+    Selection.getSelectedListItems(editor).length > 0
+  );
 };
 
 const backspaceDeleteRange = (editor: Editor): boolean => {
@@ -277,14 +375,14 @@ const backspaceDeleteRange = (editor: Editor): boolean => {
     editor.undoManager.transact(() => {
       // Some delete actions may prevent the input event from being fired. If we do not detect it, we fire it ourselves.
       let shouldFireInput = true;
-      const inputHandler = () => shouldFireInput = false;
+      const inputHandler = () => (shouldFireInput = false);
 
-      editor.on('input', inputHandler);
-      editor.execCommand('Delete');
-      editor.off('input', inputHandler);
+      editor.on("input", inputHandler);
+      editor.execCommand("Delete");
+      editor.off("input", inputHandler);
 
       if (shouldFireInput) {
-        editor.dispatch('input');
+        editor.dispatch("input");
       }
 
       NormalizeLists.normalizeLists(editor.dom, editor.getBody());
@@ -298,12 +396,12 @@ const backspaceDeleteRange = (editor: Editor): boolean => {
 
 const backspaceDelete = (editor: Editor, isForward: boolean): boolean => {
   const selection = editor.selection;
-  return !Util.isWithinNonEditableList(editor, selection.getNode()) && (selection.isCollapsed() ?
-    backspaceDeleteCaret(editor, isForward) : backspaceDeleteRange(editor)
+  return (
+    !Util.isWithinNonEditableList(editor, selection.getNode()) &&
+    (selection.isCollapsed()
+      ? backspaceDeleteCaret(editor, isForward)
+      : backspaceDeleteRange(editor))
   );
 };
 
-export {
-  backspaceDelete,
-  hasListSelection
-};
+export { backspaceDelete, hasListSelection };

@@ -1,10 +1,10 @@
-import { Arr, Optional } from '@ephox/katamari';
+import { Arr, Optional } from "avada-ephox-katamari";
 
-import { WordScope } from '../data/WordScope';
+import { WordScope } from "../data/WordScope";
 
-const quoteList = [ `'`, '\u2018', '\u2019' ];
+const quoteList = [`'`, "\u2018", "\u2019"];
 const whitelist = Arr.bind(quoteList, (q) => {
-  return Arr.map([ 'twas' ], (t) => {
+  return Arr.map(["twas"], (t) => {
     return q + t;
   });
 });
@@ -16,7 +16,11 @@ const trimStart = (ws: WordScope): WordScope => {
 
 const trimEnd = (ws: WordScope): WordScope => {
   const word = ws.word;
-  return WordScope(word.substring(0, word.length - 1), ws.left, Optional.some(word.charAt(word.length - 1)));
+  return WordScope(
+    word.substring(0, word.length - 1),
+    ws.left,
+    Optional.some(word.charAt(word.length - 1))
+  );
 };
 
 const isQuote = (s: string): boolean => {
@@ -25,7 +29,10 @@ const isQuote = (s: string): boolean => {
 
 const rhs = (ws: WordScope): WordScope => {
   const word = ws.word;
-  const trailing = word.length >= 2 && isQuote(word.charAt(word.length - 1)) && !isQuote(word.charAt(word.length - 2));
+  const trailing =
+    word.length >= 2 &&
+    isQuote(word.charAt(word.length - 1)) &&
+    !isQuote(word.charAt(word.length - 2));
   return trailing ? trimEnd(ws) : ws;
 };
 
@@ -38,7 +45,8 @@ const lhs = (ws: WordScope): WordScope => {
   const apostrophes = whitelisted ? 2 : 1;
   const quoted = word.substring(0, apostrophes);
 
-  const leading = Arr.forall(quoted, isQuote) && !isQuote(word.charAt(apostrophes));
+  const leading =
+    Arr.forall(quoted, isQuote) && !isQuote(word.charAt(apostrophes));
 
   return leading ? trimStart(ws) : ws;
 };
@@ -62,7 +70,4 @@ const text = (word: string): string => {
   return r.word;
 };
 
-export {
-  scope,
-  text
-};
+export { scope, text };

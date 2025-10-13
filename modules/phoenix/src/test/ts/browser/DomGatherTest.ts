@@ -1,12 +1,12 @@
-import { Assert, UnitTest } from '@ephox/bedrock-client';
-import { Arr, type Optional } from '@ephox/katamari';
-import type { SugarElement } from '@ephox/sugar';
+import { Assert, UnitTest } from "@ephox/bedrock-client";
+import { Arr, type Optional } from "avada-ephox-katamari";
+import type { SugarElement } from "@ephox/sugar";
 
-import * as DomGather from 'ephox/phoenix/api/dom/DomGather';
+import * as DomGather from "ephox/phoenix/api/dom/DomGather";
 
-import { Page } from '../module/ephox/phoenix/test/Page';
+import { Page } from "../module/ephox/phoenix/test/Page";
 
-UnitTest.test('DomGatherTest', () => {
+UnitTest.test("DomGatherTest", () => {
   const page = Page();
 
   const is = (x: SugarElement) => {
@@ -16,15 +16,21 @@ UnitTest.test('DomGatherTest', () => {
   };
 
   interface CheckItem {
-    seek: (element: SugarElement, predicate: (e: SugarElement) => boolean, isRoot: (e: SugarElement) => boolean) => Optional<SugarElement>;
+    seek: (
+      element: SugarElement,
+      predicate: (e: SugarElement) => boolean,
+      isRoot: (e: SugarElement) => boolean
+    ) => Optional<SugarElement>;
     element: SugarElement;
     predicate: (e: SugarElement) => boolean;
     expected: SugarElement;
   }
 
   const check = (spec: CheckItem) => {
-    const actual = spec.seek(spec.element, spec.predicate, is(page.container)).getOrDie('No actual element found.');
-    Assert.eq('', spec.expected.dom, actual.dom);
+    const actual = spec
+      .seek(spec.element, spec.predicate, is(page.container))
+      .getOrDie("No actual element found.");
+    Assert.eq("", spec.expected.dom, actual.dom);
   };
 
   const cases: CheckItem[] = [
@@ -32,14 +38,14 @@ UnitTest.test('DomGatherTest', () => {
       seek: DomGather.seekLeft,
       element: page.p2,
       predicate: is(page.p1),
-      expected: page.p1
+      expected: page.p1,
     },
     {
       seek: DomGather.seekRight,
       element: page.p1,
       predicate: is(page.p2),
-      expected: page.p2
-    }
+      expected: page.p2,
+    },
   ];
 
   page.connect();

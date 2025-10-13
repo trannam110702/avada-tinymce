@@ -1,10 +1,10 @@
-import type { Cell } from '@ephox/katamari';
+import type { Cell } from "avada-ephox-katamari";
 
-import type Editor from 'tinymce/core/api/Editor';
+import type Editor from "tinymce/core/api/Editor";
 
-import * as Events from '../api/Events';
+import * as Events from "../api/Events";
 
-import * as VisualChars from './VisualChars';
+import * as VisualChars from "./VisualChars";
 
 const applyVisualChars = (editor: Editor, toggleState: Cell<boolean>): void => {
   Events.fireVisualChars(editor, toggleState.get());
@@ -18,7 +18,10 @@ const applyVisualChars = (editor: Editor, toggleState: Cell<boolean>): void => {
 };
 
 // Toggle state and save selection bookmark before applying visualChars
-const toggleVisualChars = (editor: Editor, toggleState: Cell<boolean>): void => {
+const toggleVisualChars = (
+  editor: Editor,
+  toggleState: Cell<boolean>
+): void => {
   toggleState.set(!toggleState.get());
 
   const bookmark = editor.selection.getBookmark();
@@ -26,7 +29,4 @@ const toggleVisualChars = (editor: Editor, toggleState: Cell<boolean>): void => 
   editor.selection.moveToBookmark(bookmark);
 };
 
-export {
-  applyVisualChars,
-  toggleVisualChars
-};
+export { applyVisualChars, toggleVisualChars };

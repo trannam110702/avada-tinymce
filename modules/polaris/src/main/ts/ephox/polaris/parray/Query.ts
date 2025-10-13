@@ -1,6 +1,6 @@
-import { Arr, Optional } from '@ephox/katamari';
+import { Arr, Optional } from "avada-ephox-katamari";
 
-import type { PRange } from '../pattern/Types';
+import type { PRange } from "../pattern/Types";
 
 /**
  * Simple "is position within unit" utility function
@@ -25,27 +25,31 @@ const startindex = (parray: PRange[], offset: number): Optional<number> => {
 };
 
 const tryend = (parray: PRange[], finish: number): number => {
-  const finishes = parray[parray.length - 1] && parray[parray.length - 1].finish === finish;
+  const finishes =
+    parray[parray.length - 1] && parray[parray.length - 1].finish === finish;
   return finishes ? parray.length + 1 : -1;
 };
 
 /**
  * Extracts the pieces of the PositionArray that are bounded *exactly* on the start and finish offsets
  */
-const sublist = <T extends PRange>(parray: T[], start: number, finish: number): T[] => {
+const sublist = <T extends PRange>(
+  parray: T[],
+  start: number,
+  finish: number
+): T[] => {
   const first = startindex(parray, start);
   const rawlast = startindex(parray, finish);
-  return first.bind((fIndex): Optional<T[]> => {
-    const last = rawlast.getOr(tryend(parray, finish));
-    return last > -1 ? Optional.some(parray.slice(fIndex, last)) : Optional.none();
-  }).getOr([]);
+  return first
+    .bind((fIndex): Optional<T[]> => {
+      const last = rawlast.getOr(tryend(parray, finish));
+      return last > -1
+        ? Optional.some(parray.slice(fIndex, last))
+        : Optional.none();
+    })
+    .getOr([]);
 };
 
 const find = Arr.find;
 
-export {
-  get,
-  find,
-  inUnit,
-  sublist
-};
+export { get, find, inUnit, sublist };

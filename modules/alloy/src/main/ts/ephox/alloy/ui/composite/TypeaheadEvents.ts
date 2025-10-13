@@ -1,7 +1,5 @@
-import { Fun } from '@ephox/katamari';
+import { Fun } from "avada-ephox-katamari";
 
-const itemExecute = Fun.constant('alloy.typeahead.itemexecute');
+const itemExecute = Fun.constant("alloy.typeahead.itemexecute");
 
-export {
-  itemExecute
-};
+export { itemExecute };

@@ -1,32 +1,35 @@
-import { Arr, Type } from '@ephox/katamari';
-import { Compare, SugarElement } from '@ephox/sugar';
+import { Arr, Type } from "avada-ephox-katamari";
+import { Compare, SugarElement } from "@ephox/sugar";
 
-import type { Bookmark } from '../../bookmark/BookmarkTypes';
-import CaretPosition from '../../caret/CaretPosition';
-import type { GetSelectionContentArgs, SetSelectionContentArgs } from '../../content/ContentTypes';
-import * as NodeType from '../../dom/NodeType';
-import * as ScrollIntoView from '../../dom/ScrollIntoView';
-import * as EditorFocus from '../../focus/EditorFocus';
-import type { ClientRect } from '../../geom/ClientRect';
-import * as CaretRangeFromPoint from '../../selection/CaretRangeFromPoint';
-import * as EditableRange from '../../selection/EditableRange';
-import * as ElementSelection from '../../selection/ElementSelection';
-import * as EventProcessRanges from '../../selection/EventProcessRanges';
-import * as GetSelectionContent from '../../selection/GetSelectionContent';
-import * as MultiRange from '../../selection/MultiRange';
-import * as NormalizeRange from '../../selection/NormalizeRange';
-import * as SelectionBookmark from '../../selection/SelectionBookmark';
-import { hasAnyRanges, moveEndPoint } from '../../selection/SelectionUtils';
-import * as SetSelectionContent from '../../selection/SetSelectionContent';
-import type Editor from '../Editor';
-import type AstNode from '../html/Node';
+import type { Bookmark } from "../../bookmark/BookmarkTypes";
+import CaretPosition from "../../caret/CaretPosition";
+import type {
+  GetSelectionContentArgs,
+  SetSelectionContentArgs,
+} from "../../content/ContentTypes";
+import * as NodeType from "../../dom/NodeType";
+import * as ScrollIntoView from "../../dom/ScrollIntoView";
+import * as EditorFocus from "../../focus/EditorFocus";
+import type { ClientRect } from "../../geom/ClientRect";
+import * as CaretRangeFromPoint from "../../selection/CaretRangeFromPoint";
+import * as EditableRange from "../../selection/EditableRange";
+import * as ElementSelection from "../../selection/ElementSelection";
+import * as EventProcessRanges from "../../selection/EventProcessRanges";
+import * as GetSelectionContent from "../../selection/GetSelectionContent";
+import * as MultiRange from "../../selection/MultiRange";
+import * as NormalizeRange from "../../selection/NormalizeRange";
+import * as SelectionBookmark from "../../selection/SelectionBookmark";
+import { hasAnyRanges, moveEndPoint } from "../../selection/SelectionUtils";
+import * as SetSelectionContent from "../../selection/SetSelectionContent";
+import type Editor from "../Editor";
+import type AstNode from "../html/Node";
 
-import BookmarkManager from './BookmarkManager';
-import ControlSelection from './ControlSelection';
-import type DOMUtils from './DOMUtils';
-import RangeUtils from './RangeUtils';
-import SelectorChanged from './SelectorChanged';
-import type DomSerializer from './Serializer';
+import BookmarkManager from "./BookmarkManager";
+import ControlSelection from "./ControlSelection";
+import type DOMUtils from "./DOMUtils";
+import RangeUtils from "./RangeUtils";
+import SelectorChanged from "./SelectorChanged";
+import type DomSerializer from "./Serializer";
 
 /**
  * This class handles text and control selection it's an crossbrowser utility class.
@@ -39,14 +42,22 @@ import type DomSerializer from './Serializer';
  */
 
 const isAttachedToDom = (node: Node): boolean => {
-  return !!(node && node.ownerDocument) && Compare.contains(SugarElement.fromDom(node.ownerDocument), SugarElement.fromDom(node));
+  return (
+    !!(node && node.ownerDocument) &&
+    Compare.contains(
+      SugarElement.fromDom(node.ownerDocument),
+      SugarElement.fromDom(node)
+    )
+  );
 };
 
 const isValidRange = (rng: Range | undefined | null): rng is Range => {
   if (!rng) {
     return false;
   } else {
-    return isAttachedToDom(rng.startContainer) && isAttachedToDom(rng.endContainer);
+    return (
+      isAttachedToDom(rng.startContainer) && isAttachedToDom(rng.endContainer)
+    );
   }
 };
 
@@ -63,7 +74,7 @@ interface EditorSelection {
     (): void;
   };
   getContent: {
-    (args: { format: 'tree' } & Partial<GetSelectionContentArgs>): AstNode;
+    (args: { format: "tree" } & Partial<GetSelectionContentArgs>): AstNode;
     (args?: Partial<GetSelectionContentArgs>): string;
   };
   /**
@@ -79,7 +90,10 @@ interface EditorSelection {
    * tinymce.activeEditor.selection.setContent('<strong>Some contents</strong>');
    * @deprecated This method has been deprecated. Use "editor.insertContent" instead.
    */
-  setContent: (content: string, args?: Partial<SetSelectionContentArgs>) => void;
+  setContent: (
+    content: string,
+    args?: Partial<SetSelectionContentArgs>
+  ) => void;
   getBookmark: (type?: number, normalized?: boolean) => Bookmark;
   moveToBookmark: (bookmark: Bookmark) => void;
   select: (node: Node, content?: boolean) => Node;
@@ -95,24 +109,36 @@ interface EditorSelection {
   getEnd: (real?: boolean) => Element;
   getSelectedBlocks: (startElm?: Element, endElm?: Element) => Element[];
   normalize: () => Range;
-  selectorChanged: (selector: string, callback: (active: boolean, args: {
-    node: Node;
-    // eslint-disable-next-line @typescript-eslint/no-wrapper-object-types
-    selector: String;
-    parents: Node[];
-  }) => void) => EditorSelection;
-  selectorChangedWithUnbind: (selector: string, callback: (active: boolean, args: {
-    node: Node;
-    // eslint-disable-next-line @typescript-eslint/no-wrapper-object-types
-    selector: String;
-    parents: Node[];
-  }) => void) => { unbind: () => void };
+  selectorChanged: (
+    selector: string,
+    callback: (
+      active: boolean,
+      args: {
+        node: Node;
+        // eslint-disable-next-line @typescript-eslint/no-wrapper-object-types
+        selector: String;
+        parents: Node[];
+      }
+    ) => void
+  ) => EditorSelection;
+  selectorChangedWithUnbind: (
+    selector: string,
+    callback: (
+      active: boolean,
+      args: {
+        node: Node;
+        // eslint-disable-next-line @typescript-eslint/no-wrapper-object-types
+        selector: String;
+        parents: Node[];
+      }
+    ) => void
+  ) => { unbind: () => void };
   getScrollContainer: () => HTMLElement | undefined;
   scrollIntoView: (elm?: HTMLElement, alignToTop?: boolean) => void;
   placeCaretAt: (clientX: number, clientY: number) => void;
   getBoundingClientRect: () => ClientRect | DOMRect;
   destroy: () => void;
-  expand: (options?: { type: 'word' }) => void;
+  expand: (options?: { type: "word" }) => void;
 }
 
 /**
@@ -125,7 +151,12 @@ interface EditorSelection {
  * @param {tinymce.dom.Serializer} serializer DOM serialization class to use for getContent.
  * @param {tinymce.Editor} editor Editor instance of the selection.
  */
-const EditorSelection = (dom: DOMUtils, win: Window, serializer: DomSerializer, editor: Editor): EditorSelection => {
+const EditorSelection = (
+  dom: DOMUtils,
+  win: Window,
+  serializer: DomSerializer,
+  editor: Editor
+): EditorSelection => {
   let selectedRange: Range | null;
   let explicitRange: Range | null;
 
@@ -166,7 +197,8 @@ const EditorSelection = (dom: DOMUtils, win: Window, serializer: DomSerializer, 
    * // Alerts the currently selected contents as plain text
    * alert(tinymce.activeEditor.selection.getContent({ format: 'text' }));
    */
-  const getContent = (args?: Partial<GetSelectionContentArgs>): any => GetSelectionContent.getContent(editor, args);
+  const getContent = (args?: Partial<GetSelectionContentArgs>): any =>
+    GetSelectionContent.getContent(editor, args);
 
   /**
    * This method has been deprecated. Use "editor.insertContent" instead.
@@ -182,7 +214,10 @@ const EditorSelection = (dom: DOMUtils, win: Window, serializer: DomSerializer, 
    * // Inserts some HTML contents at the current selection
    * tinymce.activeEditor.selection.setContent('<strong>Some contents</strong>');
    */
-  const setContent = (content: string, args?: Partial<SetSelectionContentArgs>) => SetSelectionContent.setContentExternal(editor, content, args);
+  const setContent = (
+    content: string,
+    args?: Partial<SetSelectionContentArgs>
+  ) => SetSelectionContent.setContentExternal(editor, content, args);
 
   /**
    * Returns the start element of a selection range. If the start is in a text
@@ -192,7 +227,8 @@ const EditorSelection = (dom: DOMUtils, win: Window, serializer: DomSerializer, 
    * @param {Boolean} real Optional state to get the real parent when the selection is collapsed not the closest element.
    * @return {Element} Start element of selection range.
    */
-  const getStart = (real?: boolean): Element => ElementSelection.getStart(editor.getBody(), getRng(), real);
+  const getStart = (real?: boolean): Element =>
+    ElementSelection.getStart(editor.getBody(), getRng(), real);
 
   /**
    * Returns the end element of a selection range. If the end is in a text
@@ -202,7 +238,8 @@ const EditorSelection = (dom: DOMUtils, win: Window, serializer: DomSerializer, 
    * @param {Boolean} real Optional state to get the real parent when the selection is collapsed not the closest element.
    * @return {Element} End element of selection range.
    */
-  const getEnd = (real?: boolean): Element => ElementSelection.getEnd(editor.getBody(), getRng(), real);
+  const getEnd = (real?: boolean): Element =>
+    ElementSelection.getEnd(editor.getBody(), getRng(), real);
 
   /**
    * Returns a bookmark location for the current selection. This bookmark object
@@ -221,7 +258,8 @@ const EditorSelection = (dom: DOMUtils, win: Window, serializer: DomSerializer, 
    * // Restore the selection bookmark
    * tinymce.activeEditor.selection.moveToBookmark(bm);
    */
-  const getBookmark = (type?: number, normalized?: boolean) => bookmarkManager.getBookmark(type, normalized);
+  const getBookmark = (type?: number, normalized?: boolean) =>
+    bookmarkManager.getBookmark(type, normalized);
 
   /**
    * Restores the selection to the specified bookmark.
@@ -237,7 +275,8 @@ const EditorSelection = (dom: DOMUtils, win: Window, serializer: DomSerializer, 
    * // Restore the selection bookmark
    * tinymce.activeEditor.selection.moveToBookmark(bm);
    */
-  const moveToBookmark = (bookmark: Bookmark): void => bookmarkManager.moveToBookmark(bookmark);
+  const moveToBookmark = (bookmark: Bookmark): void =>
+    bookmarkManager.moveToBookmark(bookmark);
 
   /**
    * Selects the specified element. This will place the start and end of the selection range around the element.
@@ -263,14 +302,15 @@ const EditorSelection = (dom: DOMUtils, win: Window, serializer: DomSerializer, 
    * Collapsed means if it's a caret or a larger selection.
    */
   const isCollapsed = (): boolean => {
-    const rng: any = getRng(), sel = getSel();
+    const rng: any = getRng(),
+      sel = getSel();
 
     if (!rng || rng.item) {
       return false;
     }
 
     if (rng.compareEndPoints) {
-      return rng.compareEndPoints('StartToEnd', rng) === 0;
+      return rng.compareEndPoints("StartToEnd", rng) === 0;
     }
 
     return !sel || rng.collapsed;
@@ -288,10 +328,14 @@ const EditorSelection = (dom: DOMUtils, win: Window, serializer: DomSerializer, 
     }
 
     const rng = getRng();
-    const fakeSelectedElements = editor.getBody().querySelectorAll('[data-mce-selected="1"]');
+    const fakeSelectedElements = editor
+      .getBody()
+      .querySelectorAll('[data-mce-selected="1"]');
 
     if (fakeSelectedElements.length > 0) {
-      return Arr.forall(fakeSelectedElements, (el) => dom.isEditable(el.parentElement));
+      return Arr.forall(fakeSelectedElements, (el) =>
+        dom.isEditable(el.parentElement)
+      );
     } else {
       return EditableRange.isEditableRange(dom, rng);
     }
@@ -316,7 +360,8 @@ const EditorSelection = (dom: DOMUtils, win: Window, serializer: DomSerializer, 
    * @method getSel
    * @return {Selection} Internal browser selection object.
    */
-  const getSel = (): Selection | null => win.getSelection ? win.getSelection() : (win.document as any).selection;
+  const getSel = (): Selection | null =>
+    win.getSelection ? win.getSelection() : (win.document as any).selection;
 
   /**
    * Returns the browsers internal range object.
@@ -329,7 +374,11 @@ const EditorSelection = (dom: DOMUtils, win: Window, serializer: DomSerializer, 
   const getRng = (): Range => {
     let rng: Range | undefined;
 
-    const tryCompareBoundaryPoints = (how: number, sourceRange: Range, destinationRange: Range) => {
+    const tryCompareBoundaryPoints = (
+      how: number,
+      sourceRange: Range,
+      destinationRange: Range
+    ) => {
       try {
         return sourceRange.compareBoundaryPoints(how, destinationRange);
       } catch {
@@ -348,7 +397,9 @@ const EditorSelection = (dom: DOMUtils, win: Window, serializer: DomSerializer, 
       const bookmark = SelectionBookmark.getRng(editor);
 
       if (bookmark.isSome()) {
-        return bookmark.map((r) => EventProcessRanges.processRanges(editor, [ r ])[0]).getOr(doc.createRange());
+        return bookmark
+          .map((r) => EventProcessRanges.processRanges(editor, [r])[0])
+          .getOr(doc.createRange());
       }
     }
 
@@ -361,7 +412,7 @@ const EditorSelection = (dom: DOMUtils, win: Window, serializer: DomSerializer, 
           rng = doc.createRange();
         }
 
-        rng = EventProcessRanges.processRanges(editor, [ rng ])[0];
+        rng = EventProcessRanges.processRanges(editor, [rng])[0];
       }
     } catch {
       // IE throws unspecified error here if TinyMCE is placed in a frame/iframe
@@ -381,8 +432,11 @@ const EditorSelection = (dom: DOMUtils, win: Window, serializer: DomSerializer, 
     }
 
     if (selectedRange && explicitRange) {
-      if (tryCompareBoundaryPoints(rng.START_TO_START, rng, selectedRange) === 0 &&
-        tryCompareBoundaryPoints(rng.END_TO_END, rng, selectedRange) === 0) {
+      if (
+        tryCompareBoundaryPoints(rng.START_TO_START, rng, selectedRange) ===
+          0 &&
+        tryCompareBoundaryPoints(rng.END_TO_END, rng, selectedRange) === 0
+      ) {
         // Safari, Opera and Chrome only ever select text which causes the range to change.
         // This lets us use the originally set range if the selection hasn't been changed by the user.
         rng = explicitRange;
@@ -409,7 +463,7 @@ const EditorSelection = (dom: DOMUtils, win: Window, serializer: DomSerializer, 
 
     const sel = getSel();
 
-    const evt = editor.dispatch('SetSelectionRange', { range: rng, forward });
+    const evt = editor.dispatch("SetSelectionRange", { range: rng, forward });
     rng = evt.range;
 
     if (sel) {
@@ -433,11 +487,15 @@ const EditorSelection = (dom: DOMUtils, win: Window, serializer: DomSerializer, 
     }
 
     // WebKit edge case selecting images works better using setBaseAndExtent when the image is floated
-    if (!rng.collapsed && rng.startContainer === rng.endContainer && sel?.setBaseAndExtent) {
+    if (
+      !rng.collapsed &&
+      rng.startContainer === rng.endContainer &&
+      sel?.setBaseAndExtent
+    ) {
       if (rng.endOffset - rng.startOffset < 2) {
         if (rng.startContainer.hasChildNodes()) {
           const node = rng.startContainer.childNodes[rng.startOffset];
-          if (node && node.nodeName === 'IMG') {
+          if (node && node.nodeName === "IMG") {
             sel.setBaseAndExtent(
               rng.startContainer,
               rng.startOffset,
@@ -449,7 +507,10 @@ const EditorSelection = (dom: DOMUtils, win: Window, serializer: DomSerializer, 
             // need to detect if it's doing the wrong thing and falling back to the
             // crazy incorrect behavior api call since that seems to be the only way
             // to get it to work on Safari WebKit as of 2017-02-23
-            if (sel.anchorNode !== rng.startContainer || sel.focusNode !== rng.endContainer) {
+            if (
+              sel.anchorNode !== rng.startContainer ||
+              sel.focusNode !== rng.endContainer
+            ) {
               sel.setBaseAndExtent(node, 0, node, 1);
             }
           }
@@ -457,7 +518,7 @@ const EditorSelection = (dom: DOMUtils, win: Window, serializer: DomSerializer, 
       }
     }
 
-    editor.dispatch('AfterSetSelectionRange', { range: rng, forward });
+    editor.dispatch("AfterSetSelectionRange", { range: rng, forward });
   };
 
   /**
@@ -484,7 +545,8 @@ const EditorSelection = (dom: DOMUtils, win: Window, serializer: DomSerializer, 
    * // Alerts the currently selected elements node name
    * alert(tinymce.activeEditor.selection.getNode().nodeName);
    */
-  const getNode = (): HTMLElement => ElementSelection.getNode(editor.getBody(), getRng());
+  const getNode = (): HTMLElement =>
+    ElementSelection.getNode(editor.getBody(), getRng());
 
   const getSelectedBlocks = (startElm?: Element, endElm?: Element) =>
     ElementSelection.getSelectedBlocks(dom, getRng(), startElm, endElm);
@@ -496,7 +558,13 @@ const EditorSelection = (dom: DOMUtils, win: Window, serializer: DomSerializer, 
     const focusNode = sel?.focusNode;
 
     // No support for selection direction then always return true
-    if (!sel || !anchorNode || !focusNode || NodeType.isRestrictedNode(anchorNode) || NodeType.isRestrictedNode(focusNode)) {
+    if (
+      !sel ||
+      !anchorNode ||
+      !focusNode ||
+      NodeType.isRestrictedNode(anchorNode) ||
+      NodeType.isRestrictedNode(focusNode)
+    ) {
       return true;
     }
 
@@ -515,7 +583,12 @@ const EditorSelection = (dom: DOMUtils, win: Window, serializer: DomSerializer, 
       return true;
     }
 
-    return anchorRange.compareBoundaryPoints(anchorRange.START_TO_START, focusRange) <= 0;
+    return (
+      anchorRange.compareBoundaryPoints(
+        anchorRange.START_TO_START,
+        focusRange
+      ) <= 0
+    );
   };
 
   const normalize = (): Range => {
@@ -544,7 +617,13 @@ const EditorSelection = (dom: DOMUtils, win: Window, serializer: DomSerializer, 
    * @param {Function} callback Callback with state and args when the selector is matches or not.
    */
   // eslint-disable-next-line @typescript-eslint/no-wrapper-object-types
-  const selectorChanged = (selector: string, callback: (active: boolean, args: { node: Node; selector: String; parents: Node[] }) => void) => {
+  const selectorChanged = (
+    selector: string,
+    callback: (
+      active: boolean,
+      args: { node: Node; selector: String; parents: Node[] }
+    ) => void
+  ) => {
     selectorChangedWithUnbind(selector, callback);
     return exports;
   };
@@ -553,7 +632,7 @@ const EditorSelection = (dom: DOMUtils, win: Window, serializer: DomSerializer, 
     let scrollContainer;
     let node = dom.getRoot();
 
-    while (node && node.nodeName !== 'BODY') {
+    while (node && node.nodeName !== "BODY") {
       if (node.scrollHeight > node.clientHeight) {
         scrollContainer = node;
         break;
@@ -578,7 +657,9 @@ const EditorSelection = (dom: DOMUtils, win: Window, serializer: DomSerializer, 
 
   const getBoundingClientRect = (): ClientRect | DOMRect => {
     const rng = getRng();
-    return rng.collapsed ? CaretPosition.fromRangeStart(rng).getClientRects()[0] : rng.getBoundingClientRect();
+    return rng.collapsed
+      ? CaretPosition.fromRangeStart(rng).getClientRects()[0]
+      : rng.getBoundingClientRect();
   };
 
   const destroy = () => {
@@ -592,7 +673,7 @@ const EditorSelection = (dom: DOMUtils, win: Window, serializer: DomSerializer, 
    * @method expand
    * @param {Object} options Optional options provided to the expansion. Defaults to { type: 'word' }
    */
-  const expand = (options: { type: 'word' } = { type: 'word' }) =>
+  const expand = (options: { type: "word" } = { type: "word" }) =>
     setRng(RangeUtils(dom).expand(getRng(), options));
 
   const exports = {
@@ -626,7 +707,7 @@ const EditorSelection = (dom: DOMUtils, win: Window, serializer: DomSerializer, 
     scrollIntoView,
     placeCaretAt,
     getBoundingClientRect,
-    destroy
+    destroy,
   } as EditorSelection;
 
   const bookmarkManager = BookmarkManager(exports);

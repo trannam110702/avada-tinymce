@@ -1,7 +1,7 @@
-import { Fun } from '@ephox/katamari';
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Fun } from "avada-ephox-katamari";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { IconButton } from './IconButton';
+import { IconButton } from "./IconButton";
 
 /* eslint-disable max-len */
 const resolvedIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
@@ -11,18 +11,18 @@ const resolvedIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height=
 
 // More on how to set up stories at: https://storybook.js.org/docs/writing-stories#default-export
 const meta = {
-  title: 'components/IconButton',
+  title: "components/IconButton",
   component: IconButton,
   parameters: {
     // Optional parameter to center the component in the Canvas. More info: https://storybook.js.org/docs/configure/story-layout
-    layout: 'centered',
+    layout: "centered",
   },
   // This component will have an automatically generated Autodocs entry: https://storybook.js.org/docs/writing-docs/autodocs
-  tags: [ 'autodocs' ],
+  tags: ["autodocs"],
   // Use `fn` to spy on the onClick arg, which will appear in the actions panel once invoked: https://storybook.js.org/docs/essentials/actions#action-args
   args: {
-    icon: 'leftArrow',
-    resolver: Fun.constant(resolvedIcon)
+    icon: "leftArrow",
+    resolver: Fun.constant(resolvedIcon),
   },
 } satisfies Meta<typeof IconButton>;
 
@@ -32,24 +32,24 @@ type Story = StoryObj<typeof meta>;
 // More on writing stories with args: https://storybook.js.org/docs/writing-stories/args
 export const Primary: Story = {
   args: {
-    variant: 'primary'
-  }
+    variant: "primary",
+  },
 };
 
 export const Secondary: Story = {
   args: {
-    variant: 'secondary'
-  }
+    variant: "secondary",
+  },
 };
 
 export const Outlined: Story = {
   args: {
-    variant: 'outlined'
-  }
+    variant: "outlined",
+  },
 };
 
 export const Naked: Story = {
   args: {
-    variant: 'naked'
-  }
+    variant: "naked",
+  },
 };

@@ -1,9 +1,9 @@
-import { Arr, type Optional } from '@ephox/katamari';
+import { Arr, type Optional } from "avada-ephox-katamari";
 
-import type { Gene } from '../api/Gene';
+import type { Gene } from "../api/Gene";
 
-import * as Comparator from './Comparator';
-import * as Locator from './Locator';
+import * as Comparator from "./Comparator";
+import * as Locator from "./Locator";
 
 const detach = (root: Gene, target: Gene): Optional<Gene> => {
   return Locator.byItem(root, target).bind((item) => {
@@ -13,13 +13,13 @@ const detach = (root: Gene, target: Gene): Optional<Gene> => {
       });
 
       return index.map((ind) => {
-        parent.children = parent.children.slice(0, ind).concat(parent.children.slice(ind + 1));
+        parent.children = parent.children
+          .slice(0, ind)
+          .concat(parent.children.slice(ind + 1));
         return item;
       });
     });
   });
 };
 
-export {
-  detach
-};
+export { detach };

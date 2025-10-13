@@ -1,10 +1,10 @@
-import { Merger, Obj } from '@ephox/katamari';
-import { Attribute, Css, InsertAll, type SugarElement } from '@ephox/sugar';
-import * as fc from 'fast-check';
+import { Merger, Obj } from "avada-ephox-katamari";
+import { Attribute, Css, InsertAll, type SugarElement } from "@ephox/sugar";
+import * as fc from "fast-check";
 
-import * as ArbChildrenSchema from './ArbChildrenSchema';
-import * as ArbNodes from './ArbNodes';
-import * as WeightedChoice from './WeightedChoice';
+import * as ArbChildrenSchema from "./ArbChildrenSchema";
+import * as ArbNodes from "./ArbNodes";
+import * as WeightedChoice from "./WeightedChoice";
 
 interface Decorations {
   readonly attributes?: Record<string, string | boolean | number>;
@@ -24,34 +24,55 @@ export interface TagsDetail extends ArbDecorations {
   readonly tags: Record<string, WeightedChoice.WeightedItem & Decorations>;
 }
 
-export type CompositeDetail = (TagDetail | TagsDetail) & ArbChildrenSchema.CompositeDetail & {
-  readonly type: 'composite';
-};
+export type CompositeDetail = (TagDetail | TagsDetail) &
+  ArbChildrenSchema.CompositeDetail & {
+    readonly type: "composite";
+  };
 
-export interface StructureDetail extends TagDetail, ArbChildrenSchema.StructureDetail {
-  readonly type: 'structure';
+export interface StructureDetail
+  extends TagDetail,
+    ArbChildrenSchema.StructureDetail {
+  readonly type: "structure";
 }
 
 export interface LeafDetail extends TagDetail {
-  readonly type: 'leaf';
+  readonly type: "leaf";
 }
 
 export interface ArbitraryDetail<T> {
-  readonly type: 'arbitrary';
+  readonly type: "arbitrary";
   readonly component: fc.Arbitrary<T>;
 }
 
-export type SchemaDetail = ArbitraryDetail<any> | CompositeDetail | LeafDetail | StructureDetail;
+export type SchemaDetail =
+  | ArbitraryDetail<any>
+  | CompositeDetail
+  | LeafDetail
+  | StructureDetail;
 
 interface Tag extends WeightedChoice.WeightedItem, Decorations {
   readonly tag: string;
 }
 
 export interface Schema {
-  readonly arbitrary: <T extends Node>(arb: ArbitraryDetail<T>) => (rawDepth: number | undefined) => fc.Arbitrary<SugarElement<T>>;
-  readonly leaf: (detail: LeafDetail) => (rawDepth: number | undefined) => fc.Arbitrary<SugarElement<HTMLElement>>;
-  readonly structure: (detail: StructureDetail) => (rawDepth: number | undefined) => fc.Arbitrary<SugarElement<HTMLElement>>;
-  readonly composite: (detail: CompositeDetail) => (rawDepth: number | undefined) => fc.Arbitrary<SugarElement<HTMLElement>>;
+  readonly arbitrary: <T extends Node>(
+    arb: ArbitraryDetail<T>
+  ) => (rawDepth: number | undefined) => fc.Arbitrary<SugarElement<T>>;
+  readonly leaf: (
+    detail: LeafDetail
+  ) => (
+    rawDepth: number | undefined
+  ) => fc.Arbitrary<SugarElement<HTMLElement>>;
+  readonly structure: (
+    detail: StructureDetail
+  ) => (
+    rawDepth: number | undefined
+  ) => fc.Arbitrary<SugarElement<HTMLElement>>;
+  readonly composite: (
+    detail: CompositeDetail
+  ) => (
+    rawDepth: number | undefined
+  ) => fc.Arbitrary<SugarElement<HTMLElement>>;
 }
 
 const isTagsDetail = (detail: TagsDetail | TagDetail): detail is TagsDetail =>
@@ -60,7 +81,9 @@ const isTagsDetail = (detail: TagsDetail | TagDetail): detail is TagsDetail =>
 const toTags = (detail: TagsDetail): Tag[] =>
   Obj.mapToArray(detail.tags, (v, k) => Merger.deepMerge(v, { tag: k }));
 
-const flattenTag = (tag: string): Record<string, WeightedChoice.WeightedItem & Decorations> => {
+const flattenTag = (
+  tag: string
+): Record<string, WeightedChoice.WeightedItem & Decorations> => {
   const r = {};
   r[tag] = { weight: 1.0 };
   return r;
@@ -71,14 +94,19 @@ const conform = (detail: TagsDetail | TagDetail): TagsDetail => {
     return detail;
   } else {
     return Merger.deepMerge(detail, {
-      tags: flattenTag(detail.tag)
+      tags: flattenTag(detail.tag),
     });
   }
 };
 
-const addDecorations = (detail: ArbDecorations, element: SugarElement<HTMLElement>) => {
-  const attrDecorator = detail.attributes !== undefined ? detail.attributes : fc.constant({});
-  const styleDecorator = detail.styles !== undefined ? detail.styles : fc.constant({});
+const addDecorations = (
+  detail: ArbDecorations,
+  element: SugarElement<HTMLElement>
+) => {
+  const attrDecorator =
+    detail.attributes !== undefined ? detail.attributes : fc.constant({});
+  const styleDecorator =
+    detail.styles !== undefined ? detail.styles : fc.constant({});
   return attrDecorator.chain((attrs) => {
     Attribute.setAll(element, attrs);
     return styleDecorator.map((styles) => {
@@ -97,12 +125,21 @@ const makeTag = (choice: Tag): SugarElement<HTMLElement> => {
   return element;
 };
 
-export const create = (construct: ArbChildrenSchema.Construct<SugarElement<Node>>): Schema => {
-  const combine = (detail: LeafDetail | StructureDetail | CompositeDetail, childGenerator: fc.Arbitrary<SugarElement<Node>[]>) => {
+export const create = (
+  construct: ArbChildrenSchema.Construct<SugarElement<Node>>
+): Schema => {
+  const combine = (
+    detail: LeafDetail | StructureDetail | CompositeDetail,
+    childGenerator: fc.Arbitrary<SugarElement<Node>[]>
+  ) => {
     const tags = toTags(conform(detail));
 
     return WeightedChoice.generator(tags).chain((choiceOption) => {
-      const choice = choiceOption.getOrDie('Every entry in tags for: ' + JSON.stringify(detail) + ' must have a tag');
+      const choice = choiceOption.getOrDie(
+        "Every entry in tags for: " +
+          JSON.stringify(detail) +
+          " must have a tag"
+      );
       return childGenerator.chain((children) => {
         const parent = makeTag(choice);
         InsertAll.append(parent, children);
@@ -112,17 +149,28 @@ export const create = (construct: ArbChildrenSchema.Construct<SugarElement<Node>
     });
   };
 
-  const composite = (detail: CompositeDetail) => (rawDepth: number | undefined) => {
-    const childGenerator = ArbChildrenSchema.composite(rawDepth, detail, construct);
-    return combine(detail, childGenerator);
-  };
+  const composite =
+    (detail: CompositeDetail) => (rawDepth: number | undefined) => {
+      const childGenerator = ArbChildrenSchema.composite(
+        rawDepth,
+        detail,
+        construct
+      );
+      return combine(detail, childGenerator);
+    };
 
-  const leaf = (detail: LeafDetail) => (_: number | undefined) => combine(detail, ArbChildrenSchema.none);
+  const leaf = (detail: LeafDetail) => (_: number | undefined) =>
+    combine(detail, ArbChildrenSchema.none);
 
-  const structure = (detail: StructureDetail) => (rawDepth: number | undefined) => {
-    const childGenerator = ArbChildrenSchema.structure(rawDepth, detail, construct);
-    return combine(detail, childGenerator);
-  };
+  const structure =
+    (detail: StructureDetail) => (rawDepth: number | undefined) => {
+      const childGenerator = ArbChildrenSchema.structure(
+        rawDepth,
+        detail,
+        construct
+      );
+      return combine(detail, childGenerator);
+    };
 
   const arbitrary = (arb) => (_) => arb.component;
 
@@ -130,6 +178,6 @@ export const create = (construct: ArbChildrenSchema.Construct<SugarElement<Node>
     arbitrary,
     leaf,
     structure,
-    composite
+    composite,
   };
 };

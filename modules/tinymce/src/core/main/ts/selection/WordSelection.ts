@@ -1,24 +1,36 @@
-import { Type } from '@ephox/katamari';
+import { Type } from "avada-ephox-katamari";
 
-import type EditorSelection from '../api/dom/Selection';
-import type Editor from '../api/Editor';
-import * as CaretContainer from '../caret/CaretContainer';
-import CaretPosition from '../caret/CaretPosition';
+import type EditorSelection from "../api/dom/Selection";
+import type Editor from "../api/Editor";
+import * as CaretContainer from "../caret/CaretContainer";
+import CaretPosition from "../caret/CaretPosition";
 
 const hasSelectionModifyApi = (editor: Editor): boolean => {
   return Type.isFunction((editor.selection.getSel() as any).modify);
 };
 
-const moveRel = (forward: boolean, selection: EditorSelection, pos: CaretPosition): boolean => {
+const moveRel = (
+  forward: boolean,
+  selection: EditorSelection,
+  pos: CaretPosition
+): boolean => {
   const delta = forward ? 1 : -1;
-  selection.setRng(CaretPosition(pos.container(), pos.offset() + delta).toRange());
-  (selection.getSel() as any).modify('move', forward ? 'forward' : 'backward', 'word');
+  selection.setRng(
+    CaretPosition(pos.container(), pos.offset() + delta).toRange()
+  );
+  (selection.getSel() as any).modify(
+    "move",
+    forward ? "forward" : "backward",
+    "word"
+  );
   return true;
 };
 
 const moveByWord = (forward: boolean, editor: Editor): boolean => {
   const rng = editor.selection.getRng();
-  const pos = forward ? CaretPosition.fromRangeEnd(rng) : CaretPosition.fromRangeStart(rng);
+  const pos = forward
+    ? CaretPosition.fromRangeEnd(rng)
+    : CaretPosition.fromRangeStart(rng);
 
   if (!hasSelectionModifyApi(editor)) {
     return false;
@@ -31,7 +43,4 @@ const moveByWord = (forward: boolean, editor: Editor): boolean => {
   }
 };
 
-export {
-  hasSelectionModifyApi,
-  moveByWord
-};
+export { hasSelectionModifyApi, moveByWord };

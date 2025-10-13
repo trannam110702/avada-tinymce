@@ -1,13 +1,18 @@
-import { Arr, Obj, Optional } from '@ephox/katamari';
-import { Remove, type SugarElement, SugarNode } from '@ephox/sugar';
+import { Arr, Obj, Optional } from "avada-ephox-katamari";
+import { Remove, type SugarElement, SugarNode } from "@ephox/sugar";
 
-import * as AnnotationChanges from '../annotate/AnnotationChanges';
-import * as AnnotationFilter from '../annotate/AnnotationFilter';
-import { create } from '../annotate/AnnotationsRegistry';
-import { findAll, identify } from '../annotate/Identification';
-import { annotateWithBookmark, type Decorator, type DecoratorData, removeDirectAnnotation } from '../annotate/Wrapping';
+import * as AnnotationChanges from "../annotate/AnnotationChanges";
+import * as AnnotationFilter from "../annotate/AnnotationFilter";
+import { create } from "../annotate/AnnotationsRegistry";
+import { findAll, identify } from "../annotate/Identification";
+import {
+  annotateWithBookmark,
+  type Decorator,
+  type DecoratorData,
+  removeDirectAnnotation,
+} from "../annotate/Wrapping";
 
-import type Editor from './Editor';
+import type Editor from "./Editor";
 
 export type AnnotationListenerApi = AnnotationChanges.AnnotationListener;
 
@@ -36,7 +41,7 @@ const Annotator = (editor: Editor): Annotator => {
   AnnotationFilter.setup(editor, registry);
   const changes = AnnotationChanges.setup(editor, registry);
 
-  const isSpan = SugarNode.isTag('span');
+  const isSpan = SugarNode.isTag("span");
   const removeAnnotations = (elements: SugarElement<Element>[]) => {
     Arr.each(elements, (element) => {
       if (isSpan(element)) {
@@ -67,7 +72,7 @@ const Annotator = (editor: Editor): Annotator => {
      * @param {Object} data information to pass through to this particular
      * annotation
      */
-    annotate: (name: string, data: { }) => {
+    annotate: (name: string, data: {}) => {
       registry.lookup(name).each((settings) => {
         annotateWithBookmark(editor, name, settings, data);
       });
@@ -129,7 +134,7 @@ const Annotator = (editor: Editor): Annotator => {
     getAll: (name: string): Record<string, Element[]> => {
       const directory = findAll(editor, name);
       return Obj.map(directory, (elems) => Arr.map(elems, (elem) => elem.dom));
-    }
+    },
   };
 };
 

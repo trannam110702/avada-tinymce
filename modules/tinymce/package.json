@@ -1,6 +1,6 @@
 {
   "name": "avada-tinymce",
-  "version": "8.2.0",
+  "version": "8.2.0-alpha-3",
   "repository": {
     "type": "git"
   },
@@ -22,14 +22,13 @@
     "dev": "rspack serve"
   },
   "dependencies": {
-    "@ephox/acid": "^7.0.0",
-    "@ephox/agar": "^9.0.0",
-    "@ephox/alloy": "^15.0.0",
-    "@ephox/bridge": "^5.0.0",
-    "@ephox/darwin": "^9.0.0",
-    "@tinymce/oxide": "^3.0.0",
-    "@tinymce/oxide-icons-default": "^3.0.0",
-    "@tinymce/persona": "^1.0.0",
+    "avada-ephox-acid": "^7.0.0",
+    "avada-ephox-agar": "^9.0.0",
+    "avada-ephox-alloy": "^15.0.0",
+    "avada-ephox-bridge": "^5.0.0",
+    "avada-ephox-darwin": "^9.0.0",
+    "avada-tinymce-oxide-icons-default": "^3.0.0",
+    "avada-tinymce-persona": "^1.0.0",
     "@types/prismjs": "^1.16.6",
     "dompurify": "3.2.6",
     "prismjs": "^1.27.0"

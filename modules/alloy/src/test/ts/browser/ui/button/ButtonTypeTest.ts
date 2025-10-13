@@ -1,4 +1,4 @@
-import { Assertions, Logger, Step } from '@ephox/agar';
+import { Assertions, Logger, Step } from 'avada-ephox-agar';
 import { UnitTest } from '@ephox/bedrock-client';
 import { Attribute } from '@ephox/sugar';
 

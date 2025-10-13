@@ -1,4 +1,4 @@
-import type { Optional } from '@ephox/katamari';
+import type { Optional } from 'avada-ephox-katamari';
 import { DomGather } from '@ephox/phoenix';
 import { Situ, type SugarElement, Traverse } from '@ephox/sugar';
 

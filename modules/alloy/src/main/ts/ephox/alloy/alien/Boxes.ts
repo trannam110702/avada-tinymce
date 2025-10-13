@@ -1,14 +1,24 @@
-import { Arr } from '@ephox/katamari';
-import { Height, type SugarElement, SugarLocation, Width, WindowVisualViewport } from '@ephox/sugar';
+import { Arr } from "avada-ephox-katamari";
+import {
+  Height,
+  type SugarElement,
+  SugarLocation,
+  Width,
+  WindowVisualViewport,
+} from "@ephox/sugar";
 
-import * as OuterPosition from '../frame/OuterPosition';
+import * as OuterPosition from "../frame/OuterPosition";
 
-import type { CssPositionAdt } from './CssPosition';
+import type { CssPositionAdt } from "./CssPosition";
 
-const pointed = (point: CssPositionAdt, width: number, height: number): BoxByPoint => ({
+const pointed = (
+  point: CssPositionAdt,
+  width: number,
+  height: number
+): BoxByPoint => ({
   point,
   width,
-  height
+  height,
 });
 
 export interface Rect {
@@ -22,7 +32,7 @@ const rect = (x: number, y: number, width: number, height: number): Rect => ({
   x,
   y,
   width,
-  height
+  height,
 });
 
 export interface Bounds {
@@ -40,13 +50,18 @@ export interface BoxByPoint {
   readonly height: number;
 }
 
-const bounds = (x: number, y: number, width: number, height: number): Bounds => ({
+const bounds = (
+  x: number,
+  y: number,
+  width: number,
+  height: number
+): Bounds => ({
   x,
   y,
   width,
   height,
   right: x + width,
-  bottom: y + height
+  bottom: y + height,
 });
 
 const box = (element: SugarElement<HTMLElement>): Bounds => {
@@ -72,20 +87,11 @@ const constrain = (original: Bounds, constraint: Bounds): Bounds => {
   const bottom = Math.min(original.bottom, constraint.bottom);
   const width = right - left;
   const height = bottom - top;
-  return bounds(
-    left,
-    top,
-    width,
-    height
-  );
+  return bounds(left, top, width, height);
 };
 
 const constrainByMany = (original: Bounds, constraints: Bounds[]): Bounds => {
-  return Arr.foldl(
-    constraints,
-    (acc, c) => constrain(acc, c),
-    original
-  );
+  return Arr.foldl(constraints, (acc, c) => constrain(acc, c), original);
 };
 
 const win = (): Bounds => WindowVisualViewport.getBounds(window);
@@ -98,5 +104,5 @@ export {
   absolute,
   win,
   constrain,
-  constrainByMany
+  constrainByMany,
 };

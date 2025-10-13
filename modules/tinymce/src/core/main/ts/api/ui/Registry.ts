@@ -1,4 +1,4 @@
-import { Registry } from '@ephox/bridge';
+import { Registry } from "avada-ephox-bridge";
 
 /**
  * TinyMCE UI registration API.
@@ -9,7 +9,6 @@ const registry = (): Registry.Registry => {
   const bridge = Registry.create();
 
   return {
-
     /**
      * Registers a new auto completer component. When a configured string pattern
      * is matched in the content while typing, the autocompleter will be triggered.
@@ -254,10 +253,8 @@ const registry = (): Registry.Registry => {
     addContext: bridge.addContext,
 
     /* note getAll is an internal method and may not be supported in future revisions */
-    getAll: bridge.getAll
+    getAll: bridge.getAll,
   };
 };
 
-export {
-  registry
-};
+export { registry };

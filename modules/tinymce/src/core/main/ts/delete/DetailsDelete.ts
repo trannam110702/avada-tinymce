@@ -1,15 +1,15 @@
-import { Arr, Fun, Optional, Optionals, Type } from '@ephox/katamari';
-import { PlatformDetection } from '@ephox/sand';
-import { SugarElement } from '@ephox/sugar';
+import { Arr, Fun, Optional, Optionals, Type } from "avada-ephox-katamari";
+import { PlatformDetection } from "@ephox/sand";
+import { SugarElement } from "@ephox/sugar";
 
-import type DOMUtils from '../api/dom/DOMUtils';
-import type Editor from '../api/Editor';
-import * as CaretFinder from '../caret/CaretFinder';
-import CaretPosition from '../caret/CaretPosition';
-import * as DeleteUtils from '../delete/DeleteUtils';
-import * as NodeType from '../dom/NodeType';
-import * as PaddingBr from '../dom/PaddingBr';
-import * as FormatUtils from '../fmt/FormatUtils';
+import type DOMUtils from "../api/dom/DOMUtils";
+import type Editor from "../api/Editor";
+import * as CaretFinder from "../caret/CaretFinder";
+import CaretPosition from "../caret/CaretPosition";
+import * as DeleteUtils from "../delete/DeleteUtils";
+import * as NodeType from "../dom/NodeType";
+import * as PaddingBr from "../dom/PaddingBr";
+import * as FormatUtils from "../fmt/FormatUtils";
 
 interface DetailsElements {
   readonly startSummary: Optional<HTMLElement>;
@@ -17,63 +17,104 @@ interface DetailsElements {
   readonly endDetails: Optional<HTMLDetailsElement>;
 }
 
-type Granularity = 'character' | 'word' | 'line' | 'selection';
+type Granularity = "character" | "word" | "line" | "selection";
 
 const browser = PlatformDetection.detect().browser;
 const isSafari = browser.isSafari();
 
-const emptyNodeContents = (node: Node) => PaddingBr.fillWithPaddingBr(SugarElement.fromDom(node));
+const emptyNodeContents = (node: Node) =>
+  PaddingBr.fillWithPaddingBr(SugarElement.fromDom(node));
 
 const isEntireNodeSelected = (rng: Range, node: Node): boolean =>
   rng.startOffset === 0 && rng.endOffset === node.textContent?.length;
 
-const getParentDetailsElementAtPos = (dom: DOMUtils, pos: CaretPosition) => Optional.from(dom.getParent(pos.container(), 'details'));
+const getParentDetailsElementAtPos = (dom: DOMUtils, pos: CaretPosition) =>
+  Optional.from(dom.getParent(pos.container(), "details"));
 
-const isInDetailsElement = (dom: DOMUtils, pos: CaretPosition) => getParentDetailsElementAtPos(dom, pos).isSome();
+const isInDetailsElement = (dom: DOMUtils, pos: CaretPosition) =>
+  getParentDetailsElementAtPos(dom, pos).isSome();
 
-const getDetailsElements = (dom: DOMUtils, rng: Range): Optional<DetailsElements> => {
-  const startDetails = Optional.from(dom.getParent(rng.startContainer, 'details'));
-  const endDetails = Optional.from(dom.getParent(rng.endContainer, 'details'));
+const getDetailsElements = (
+  dom: DOMUtils,
+  rng: Range
+): Optional<DetailsElements> => {
+  const startDetails = Optional.from(
+    dom.getParent(rng.startContainer, "details")
+  );
+  const endDetails = Optional.from(dom.getParent(rng.endContainer, "details"));
 
   if (startDetails.isSome() || endDetails.isSome()) {
-    const startSummary = startDetails.bind((details) => Optional.from(dom.select('summary', details)[0]));
+    const startSummary = startDetails.bind((details) =>
+      Optional.from(dom.select("summary", details)[0])
+    );
     return Optional.some({ startSummary, startDetails, endDetails });
   } else {
     return Optional.none();
   }
 };
 
-const isCaretInTheBeginningOf = (caretPos: CaretPosition, element: HTMLElement): boolean =>
+const isCaretInTheBeginningOf = (
+  caretPos: CaretPosition,
+  element: HTMLElement
+): boolean =>
   CaretFinder.firstPositionIn(element).exists((pos) => pos.isEqual(caretPos));
 
-const isCaretInTheEndOf = (caretPos: CaretPosition, element: HTMLElement): boolean => {
+const isCaretInTheEndOf = (
+  caretPos: CaretPosition,
+  element: HTMLElement
+): boolean => {
   return CaretFinder.lastPositionIn(element).exists((pos) => {
     // Summary may or may not have a trailing BR
     if (NodeType.isBr(pos.getNode())) {
-      return CaretFinder.prevPosition(element, pos).exists((pos2) => pos2.isEqual(caretPos)) || pos.isEqual(caretPos);
+      return (
+        CaretFinder.prevPosition(element, pos).exists((pos2) =>
+          pos2.isEqual(caretPos)
+        ) || pos.isEqual(caretPos)
+      );
     } else {
       return pos.isEqual(caretPos);
     }
   });
 };
 
-const isCaretAtStartOfSummary = (caretPos: CaretPosition, detailsElements: DetailsElements) =>
-  detailsElements.startSummary.exists((summary) => isCaretInTheBeginningOf(caretPos, summary));
+const isCaretAtStartOfSummary = (
+  caretPos: CaretPosition,
+  detailsElements: DetailsElements
+) =>
+  detailsElements.startSummary.exists((summary) =>
+    isCaretInTheBeginningOf(caretPos, summary)
+  );
 
-const isCaretAtEndOfSummary = (caretPos: CaretPosition, detailsElements: DetailsElements) =>
-  detailsElements.startSummary.exists((summary) => isCaretInTheEndOf(caretPos, summary));
+const isCaretAtEndOfSummary = (
+  caretPos: CaretPosition,
+  detailsElements: DetailsElements
+) =>
+  detailsElements.startSummary.exists((summary) =>
+    isCaretInTheEndOf(caretPos, summary)
+  );
 
-const isCaretInFirstPositionInBody = (caretPos: CaretPosition, detailsElements: DetailsElements) =>
+const isCaretInFirstPositionInBody = (
+  caretPos: CaretPosition,
+  detailsElements: DetailsElements
+) =>
   detailsElements.startDetails.exists((details) =>
     CaretFinder.prevPosition(details, caretPos).forall((pos) =>
-      detailsElements.startSummary.exists((summary) => !summary.contains(caretPos.container()) && summary.contains(pos.container()))
+      detailsElements.startSummary.exists(
+        (summary) =>
+          !summary.contains(caretPos.container()) &&
+          summary.contains(pos.container())
+      )
     )
   );
 
-const isCaretInLastPositionInBody = (root: HTMLElement, caretPos: CaretPosition, detailsElements: DetailsElements) =>
+const isCaretInLastPositionInBody = (
+  root: HTMLElement,
+  caretPos: CaretPosition,
+  detailsElements: DetailsElements
+) =>
   detailsElements.startDetails.exists((details) =>
-    CaretFinder.nextPosition(root, caretPos).forall((pos) =>
-      !details.contains(pos.container())
+    CaretFinder.nextPosition(root, caretPos).forall(
+      (pos) => !details.contains(pos.container())
     )
   );
 
@@ -84,13 +125,19 @@ const setCaretToPosition = (editor: Editor, position: CaretPosition): void => {
   }
 };
 
-const moveCaretToDetailsPos = (editor: Editor, pos: CaretPosition, forward: boolean) => {
-  const details = editor.dom.getParent(pos.container(), 'details');
+const moveCaretToDetailsPos = (
+  editor: Editor,
+  pos: CaretPosition,
+  forward: boolean
+) => {
+  const details = editor.dom.getParent(pos.container(), "details");
 
   if (details && !details.open) {
-    const summary = editor.dom.select('summary', details)[0];
+    const summary = editor.dom.select("summary", details)[0];
     if (summary) {
-      const newPos = forward ? CaretFinder.firstPositionIn(summary) : CaretFinder.lastPositionIn(summary);
+      const newPos = forward
+        ? CaretFinder.firstPositionIn(summary)
+        : CaretFinder.lastPositionIn(summary);
       newPos.each((pos) => setCaretToPosition(editor, pos));
     }
   } else {
@@ -99,21 +146,33 @@ const moveCaretToDetailsPos = (editor: Editor, pos: CaretPosition, forward: bool
 };
 
 const isPartialDelete = (rng: Range, detailsElements: DetailsElements) => {
-  const containsStart = (element: HTMLElement) => element.contains(rng.startContainer);
-  const containsEnd = (element: HTMLElement) => element.contains(rng.endContainer);
+  const containsStart = (element: HTMLElement) =>
+    element.contains(rng.startContainer);
+  const containsEnd = (element: HTMLElement) =>
+    element.contains(rng.endContainer);
   const startInSummary = detailsElements.startSummary.exists(containsStart);
   const endInSummary = detailsElements.startSummary.exists(containsEnd);
-  const isPartiallySelectedDetailsElements = detailsElements.startDetails.forall((startDetails) => detailsElements.endDetails.forall((endDetails) => startDetails !== endDetails));
-  const isInPartiallySelectedSummary = (startInSummary || endInSummary) && !(startInSummary && endInSummary);
+  const isPartiallySelectedDetailsElements =
+    detailsElements.startDetails.forall((startDetails) =>
+      detailsElements.endDetails.forall(
+        (endDetails) => startDetails !== endDetails
+      )
+    );
+  const isInPartiallySelectedSummary =
+    (startInSummary || endInSummary) && !(startInSummary && endInSummary);
 
   return isInPartiallySelectedSummary || isPartiallySelectedDetailsElements;
 };
 
-const shouldPreventDeleteIntoDetails = (editor: Editor, forward: boolean, granularity: Granularity): boolean => {
+const shouldPreventDeleteIntoDetails = (
+  editor: Editor,
+  forward: boolean,
+  granularity: Granularity
+): boolean => {
   const { dom, selection } = editor;
   const root = editor.getBody();
 
-  if (granularity === 'character') {
+  if (granularity === "character") {
     const caretPos = CaretPosition.fromRangeStart(selection.getRng());
     const parentBlock = dom.getParent(caretPos.container(), dom.isBlock);
     const parentDetailsAtCaret = getParentDetailsElementAtPos(dom, caretPos);
@@ -125,8 +184,18 @@ const shouldPreventDeleteIntoDetails = (editor: Editor, forward: boolean, granul
     if (inEmptyParentBlock) {
       const firstOrLast = forward ? isLastBlock : isFirstBlock;
       if (firstOrLast) {
-        const isBeforeAfterDetails = CaretFinder.navigate(!forward, root, caretPos).exists((pos) => {
-          return isInDetailsElement(dom, pos) && !Optionals.equals(parentDetailsAtCaret, getParentDetailsElementAtPos(dom, pos));
+        const isBeforeAfterDetails = CaretFinder.navigate(
+          !forward,
+          root,
+          caretPos
+        ).exists((pos) => {
+          return (
+            isInDetailsElement(dom, pos) &&
+            !Optionals.equals(
+              parentDetailsAtCaret,
+              getParentDetailsElementAtPos(dom, pos)
+            )
+          );
         });
 
         if (isBeforeAfterDetails) {
@@ -140,7 +209,10 @@ const shouldPreventDeleteIntoDetails = (editor: Editor, forward: boolean, granul
       (pos) => {
         const parentDetailsAtNewPos = getParentDetailsElementAtPos(dom, pos);
 
-        if (isInDetailsElement(dom, pos) && !Optionals.equals(parentDetailsAtCaret, parentDetailsAtNewPos)) {
+        if (
+          isInDetailsElement(dom, pos) &&
+          !Optionals.equals(parentDetailsAtCaret, parentDetailsAtNewPos)
+        ) {
           if (!forward) {
             moveCaretToDetailsPos(editor, pos, false);
           }
@@ -167,28 +239,53 @@ const shouldPreventDeleteIntoDetails = (editor: Editor, forward: boolean, granul
   }
 };
 
-const shouldPreventDeleteSummaryAction = (editor: Editor, detailElements: DetailsElements, forward: boolean, granularity: Granularity): boolean => {
+const shouldPreventDeleteSummaryAction = (
+  editor: Editor,
+  detailElements: DetailsElements,
+  forward: boolean,
+  granularity: Granularity
+): boolean => {
   const selection = editor.selection;
   const rng = selection.getRng();
   const caretPos = CaretPosition.fromRangeStart(rng);
   const root = editor.getBody();
 
-  if (granularity === 'selection') {
+  if (granularity === "selection") {
     return isPartialDelete(rng, detailElements);
   } else if (forward) {
-    return isCaretAtEndOfSummary(caretPos, detailElements) || isCaretInLastPositionInBody(root, caretPos, detailElements);
+    return (
+      isCaretAtEndOfSummary(caretPos, detailElements) ||
+      isCaretInLastPositionInBody(root, caretPos, detailElements)
+    );
   } else {
-    return isCaretAtStartOfSummary(caretPos, detailElements) || isCaretInFirstPositionInBody(caretPos, detailElements);
+    return (
+      isCaretAtStartOfSummary(caretPos, detailElements) ||
+      isCaretInFirstPositionInBody(caretPos, detailElements)
+    );
   }
 };
 
-const shouldPreventDeleteAction = (editor: Editor, forward: boolean, granularity: Granularity): boolean =>
+const shouldPreventDeleteAction = (
+  editor: Editor,
+  forward: boolean,
+  granularity: Granularity
+): boolean =>
   getDetailsElements(editor.dom, editor.selection.getRng()).fold(
     () => shouldPreventDeleteIntoDetails(editor, forward, granularity),
-    (detailsElements) => shouldPreventDeleteSummaryAction(editor, detailsElements, forward, granularity) || shouldPreventDeleteIntoDetails(editor, forward, granularity)
+    (detailsElements) =>
+      shouldPreventDeleteSummaryAction(
+        editor,
+        detailsElements,
+        forward,
+        granularity
+      ) || shouldPreventDeleteIntoDetails(editor, forward, granularity)
   );
 
-const handleDeleteActionSafari = (editor: Editor, forward: boolean, granularity: Granularity): boolean => {
+const handleDeleteActionSafari = (
+  editor: Editor,
+  forward: boolean,
+  granularity: Granularity
+): boolean => {
   const selection = editor.selection;
   const node = selection.getNode();
   const rng = selection.getRng();
@@ -197,7 +294,10 @@ const handleDeleteActionSafari = (editor: Editor, forward: boolean, granularity:
   if (NodeType.isSummary(node)) {
     // TINY-9951: Safari bug, deleting within the summary causes all content to be removed and no caret position to be left
     // https://bugs.webkit.org/show_bug.cgi?id=257745
-    if (granularity === 'selection' && isEntireNodeSelected(rng, node) || DeleteUtils.willDeleteLastPositionInElement(forward, caretPos, node)) {
+    if (
+      (granularity === "selection" && isEntireNodeSelected(rng, node)) ||
+      DeleteUtils.willDeleteLastPositionInElement(forward, caretPos, node)
+    ) {
       emptyNodeContents(node);
     } else {
       editor.undoManager.transact(() => {
@@ -205,8 +305,18 @@ const handleDeleteActionSafari = (editor: Editor, forward: boolean, granularity:
         const sel = selection.getSel();
         let { anchorNode, anchorOffset, focusNode, focusOffset } = sel ?? {};
         const applySelection = () => {
-          if (Type.isNonNullable(anchorNode) && Type.isNonNullable(anchorOffset) && Type.isNonNullable(focusNode) && Type.isNonNullable(focusOffset)) {
-            sel?.setBaseAndExtent(anchorNode, anchorOffset, focusNode, focusOffset);
+          if (
+            Type.isNonNullable(anchorNode) &&
+            Type.isNonNullable(anchorOffset) &&
+            Type.isNonNullable(focusNode) &&
+            Type.isNonNullable(focusOffset)
+          ) {
+            sel?.setBaseAndExtent(
+              anchorNode,
+              anchorOffset,
+              focusNode,
+              focusOffset
+            );
           }
         };
         const updateSelection = () => {
@@ -223,18 +333,21 @@ const handleDeleteActionSafari = (editor: Editor, forward: boolean, granularity:
           });
         };
 
-        const container = editor.dom.create('span', { 'data-mce-bogus': '1' });
+        const container = editor.dom.create("span", { "data-mce-bogus": "1" });
         appendAllChildNodes(node, container);
         node.appendChild(container);
         applySelection();
         // Manually perform deletion with modified granularities
-        if (granularity === 'word' || granularity === 'line') {
-          sel?.modify('extend', forward ? 'right' : 'left', granularity);
+        if (granularity === "word" || granularity === "line") {
+          sel?.modify("extend", forward ? "right" : "left", granularity);
         }
-        if (!selection.isCollapsed() && isEntireNodeSelected(selection.getRng(), container)) {
+        if (
+          !selection.isCollapsed() &&
+          isEntireNodeSelected(selection.getRng(), container)
+        ) {
           emptyNodeContents(node);
         } else {
-          editor.execCommand(forward ? 'ForwardDelete' : 'Delete');
+          editor.execCommand(forward ? "ForwardDelete" : "Delete");
           updateSelection();
           appendAllChildNodes(container, node);
           applySelection();
@@ -249,10 +362,14 @@ const handleDeleteActionSafari = (editor: Editor, forward: boolean, granularity:
   }
 };
 
-const backspaceDelete = (editor: Editor, forward: boolean, granularity: 'character' | 'word' | 'line' | 'selection'): Optional<() => void> =>
-  shouldPreventDeleteAction(editor, forward, granularity) || isSafari && handleDeleteActionSafari(editor, forward, granularity)
-    ? Optional.some(Fun.noop) : Optional.none();
+const backspaceDelete = (
+  editor: Editor,
+  forward: boolean,
+  granularity: "character" | "word" | "line" | "selection"
+): Optional<() => void> =>
+  shouldPreventDeleteAction(editor, forward, granularity) ||
+  (isSafari && handleDeleteActionSafari(editor, forward, granularity))
+    ? Optional.some(Fun.noop)
+    : Optional.none();
 
-export {
-  backspaceDelete
-};
+export { backspaceDelete };

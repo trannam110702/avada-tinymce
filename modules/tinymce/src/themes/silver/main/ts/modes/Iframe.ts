@@ -1,23 +1,29 @@
-import { Attachment, Channels, Disabling } from '@ephox/alloy';
-import { Arr, Cell, Throttler, Type } from '@ephox/katamari';
-import { PlatformDetection } from '@ephox/sand';
-import { Css, DomEvent, SugarElement, SugarPosition, SugarShadowDom } from '@ephox/sugar';
+import { Attachment, Channels, Disabling } from "avada-ephox-alloy";
+import { Arr, Cell, Throttler, Type } from "avada-ephox-katamari";
+import { PlatformDetection } from "@ephox/sand";
+import {
+  Css,
+  DomEvent,
+  SugarElement,
+  SugarPosition,
+  SugarShadowDom,
+} from "@ephox/sugar";
 
-import type { EventUtilsEvent } from 'tinymce/core/api/dom/EventUtils';
-import type Editor from 'tinymce/core/api/Editor';
-import type { EditorUiApi } from 'tinymce/core/api/ui/Ui';
+import type { EventUtilsEvent } from "tinymce/core/api/dom/EventUtils";
+import type Editor from "tinymce/core/api/Editor";
+import type { EditorUiApi } from "tinymce/core/api/ui/Ui";
 
-import * as Events from '../api/Events';
-import * as Options from '../api/Options';
-import type { UiFactoryBackstage } from '../backstage/Backstage';
-import type { ModeRenderInfo, RenderArgs, RenderUiConfig } from '../Render';
-import OuterContainer from '../ui/general/OuterContainer';
-import { identifyMenus } from '../ui/menus/menubar/Integration';
-import { iframe as loadIframeSkin } from '../ui/skin/Loader';
-import * as UiState from '../UiState';
+import * as Events from "../api/Events";
+import * as Options from "../api/Options";
+import type { UiFactoryBackstage } from "../backstage/Backstage";
+import type { ModeRenderInfo, RenderArgs, RenderUiConfig } from "../Render";
+import OuterContainer from "../ui/general/OuterContainer";
+import { identifyMenus } from "../ui/menus/menubar/Integration";
+import { iframe as loadIframeSkin } from "../ui/skin/Loader";
+import * as UiState from "../UiState";
 
-import { setToolbar } from './Toolbars';
-import type { ReadyUiReferences } from './UiReferences';
+import { setToolbar } from "./Toolbars";
+import type { ReadyUiReferences } from "./UiReferences";
 
 const detection = PlatformDetection.detect();
 const isiOS12 = detection.os.isiOS() && detection.os.version.major <= 12;
@@ -28,14 +34,23 @@ const setupEvents = (editor: Editor, uiRefs: ReadyUiReferences) => {
   let contentWindow = editor.getWin();
   const initialDocEle = editor.getDoc().documentElement;
 
-  const lastWindowDimensions = Cell(SugarPosition(contentWindow.innerWidth, contentWindow.innerHeight));
-  const lastDocumentDimensions = Cell(SugarPosition(initialDocEle.offsetWidth, initialDocEle.offsetHeight));
+  const lastWindowDimensions = Cell(
+    SugarPosition(contentWindow.innerWidth, contentWindow.innerHeight)
+  );
+  const lastDocumentDimensions = Cell(
+    SugarPosition(initialDocEle.offsetWidth, initialDocEle.offsetHeight)
+  );
 
   const resizeWindow = () => {
     // Check if the window dimensions have changed and if so then trigger a content resize event
     const outer = lastWindowDimensions.get();
-    if (outer.left !== contentWindow.innerWidth || outer.top !== contentWindow.innerHeight) {
-      lastWindowDimensions.set(SugarPosition(contentWindow.innerWidth, contentWindow.innerHeight));
+    if (
+      outer.left !== contentWindow.innerWidth ||
+      outer.top !== contentWindow.innerHeight
+    ) {
+      lastWindowDimensions.set(
+        SugarPosition(contentWindow.innerWidth, contentWindow.innerHeight)
+      );
       Events.fireResizeContent(editor);
     }
   };
@@ -46,8 +61,13 @@ const setupEvents = (editor: Editor, uiRefs: ReadyUiReferences) => {
 
     // Check if the document dimensions have changed and if so then trigger a content resize event
     const inner = lastDocumentDimensions.get();
-    if (inner.left !== docEle.offsetWidth || inner.top !== docEle.offsetHeight) {
-      lastDocumentDimensions.set(SugarPosition(docEle.offsetWidth, docEle.offsetHeight));
+    if (
+      inner.left !== docEle.offsetWidth ||
+      inner.top !== docEle.offsetHeight
+    ) {
+      lastDocumentDimensions.set(
+        SugarPosition(docEle.offsetWidth, docEle.offsetHeight)
+      );
       Events.fireResizeContent(editor);
     }
   };
@@ -56,29 +76,33 @@ const setupEvents = (editor: Editor, uiRefs: ReadyUiReferences) => {
     Events.fireScrollContent(editor, e);
   };
 
-  dom.bind(contentWindow, 'resize', resizeWindow);
-  dom.bind(contentWindow, 'scroll', scroll);
+  dom.bind(contentWindow, "resize", resizeWindow);
+  dom.bind(contentWindow, "scroll", scroll);
 
   // Bind to async load events and trigger a content resize event if the size has changed
-  const elementLoad = DomEvent.capture(SugarElement.fromDom(editor.getBody()), 'load', resizeDocument);
+  const elementLoad = DomEvent.capture(
+    SugarElement.fromDom(editor.getBody()),
+    "load",
+    resizeDocument
+  );
 
   // We want to hide ALL UI motherships here.
-  editor.on('hide', () => {
+  editor.on("hide", () => {
     Arr.each(uiMotherships, (m) => {
-      Css.set(m.element, 'display', 'none');
+      Css.set(m.element, "display", "none");
     });
   });
-  editor.on('show', () => {
+  editor.on("show", () => {
     Arr.each(uiMotherships, (m) => {
-      Css.remove(m.element, 'display');
+      Css.remove(m.element, "display");
     });
   });
 
-  editor.on('NodeChange', resizeDocument);
-  editor.on('remove', () => {
+  editor.on("NodeChange", resizeDocument);
+  editor.on("remove", () => {
     elementLoad.unbind();
-    dom.unbind(contentWindow, 'resize', resizeWindow);
-    dom.unbind(contentWindow, 'scroll', scroll);
+    dom.unbind(contentWindow, "resize", resizeWindow);
+    dom.unbind(contentWindow, "scroll", scroll);
 
     // Clean memory for IE
     (contentWindow as any) = null;
@@ -87,15 +111,28 @@ const setupEvents = (editor: Editor, uiRefs: ReadyUiReferences) => {
 
 // TINY-9226: When set, the `ui_mode: split` option will create two different sinks (one for popups and one for sinks)
 // and the popup sink will be placed adjacent to the editor. This will make it having the same scrolling ancestry.
-const attachUiMotherships = (editor: Editor, uiRoot: SugarElement<HTMLElement | ShadowRoot>, uiRefs: ReadyUiReferences) => {
+const attachUiMotherships = (
+  editor: Editor,
+  uiRoot: SugarElement<HTMLElement | ShadowRoot>,
+  uiRefs: ReadyUiReferences
+) => {
   if (Options.isSplitUiMode(editor)) {
-    Attachment.attachSystemAfter(uiRefs.mainUi.mothership.element, uiRefs.popupUi.mothership);
+    Attachment.attachSystemAfter(
+      uiRefs.mainUi.mothership.element,
+      uiRefs.popupUi.mothership
+    );
   }
   // In UiRefs, dialogUi and popupUi refer to the same thing if ui_mode: combined
   Attachment.attachSystem(uiRoot, uiRefs.dialogUi.mothership);
 };
 
-const render = (editor: Editor, uiRefs: ReadyUiReferences, rawUiConfig: RenderUiConfig, backstage: UiFactoryBackstage, args: RenderArgs): ModeRenderInfo => {
+const render = (
+  editor: Editor,
+  uiRefs: ReadyUiReferences,
+  rawUiConfig: RenderUiConfig,
+  backstage: UiFactoryBackstage,
+  args: RenderArgs
+): ModeRenderInfo => {
   const { mainUi, uiMotherships } = uiRefs;
   const lastToolbarWidth = Cell(0);
   const outerContainer = mainUi.outerContainer;
@@ -104,12 +141,14 @@ const render = (editor: Editor, uiRefs: ReadyUiReferences, rawUiConfig: RenderUi
   loadIframeSkin(editor);
 
   const eTargetNode = SugarElement.fromDom(args.targetNode);
-  const uiRoot = SugarShadowDom.getContentContainer(SugarShadowDom.getRootNode(eTargetNode));
+  const uiRoot = SugarShadowDom.getContentContainer(
+    SugarShadowDom.getRootNode(eTargetNode)
+  );
 
   Attachment.attachSystemAfter(eTargetNode, mainUi.mothership);
   attachUiMotherships(editor, uiRoot, uiRefs);
 
-  editor.on('PostRender', () => {
+  editor.on("PostRender", () => {
     OuterContainer.setSidebar(
       outerContainer,
       rawUiConfig.sidebar,
@@ -118,7 +157,7 @@ const render = (editor: Editor, uiRefs: ReadyUiReferences, rawUiConfig: RenderUi
   });
 
   // TINY-10343: Using `SkinLoaded` instead of `PostRender` because if the skin loading takes too long you run in to rendering problems since things are measured before the CSS is being applied
-  editor.on('SkinLoaded', () => {
+  editor.on("SkinLoaded", () => {
     // Set the sidebar before the toolbar and menubar
     // - each sidebar has an associated toggle toolbar button that needs to check the
     //   sidebar that is set to determine its active state on setup
@@ -136,37 +175,42 @@ const render = (editor: Editor, uiRefs: ReadyUiReferences, rawUiConfig: RenderUi
     setupEvents(editor, uiRefs);
   });
 
-  const socket = OuterContainer.getSocket(outerContainer).getOrDie('Could not find expected socket element');
+  const socket = OuterContainer.getSocket(outerContainer).getOrDie(
+    "Could not find expected socket element"
+  );
 
   if (isiOS12) {
     Css.setAll(socket.element, {
-      'overflow': 'scroll',
-      '-webkit-overflow-scrolling': 'touch' // required for ios < 13 content scrolling
+      overflow: "scroll",
+      "-webkit-overflow-scrolling": "touch", // required for ios < 13 content scrolling
     });
 
     const limit = Throttler.first(() => {
-      editor.dispatch('ScrollContent');
+      editor.dispatch("ScrollContent");
     }, 20);
 
-    const unbinder = DomEvent.bind(socket.element, 'scroll', limit.throttle);
-    editor.on('remove', unbinder.unbind);
+    const unbinder = DomEvent.bind(socket.element, "scroll", limit.throttle);
+    editor.on("remove", unbinder.unbind);
   }
 
   UiState.setupEventsForUi(editor, uiRefs);
 
-  editor.addCommand('ToggleSidebar', (_ui: boolean, value: string) => {
+  editor.addCommand("ToggleSidebar", (_ui: boolean, value: string) => {
     OuterContainer.toggleSidebar(outerContainer, value);
     Events.fireToggleSidebar(editor);
   });
 
-  editor.addQueryValueHandler('ToggleSidebar', () => OuterContainer.whichSidebar(outerContainer) ?? '');
+  editor.addQueryValueHandler(
+    "ToggleSidebar",
+    () => OuterContainer.whichSidebar(outerContainer) ?? ""
+  );
 
-  editor.addCommand('ToggleView', (_ui: boolean, value: string) => {
+  editor.addCommand("ToggleView", (_ui: boolean, value: string) => {
     if (OuterContainer.toggleView(outerContainer, value)) {
       const target = outerContainer.element;
-      mainUi.mothership.broadcastOn([ Channels.dismissPopups() ], { target });
+      mainUi.mothership.broadcastOn([Channels.dismissPopups()], { target });
       Arr.each(uiMotherships, (m) => {
-        m.broadcastOn([ Channels.dismissPopups() ], { target });
+        m.broadcastOn([Channels.dismissPopups()], { target });
       });
 
       // Switching back to main view should focus the editor and update any UIs
@@ -179,7 +223,10 @@ const render = (editor: Editor, uiRefs: ReadyUiReferences, rawUiConfig: RenderUi
       Events.fireToggleView(editor);
     }
   });
-  editor.addQueryValueHandler('ToggleView', () => OuterContainer.whichView(outerContainer) ?? '');
+  editor.addQueryValueHandler(
+    "ToggleView",
+    () => OuterContainer.whichView(outerContainer) ?? ""
+  );
 
   const toolbarMode = Options.getToolbarMode(editor);
 
@@ -187,8 +234,11 @@ const render = (editor: Editor, uiRefs: ReadyUiReferences, rawUiConfig: RenderUi
     OuterContainer.refreshToolbar(uiRefs.mainUi.outerContainer);
   };
 
-  if (toolbarMode === Options.ToolbarMode.sliding || toolbarMode === Options.ToolbarMode.floating) {
-    editor.on('ResizeWindow ResizeEditor ResizeContent', () => {
+  if (
+    toolbarMode === Options.ToolbarMode.sliding ||
+    toolbarMode === Options.ToolbarMode.floating
+  ) {
+    editor.on("ResizeWindow ResizeEditor ResizeContent", () => {
       // Check if the width has changed, if so then refresh the toolbar drawer. We don't care if height changes.
       const width = editor.getWin().innerWidth;
       if (width !== lastToolbarWidth.get()) {
@@ -200,19 +250,17 @@ const render = (editor: Editor, uiRefs: ReadyUiReferences, rawUiConfig: RenderUi
 
   const api: Partial<EditorUiApi> = {
     setEnabled: (state) => {
-      const eventType = state ? 'setEnabled' : 'setDisabled';
+      const eventType = state ? "setEnabled" : "setDisabled";
       UiState.broadcastEvents(uiRefs, eventType);
     },
-    isEnabled: () => !Disabling.isDisabled(outerContainer)
+    isEnabled: () => !Disabling.isDisabled(outerContainer),
   };
 
   return {
     iframeContainer: socket.element.dom,
     editorContainer: outerContainer.element.dom,
-    api
+    api,
   };
 };
 
-export {
-  render
-};
+export { render };

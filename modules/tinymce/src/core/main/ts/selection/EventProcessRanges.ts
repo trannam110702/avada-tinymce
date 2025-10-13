@@ -1,12 +1,11 @@
-import { Arr } from '@ephox/katamari';
+import { Arr } from "avada-ephox-katamari";
 
-import type Editor from '../api/Editor';
+import type Editor from "../api/Editor";
 
-const processRanges = (editor: Editor, ranges: Range[]): Range[] => Arr.map(ranges, (range) => {
-  const evt = editor.dispatch('GetSelectionRange', { range });
-  return evt.range !== range ? evt.range : range;
-});
+const processRanges = (editor: Editor, ranges: Range[]): Range[] =>
+  Arr.map(ranges, (range) => {
+    const evt = editor.dispatch("GetSelectionRange", { range });
+    return evt.range !== range ? evt.range : range;
+  });
 
-export {
-  processRanges
-};
+export { processRanges };

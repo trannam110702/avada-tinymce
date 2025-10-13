@@ -1,4 +1,4 @@
-import { Assertions, Chain, Logger, type Step, UiFinder } from '@ephox/agar';
+import { Assertions, Chain, Logger, type Step, UiFinder } from 'avada-ephox-agar';
 import { Css, Width } from '@ephox/sugar';
 
 import type { AlloyComponent } from 'ephox/alloy/api/component/ComponentApi';

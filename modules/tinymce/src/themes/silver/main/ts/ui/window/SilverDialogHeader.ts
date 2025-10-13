@@ -1,45 +1,63 @@
 import {
-  type AlloySpec, AlloyTriggers, Behaviour, Button, Channels, Container, DomFactory, Dragging, GuiFactory, ModalDialog, Reflecting, type SketchSpec, Tabstopping, Tooltipping
-} from '@ephox/alloy';
-import { Optional } from '@ephox/katamari';
-import { SelectorFind } from '@ephox/sugar';
+  type AlloySpec,
+  AlloyTriggers,
+  Behaviour,
+  Button,
+  Channels,
+  Container,
+  DomFactory,
+  Dragging,
+  GuiFactory,
+  ModalDialog,
+  Reflecting,
+  type SketchSpec,
+  Tabstopping,
+  Tooltipping,
+} from "avada-ephox-alloy";
+import { Optional } from "avada-ephox-katamari";
+import { SelectorFind } from "@ephox/sugar";
 
-import type { UiFactoryBackstageProviders } from '../../backstage/Backstage';
-import { formCancelEvent } from '../general/FormEvents';
-import * as Icons from '../icons/Icons';
+import type { UiFactoryBackstageProviders } from "../../backstage/Backstage";
+import { formCancelEvent } from "../general/FormEvents";
+import * as Icons from "../icons/Icons";
 
-import { titleChannel } from './DialogChannels';
+import { titleChannel } from "./DialogChannels";
 
 export interface WindowHeaderSpec {
   title: string;
   draggable: boolean;
 }
 
-const renderClose = (providersBackstage: UiFactoryBackstageProviders) => Button.sketch({
-  dom: {
-    tag: 'button',
-    classes: [ 'tox-button', 'tox-button--icon', 'tox-button--naked' ],
-    attributes: {
-      'type': 'button',
-      'aria-label': providersBackstage.translate('Close'),
-      'data-mce-name': 'close'
-    }
-  },
-  buttonBehaviours: Behaviour.derive([
-    Tabstopping.config({ }),
-    Tooltipping.config(
-      providersBackstage.tooltips.getConfig({
-        tooltipText: providersBackstage.translate('Close')
-      })
-    )
-  ]),
-  components: [
-    Icons.render('close', { tag: 'span', classes: [ 'tox-icon' ] }, providersBackstage.icons)
-  ],
-  action: (comp) => {
-    AlloyTriggers.emit(comp, formCancelEvent);
-  },
-});
+const renderClose = (providersBackstage: UiFactoryBackstageProviders) =>
+  Button.sketch({
+    dom: {
+      tag: "button",
+      classes: ["tox-button", "tox-button--icon", "tox-button--naked"],
+      attributes: {
+        type: "button",
+        "aria-label": providersBackstage.translate("Close"),
+        "data-mce-name": "close",
+      },
+    },
+    buttonBehaviours: Behaviour.derive([
+      Tabstopping.config({}),
+      Tooltipping.config(
+        providersBackstage.tooltips.getConfig({
+          tooltipText: providersBackstage.translate("Close"),
+        })
+      ),
+    ]),
+    components: [
+      Icons.render(
+        "close",
+        { tag: "span", classes: ["tox-icon"] },
+        providersBackstage.icons
+      ),
+    ],
+    action: (comp) => {
+      AlloyTriggers.emit(comp, formCancelEvent);
+    },
+  });
 
 const renderTitle = (
   spec: WindowHeaderSpec,
@@ -47,29 +65,31 @@ const renderTitle = (
   titleId: Optional<string>,
   providersBackstage: UiFactoryBackstageProviders
 ): AlloySpec => {
-  const renderComponents = (data: WindowHeaderSpec) => [ GuiFactory.text(providersBackstage.translate(data.title)) ];
+  const renderComponents = (data: WindowHeaderSpec) => [
+    GuiFactory.text(providersBackstage.translate(data.title)),
+  ];
 
   return {
     dom: {
-      tag: 'h1',
-      classes: [ 'tox-dialog__title' ],
+      tag: "h1",
+      classes: ["tox-dialog__title"],
       attributes: {
-        ...titleId.map((x) => ({ id: x })).getOr({})
-      }
+        ...titleId.map((x) => ({ id: x })).getOr({}),
+      },
     },
     components: [],
     behaviours: Behaviour.derive([
       Reflecting.config({
         channel: `${titleChannel}-${dialogId}`,
         initialData: spec,
-        renderComponents
-      })
-    ])
+        renderComponents,
+      }),
+    ]),
   };
 };
 
 const renderDragHandle = () => ({
-  dom: DomFactory.fromHtml('<div class="tox-dialog__draghandle"></div>')
+  dom: DomFactory.fromHtml('<div class="tox-dialog__draghandle"></div>'),
 });
 
 const renderInlineHeader = (
@@ -77,53 +97,58 @@ const renderInlineHeader = (
   dialogId: string,
   titleId: string,
   providersBackstage: UiFactoryBackstageProviders
-): SketchSpec => Container.sketch({
-  dom: DomFactory.fromHtml('<div class="tox-dialog__header"></div>'),
-  components: [
-    renderTitle(spec, dialogId, Optional.some(titleId), providersBackstage),
-    renderDragHandle(),
-    renderClose(providersBackstage)
-  ],
-  containerBehaviours: Behaviour.derive([
-    Dragging.config({
-      mode: 'mouse',
-      blockerClass: 'blocker',
-      getTarget: (handle) => {
-        return SelectorFind.closest<HTMLElement>(handle, '[role="dialog"]').getOrDie();
-      },
-      snaps: {
-        getSnapPoints: () => [],
-        leftAttr: 'data-drag-left',
-        topAttr: 'data-drag-top'
-      },
-      onDrag: (comp, target) => {
-        comp.getSystem().broadcastOn([ Channels.repositionPopups() ], { target });
-      }
-    })
-  ])
-});
+): SketchSpec =>
+  Container.sketch({
+    dom: DomFactory.fromHtml('<div class="tox-dialog__header"></div>'),
+    components: [
+      renderTitle(spec, dialogId, Optional.some(titleId), providersBackstage),
+      renderDragHandle(),
+      renderClose(providersBackstage),
+    ],
+    containerBehaviours: Behaviour.derive([
+      Dragging.config({
+        mode: "mouse",
+        blockerClass: "blocker",
+        getTarget: (handle) => {
+          return SelectorFind.closest<HTMLElement>(
+            handle,
+            '[role="dialog"]'
+          ).getOrDie();
+        },
+        snaps: {
+          getSnapPoints: () => [],
+          leftAttr: "data-drag-left",
+          topAttr: "data-drag-top",
+        },
+        onDrag: (comp, target) => {
+          comp
+            .getSystem()
+            .broadcastOn([Channels.repositionPopups()], { target });
+        },
+      }),
+    ]),
+  });
 
-const renderModalHeader = (spec: WindowHeaderSpec, dialogId: string, providersBackstage: UiFactoryBackstageProviders): AlloySpec => {
+const renderModalHeader = (
+  spec: WindowHeaderSpec,
+  dialogId: string,
+  providersBackstage: UiFactoryBackstageProviders
+): AlloySpec => {
   const pTitle = ModalDialog.parts.title(
     renderTitle(spec, dialogId, Optional.none(), providersBackstage)
   );
 
-  const pHandle = ModalDialog.parts.draghandle(
-    renderDragHandle()
-  );
+  const pHandle = ModalDialog.parts.draghandle(renderDragHandle());
 
-  const pClose = ModalDialog.parts.close(
-    renderClose(providersBackstage)
-  );
+  const pClose = ModalDialog.parts.close(renderClose(providersBackstage));
 
-  const components = [ pTitle ].concat(spec.draggable ? [ pHandle ] : []).concat([ pClose ]);
+  const components = [pTitle]
+    .concat(spec.draggable ? [pHandle] : [])
+    .concat([pClose]);
   return Container.sketch({
     dom: DomFactory.fromHtml('<div class="tox-dialog__header"></div>'),
-    components
+    components,
   });
 };
 
-export {
-  renderInlineHeader,
-  renderModalHeader
-};
+export { renderInlineHeader, renderModalHeader };

@@ -1,12 +1,12 @@
-import { Arr, Obj, Type } from '@ephox/katamari';
+import { Arr, Obj, Type } from "avada-ephox-katamari";
 
-import type Editor from '../api/Editor';
-import * as Options from '../api/Options';
+import type Editor from "../api/Editor";
+import * as Options from "../api/Options";
 
-import * as DefaultFormats from './DefaultFormats';
-import type { Format, Formats } from './FormatTypes';
-import { isInlineFormat, isSelectorFormat } from './FormatUtils';
-import * as TableFormats from './TableFormats';
+import * as DefaultFormats from "./DefaultFormats";
+import type { Format, Formats } from "./FormatTypes";
+import { isInlineFormat, isSelectorFormat } from "./FormatUtils";
+import * as TableFormats from "./TableFormats";
 
 export interface FormatRegistry {
   get: {
@@ -21,12 +21,17 @@ export interface FormatRegistry {
 export const FormatRegistry = (editor: Editor): FormatRegistry => {
   const formats: Record<string, Format[]> = {};
 
-  const get = (name?: string): Format[] | Record<string, Format[]> | undefined =>
+  const get = (
+    name?: string
+  ): Format[] | Record<string, Format[]> | undefined =>
     Type.isNonNullable(name) ? formats[name] : formats;
 
   const has = (name: string): boolean => Obj.has(formats, name);
 
-  const register = (name: string | Formats | undefined, format?: Format | Format[]) => {
+  const register = (
+    name: string | Formats | undefined,
+    format?: Format | Format[]
+  ) => {
     if (name) {
       if (!Type.isString(name)) {
         Obj.each(name, (format, name) => {
@@ -35,7 +40,7 @@ export const FormatRegistry = (editor: Editor): FormatRegistry => {
       } else {
         // Force format into array and add it to internal collection
         if (!Type.isArray(format)) {
-          format = [ format as Format ];
+          format = [format as Format];
         }
 
         Arr.each(format, (format) => {
@@ -51,8 +56,12 @@ export const FormatRegistry = (editor: Editor): FormatRegistry => {
           }
 
           // Default to true
-          if (Type.isUndefined(format.remove) && isSelectorFormat(format) && !isInlineFormat(format)) {
-            format.remove = 'none';
+          if (
+            Type.isUndefined(format.remove) &&
+            isSelectorFormat(format) &&
+            !isInlineFormat(format)
+          ) {
+            format.remove = "none";
           }
 
           // Mark format as a mixed format inline + block level
@@ -85,9 +94,9 @@ export const FormatRegistry = (editor: Editor): FormatRegistry => {
   register(Options.getFormats(editor));
 
   return {
-    get: get as FormatRegistry['get'],
+    get: get as FormatRegistry["get"],
     has,
     register,
-    unregister
+    unregister,
   };
 };

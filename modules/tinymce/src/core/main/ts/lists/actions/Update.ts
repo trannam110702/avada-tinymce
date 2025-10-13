@@ -1,8 +1,8 @@
-import { Obj, Type } from '@ephox/katamari';
+import { Obj, Type } from "avada-ephox-katamari";
 
-import type Editor from '../../api/Editor';
-import * as Selection from '../lists/Selection';
-import * as Util from '../lists/Util';
+import type Editor from "../../api/Editor";
+import * as Selection from "../lists/Selection";
+import * as Util from "../lists/Util";
 
 interface ListUpdate {
   readonly attrs?: Record<string, string>;

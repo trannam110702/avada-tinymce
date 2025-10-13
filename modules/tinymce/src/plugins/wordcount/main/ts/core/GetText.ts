@@ -1,16 +1,20 @@
-import { Unicode } from '@ephox/katamari';
+import { Unicode } from "avada-ephox-katamari";
 
-import DomTreeWalker from 'tinymce/core/api/dom/TreeWalker';
-import type { SchemaMap, default as Schema } from 'tinymce/core/api/html/Schema';
+import DomTreeWalker from "tinymce/core/api/dom/TreeWalker";
+import type {
+  SchemaMap,
+  default as Schema,
+} from "tinymce/core/api/html/Schema";
 
 const getText = (node: Node, schema: Schema): string[] => {
   const blockElements: SchemaMap = schema.getBlockElements();
   const voidElements: SchemaMap = schema.getVoidElements();
 
-  const isNewline = (node: Node) => blockElements[node.nodeName] || voidElements[node.nodeName];
+  const isNewline = (node: Node) =>
+    blockElements[node.nodeName] || voidElements[node.nodeName];
 
   const textBlocks: string[] = [];
-  let txt = '';
+  let txt = "";
   const treeWalker = new DomTreeWalker(node, node);
 
   let tempNode: Node | null | undefined;
@@ -19,7 +23,7 @@ const getText = (node: Node, schema: Schema): string[] => {
       txt += Unicode.removeZwsp((tempNode as Text).data);
     } else if (isNewline(tempNode) && txt.length) {
       textBlocks.push(txt);
-      txt = '';
+      txt = "";
     }
   }
 
@@ -30,6 +34,4 @@ const getText = (node: Node, schema: Schema): string[] => {
   return textBlocks;
 };
 
-export {
-  getText
-};
+export { getText };

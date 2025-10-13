@@ -1,4 +1,4 @@
-import { Keyboard, type Step } from '@ephox/agar';
+import { Keyboard, type Step } from 'avada-ephox-agar';
 import { SugarElement, SugarShadowDom } from '@ephox/sugar';
 
 import type { Editor } from '../../alien/EditorTypes';

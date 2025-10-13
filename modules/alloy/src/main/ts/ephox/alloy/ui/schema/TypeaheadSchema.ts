@@ -1,81 +1,95 @@
-import { FieldSchema } from '@ephox/boulder';
-import { Cell, Fun, Optional } from '@ephox/katamari';
-import { Attribute } from '@ephox/sugar';
+import { FieldSchema } from "@ephox/boulder";
+import { Cell, Fun, Optional } from "avada-ephox-katamari";
+import { Attribute } from "@ephox/sugar";
 
-import { Coupling } from '../../api/behaviour/Coupling';
-import { Focusing } from '../../api/behaviour/Focusing';
-import { Highlighting } from '../../api/behaviour/Highlighting';
-import { Keying } from '../../api/behaviour/Keying';
-import { Representing } from '../../api/behaviour/Representing';
-import { Streaming } from '../../api/behaviour/Streaming';
-import { Toggling } from '../../api/behaviour/Toggling';
-import type { AlloyComponent } from '../../api/component/ComponentApi';
-import * as SketchBehaviours from '../../api/component/SketchBehaviours';
-import * as AlloyTriggers from '../../api/events/AlloyTriggers';
-import * as Fields from '../../data/Fields';
-import * as SketcherFields from '../../data/SketcherFields';
-import * as PartType from '../../parts/PartType';
-import * as InputBase from '../common/InputBase';
-import * as TypeaheadEvents from '../composite/TypeaheadEvents';
-import { attemptSelectOver, setValueFromItem } from '../typeahead/TypeaheadModel';
-import type { TieredMenuSpec } from '../types/TieredMenuTypes';
-import type { TypeaheadData, TypeaheadDetail } from '../types/TypeaheadTypes';
+import { Coupling } from "../../api/behaviour/Coupling";
+import { Focusing } from "../../api/behaviour/Focusing";
+import { Highlighting } from "../../api/behaviour/Highlighting";
+import { Keying } from "../../api/behaviour/Keying";
+import { Representing } from "../../api/behaviour/Representing";
+import { Streaming } from "../../api/behaviour/Streaming";
+import { Toggling } from "../../api/behaviour/Toggling";
+import type { AlloyComponent } from "../../api/component/ComponentApi";
+import * as SketchBehaviours from "../../api/component/SketchBehaviours";
+import * as AlloyTriggers from "../../api/events/AlloyTriggers";
+import * as Fields from "../../data/Fields";
+import * as SketcherFields from "../../data/SketcherFields";
+import * as PartType from "../../parts/PartType";
+import * as InputBase from "../common/InputBase";
+import * as TypeaheadEvents from "../composite/TypeaheadEvents";
+import {
+  attemptSelectOver,
+  setValueFromItem,
+} from "../typeahead/TypeaheadModel";
+import type { TieredMenuSpec } from "../types/TieredMenuTypes";
+import type { TypeaheadData, TypeaheadDetail } from "../types/TypeaheadTypes";
 
-const schema = Fun.constant([
-  FieldSchema.option('lazySink'),
-  FieldSchema.required('fetch'),
-  FieldSchema.defaulted('minChars', 5),
-  FieldSchema.defaulted('responseTime', 1000),
-  Fields.onHandler('onOpen'),
-  // TODO: Remove dupe with Dropdown
-  FieldSchema.defaulted('getHotspot', Optional.some),
-  FieldSchema.defaulted('getAnchorOverrides', Fun.constant({ })),
-  FieldSchema.defaulted('layouts', Optional.none()),
-  FieldSchema.defaulted('eventOrder', { }),
+const schema = Fun.constant(
+  [
+    FieldSchema.option("lazySink"),
+    FieldSchema.required("fetch"),
+    FieldSchema.defaulted("minChars", 5),
+    FieldSchema.defaulted("responseTime", 1000),
+    Fields.onHandler("onOpen"),
+    // TODO: Remove dupe with Dropdown
+    FieldSchema.defaulted("getHotspot", Optional.some),
+    FieldSchema.defaulted("getAnchorOverrides", Fun.constant({})),
+    FieldSchema.defaulted("layouts", Optional.none()),
+    FieldSchema.defaulted("eventOrder", {}),
 
-  // Information about what these model settings do can be found in TypeaheadTypes
-  FieldSchema.defaultedObjOf('model', { }, [
-    FieldSchema.defaulted('getDisplayText', (itemData: TypeaheadData) => itemData.meta !== undefined && itemData.meta.text !== undefined ? itemData.meta.text : itemData.value),
-    FieldSchema.defaulted('selectsOver', true),
-    FieldSchema.defaulted('populateFromBrowse', true)
-  ]),
+    // Information about what these model settings do can be found in TypeaheadTypes
+    FieldSchema.defaultedObjOf("model", {}, [
+      FieldSchema.defaulted("getDisplayText", (itemData: TypeaheadData) =>
+        itemData.meta !== undefined && itemData.meta.text !== undefined
+          ? itemData.meta.text
+          : itemData.value
+      ),
+      FieldSchema.defaulted("selectsOver", true),
+      FieldSchema.defaulted("populateFromBrowse", true),
+    ]),
 
-  Fields.onHandler('onSetValue'),
-  Fields.onKeyboardHandler('onExecute'),
-  Fields.onHandler('onItemExecute'),
-  FieldSchema.defaulted('inputClasses', [ ]),
-  FieldSchema.defaulted('inputAttributes', { }),
-  FieldSchema.defaulted('inputStyles', { }),
-  FieldSchema.defaulted('matchWidth', true),
-  FieldSchema.defaulted('useMinWidth', false),
-  FieldSchema.defaulted('dismissOnBlur', true),
-  Fields.markers([ 'openClass' ]),
-  FieldSchema.option('initialData'),
-  FieldSchema.option('listRole'),
+    Fields.onHandler("onSetValue"),
+    Fields.onKeyboardHandler("onExecute"),
+    Fields.onHandler("onItemExecute"),
+    FieldSchema.defaulted("inputClasses", []),
+    FieldSchema.defaulted("inputAttributes", {}),
+    FieldSchema.defaulted("inputStyles", {}),
+    FieldSchema.defaulted("matchWidth", true),
+    FieldSchema.defaulted("useMinWidth", false),
+    FieldSchema.defaulted("dismissOnBlur", true),
+    Fields.markers(["openClass"]),
+    FieldSchema.option("initialData"),
+    FieldSchema.option("listRole"),
 
-  SketchBehaviours.field('typeaheadBehaviours', [
-    Focusing, Representing, Streaming, Keying, Toggling, Coupling
-  ]),
+    SketchBehaviours.field("typeaheadBehaviours", [
+      Focusing,
+      Representing,
+      Streaming,
+      Keying,
+      Toggling,
+      Coupling,
+    ]),
 
-  FieldSchema.customField('lazyTypeaheadComp', () => Cell(Optional.none)),
+    FieldSchema.customField("lazyTypeaheadComp", () => Cell(Optional.none)),
 
-  FieldSchema.customField('previewing', () => Cell(true))
-].concat(
-  InputBase.schema()
-).concat(
-  SketcherFields.sandboxFields()
-));
+    FieldSchema.customField("previewing", () => Cell(true)),
+  ]
+    .concat(InputBase.schema())
+    .concat(SketcherFields.sandboxFields())
+);
 
 const parts: () => PartType.PartTypeAdt[] = Fun.constant([
   PartType.external<TypeaheadDetail, TieredMenuSpec>({
-    schema: [
-      Fields.tieredMenuMarkers()
-    ],
-    name: 'menu',
+    schema: [Fields.tieredMenuMarkers()],
+    name: "menu",
     overrides: (detail) => {
       return {
         fakeFocus: true,
-        onHighlightItem: (_tmenu: AlloyComponent, menu: AlloyComponent, item: AlloyComponent): void => {
+        onHighlightItem: (
+          _tmenu: AlloyComponent,
+          menu: AlloyComponent,
+          item: AlloyComponent
+        ): void => {
           if (!detail.previewing.get()) {
             // We need to use this type of reference, rather than just looking
             // it up from the system by uid, because the input and the tieredmenu
@@ -91,7 +105,9 @@ const parts: () => PartType.PartTypeAdt[] = Fun.constant([
               // TINY-9280: The aria attribute is removed when the menu is closed.
               // Since `onDehighlight` is called only when highlighting a new menu item, this will be handled in
               // https://github.com/tinymce/tinymce/blob/2d8c1c034e8aa484b868a0c44605489ee0ca9cd4/modules/alloy/src/main/ts/ephox/alloy/ui/composite/TypeaheadSpec.ts#L282
-              Attribute.getOpt(item.element, 'id').each((id) => Attribute.set(input.element, 'aria-activedescendant', id));
+              Attribute.getOpt(item.element, "id").each((id) =>
+                Attribute.set(input.element, "aria-activedescendant", id)
+              );
             });
           } else {
             // ASSUMPTION: Currently, any interaction with the menu via the keyboard or the mouse
@@ -141,12 +157,12 @@ const parts: () => PartType.PartTypeAdt[] = Fun.constant([
                     detail.previewing.set(false);
                   }
                 },
-                ((selectOverTextInInput: () => void) => {
+                (selectOverTextInInput: () => void) => {
                   // We have made a selection in the menu, and have selected over text
                   // in the input, so clear previewing.
                   selectOverTextInInput();
                   detail.previewing.set(false);
-                })
+                }
               );
             });
           }
@@ -158,10 +174,15 @@ const parts: () => PartType.PartTypeAdt[] = Fun.constant([
         // firing so that the typeahead doesn't lose focus. This is the handler
         // for clicking on an item. We need to close the sandbox, update the typeahead
         // to show the item clicked on, and fire an execute.
-        onExecute: (_menu: AlloyComponent, item: AlloyComponent): Optional<boolean> => {
+        onExecute: (
+          _menu: AlloyComponent,
+          item: AlloyComponent
+        ): Optional<boolean> => {
           // Note: This will only work when the typeahead and menu are in the same system.
           return detail.lazyTypeaheadComp.get().map((typeahead): boolean => {
-            AlloyTriggers.emitWith(typeahead, TypeaheadEvents.itemExecute(), { item });
+            AlloyTriggers.emitWith(typeahead, TypeaheadEvents.itemExecute(), {
+              item,
+            });
             return true;
           });
         },
@@ -175,16 +196,12 @@ const parts: () => PartType.PartTypeAdt[] = Fun.constant([
               setValueFromItem(detail.model, input, item);
             }
           });
-        }
+        },
       };
-    }
-  })
+    },
+  }),
 ]);
 
-const name = Fun.constant('Typeahead');
+const name = Fun.constant("Typeahead");
 
-export {
-  name,
-  schema,
-  parts
-};
+export { name, schema, parts };

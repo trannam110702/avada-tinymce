@@ -1,22 +1,31 @@
-import { Arr, Fun, Obj, Type } from '@ephox/katamari';
-import { NodeTypes } from '@ephox/sugar';
+import { Arr, Fun, Obj, Type } from "avada-ephox-katamari";
+import { NodeTypes } from "@ephox/sugar";
 
-import * as TransparentElements from '../../content/TransparentElements';
-import * as NodeType from '../../dom/NodeType';
-import * as FilterNode from '../../html/FilterNode';
-import * as FilterRegistry from '../../html/FilterRegistry';
-import * as InvalidNodes from '../../html/InvalidNodes';
-import * as KeepHtmlComments from '../../html/KeepHtmlComments';
-import * as LegacyFilter from '../../html/LegacyFilter';
-import * as Namespace from '../../html/Namespace';
-import * as ParserFilters from '../../html/ParserFilters';
-import { isEmpty, isLineBreakNode, isPaddedWithNbsp, paddEmptyNode } from '../../html/ParserUtils';
-import { getSanitizer, internalElementAttr } from '../../html/Sanitization';
-import type { BlobCache } from '../file/BlobCache';
-import Tools from '../util/Tools';
+import * as TransparentElements from "../../content/TransparentElements";
+import * as NodeType from "../../dom/NodeType";
+import * as FilterNode from "../../html/FilterNode";
+import * as FilterRegistry from "../../html/FilterRegistry";
+import * as InvalidNodes from "../../html/InvalidNodes";
+import * as KeepHtmlComments from "../../html/KeepHtmlComments";
+import * as LegacyFilter from "../../html/LegacyFilter";
+import * as Namespace from "../../html/Namespace";
+import * as ParserFilters from "../../html/ParserFilters";
+import {
+  isEmpty,
+  isLineBreakNode,
+  isPaddedWithNbsp,
+  paddEmptyNode,
+} from "../../html/ParserUtils";
+import { getSanitizer, internalElementAttr } from "../../html/Sanitization";
+import type { BlobCache } from "../file/BlobCache";
+import Tools from "../util/Tools";
 
-import AstNode from './Node';
-import Schema, { type SchemaMap, type SchemaRegExpMap, getTextRootBlockElements } from './Schema';
+import AstNode from "./Node";
+import Schema, {
+  type SchemaMap,
+  type SchemaRegExpMap,
+  getTextRootBlockElements,
+} from "./Schema";
 
 /**
  * @summary
@@ -32,9 +41,18 @@ import Schema, { type SchemaMap, type SchemaRegExpMap, getTextRootBlockElements 
  * @version 3.4
  */
 
-const extraBlockLikeElements = [ 'script', 'style', 'template', 'param', 'meta', 'title', 'link' ];
+const extraBlockLikeElements = [
+  "script",
+  "style",
+  "template",
+  "param",
+  "meta",
+  "title",
+  "link",
+];
 
-const makeMap = Tools.makeMap, extend = Tools.extend;
+const makeMap = Tools.makeMap,
+  extend = Tools.extend;
 
 export interface ParserArgs {
   getInner?: boolean | number;
@@ -49,9 +67,14 @@ export interface ParserArgs {
   [key: string]: any;
 }
 
-export type ParserFilterCallback = (nodes: AstNode[], name: string, args: ParserArgs) => void;
+export type ParserFilterCallback = (
+  nodes: AstNode[],
+  name: string,
+  args: ParserArgs
+) => void;
 
-export interface ParserFilter extends FilterRegistry.Filter<ParserFilterCallback> {}
+export interface ParserFilter
+  extends FilterRegistry.Filter<ParserFilterCallback> {}
 
 export interface DomParserSettings {
   allow_html_data_urls?: boolean;
@@ -86,7 +109,10 @@ interface DomParser {
   schema: Schema;
   addAttributeFilter: (name: string, callback: ParserFilterCallback) => void;
   getAttributeFilters: () => ParserFilter[];
-  removeAttributeFilter: (name: string, callback?: ParserFilterCallback) => void;
+  removeAttributeFilter: (
+    name: string,
+    callback?: ParserFilterCallback
+  ) => void;
   addNodeFilter: (name: string, callback: ParserFilterCallback) => void;
   getNodeFilters: () => ParserFilter[];
   removeNodeFilter: (name: string, callback?: ParserFilterCallback) => void;
@@ -105,12 +131,19 @@ const transferChildren = (
   const parentName = parent.name;
   // Exclude the special elements where the content is RCDATA as their content needs to be parsed instead of being left as plain text
   // See: https://html.spec.whatwg.org/multipage/parsing.html#parsing-html-fragments
-  const isSpecial = parentName in specialElements && parentName !== 'title' && parentName !== 'textarea' && parentName !== 'noscript';
+  const isSpecial =
+    parentName in specialElements &&
+    parentName !== "title" &&
+    parentName !== "textarea" &&
+    parentName !== "noscript";
 
   const childNodes = nativeParent.childNodes;
   for (let ni = 0, nl = childNodes.length; ni < nl; ni++) {
     const nativeChild = childNodes[ni];
-    const child = new AstNode(nativeChild.nodeName.toLowerCase(), nativeChild.nodeType);
+    const child = new AstNode(
+      nativeChild.nodeName.toLowerCase(),
+      nativeChild.nodeType
+    );
 
     if (NodeType.isElement(nativeChild)) {
       const attributes = nativeChild.attributes;
@@ -129,28 +162,44 @@ const transferChildren = (
         child.raw = true;
       }
     } else if (NodeType.isComment(nativeChild)) {
-      child.value = decodeComments ? KeepHtmlComments.decodeData(nativeChild.data) : nativeChild.data;
+      child.value = decodeComments
+        ? KeepHtmlComments.decodeData(nativeChild.data)
+        : nativeChild.data;
     } else if (NodeType.isCData(nativeChild) || NodeType.isPi(nativeChild)) {
       child.value = nativeChild.data;
     }
 
     if (NodeType.isTemplate(nativeChild)) {
-      const content = AstNode.create('#text');
+      const content = AstNode.create("#text");
       content.value = nativeChild.innerHTML;
       content.raw = true;
       child.append(content);
     } else if (!Namespace.isNonHtmlElementRootName(child.name)) {
-      transferChildren(child, nativeChild, specialElements, nsSanitizer, decodeComments);
+      transferChildren(
+        child,
+        nativeChild,
+        specialElements,
+        nsSanitizer,
+        decodeComments
+      );
     }
 
     parent.append(child);
   }
 };
 
-const walkTree = (root: AstNode, preprocessors: WalkerCallback[], postprocessors: WalkerCallback[]) => {
+const walkTree = (
+  root: AstNode,
+  preprocessors: WalkerCallback[],
+  postprocessors: WalkerCallback[]
+) => {
   const traverseOrder: AstNode[] = [];
 
-  for (let node: AstNode | null | undefined = root, lastNode = node; node; lastNode = node, node = node.walk()) {
+  for (
+    let node: AstNode | null | undefined = root, lastNode = node;
+    node;
+    lastNode = node, node = node.walk()
+  ) {
     const tempNode = node;
     Arr.each(preprocessors, (preprocess) => preprocess(tempNode));
 
@@ -173,11 +222,19 @@ const walkTree = (root: AstNode, preprocessors: WalkerCallback[], postprocessors
 // e.g. removing empty nodes (or padding them with <br>)
 //
 // Returns [ preprocess, postprocess ]
-const whitespaceCleaner = (root: AstNode, schema: Schema, settings: DomParserSettings, args: ParserArgs): [WalkerCallback, WalkerCallback] => {
+const whitespaceCleaner = (
+  root: AstNode,
+  schema: Schema,
+  settings: DomParserSettings,
+  args: ParserArgs
+): [WalkerCallback, WalkerCallback] => {
   const validate = settings.validate;
   const nonEmptyElements = schema.getNonEmptyElements();
   const whitespaceElements = schema.getWhitespaceElements();
-  const blockElements: Record<string, string> = extend(makeMap(extraBlockLikeElements), schema.getBlockElements());
+  const blockElements: Record<string, string> = extend(
+    makeMap(extraBlockLikeElements),
+    schema.getBlockElements()
+  );
   const textRootBlockElements = getTextRootBlockElements(schema);
   const allWhiteSpaceRegExp = /[ \t\r\n]+/g;
   const startWhiteSpaceRegExp = /^[ \t\r\n]+/;
@@ -208,7 +265,9 @@ const whitespaceCleaner = (root: AstNode, schema: Schema, settings: DomParserSet
   };
 
   const isBlock = (node: AstNode) =>
-    node.name in blockElements || TransparentElements.isTransparentAstBlock(schema, node) || (Namespace.isNonHtmlElementRootName(node.name) && node.parent === root);
+    node.name in blockElements ||
+    TransparentElements.isTransparentAstBlock(schema, node) ||
+    (Namespace.isNonHtmlElementRootName(node.name) && node.parent === root);
 
   const isAtEdgeOfBlock = (node: AstNode, start: boolean): boolean => {
     const neighbour = start ? node.prev : node.next;
@@ -218,23 +277,35 @@ const whitespaceCleaner = (root: AstNode, schema: Schema, settings: DomParserSet
 
     // Make sure our parent is actually a block, and also make sure it isn't a temporary "context" element
     // that we're probably going to unwrap as soon as we insert this content into the editor
-    return isBlock(node.parent) && (node.parent !== root || args.isRootContent === true);
+    return (
+      isBlock(node.parent) &&
+      (node.parent !== root || args.isRootContent === true)
+    );
   };
 
   const preprocess = (node: AstNode) => {
     if (node.type === 3) {
       // Remove leading whitespace here, so that all whitespace in nodes to the left of us has already been fixed
       if (!hasWhitespaceParent(node)) {
-        let text = node.value ?? '';
-        text = text.replace(allWhiteSpaceRegExp, ' ');
+        let text = node.value ?? "";
+        text = text.replace(allWhiteSpaceRegExp, " ");
 
-        if (isLineBreakNode(node.prev, isBlock) || isAtEdgeOfBlock(node, true)) {
-          text = text.replace(startWhiteSpaceRegExp, '');
+        if (
+          isLineBreakNode(node.prev, isBlock) ||
+          isAtEdgeOfBlock(node, true)
+        ) {
+          text = text.replace(startWhiteSpaceRegExp, "");
         }
 
         if (text.length === 0) {
           node.remove();
-        } else if (text === ' ' && node.prev && node.prev.type === NodeTypes.COMMENT && node.next && node.next.type === NodeTypes.COMMENT) {
+        } else if (
+          text === " " &&
+          node.prev &&
+          node.prev.type === NodeTypes.COMMENT &&
+          node.next &&
+          node.next.type === NodeTypes.COMMENT
+        ) {
           node.remove();
         } else {
           node.value = text;
@@ -248,9 +319,18 @@ const whitespaceCleaner = (root: AstNode, schema: Schema, settings: DomParserSet
       // Check for empty nodes here, because children will have been processed and (if necessary) emptied / removed already
       const elementRule = schema.getElementRule(node.name);
       if (validate && elementRule) {
-        const isNodeEmpty = isEmpty(schema, nonEmptyElements, whitespaceElements, node);
+        const isNodeEmpty = isEmpty(
+          schema,
+          nonEmptyElements,
+          whitespaceElements,
+          node
+        );
 
-        if (elementRule.paddInEmptyBlock && isNodeEmpty && isTextRootBlockEmpty(node)) {
+        if (
+          elementRule.paddInEmptyBlock &&
+          isNodeEmpty &&
+          isTextRootBlockEmpty(node)
+        ) {
           paddEmptyNode(settings, args, isBlock, node);
         } else if (elementRule.removeEmpty && isNodeEmpty) {
           if (isBlock(node)) {
@@ -258,16 +338,19 @@ const whitespaceCleaner = (root: AstNode, schema: Schema, settings: DomParserSet
           } else {
             node.unwrap();
           }
-        } else if (elementRule.paddEmpty && (isNodeEmpty || isPaddedWithNbsp(node))) {
+        } else if (
+          elementRule.paddEmpty &&
+          (isNodeEmpty || isPaddedWithNbsp(node))
+        ) {
           paddEmptyNode(settings, args, isBlock, node);
         }
       }
     } else if (node.type === 3) {
       // Removing trailing whitespace here, so that all whitespace in nodes to the right of us has already been fixed
       if (!hasWhitespaceParent(node)) {
-        let text = node.value ?? '';
-        if (node.next && isBlock(node.next) || isAtEdgeOfBlock(node, false)) {
-          text = text.replace(endWhiteSpaceRegExp, '');
+        let text = node.value ?? "";
+        if ((node.next && isBlock(node.next)) || isAtEdgeOfBlock(node, false)) {
+          text = text.replace(endWhiteSpaceRegExp, "");
         }
 
         if (text.length === 0) {
@@ -279,15 +362,15 @@ const whitespaceCleaner = (root: AstNode, schema: Schema, settings: DomParserSet
     }
   };
 
-  return [ preprocess, postprocess ];
+  return [preprocess, postprocess];
 };
 
 const getRootBlockName = (settings: DomParserSettings, args: ParserArgs) => {
   const name = args.forced_root_block ?? settings.forced_root_block;
   if (name === false) {
-    return '';
+    return "";
   } else if (name === true) {
-    return 'p';
+    return "p";
   } else {
     return name;
   }
@@ -295,32 +378,47 @@ const getRootBlockName = (settings: DomParserSettings, args: ParserArgs) => {
 
 const xhtmlAttribte = ' xmlns="http://www.w3.org/1999/xhtml"';
 
-const DomParser = (settings: DomParserSettings = {}, schema = Schema()): DomParser => {
+const DomParser = (
+  settings: DomParserSettings = {},
+  schema = Schema()
+): DomParser => {
   const nodeFilterRegistry = FilterRegistry.create<ParserFilterCallback>();
   const attributeFilterRegistry = FilterRegistry.create<ParserFilterCallback>();
 
   // Apply setting defaults
   const defaultedSettings = {
     validate: true,
-    root_name: 'body',
+    root_name: "body",
     sanitize: true,
     allow_html_in_comments: false,
-    ...settings
+    ...settings,
   };
 
   const parser = new DOMParser();
   const sanitizer = getSanitizer(defaultedSettings, schema);
 
-  const parseAndSanitizeWithContext = (html: string, rootName: string, format: string = 'html', useDocumentNotBody: boolean = false): Element => {
-    const isxhtml = format === 'xhtml';
-    const mimeType = isxhtml ? 'application/xhtml+xml' : 'text/html';
+  const parseAndSanitizeWithContext = (
+    html: string,
+    rootName: string,
+    format: string = "html",
+    useDocumentNotBody: boolean = false
+  ): Element => {
+    const isxhtml = format === "xhtml";
+    const mimeType = isxhtml ? "application/xhtml+xml" : "text/html";
     // Determine the root element to wrap the HTML in when parsing. If we're dealing with a
     // special element then we need to wrap it so the internal content is handled appropriately.
-    const isSpecialRoot = Obj.has(schema.getSpecialElements(), rootName.toLowerCase());
+    const isSpecialRoot = Obj.has(
+      schema.getSpecialElements(),
+      rootName.toLowerCase()
+    );
     const content = isSpecialRoot ? `<${rootName}>${html}</${rootName}>` : html;
     const makeWrap = () => {
-      if (/^[\s]*<head/i.test(html) || /^[\s]*<html/i.test(html) || /^[\s]*<!DOCTYPE/i.test(html)) {
-        return `<html${isxhtml ? xhtmlAttribte : ''}>${content}</html>`;
+      if (
+        /^[\s]*<head/i.test(html) ||
+        /^[\s]*<html/i.test(html) ||
+        /^[\s]*<!DOCTYPE/i.test(html)
+      ) {
+        return `<html${isxhtml ? xhtmlAttribte : ""}>${content}</html>`;
       } else {
         if (isxhtml) {
           return `<html${xhtmlAttribte}><head></head><body>${content}</body></html>`;
@@ -333,7 +431,7 @@ const DomParser = (settings: DomParserSettings = {}, schema = Schema()): DomPars
     const document = parser.parseFromString(makeWrap(), mimeType);
     const body = useDocumentNotBody ? document.documentElement : document.body;
     sanitizer.sanitizeHtmlElement(body, mimeType);
-    return isSpecialRoot ? body.firstChild as Element : body;
+    return isSpecialRoot ? (body.firstChild as Element) : body;
   };
 
   /**
@@ -402,7 +500,10 @@ const DomParser = (settings: DomParserSettings = {}, schema = Schema()): DomPars
    */
   const removeAttributeFilter = attributeFilterRegistry.removeFilter;
 
-  const findInvalidChildren = (node: AstNode, invalidChildren: AstNode[]): void => {
+  const findInvalidChildren = (
+    node: AstNode,
+    invalidChildren: AstNode[]
+  ): void => {
     if (InvalidNodes.isInvalid(schema, node)) {
       invalidChildren.push(node);
     }
@@ -410,17 +511,25 @@ const DomParser = (settings: DomParserSettings = {}, schema = Schema()): DomPars
 
   const isWrappableNode = (blockElements: SchemaMap, node: AstNode) => {
     const isInternalElement = Type.isString(node.attr(internalElementAttr));
-    const isInlineElement = node.type === 1 && (!Obj.has(blockElements, node.name) && !TransparentElements.isTransparentAstBlock(schema, node)) && !Namespace.isNonHtmlElementRootName(node.name);
+    const isInlineElement =
+      node.type === 1 &&
+      !Obj.has(blockElements, node.name) &&
+      !TransparentElements.isTransparentAstBlock(schema, node) &&
+      !Namespace.isNonHtmlElementRootName(node.name);
 
     return node.type === 3 || (isInlineElement && !isInternalElement);
   };
 
   const addRootBlocks = (rootNode: AstNode, rootBlockName: string): void => {
-    const blockElements = extend(makeMap(extraBlockLikeElements), schema.getBlockElements());
+    const blockElements = extend(
+      makeMap(extraBlockLikeElements),
+      schema.getBlockElements()
+    );
     const startWhiteSpaceRegExp = /^[ \t\r\n]+/;
     const endWhiteSpaceRegExp = /[ \t\r\n]+$/;
 
-    let node = rootNode.firstChild, rootBlockNode: AstNode | null = null;
+    let node = rootNode.firstChild,
+      rootBlockNode: AstNode | null = null;
 
     // Removes whitespace at beginning and end of block so:
     // <p> x </p> -> <p>x</p>
@@ -428,12 +537,12 @@ const DomParser = (settings: DomParserSettings = {}, schema = Schema()): DomPars
       if (rootBlock) {
         node = rootBlock.firstChild;
         if (node && node.type === 3) {
-          node.value = node.value?.replace(startWhiteSpaceRegExp, '');
+          node.value = node.value?.replace(startWhiteSpaceRegExp, "");
         }
 
         node = rootBlock.lastChild;
         if (node && node.type === 3) {
-          node.value = node.value?.replace(endWhiteSpaceRegExp, '');
+          node.value = node.value?.replace(endWhiteSpaceRegExp, "");
         }
       }
     };
@@ -479,35 +588,66 @@ const DomParser = (settings: DomParserSettings = {}, schema = Schema()): DomPars
    */
   const parse = (html: string, args: ParserArgs = {}): AstNode => {
     const validate = defaultedSettings.validate;
-    const preferFullDocument = (args.context ?? defaultedSettings.root_name) === '#document';
-    const rootName = args.context ?? (preferFullDocument ? 'html' : defaultedSettings.root_name);
+    const preferFullDocument =
+      (args.context ?? defaultedSettings.root_name) === "#document";
+    const rootName =
+      args.context ??
+      (preferFullDocument ? "html" : defaultedSettings.root_name);
 
     // Parse and sanitize the content
-    const element = parseAndSanitizeWithContext(html, rootName, args.format, preferFullDocument);
+    const element = parseAndSanitizeWithContext(
+      html,
+      rootName,
+      args.format,
+      preferFullDocument
+    );
 
     TransparentElements.updateChildren(schema, element);
 
     // Create the AST representation
     const rootNode = new AstNode(rootName, 11);
-    transferChildren(rootNode, element, schema.getSpecialElements(), sanitizer.sanitizeNamespaceElement, defaultedSettings.sanitize && defaultedSettings.allow_html_in_comments);
+    transferChildren(
+      rootNode,
+      element,
+      schema.getSpecialElements(),
+      sanitizer.sanitizeNamespaceElement,
+      defaultedSettings.sanitize && defaultedSettings.allow_html_in_comments
+    );
 
     // This next line is needed to fix a memory leak in chrome and firefox.
     // For more information see TINY-9186
-    element.innerHTML = '';
+    element.innerHTML = "";
 
     // Set up whitespace fixes
-    const [ whitespacePre, whitespacePost ] = whitespaceCleaner(rootNode, schema, defaultedSettings, args);
+    const [whitespacePre, whitespacePost] = whitespaceCleaner(
+      rootNode,
+      schema,
+      defaultedSettings,
+      args
+    );
 
     // Find the invalid children in the tree
     const invalidChildren: AstNode[] = [];
-    const invalidFinder = validate ? (node: AstNode) => findInvalidChildren(node, invalidChildren) : Fun.noop;
+    const invalidFinder = validate
+      ? (node: AstNode) => findInvalidChildren(node, invalidChildren)
+      : Fun.noop;
 
     // Set up attribute and node matching
-    const matches: FilterNode.FilterMatches = { nodes: {}, attributes: {}};
-    const matchFinder = (node: AstNode) => FilterNode.matchNode(getNodeFilters(), getAttributeFilters(), node, matches);
+    const matches: FilterNode.FilterMatches = { nodes: {}, attributes: {} };
+    const matchFinder = (node: AstNode) =>
+      FilterNode.matchNode(
+        getNodeFilters(),
+        getAttributeFilters(),
+        node,
+        matches
+      );
 
     // Walk the dom, apply all of the above things
-    walkTree(rootNode, [ whitespacePre, matchFinder ], [ whitespacePost, invalidFinder ]);
+    walkTree(
+      rootNode,
+      [whitespacePre, matchFinder],
+      [whitespacePost, invalidFinder]
+    );
 
     // Because we collected invalid children while walking backwards, we need to reverse the list before operating on them
     invalidChildren.reverse();
@@ -517,13 +657,18 @@ const DomParser = (settings: DomParserSettings = {}, schema = Schema()): DomPars
       if (args.context) {
         args.invalid = true;
       } else {
-        InvalidNodes.cleanInvalidNodes(invalidChildren, schema, rootNode, matchFinder);
+        InvalidNodes.cleanInvalidNodes(
+          invalidChildren,
+          schema,
+          rootNode,
+          matchFinder
+        );
       }
     }
 
     // Wrap nodes in the root into block elements if the root is body
     const rootBlockName = getRootBlockName(defaultedSettings, args);
-    if (rootBlockName && (rootNode.name === 'body' || args.isRootContent)) {
+    if (rootBlockName && (rootNode.name === "body" || args.isRootContent)) {
       addRootBlocks(rootNode, rootBlockName);
     }
 
@@ -543,7 +688,7 @@ const DomParser = (settings: DomParserSettings = {}, schema = Schema()): DomPars
     addNodeFilter,
     getNodeFilters,
     removeNodeFilter,
-    parse
+    parse,
   };
 
   ParserFilters.register(exports, defaultedSettings);

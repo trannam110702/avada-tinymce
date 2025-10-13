@@ -1,16 +1,16 @@
-import { Arr, Obj } from '@ephox/katamari';
-import { Insert, SugarElement } from '@ephox/sugar';
+import { Arr, Obj } from "avada-ephox-katamari";
+import { Insert, SugarElement } from "@ephox/sugar";
 
-import type Editor from './api/Editor';
-import type { SchemaMap, default as Schema } from './api/html/Schema';
-import * as Options from './api/Options';
-import * as Bookmarks from './bookmark/Bookmarks';
-import * as NodeStructureBookmark from './bookmark/NodeStructureBookmark';
-import * as TransparentElements from './content/TransparentElements';
-import * as NodeType from './dom/NodeType';
-import * as PaddingBr from './dom/PaddingBr';
-import * as Parents from './dom/Parents';
-import * as Namespace from './html/Namespace';
+import type Editor from "./api/Editor";
+import type { SchemaMap, default as Schema } from "./api/html/Schema";
+import * as Options from "./api/Options";
+import * as Bookmarks from "./bookmark/Bookmarks";
+import * as NodeStructureBookmark from "./bookmark/NodeStructureBookmark";
+import * as TransparentElements from "./content/TransparentElements";
+import * as NodeType from "./dom/NodeType";
+import * as PaddingBr from "./dom/PaddingBr";
+import * as Parents from "./dom/Parents";
+import * as Namespace from "./html/Namespace";
 
 /**
  * Makes sure that everything gets wrapped in paragraphs.
@@ -26,17 +26,25 @@ const isValidTarget = (schema: Schema, node: Node) => {
   if (NodeType.isText(node)) {
     return true;
   } else if (NodeType.isElement(node)) {
-    return !isBlockElement(schema.getBlockElements(), node) && !Bookmarks.isBookmarkNode(node) &&
-      !TransparentElements.isTransparentBlock(schema, node) && !Namespace.isNonHtmlElementRoot(node) && !NodeType.isTemplate(node);
+    return (
+      !isBlockElement(schema.getBlockElements(), node) &&
+      !Bookmarks.isBookmarkNode(node) &&
+      !TransparentElements.isTransparentBlock(schema, node) &&
+      !Namespace.isNonHtmlElementRoot(node) &&
+      !NodeType.isTemplate(node)
+    );
   } else {
     return false;
   }
 };
 
 const hasBlockParent = (blockElements: SchemaMap, root: Node, node: Node) => {
-  return Arr.exists(Parents.parents(SugarElement.fromDom(node), SugarElement.fromDom(root)), (elm) => {
-    return isBlockElement(blockElements, elm.dom);
-  });
+  return Arr.exists(
+    Parents.parents(SugarElement.fromDom(node), SugarElement.fromDom(root)),
+    (elm) => {
+      return isBlockElement(blockElements, elm.dom);
+    }
+  );
 };
 
 const shouldRemoveTextNode = (blockElements: SchemaMap, node: Node) => {
@@ -44,7 +52,11 @@ const shouldRemoveTextNode = (blockElements: SchemaMap, node: Node) => {
     if (node.data.length === 0) {
       return true;
     } else if (/^\s+$/.test(node.data)) {
-      return !node.nextSibling || isBlockElement(blockElements, node.nextSibling) || Namespace.isNonHtmlElementRoot(node.nextSibling);
+      return (
+        !node.nextSibling ||
+        isBlockElement(blockElements, node.nextSibling) ||
+        Namespace.isNonHtmlElementRoot(node.nextSibling)
+      );
     }
   }
 
@@ -52,10 +64,14 @@ const shouldRemoveTextNode = (blockElements: SchemaMap, node: Node) => {
 };
 
 const createRootBlock = (editor: Editor): HTMLElement =>
-  editor.dom.create(Options.getForcedRootBlock(editor), Options.getForcedRootBlockAttrs(editor));
+  editor.dom.create(
+    Options.getForcedRootBlock(editor),
+    Options.getForcedRootBlockAttrs(editor)
+  );
 
 const addRootBlocks = (editor: Editor) => {
-  const dom = editor.dom, selection = editor.selection;
+  const dom = editor.dom,
+    selection = editor.selection;
   const schema = editor.schema;
   const blockElements = schema.getBlockElements();
   const startNode = selection.getStart();
@@ -70,14 +86,20 @@ const addRootBlocks = (editor: Editor) => {
   }
 
   const rootNodeName = rootNode.nodeName.toLowerCase();
-  if (!schema.isValidChild(rootNodeName, forcedRootBlock.toLowerCase()) || hasBlockParent(blockElements, rootNode, startNode)) {
+  if (
+    !schema.isValidChild(rootNodeName, forcedRootBlock.toLowerCase()) ||
+    hasBlockParent(blockElements, rootNode, startNode)
+  ) {
     return;
   }
 
   // Firefox will automatically remove the last BR if you insert nodes next to it and add a BR back if you remove those siblings
   // and since the bookmark code inserts temporary nodes an new BR will be constantly removed and added and triggering a selection
   // change causing an infinite recursion. So we treat this special case on it's own.
-  if (rootNode.firstChild === rootNode.lastChild && NodeType.isBr(rootNode.firstChild)) {
+  if (
+    rootNode.firstChild === rootNode.lastChild &&
+    NodeType.isBr(rootNode.firstChild)
+  ) {
     rootBlockNode = createRootBlock(editor);
     rootBlockNode.appendChild(PaddingBr.createPaddingBr().dom);
     rootNode.replaceChild(rootBlockNode, rootNode.firstChild);
@@ -104,7 +126,10 @@ const addRootBlocks = (editor: Editor) => {
 
       if (!rootBlockNode) {
         if (!bm && editor.hasFocus()) {
-          bm = NodeStructureBookmark.createBookmark(editor.selection.getRng(), () => document.createElement('span'));
+          bm = NodeStructureBookmark.createBookmark(
+            editor.selection.getRng(),
+            () => document.createElement("span")
+          );
         }
 
         // Firefox will remove the last BR element if you insert nodes next to it using DOM APIs like insertBefore
@@ -133,7 +158,14 @@ const addRootBlocks = (editor: Editor) => {
   }
 };
 
-const insertEmptyLine = (editor: Editor, root: SugarElement<HTMLElement>, insertBlock: (root: SugarElement<HTMLElement>, block: SugarElement<HTMLElement>) => void): Range => {
+const insertEmptyLine = (
+  editor: Editor,
+  root: SugarElement<HTMLElement>,
+  insertBlock: (
+    root: SugarElement<HTMLElement>,
+    block: SugarElement<HTMLElement>
+  ) => void
+): Range => {
   const block = SugarElement.fromDom(createRootBlock(editor));
   const br = PaddingBr.createPaddingBr();
 
@@ -147,11 +179,7 @@ const insertEmptyLine = (editor: Editor, root: SugarElement<HTMLElement>, insert
 };
 
 const setup = (editor: Editor): void => {
-  editor.on('NodeChange', () => addRootBlocks(editor));
+  editor.on("NodeChange", () => addRootBlocks(editor));
 };
 
-export {
-  insertEmptyLine,
-  setup
-};
-
+export { insertEmptyLine, setup };

@@ -1,14 +1,14 @@
-import { Fun } from '@ephox/katamari';
+import { Fun } from "avada-ephox-katamari";
 
-import { Version } from '../detect/Version';
-import type { UaInfo } from '../info/UaInfo';
+import { Version } from "../detect/Version";
+import type { UaInfo } from "../info/UaInfo";
 
-const edge = 'Edge';
-const chromium = 'Chromium';
-const ie = 'IE';
-const opera = 'Opera';
-const firefox = 'Firefox';
-const safari = 'Safari';
+const edge = "Edge";
+const chromium = "Chromium";
+const ie = "IE";
+const opera = "Opera";
+const firefox = "Firefox";
+const safari = "Safari";
 
 export interface Browser extends UaInfo {
   readonly isEdge: () => boolean;
@@ -22,7 +22,7 @@ export interface Browser extends UaInfo {
 const unknown = (): Browser => {
   return nu({
     current: undefined,
-    version: Version.unknown()
+    version: Version.unknown(),
   });
 };
 
@@ -42,7 +42,7 @@ const nu = (info: UaInfo): Browser => {
     isIE: isBrowser(ie),
     isOpera: isBrowser(opera),
     isFirefox: isBrowser(firefox),
-    isSafari: isBrowser(safari)
+    isSafari: isBrowser(safari),
   };
 };
 
@@ -54,5 +54,5 @@ export const Browser = {
   ie: Fun.constant(ie),
   opera: Fun.constant(opera),
   firefox: Fun.constant(firefox),
-  safari: Fun.constant(safari)
+  safari: Fun.constant(safari),
 };

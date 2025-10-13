@@ -1,15 +1,27 @@
 import {
-  type AlloyComponent, type AlloySpec, Behaviour, Composite, Container, Focusing, FocusInsideModes, Keying, PartType, type RawDomSchema, type SimpleSpec,
-  Sketcher, Tabstopping, type UiSketcher
-} from '@ephox/alloy';
-import { FieldSchema } from '@ephox/boulder';
-import type { View as BridgeView } from '@ephox/bridge';
-import { Arr, type Optional } from '@ephox/katamari';
-import { PlatformDetection } from '@ephox/sand';
+  type AlloyComponent,
+  type AlloySpec,
+  Behaviour,
+  Composite,
+  Container,
+  Focusing,
+  FocusInsideModes,
+  Keying,
+  PartType,
+  type RawDomSchema,
+  type SimpleSpec,
+  Sketcher,
+  Tabstopping,
+  type UiSketcher,
+} from "avada-ephox-alloy";
+import { FieldSchema } from "@ephox/boulder";
+import type { View as BridgeView } from "avada-ephox-bridge";
+import { Arr, type Optional } from "avada-ephox-katamari";
+import { PlatformDetection } from "@ephox/sand";
 
-import type { UiFactoryBackstageProviders } from '../../backstage/Backstage';
+import type { UiFactoryBackstageProviders } from "../../backstage/Backstage";
 
-import { renderButton } from './ViewButtons';
+import { renderButton } from "./ViewButtons";
 
 interface ViewHeaderSpec extends SimpleSpec {
   buttons: (BridgeView.ViewButton | BridgeView.ViewButtonsGroup)[];
@@ -25,28 +37,42 @@ export interface ViewSketchSpec extends Sketcher.CompositeSketchSpec {
 export interface ViewDetail extends Sketcher.CompositeSketchDetail {
   readonly uid: string;
   readonly dom: RawDomSchema;
-  readonly components: AlloySpec[ ];
+  readonly components: AlloySpec[];
   readonly viewConfig: BridgeView.View;
 }
 
 interface ViewApis {
   readonly getPane: (comp: AlloyComponent) => Optional<AlloyComponent>;
-  readonly getOnShow: (comp: AlloyComponent) => (api: BridgeView.ViewInstanceApi) => void;
-  readonly getOnHide: (comp: AlloyComponent) => (api: BridgeView.ViewInstanceApi) => void;
+  readonly getOnShow: (
+    comp: AlloyComponent
+  ) => (api: BridgeView.ViewInstanceApi) => void;
+  readonly getOnHide: (
+    comp: AlloyComponent
+  ) => (api: BridgeView.ViewInstanceApi) => void;
 }
 
-export type ViewButtonWithoutGroup = Exclude<BridgeView.ViewButton, BridgeView.ViewButtonsGroup>;
+export type ViewButtonWithoutGroup = Exclude<
+  BridgeView.ViewButton,
+  BridgeView.ViewButtonsGroup
+>;
 
-const renderViewButton = (spec: ViewButtonWithoutGroup, providers: UiFactoryBackstageProviders) =>
-  renderButton(spec, providers);
+const renderViewButton = (
+  spec: ViewButtonWithoutGroup,
+  providers: UiFactoryBackstageProviders
+) => renderButton(spec, providers);
 
-const renderButtonsGroup = (spec: BridgeView.ViewButtonsGroup, providers: UiFactoryBackstageProviders) => {
+const renderButtonsGroup = (
+  spec: BridgeView.ViewButtonsGroup,
+  providers: UiFactoryBackstageProviders
+) => {
   return {
     dom: {
-      tag: 'div',
-      classes: [ 'tox-view__toolbar__group' ],
+      tag: "div",
+      classes: ["tox-view__toolbar__group"],
     },
-    components: Arr.map(spec.buttons, (button) => renderViewButton(button, providers))
+    components: Arr.map(spec.buttons, (button) =>
+      renderViewButton(button, providers)
+    ),
   };
 };
 
@@ -57,7 +83,7 @@ const isTablet = deviceDetection.isTablet();
 const renderViewHeader = (spec: ViewHeaderSpec) => {
   let hasGroups = false;
   const endButtons = Arr.map(spec.buttons, (btnspec) => {
-    if (btnspec.type === 'group') {
+    if (btnspec.type === "group") {
       hasGroups = true;
       return renderButtonsGroup(btnspec, spec.providers);
     } else {
@@ -68,58 +94,62 @@ const renderViewHeader = (spec: ViewHeaderSpec) => {
   return {
     uid: spec.uid,
     dom: {
-      tag: 'div',
+      tag: "div",
       classes: [
-        !hasGroups ? 'tox-view__header' : 'tox-view__toolbar',
-        ...(isPhone || isTablet ? [ 'tox-view--mobile', 'tox-view--scrolling' ] : [])
-      ]
+        !hasGroups ? "tox-view__header" : "tox-view__toolbar",
+        ...(isPhone || isTablet
+          ? ["tox-view--mobile", "tox-view--scrolling"]
+          : []),
+      ],
     },
     behaviours: Behaviour.derive([
       Focusing.config({}),
       Keying.config({
-        mode: 'flow',
-        selector: 'button, .tox-button',
-        focusInside: FocusInsideModes.OnEnterOrSpaceMode
-      })
+        mode: "flow",
+        selector: "button, .tox-button",
+        focusInside: FocusInsideModes.OnEnterOrSpaceMode,
+      }),
     ]),
-    components: hasGroups ?
-      endButtons
+    components: hasGroups
+      ? endButtons
       : [
-        Container.sketch({
-          dom: {
-            tag: 'div',
-            classes: [ 'tox-view__header-start' ]
-          },
-          components: []
-        }),
-        Container.sketch({
-          dom: {
-            tag: 'div',
-            classes: [ 'tox-view__header-end' ]
-          },
-          components: endButtons
-        })
-      ]
+          Container.sketch({
+            dom: {
+              tag: "div",
+              classes: ["tox-view__header-start"],
+            },
+            components: [],
+          }),
+          Container.sketch({
+            dom: {
+              tag: "div",
+              classes: ["tox-view__header-end"],
+            },
+            components: endButtons,
+          }),
+        ],
   };
 };
 
 const renderViewPane = (spec: SimpleSpec) => {
   return {
     uid: spec.uid,
-    behaviours: Behaviour.derive([
-      Focusing.config({}),
-      Tabstopping.config({})
-    ]),
+    behaviours: Behaviour.derive([Focusing.config({}), Tabstopping.config({})]),
     dom: {
-      tag: 'div',
-      classes: [ 'tox-view__pane' ]
-    }
+      tag: "div",
+      classes: ["tox-view__pane"],
+    },
   };
 };
 
-const factory: UiSketcher.CompositeSketchFactory<ViewDetail, ViewSketchSpec> = (detail, components, _spec, _externals) => {
+const factory: UiSketcher.CompositeSketchFactory<ViewDetail, ViewSketchSpec> = (
+  detail,
+  components,
+  _spec,
+  _externals
+) => {
   const apis: ViewApis = {
-    getPane: (comp) => Composite.parts.getPart(comp, detail, 'pane'),
+    getPane: (comp) => Composite.parts.getPart(comp, detail, "pane"),
     getOnShow: (_comp) => detail.viewConfig.onShow,
     getOnHide: (_comp) => detail.viewConfig.onHide,
   };
@@ -131,42 +161,40 @@ const factory: UiSketcher.CompositeSketchFactory<ViewDetail, ViewSketchSpec> = (
     behaviours: Behaviour.derive([
       Focusing.config({}),
       Keying.config({
-        mode: 'cyclic',
-        focusInside: FocusInsideModes.OnEnterOrSpaceMode
-      })
+        mode: "cyclic",
+        focusInside: FocusInsideModes.OnEnterOrSpaceMode,
+      }),
     ]),
-    apis
+    apis,
   };
 };
 
 export default Sketcher.composite<ViewSketchSpec, ViewDetail, ViewApis>({
-  name: 'silver.View',
-  configFields: [
-    FieldSchema.required('viewConfig'),
-  ],
+  name: "silver.View",
+  configFields: [FieldSchema.required("viewConfig")],
   partFields: [
     PartType.optional({
       factory: {
-        sketch: renderViewHeader
+        sketch: renderViewHeader,
       },
       schema: [
-        FieldSchema.required('buttons'),
-        FieldSchema.required('providers')
+        FieldSchema.required("buttons"),
+        FieldSchema.required("providers"),
       ],
-      name: 'header'
+      name: "header",
     }),
     PartType.optional({
       factory: {
-        sketch: renderViewPane
+        sketch: renderViewPane,
       },
       schema: [],
-      name: 'pane'
-    })
+      name: "pane",
+    }),
   ],
   factory,
   apis: {
     getPane: (apis, comp) => apis.getPane(comp),
     getOnShow: (apis, comp) => apis.getOnShow(comp),
-    getOnHide: (apis, comp) => apis.getOnHide(comp)
-  }
+    getOnHide: (apis, comp) => apis.getOnHide(comp),
+  },
 });

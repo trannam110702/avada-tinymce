@@ -1,11 +1,14 @@
-import { DomUniverse } from '@ephox/boss';
-import type { SugarElement } from '@ephox/sugar';
+import { DomUniverse } from "avada-ephox-boss";
+import type { SugarElement } from "@ephox/sugar";
 
-import type { SpotPoint } from '../data/Types';
-import * as Descent from '../general/Descent';
+import type { SpotPoint } from "../data/Types";
+import * as Descent from "../general/Descent";
 
 const universe = DomUniverse();
-const toLeaf = (element: SugarElement, offset: number): SpotPoint<SugarElement> => {
+const toLeaf = (
+  element: SugarElement,
+  offset: number
+): SpotPoint<SugarElement> => {
   return Descent.toLeaf(universe, element, offset);
 };
 
@@ -20,8 +23,4 @@ const freefallRtl = (element: SugarElement): SpotPoint<SugarElement> => {
   return Descent.freefallRtl(universe, element);
 };
 
-export {
-  toLeaf,
-  freefallLtr,
-  freefallRtl
-};
+export { toLeaf, freefallLtr, freefallRtl };

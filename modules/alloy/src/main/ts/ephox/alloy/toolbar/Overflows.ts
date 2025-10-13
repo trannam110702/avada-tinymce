@@ -1,11 +1,15 @@
-import { Arr, Optional } from '@ephox/katamari';
+import { Arr, Optional } from "avada-ephox-katamari";
 
-import * as PositionArray from '../alien/PositionArray';
+import * as PositionArray from "../alien/PositionArray";
 
-const output = <T>(within: T[], extra: T[], withinWidth: number): Widths<T> => ({
+const output = <T>(
+  within: T[],
+  extra: T[],
+  withinWidth: number
+): Widths<T> => ({
   within,
   extra,
-  withinWidth
+  withinWidth,
 });
 
 interface Pos<T> {
@@ -23,14 +27,18 @@ interface Widths<T> {
 
 type GetLengthFunc<T> = (comp: T) => number;
 
-const apportion = <T>(units: T[], total: number, len: GetLengthFunc<T>): Widths<Pos<T>> => {
+const apportion = <T>(
+  units: T[],
+  total: number,
+  len: GetLengthFunc<T>
+): Widths<Pos<T>> => {
   const parray: Pos<T>[] = PositionArray.generate(units, (unit, current) => {
     const width = len(unit);
     return Optional.some({
       element: unit,
       start: current,
       finish: current + width,
-      width
+      width,
     });
   });
 
@@ -42,7 +50,7 @@ const apportion = <T>(units: T[], total: number, len: GetLengthFunc<T>): Widths<
   return {
     within,
     extra,
-    withinWidth
+    withinWidth,
   };
 };
 
@@ -53,19 +61,34 @@ const fitLast = <T>(within: Pos<T>[], extra: Pos<T>[], withinWidth: number) => {
   return output(fits, [] as T[], withinWidth);
 };
 
-const overflow = <T>(within: Pos<T>[], extra: Pos<T>[], overflower: T, withinWidth: number) => {
-  const fits = toUnit(within).concat([ overflower ]);
+const overflow = <T>(
+  within: Pos<T>[],
+  extra: Pos<T>[],
+  overflower: T,
+  withinWidth: number
+) => {
+  const fits = toUnit(within).concat([overflower]);
   return output(fits, toUnit(extra), withinWidth);
 };
 
-const fitAll = <T>(within: Pos<T>[], extra: Pos<T>[], withinWidth: number) => output(toUnit(within), [], withinWidth);
+const fitAll = <T>(within: Pos<T>[], extra: Pos<T>[], withinWidth: number) =>
+  output(toUnit(within), [], withinWidth);
 
-const tryFit = <T>(total: number, units: T[], len: GetLengthFunc<T>): Optional<Widths<Pos<T>>> => {
+const tryFit = <T>(
+  total: number,
+  units: T[],
+  len: GetLengthFunc<T>
+): Optional<Widths<Pos<T>>> => {
   const divide = apportion(units, total, len);
   return divide.extra.length === 0 ? Optional.some(divide) : Optional.none();
 };
 
-const partition = <T>(total: number, units: T[], len: GetLengthFunc<T>, overflower: T): Widths<T> => {
+const partition = <T>(
+  total: number,
+  units: T[],
+  len: GetLengthFunc<T>,
+  overflower: T
+): Widths<T> => {
   // Firstly, we try without the overflower.
   const divide = tryFit(total, units, len).getOrThunk(() =>
     // If that doesn't work, overflow
@@ -84,6 +107,4 @@ const partition = <T>(total: number, units: T[], len: GetLengthFunc<T>, overflow
   }
 };
 
-export {
-  partition
-};
+export { partition };

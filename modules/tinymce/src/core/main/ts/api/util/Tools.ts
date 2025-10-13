@@ -1,35 +1,66 @@
-import { Obj, Type } from '@ephox/katamari';
+import { Obj, Type } from "avada-ephox-katamari";
 
-import * as ArrUtils from '../../util/ArrUtils';
-import Env from '../Env';
+import * as ArrUtils from "../../util/ArrUtils";
+import Env from "../Env";
 
 type ArrayCallback<T, R> = ArrUtils.ArrayCallback<T, R>;
 type ObjCallback<T, R> = ArrUtils.ObjCallback<T, R>;
-type WalkCallback<T> = (this: any, o: T, i: string, n: keyof T | undefined) => boolean | void;
+type WalkCallback<T> = (
+  this: any,
+  o: T,
+  i: string,
+  n: keyof T | undefined
+) => boolean | void;
 
 interface Tools {
   is: (obj: any, type?: string) => boolean;
   isArray: <T>(arr: any) => arr is Array<T>;
   inArray: <T>(arr: ArrayLike<T>, value: T) => number;
   grep: {
-    <T>(arr: ArrayLike<T> | null | undefined, pred?: ArrayCallback<T, boolean>): T[];
-    <T>(arr: Record<string, T> | null | undefined, pred?: ObjCallback<T, boolean>): T[];
+    <T>(
+      arr: ArrayLike<T> | null | undefined,
+      pred?: ArrayCallback<T, boolean>
+    ): T[];
+    <T>(
+      arr: Record<string, T> | null | undefined,
+      pred?: ObjCallback<T, boolean>
+    ): T[];
   };
   trim: (str: string | null | undefined) => string;
   toArray: <T>(obj: ArrayLike<T>) => T[];
   hasOwn: (obj: any, name: string) => boolean;
-  makeMap: (items: ArrayLike<string> | string | undefined, delim?: string | RegExp, map?: Record<string, {}>) => Record<string, {}>;
+  makeMap: (
+    items: ArrayLike<string> | string | undefined,
+    delim?: string | RegExp,
+    map?: Record<string, {}>
+  ) => Record<string, {}>;
   each: {
-    <T>(arr: ArrayLike<T> | null | undefined, cb: ArrayCallback<T, void | boolean>, scope?: any): boolean;
-    <T>(obj: Record<string, T> | null | undefined, cb: ObjCallback<T, void | boolean>, scope?: any): boolean;
+    <T>(
+      arr: ArrayLike<T> | null | undefined,
+      cb: ArrayCallback<T, void | boolean>,
+      scope?: any
+    ): boolean;
+    <T>(
+      obj: Record<string, T> | null | undefined,
+      cb: ObjCallback<T, void | boolean>,
+      scope?: any
+    ): boolean;
   };
   map: {
     <T, R>(arr: ArrayLike<T> | null | undefined, cb: ArrayCallback<T, R>): R[];
-    <T, R>(obj: Record<string, T> | null | undefined, cb: ObjCallback<T, R>): R[];
+    <T, R>(
+      obj: Record<string, T> | null | undefined,
+      cb: ObjCallback<T, R>
+    ): R[];
   };
   // eslint-disable-next-line @typescript-eslint/no-wrapper-object-types
   extend: (obj: Object, ext: Object, ...objs: Object[]) => any;
-  walk: <T extends Record<string, any>>(obj: T, f: WalkCallback<T>, n?: keyof T, scope?: any) => void;
+  walk: <T extends Record<string, any>>(
+    obj: T,
+    f: WalkCallback<T>,
+    n?: keyof T,
+    scope?: any
+  ) => void;
   // eslint-disable-next-line @typescript-eslint/no-wrapper-object-types
   resolve: (path: string, o?: Object) => any;
   explode: (s: string | string[], d?: string | RegExp) => string[];
@@ -53,7 +84,7 @@ interface Tools {
 const whiteSpaceRegExp = /^\s*|\s*$/g;
 
 const trim = (str: string | null | undefined): string => {
-  return Type.isNullable(str) ? '' : ('' + str).replace(whiteSpaceRegExp, '');
+  return Type.isNullable(str) ? "" : ("" + str).replace(whiteSpaceRegExp, "");
 };
 
 /**
@@ -69,7 +100,7 @@ const is = (obj: any, type?: string): boolean => {
     return obj !== undefined;
   }
 
-  if (type === 'array' && ArrUtils.isArray(obj)) {
+  if (type === "array" && ArrUtils.isArray(obj)) {
     return true;
   }
 
@@ -85,8 +116,14 @@ const is = (obj: any, type?: string): boolean => {
  * @param {Object} map Optional map to add items to.
  * @return {Object} Name/value map of items.
  */
-const makeMap = (items: ArrayLike<string> | string | undefined, delim?: string | RegExp, map: Record<string, {}> = {}): Record<string, {}> => {
-  const resolvedItems = Type.isString(items) ? items.split(delim || ',') : (items || []);
+const makeMap = (
+  items: ArrayLike<string> | string | undefined,
+  delim?: string | RegExp,
+  map: Record<string, {}> = {}
+): Record<string, {}> => {
+  const resolvedItems = Type.isString(items)
+    ? items.split(delim || ",")
+    : items || [];
 
   let i = resolvedItems.length;
   while (i--) {
@@ -132,7 +169,13 @@ const extend = (obj: any, ...exts: any[]): any => {
  * @param {String} n Optional name of collection inside the objects to walk for example childNodes.
  * @param {String} s Optional scope to execute the function in.
  */
-const walk = function <T extends Record<string, any>>(this: any, o: T, f: WalkCallback<T>, n?: keyof T, s?: any): void {
+const walk = function <T extends Record<string, any>>(
+  this: any,
+  o: T,
+  f: WalkCallback<T>,
+  n?: keyof T,
+  s?: any
+): void {
   s = s || this;
 
   if (o) {
@@ -163,7 +206,7 @@ const walk = function <T extends Record<string, any>>(this: any, o: T, f: WalkCa
  * const obj = tinymce.resolve('a.b.c.d');
  */
 const resolve = (n: string, o: any = window): any => {
-  const path = n.split('.');
+  const path = n.split(".");
   for (let i = 0, l = path.length; i < l; i++) {
     o = o[path[i]];
 
@@ -188,10 +231,10 @@ const resolve = (n: string, o: any = window): any => {
 const explode = (s: string | string[], d?: string | RegExp): string[] => {
   if (Type.isArray(s)) {
     return s;
-  } else if (s === '') {
+  } else if (s === "") {
     return [];
   } else {
-    return ArrUtils.map(s.split(d || ','), trim);
+    return ArrUtils.map(s.split(d || ","), trim);
   }
 };
 
@@ -199,7 +242,7 @@ const _addCacheSuffix = (url: string): string => {
   const cacheSuffix = Env.cacheSuffix;
 
   if (cacheSuffix) {
-    url += (url.indexOf('?') === -1 ? '?' : '&') + cacheSuffix;
+    url += (url.indexOf("?") === -1 ? "?" : "&") + cacheSuffix;
   }
 
   return url;
@@ -292,7 +335,7 @@ const Tools: Tools = {
   walk,
   resolve,
   explode,
-  _addCacheSuffix
+  _addCacheSuffix,
 };
 
 export default Tools;

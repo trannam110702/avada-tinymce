@@ -1,12 +1,12 @@
-import { ApproxStructure, Assertions, type TestStore } from '@ephox/agar';
-import { describe, it } from '@ephox/bedrock-client';
-import { Fun, Optional } from '@ephox/katamari';
-import { Focus, type SugarElement } from '@ephox/sugar';
+import { ApproxStructure, Assertions, type TestStore } from "avada-ephox-agar";
+import { describe, it } from "@ephox/bedrock-client";
+import { Fun, Optional } from "avada-ephox-katamari";
+import { Focus, type SugarElement } from "@ephox/sugar";
 
-import * as GuiFactory from 'ephox/alloy/api/component/GuiFactory';
-import { tieredMenu as TieredMenu } from 'ephox/alloy/api/ui/TieredMenu';
-import * as TestDropdownMenu from 'ephox/alloy/test/dropdown/TestDropdownMenu';
-import * as GuiSetup from 'ephox/alloy/test/GuiSetup';
+import * as GuiFactory from "ephox/alloy/api/component/GuiFactory";
+import { tieredMenu as TieredMenu } from "ephox/alloy/api/ui/TieredMenu";
+import * as TestDropdownMenu from "ephox/alloy/test/dropdown/TestDropdownMenu";
+import * as GuiSetup from "ephox/alloy/test/GuiSetup";
 
 /* Menu structure
 
@@ -17,37 +17,43 @@ import * as GuiSetup from 'ephox/alloy/test/GuiSetup';
   │  │  ├─ b-alpha
   │  ├─ a-gamma
 */
-const makeComponent = () => (_store: TestStore, _doc: SugarElement<Document>, _body: SugarElement<Node>) => {
-  return GuiFactory.build(
-    TieredMenu.sketch({
-      dom: {
-        tag: 'div',
-        classes: [ 'this-test-tiered-menu' ]
-      },
+const makeComponent =
+  () =>
+  (
+    _store: TestStore,
+    _doc: SugarElement<Document>,
+    _body: SugarElement<Node>
+  ) => {
+    return GuiFactory.build(
+      TieredMenu.sketch({
+        dom: {
+          tag: "div",
+          classes: ["this-test-tiered-menu"],
+        },
 
-      components: [ ],
-      data: TestDropdownMenu.getSampleTieredData(),
-      fakeFocus: true,
-      onEscape: Optional.none,
-      onExecute: Optional.none,
-      onOpenSubmenu: Fun.noop,
-      onOpenMenu: Fun.noop,
-      markers: TestDropdownMenu.markers()
-    })
-  );
-};
+        components: [],
+        data: TestDropdownMenu.getSampleTieredData(),
+        fakeFocus: true,
+        onEscape: Optional.none,
+        onExecute: Optional.none,
+        onOpenSubmenu: Fun.noop,
+        onOpenMenu: Fun.noop,
+        markers: TestDropdownMenu.markers(),
+      })
+    );
+  };
 
-describe('browser.alloy.ui.dropdown.TieredMenuWithFakeFocusTest', () => {
+describe("browser.alloy.ui.dropdown.TieredMenuWithFakeFocusTest", () => {
   const hook = GuiSetup.bddSetup(makeComponent());
 
-  it('TINY-8952: Check highlights on menu items still occur when using fakeFocus', () => {
+  it("TINY-8952: Check highlights on menu items still occur when using fakeFocus", () => {
     const tmenuComp = hook.component();
     const gui = hook.gui();
 
     const otherFocus = GuiFactory.build({
       dom: {
-        tag: 'input'
-      }
+        tag: "input",
+      },
     });
     gui.add(otherFocus);
 
@@ -59,26 +65,26 @@ describe('browser.alloy.ui.dropdown.TieredMenuWithFakeFocusTest', () => {
     TieredMenu.highlightPrimary(tmenuComp);
 
     Assertions.assertStructure(
-      'Things',
+      "Things",
       ApproxStructure.build((s, str, arr) => {
-        return s.element('div', {
-          classes: [ arr.has('this-test-tiered-menu') ],
+        return s.element("div", {
+          classes: [arr.has("this-test-tiered-menu")],
           children: [
-            s.element('ol', {
-              classes: [ arr.has('menu') ],
+            s.element("ol", {
+              classes: [arr.has("menu")],
               children: [
-                s.element('li', {
-                  classes: [ arr.has('selected-item') ]
+                s.element("li", {
+                  classes: [arr.has("selected-item")],
                 }),
-                s.element('li', {
-                  classes: [ arr.not('selected-item') ]
+                s.element("li", {
+                  classes: [arr.not("selected-item")],
                 }),
-                s.element('li', {
-                  classes: [ arr.not('selected-item') ]
-                })
-              ]
-            })
-          ]
+                s.element("li", {
+                  classes: [arr.not("selected-item")],
+                }),
+              ],
+            }),
+          ],
         });
       }),
       tmenuComp.element

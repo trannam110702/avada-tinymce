@@ -1,25 +1,29 @@
-import { Id, Thunk } from '@ephox/katamari';
-import { DomEvent, Html, SugarElement, TextContent } from '@ephox/sugar';
+import { Id, Thunk } from "avada-ephox-katamari";
+import { DomEvent, Html, SugarElement, TextContent } from "@ephox/sugar";
 
-import type { AlloyComponent } from 'ephox/alloy/api/component/ComponentApi';
-import * as GuiFactory from 'ephox/alloy/api/component/GuiFactory';
-import type { AlloySpec } from 'ephox/alloy/api/component/SpecTypes';
-import * as Channels from 'ephox/alloy/api/messages/Channels';
-import type { GuiSystem } from 'ephox/alloy/api/system/Gui';
-import { Container } from 'ephox/alloy/api/ui/Container';
-import * as Debugging from 'ephox/alloy/debugging/Debugging';
+import type { AlloyComponent } from "ephox/alloy/api/component/ComponentApi";
+import * as GuiFactory from "ephox/alloy/api/component/GuiFactory";
+import type { AlloySpec } from "ephox/alloy/api/component/SpecTypes";
+import * as Channels from "ephox/alloy/api/messages/Channels";
+import type { GuiSystem } from "ephox/alloy/api/system/Gui";
+import { Container } from "ephox/alloy/api/ui/Container";
+import * as Debugging from "ephox/alloy/debugging/Debugging";
 
 const register = Thunk.cached((gui: GuiSystem) => {
-  Debugging.registerInspector('htmldisplay', gui);
+  Debugging.registerInspector("htmldisplay", gui);
 });
 
-const section = (gui: GuiSystem, instructions: string, spec: AlloySpec): AlloyComponent => {
+const section = (
+  gui: GuiSystem,
+  instructions: string,
+  spec: AlloySpec
+): AlloyComponent => {
   register(gui);
   const information = Container.sketch({
     dom: {
-      tag: 'p',
-      innerHtml: instructions
-    }
+      tag: "p",
+      innerHtml: instructions,
+    },
   });
 
   const component = GuiFactory.build(spec);
@@ -28,31 +32,26 @@ const section = (gui: GuiSystem, instructions: string, spec: AlloySpec): AlloyCo
     Container.sketch({
       dom: {
         styles: {
-          'padding-left': '100px',
-          'padding-top': '20px',
-          'padding-right': '100px',
-          'border': '1px dashed green'
-        }
+          "padding-left": "100px",
+          "padding-top": "20px",
+          "padding-right": "100px",
+          border: "1px dashed green",
+        },
       },
-      components: [
-        GuiFactory.premade(component)
-
-      ]
+      components: [GuiFactory.premade(component)],
     })
   );
 
-  const dumpUid = Id.generate('html-dump');
+  const dumpUid = Id.generate("html-dump");
 
   const htmlDump = Html.getOuter(component.element);
   const dump = Container.sketch({
     uid: dumpUid,
     dom: {
-      tag: 'p',
-      classes: [ 'html-display' ]
+      tag: "p",
+      classes: ["html-display"],
     },
-    components: [
-      GuiFactory.text(htmlDump)
-    ]
+    components: [GuiFactory.text(htmlDump)],
   });
 
   const updateHtml = () => {
@@ -66,34 +65,36 @@ const section = (gui: GuiSystem, instructions: string, spec: AlloySpec): AlloyCo
     updateHtml();
   });
 
-  observer.observe(component.element.dom, { attributes: true, childList: true, characterData: true, subtree: true });
+  observer.observe(component.element.dom, {
+    attributes: true,
+    childList: true,
+    characterData: true,
+    subtree: true,
+  });
 
   const all = GuiFactory.build(
     Container.sketch({
       components: [
-        Container.sketch({ dom: { tag: 'hr' }}),
+        Container.sketch({ dom: { tag: "hr" } }),
         information,
         GuiFactory.premade(display),
         dump,
-        Container.sketch({ dom: { tag: 'hr' }})
-      ]
+        Container.sketch({ dom: { tag: "hr" } }),
+      ],
     })
   );
 
   gui.add(all);
 
-  DomEvent.bind(SugarElement.fromDom(document), 'mousedown', (evt) => {
+  DomEvent.bind(SugarElement.fromDom(document), "mousedown", (evt) => {
     if (evt.raw.button === 0) {
-      gui.broadcastOn([ Channels.dismissPopups() ], {
-        target: evt.target
+      gui.broadcastOn([Channels.dismissPopups()], {
+        target: evt.target,
       });
     }
   });
 
   return component;
-
 };
 
-export {
-  section
-};
+export { section };

@@ -1,17 +1,26 @@
-import type { Cell } from '@ephox/katamari';
+import type { Cell } from "avada-ephox-katamari";
 
-import type { AlloyBehaviourRecord } from '../../api/behaviour/Behaviour';
-import type { AlloyComponent } from '../../api/component/ComponentApi';
-import type { SketchBehaviours } from '../../api/component/SketchBehaviours';
-import type { AlloySpec, RawDomSchema, SimpleOrSketchSpec, SketchSpec } from '../../api/component/SpecTypes';
-import type { CompositeSketch, CompositeSketchDetail, CompositeSketchSpec } from '../../api/ui/Sketcher';
+import type { AlloyBehaviourRecord } from "../../api/behaviour/Behaviour";
+import type { AlloyComponent } from "../../api/component/ComponentApi";
+import type { SketchBehaviours } from "../../api/component/SketchBehaviours";
+import type {
+  AlloySpec,
+  RawDomSchema,
+  SimpleOrSketchSpec,
+  SketchSpec,
+} from "../../api/component/SpecTypes";
+import type {
+  CompositeSketch,
+  CompositeSketchDetail,
+  CompositeSketchSpec,
+} from "../../api/ui/Sketcher";
 
-import type { ToolbarGroupSpec } from './ToolbarGroupTypes';
+import type { ToolbarGroupSpec } from "./ToolbarGroupTypes";
 
 export interface SplitToolbarBaseDetail extends CompositeSketchDetail {
   uid: string;
   dom: RawDomSchema;
-  components: AlloySpec[ ];
+  components: AlloySpec[];
   splitToolbarBehaviours: SketchBehaviours;
   builtGroups: Cell<AlloyComponent[]>;
 }
@@ -31,10 +40,11 @@ export interface SplitToolbarBaseSpec extends CompositeSketchSpec {
   splitToolbarBehaviours?: AlloyBehaviourRecord;
 
   parts: {
-    'overflow-group': Partial<ToolbarGroupSpec>;
-    'overflow-button': Partial<SimpleOrSketchSpec>;
+    "overflow-group": Partial<ToolbarGroupSpec>;
+    "overflow-button": Partial<SimpleOrSketchSpec>;
   };
 }
 
 export interface SplitToolbarBaseSketcher<T extends SplitToolbarBaseSpec>
-  extends CompositeSketch<T>, SplitToolbarBaseApis { }
+  extends CompositeSketch<T>,
+    SplitToolbarBaseApis {}

@@ -1,8 +1,8 @@
-import { FieldSchema } from '@ephox/boulder';
-import { Fun } from '@ephox/katamari';
+import { FieldSchema } from "@ephox/boulder";
+import { Fun } from "avada-ephox-katamari";
 
-export type ContextPosition = 'node' | 'selection' | 'line';
-export type ContextScope = 'node' | 'editor';
+export type ContextPosition = "node" | "selection" | "line";
+export type ContextScope = "node" | "editor";
 
 export interface ContextBarSpec {
   predicate?: (elem: Element) => boolean;
@@ -17,7 +17,11 @@ export interface ContextBar {
 }
 
 export const contextBarFields = [
-  FieldSchema.defaultedFunction('predicate', Fun.never),
-  FieldSchema.defaultedStringEnum('scope', 'node', [ 'node', 'editor' ]),
-  FieldSchema.defaultedStringEnum('position', 'selection', [ 'node', 'selection', 'line' ])
+  FieldSchema.defaultedFunction("predicate", Fun.never),
+  FieldSchema.defaultedStringEnum("scope", "node", ["node", "editor"]),
+  FieldSchema.defaultedStringEnum("position", "selection", [
+    "node",
+    "selection",
+    "line",
+  ]),
 ];

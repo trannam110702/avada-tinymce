@@ -1,13 +1,18 @@
-import type { Cell, Optional } from '@ephox/katamari';
+import type { Cell, Optional } from "avada-ephox-katamari";
 
-import type { Bounds } from '../../alien/Boxes';
-import type { LazySink } from '../../api/component/CommonTypes';
-import type { AlloyComponent } from '../../api/component/ComponentApi';
-import type { SimpleOrSketchSpec } from '../../api/component/SpecTypes';
+import type { Bounds } from "../../alien/Boxes";
+import type { LazySink } from "../../api/component/CommonTypes";
+import type { AlloyComponent } from "../../api/component/ComponentApi";
+import type { SimpleOrSketchSpec } from "../../api/component/SpecTypes";
 
-import type { SplitToolbarBaseApis, SplitToolbarBaseDetail, SplitToolbarBaseSketcher, SplitToolbarBaseSpec } from './SplitToolbarBaseTypes';
-import type { ToolbarGroupSpec } from './ToolbarGroupTypes';
-import type { ToolbarSpec } from './ToolbarTypes';
+import type {
+  SplitToolbarBaseApis,
+  SplitToolbarBaseDetail,
+  SplitToolbarBaseSketcher,
+  SplitToolbarBaseSpec,
+} from "./SplitToolbarBaseTypes";
+import type { ToolbarGroupSpec } from "./ToolbarGroupTypes";
+import type { ToolbarSpec } from "./ToolbarTypes";
 
 export interface SplitFloatingToolbarDetail extends SplitToolbarBaseDetail {
   lazySink: LazySink;
@@ -37,13 +42,15 @@ export interface SplitFloatingToolbarSpec extends SplitToolbarBaseSpec {
   };
 
   parts: {
-    'overflow-group': Partial<ToolbarGroupSpec>;
-    'overflow-button': Partial<SimpleOrSketchSpec>;
-    'overflow': Partial<ToolbarSpec>;
+    "overflow-group": Partial<ToolbarGroupSpec>;
+    "overflow-button": Partial<SimpleOrSketchSpec>;
+    overflow: Partial<ToolbarSpec>;
   };
 
   onOpened?: (comp: AlloyComponent) => void;
   onClosed?: (comp: AlloyComponent) => void;
 }
 
-export interface SplitFloatingToolbarSketcher extends SplitToolbarBaseSketcher<SplitFloatingToolbarSpec>, SplitFloatingToolbarApis { }
+export interface SplitFloatingToolbarSketcher
+  extends SplitToolbarBaseSketcher<SplitFloatingToolbarSpec>,
+    SplitFloatingToolbarApis {}

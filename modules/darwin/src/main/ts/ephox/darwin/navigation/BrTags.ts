@@ -1,4 +1,4 @@
-import { Optional } from '@ephox/katamari';
+import { Optional } from 'avada-ephox-katamari';
 import { Spot, type SpotPoint } from '@ephox/phoenix';
 import { Awareness, ElementAddress, Situ, type SugarElement, SugarNode, SugarText, Traverse } from '@ephox/sugar';
 

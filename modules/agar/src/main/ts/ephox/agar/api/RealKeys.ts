@@ -1,12 +1,20 @@
-import { Adt, Arr, Optional } from '@ephox/katamari';
+import { Adt, Arr, Optional } from "avada-ephox-katamari";
 
-import { type KeyModifiers, type MixedKeyModifiers, newModifiers } from '../keyboard/FakeKeys';
-import * as SeleniumAction from '../server/SeleniumAction';
+import {
+  type KeyModifiers,
+  type MixedKeyModifiers,
+  newModifiers,
+} from "../keyboard/FakeKeys";
+import * as SeleniumAction from "../server/SeleniumAction";
 
-import type { Step } from './Step';
+import type { Step } from "./Step";
 
 export interface KeyPressAdt {
-  fold: <T> (combo: (modifiers: Modifiers, letters: string) => T, text: (s: string) => T, backspace: () => T) => T;
+  fold: <T>(
+    combo: (modifiers: Modifiers, letters: string) => T,
+    text: (s: string) => T,
+    backspace: () => T
+  ) => T;
   match: <T>(branches: {
     combo: (modifiers: Modifiers, letters: string) => T;
     text: (s: string) => T;
@@ -20,9 +28,9 @@ const adt: {
   text: (s: string) => KeyPressAdt;
   backspace: () => KeyPressAdt;
 } = Adt.generate([
-  { combo: [ 'modifiers', 'letter' ] },
-  { text: [ 's' ] },
-  { backspace: [] }
+  { combo: ["modifiers", "letter"] },
+  { text: ["s"] },
+  { backspace: [] },
 ]);
 
 interface Modifiers {
@@ -36,30 +44,36 @@ const modifierList = (obj: KeyModifiers): Modifiers => ({
   ctrlKey: Optional.from(obj.ctrlKey),
   metaKey: Optional.from(obj.metaKey),
   shiftKey: Optional.from(obj.shiftKey),
-  altKey: Optional.from(obj.altKey)
+  altKey: Optional.from(obj.altKey),
 });
 
 const toSimpleFormat = (keys: KeyPressAdt[]) =>
-  Arr.map(keys, (key: KeyPressAdt) => key.fold<any>((modifiers: Modifiers, letter: string) => ({
-    combo: {
-      ctrlKey: modifiers.ctrlKey.getOr(false),
-      shiftKey: modifiers.shiftKey.getOr(false),
-      metaKey: modifiers.metaKey.getOr(false),
-      altKey: modifiers.altKey.getOr(false),
-      key: letter
-    }
-  }), (s: string) => ({ text: s }), () => ({ text: '\u0008' })));
+  Arr.map(keys, (key: KeyPressAdt) =>
+    key.fold<any>(
+      (modifiers: Modifiers, letter: string) => ({
+        combo: {
+          ctrlKey: modifiers.ctrlKey.getOr(false),
+          shiftKey: modifiers.shiftKey.getOr(false),
+          metaKey: modifiers.metaKey.getOr(false),
+          altKey: modifiers.altKey.getOr(false),
+          key: letter,
+        },
+      }),
+      (s: string) => ({ text: s }),
+      () => ({ text: "\u0008" })
+    )
+  );
 
 const sSendKeysOn = <T>(selector: string, keys: KeyPressAdt[]): Step<T, T> =>
-  SeleniumAction.sPerform<T>('/keys', {
+  SeleniumAction.sPerform<T>("/keys", {
     selector,
-    keys: toSimpleFormat(keys)
+    keys: toSimpleFormat(keys),
   });
 
 const pSendKeysOn = (selector: string, keys: KeyPressAdt[]): Promise<{}> =>
-  SeleniumAction.pPerform('/keys', {
+  SeleniumAction.pPerform("/keys", {
     selector,
-    keys: toSimpleFormat(keys)
+    keys: toSimpleFormat(keys),
   });
 
 const combo = (modifiers: MixedKeyModifiers, letter: string): KeyPressAdt => {
@@ -76,6 +90,6 @@ export const RealKeys = {
   backspace,
   text,
   sSendKeysOn,
-  pSendKeysOn
+  pSendKeysOn,
   // TODO: sSendKeysTo (and sSendKeys) which tags the element so that it can pass through a selector
 };

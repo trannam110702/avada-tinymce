@@ -1,21 +1,21 @@
-import { Fun } from '@ephox/katamari';
+import { Fun } from "avada-ephox-katamari";
 
-import * as ExpandRange from '../../fmt/ExpandRange';
-import * as CaretRangeFromPoint from '../../selection/CaretRangeFromPoint';
-import * as NormalizeRange from '../../selection/NormalizeRange';
-import * as RangeCompare from '../../selection/RangeCompare';
-import * as RangeNodes from '../../selection/RangeNodes';
-import type { RangeLikeObject } from '../../selection/RangeTypes';
-import * as RangeWalk from '../../selection/RangeWalk';
-import * as SplitRange from '../../selection/SplitRange';
+import * as ExpandRange from "../../fmt/ExpandRange";
+import * as CaretRangeFromPoint from "../../selection/CaretRangeFromPoint";
+import * as NormalizeRange from "../../selection/NormalizeRange";
+import * as RangeCompare from "../../selection/RangeCompare";
+import * as RangeNodes from "../../selection/RangeNodes";
+import type { RangeLikeObject } from "../../selection/RangeTypes";
+import * as RangeWalk from "../../selection/RangeWalk";
+import * as SplitRange from "../../selection/SplitRange";
 
-import type DOMUtils from './DOMUtils';
+import type DOMUtils from "./DOMUtils";
 
 interface RangeUtils {
   walk: (rng: Range, callback: (nodes: Node[]) => void) => void;
   split: (rng: Range) => RangeLikeObject;
   normalize: (rng: Range) => boolean;
-  expand: (rng: Range, options?: { type: 'word' }) => Range;
+  expand: (rng: Range, options?: { type: "word" }) => Range;
 }
 
 /**
@@ -71,9 +71,15 @@ const RangeUtils = (dom: DOMUtils): RangeUtils => {
    * @param {Object} options Optional options provided to the expansion. Defaults to { type: 'word' }
    * @return {Range} Returns the expanded range.
    */
-  const expand = (rng: Range, options: { type: 'word' } = { type: 'word' }): Range => {
-    if (options.type === 'word') {
-      const rangeLike = ExpandRange.expandRng(dom, rng, [{ inline: 'span' }], { includeTrailingSpace: false, expandToBlock: false });
+  const expand = (
+    rng: Range,
+    options: { type: "word" } = { type: "word" }
+  ): Range => {
+    if (options.type === "word") {
+      const rangeLike = ExpandRange.expandRng(dom, rng, [{ inline: "span" }], {
+        includeTrailingSpace: false,
+        expandToBlock: false,
+      });
       const newRange = dom.createRng();
       newRange.setStart(rangeLike.startContainer, rangeLike.startOffset);
       newRange.setEnd(rangeLike.endContainer, rangeLike.endOffset);
@@ -88,7 +94,7 @@ const RangeUtils = (dom: DOMUtils): RangeUtils => {
     walk,
     split,
     expand,
-    normalize
+    normalize,
   };
 };
 

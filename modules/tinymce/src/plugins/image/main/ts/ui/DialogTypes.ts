@@ -1,8 +1,8 @@
-import type { Optional } from '@ephox/katamari';
+import type { Optional } from "avada-ephox-katamari";
 
-import type { Dialog } from 'tinymce/core/api/ui/Ui';
+import type { Dialog } from "tinymce/core/api/ui/Ui";
 
-import type { ImageData } from '../core/ImageData';
+import type { ImageData } from "../core/ImageData";
 
 export type ListValue = Dialog.ListBoxSingleItemSpec;
 export type ListGroup = Dialog.ListBoxNestedItemSpec;

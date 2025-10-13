@@ -1,26 +1,49 @@
-import type { Universe } from '@ephox/boss';
-import { Arr, Optional } from '@ephox/katamari';
+import type { Universe } from "@ephox/boss";
+import { Arr, Optional } from "avada-ephox-katamari";
 
-import type { Direction, Successor, Transition, Traverse } from '../api/data/Types';
+import type {
+  Direction,
+  Successor,
+  Transition,
+  Traverse,
+} from "../api/data/Types";
 
 const traverse = <E>(item: E, mode: Transition): Traverse<E> => ({
   item,
-  mode
+  mode,
 });
 
-const backtrack: Transition = (universe, item, _direction, transition = sidestep) => {
-  return universe.property().parent(item).map((p) => {
-    return traverse(p, transition);
-  });
+const backtrack: Transition = (
+  universe,
+  item,
+  _direction,
+  transition = sidestep
+) => {
+  return universe
+    .property()
+    .parent(item)
+    .map((p) => {
+      return traverse(p, transition);
+    });
 };
 
-const sidestep: Transition = (universe, item, direction, transition = advance) => {
+const sidestep: Transition = (
+  universe,
+  item,
+  direction,
+  transition = advance
+) => {
   return direction.sibling(universe, item).map((p) => {
     return traverse(p, transition);
   });
 };
 
-const advance: Transition = (universe, item, direction, transition = advance) => {
+const advance: Transition = (
+  universe,
+  item,
+  direction,
+  transition = advance
+) => {
   const children = universe.property().children(item);
   const result = direction.first(children);
   return result.map((r) => {
@@ -38,10 +61,16 @@ const advance: Transition = (universe, item, direction, transition = advance) =>
 const successors: Successor[] = [
   { current: backtrack, next: sidestep, fallback: Optional.none() },
   { current: sidestep, next: advance, fallback: Optional.some(backtrack) },
-  { current: advance, next: advance, fallback: Optional.some(sidestep) }
+  { current: advance, next: advance, fallback: Optional.some(sidestep) },
 ];
 
-const go = <E, D>(universe: Universe<E, D>, item: E, mode: Transition, direction: Direction, rules: Successor[] = successors): Optional<Traverse<E>> => {
+const go = <E, D>(
+  universe: Universe<E, D>,
+  item: E,
+  mode: Transition,
+  direction: Direction,
+  rules: Successor[] = successors
+): Optional<Traverse<E>> => {
   // INVESTIGATE: Find a way which doesn't require an array search first to identify the current mode.
   const ruleOpt = Arr.find(rules, (succ) => {
     return succ.current === mode;
@@ -57,9 +86,4 @@ const go = <E, D>(universe: Universe<E, D>, item: E, mode: Transition, direction
   });
 };
 
-export {
-  backtrack,
-  sidestep,
-  advance,
-  go
-};
+export { backtrack, sidestep, advance, go };

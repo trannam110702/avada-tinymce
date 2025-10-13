@@ -1,4 +1,4 @@
-import { Arr } from '@ephox/katamari';
+import { Arr } from 'avada-ephox-katamari';
 import { TinySelections } from '@ephox/wrap-mcagar';
 import { assert } from 'chai';
 

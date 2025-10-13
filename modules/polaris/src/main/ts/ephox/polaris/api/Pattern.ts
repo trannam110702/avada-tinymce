@@ -1,10 +1,10 @@
-import type { Optional } from '@ephox/katamari';
+import type { Optional } from "avada-ephox-katamari";
 
-import * as Chars from '../pattern/Chars';
-import { Custom } from '../pattern/Custom';
-import * as Safe from '../pattern/Safe';
-import type { PRegExp } from '../pattern/Types';
-import * as Unsafe from '../pattern/Unsafe';
+import * as Chars from "../pattern/Chars";
+import { Custom } from "../pattern/Custom";
+import * as Safe from "../pattern/Safe";
+import type { PRegExp } from "../pattern/Types";
+import * as Unsafe from "../pattern/Unsafe";
 
 type SafewordApi = (input: string) => PRegExp;
 const safeword: SafewordApi = Safe.word;
@@ -12,7 +12,12 @@ const safeword: SafewordApi = Safe.word;
 type SafeTokenApi = (input: string) => PRegExp;
 const safetoken: SafeTokenApi = Safe.token;
 
-type CustomApi = (regex: string, prefix: (match: RegExpExecArray) => number, suffix: (match: RegExpExecArray) => number, flags: Optional<string>) => PRegExp;
+type CustomApi = (
+  regex: string,
+  prefix: (match: RegExpExecArray) => number,
+  suffix: (match: RegExpExecArray) => number,
+  flags: Optional<string>
+) => PRegExp;
 const custom: CustomApi = Custom;
 
 type UnsafewordApi = (input: string) => PRegExp;
@@ -46,5 +51,5 @@ export {
   chars,
   wordbreak,
   wordchar,
-  punctuation
+  punctuation,
 };

@@ -1,4 +1,4 @@
-import type { Toolbar } from '@ephox/bridge';
+import type { Toolbar } from "avada-ephox-bridge";
 
 interface MenuClasses {
   readonly backgroundMenu: string;
@@ -10,22 +10,20 @@ interface MenuClasses {
 }
 
 const forMenu = (presets: Toolbar.PresetTypes): string => {
-  if (presets === 'color') {
-    return 'tox-swatches';
+  if (presets === "color") {
+    return "tox-swatches";
   } else {
-    return 'tox-menu';
+    return "tox-menu";
   }
 };
 
 const classes = (presets: Toolbar.PresetTypes): MenuClasses => ({
-  backgroundMenu: 'tox-background-menu',
-  selectedMenu: 'tox-selected-menu',
-  selectedItem: 'tox-collection__item--active',
-  hasIcons: 'tox-menu--has-icons',
+  backgroundMenu: "tox-background-menu",
+  selectedMenu: "tox-selected-menu",
+  selectedItem: "tox-collection__item--active",
+  hasIcons: "tox-menu--has-icons",
   menu: forMenu(presets),
-  tieredMenu: 'tox-tiered-menu'
+  tieredMenu: "tox-tiered-menu",
 });
 
-export {
-  classes
-};
+export { classes };

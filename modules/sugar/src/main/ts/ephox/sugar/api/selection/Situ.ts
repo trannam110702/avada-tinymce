@@ -1,14 +1,14 @@
-import { Adt, Fun } from '@ephox/katamari';
+import { Adt, Fun } from "avada-ephox-katamari";
 
-import type { SugarElement } from '../node/SugarElement';
+import type { SugarElement } from "../node/SugarElement";
 
 export interface Situ {
-  fold: <U> (
+  fold: <U>(
     before: (element: SugarElement<Node>) => U,
     on: (element: SugarElement<Node>, offset: number) => U,
     after: (element: SugarElement<Node>) => U
   ) => U;
-  match: <U> (branches: {
+  match: <U>(branches: {
     before: (element: SugarElement<Node>) => U;
     on: (element: SugarElement<Node>, offset: number) => U;
     after: (element: SugarElement<Node>) => U;
@@ -21,14 +21,18 @@ const adt: {
   on: (element: SugarElement<Node>, offset: number) => Situ;
   after: (element: SugarElement<Node>) => Situ;
 } = Adt.generate([
-  { before: [ 'element' ] },
-  { on: [ 'element', 'offset' ] },
-  { after: [ 'element' ] }
+  { before: ["element"] },
+  { on: ["element", "offset"] },
+  { after: ["element"] },
 ]);
 
 // Probably don't need this given that we now have "match"
-const cata = <U> (subject: Situ, onBefore: (element: SugarElement<Node>) => U, onOn: (element: SugarElement<Node>, offset: number) => U, onAfter: (element: SugarElement<Node>) => U): U =>
-  subject.fold(onBefore, onOn, onAfter);
+const cata = <U>(
+  subject: Situ,
+  onBefore: (element: SugarElement<Node>) => U,
+  onOn: (element: SugarElement<Node>, offset: number) => U,
+  onAfter: (element: SugarElement<Node>) => U
+): U => subject.fold(onBefore, onOn, onAfter);
 
 const getStart = (situ: Situ): SugarElement<Node> =>
   situ.fold(Fun.identity, Fun.identity, Fun.identity);
@@ -43,5 +47,5 @@ export const Situ = {
   on,
   after,
   cata,
-  getStart
+  getStart,
 };

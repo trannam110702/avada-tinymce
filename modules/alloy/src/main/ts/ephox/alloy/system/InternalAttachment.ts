@@ -1,14 +1,13 @@
-import { Arr } from '@ephox/katamari';
-import { Insert, Remove, SugarBody } from '@ephox/sugar';
+import { Arr } from "avada-ephox-katamari";
+import { Insert, Remove, SugarBody } from "@ephox/sugar";
 
-import type { AlloyComponent } from '../api/component/ComponentApi';
-import type { AlloySpec } from '../api/component/SpecTypes';
-import * as AlloyTriggers from '../api/events/AlloyTriggers';
-import * as SystemEvents from '../api/events/SystemEvents';
-import * as GuiTypes from '../api/ui/GuiTypes';
+import type { AlloyComponent } from "../api/component/ComponentApi";
+import type { AlloySpec } from "../api/component/SpecTypes";
+import * as AlloyTriggers from "../api/events/AlloyTriggers";
+import * as SystemEvents from "../api/events/SystemEvents";
+import * as GuiTypes from "../api/ui/GuiTypes";
 
-const isConnected = (comp: AlloyComponent) =>
-  comp.getSystem().isConnected();
+const isConnected = (comp: AlloyComponent) => comp.getSystem().isConnected();
 
 const fireDetaching = (component: AlloyComponent): void => {
   AlloyTriggers.emit(component, SystemEvents.detachedFromDom());
@@ -47,13 +46,19 @@ const attach = (parent: AlloyComponent, child: AlloyComponent): void => {
 
 const detachChildren = (component: AlloyComponent): void => {
   // This will not detach the component, but will detach its children and sync at the end.
-  Arr.each(component.components(), (childComp) => Remove.remove(childComp.element));
+  Arr.each(component.components(), (childComp) =>
+    Remove.remove(childComp.element)
+  );
   // Clear the component also.
   Remove.empty(component.element);
   component.syncComponents();
 };
 
-const replaceChildren = (component: AlloyComponent, newSpecs: AlloySpec[], buildNewChildren: (newSpecs: AlloySpec[]) => AlloyComponent[]): void => {
+const replaceChildren = (
+  component: AlloyComponent,
+  newSpecs: AlloySpec[],
+  buildNewChildren: (newSpecs: AlloySpec[]) => AlloyComponent[]
+): void => {
   // Detach all existing children
   const subs = component.components();
   detachChildren(component);
@@ -83,11 +88,17 @@ const replaceChildren = (component: AlloyComponent, newSpecs: AlloySpec[], build
   component.syncComponents();
 };
 
-const virtualReplaceChildren = (component: AlloyComponent, newSpecs: AlloySpec[], buildNewChildren: (newSpecs: AlloySpec[]) => AlloyComponent[]): void => {
+const virtualReplaceChildren = (
+  component: AlloyComponent,
+  newSpecs: AlloySpec[],
+  buildNewChildren: (newSpecs: AlloySpec[]) => AlloyComponent[]
+): void => {
   // When replacing we don't want to fire detachedFromDom and attachedToDom again for a premade that has just had its position in the children moved around,
   // so we only detach initially if we aren't a premade. Premades will be detached later, but only if they are no longer in the child list.
   const subs = component.components();
-  const existingComps = Arr.bind(newSpecs, (spec) => GuiTypes.getPremade(spec).toArray());
+  const existingComps = Arr.bind(newSpecs, (spec) =>
+    GuiTypes.getPremade(spec).toArray()
+  );
   Arr.each(subs, (childComp) => {
     if (!Arr.contains(existingComps, childComp)) {
       virtualDetach(childComp);
@@ -121,11 +132,9 @@ const virtualReplaceChildren = (component: AlloyComponent, newSpecs: AlloySpec[]
 export {
   fireAttaching,
   fireDetaching,
-
   detachChildren,
   replaceChildren,
-
   virtualAttach,
   virtualDetach,
-  virtualReplaceChildren
+  virtualReplaceChildren,
 };

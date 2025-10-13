@@ -1,11 +1,11 @@
-import { Assert, UnitTest } from '@ephox/bedrock-client';
-import { Arr, Fun, Num, type Result } from '@ephox/katamari';
-import type { SugarElement } from '@ephox/sugar';
+import { Assert, UnitTest } from "@ephox/bedrock-client";
+import { Arr, Fun, Num, type Result } from "avada-ephox-katamari";
+import type { SugarElement } from "@ephox/sugar";
 
-import type { SimpleGenerators } from 'ephox/snooker/api/Generators';
-import * as Structs from 'ephox/snooker/api/Structs';
-import * as Fitment from 'ephox/snooker/test/Fitment';
-import * as TableMerge from 'ephox/snooker/test/TableMerge';
+import type { SimpleGenerators } from "ephox/snooker/api/Generators";
+import * as Structs from "ephox/snooker/api/Structs";
+import * as Fitment from "ephox/snooker/test/Fitment";
+import * as TableMerge from "ephox/snooker/test/TableMerge";
 
 interface InvTest {
   readonly test: () => void;
@@ -17,7 +17,7 @@ interface Spec {
   readonly grid: Structs.ElementNew[][];
 }
 
-UnitTest.test('FitmentIVTest', () => {
+UnitTest.test("FitmentIVTest", () => {
   const en = (fakeElement: any, isNew: boolean) =>
     Structs.elementnew(fakeElement as SugarElement<any>, isNew, false);
 
@@ -25,7 +25,7 @@ UnitTest.test('FitmentIVTest', () => {
 
   // Spend 2 seconds running as many iterations as we can (there are three cycles, so 15s total)
   const CYCLE_TIME = 2000;
-  const GRID_MIN = 1;   // 1x1 grid is the min
+  const GRID_MIN = 1; // 1x1 grid is the min
   const GRID_MAX = 200;
 
   const measureTest = Fitment.measureTest;
@@ -36,28 +36,39 @@ UnitTest.test('FitmentIVTest', () => {
     let counter = 0;
 
     const cell = () => {
-      const r = '?_' + counter;
+      const r = "?_" + counter;
       counter++;
       return r;
     };
 
     return {
       cell,
-      gap: Fun.constant('*'),
-      row: Fun.constant('tr'),
-      replace: Fun.identity
+      gap: Fun.constant("*"),
+      row: Fun.constant("tr"),
+      replace: Fun.identity,
     } as any;
   };
 
-  const grid = (isNew: boolean, rows: number, cols: number, prefix: string = '') =>
-    Arr.map(new Array(rows), (_row, r) => Arr.map(new Array(cols), (_cs, c) =>
-      en(prefix + '-' + r + '-' + c, isNew)
-    ));
+  const grid = (
+    isNew: boolean,
+    rows: number,
+    cols: number,
+    prefix: string = ""
+  ) =>
+    Arr.map(new Array(rows), (_row, r) =>
+      Arr.map(new Array(cols), (_cs, c) =>
+        en(prefix + "-" + r + "-" + c, isNew)
+      )
+    );
 
   const rand = (min: number, max: number) =>
     Math.floor(Num.random() * (max - min + 1)) + min;
 
-  const inVariantRunner = <T extends InvTest> (label: string, mvTest: () => T, timelimit: number): number => {
+  const inVariantRunner = <T extends InvTest>(
+    label: string,
+    mvTest: () => T,
+    timelimit: number
+  ): number => {
     let times = 0;
     const startTime = Date.now();
     while (Date.now() - startTime < timelimit) {
@@ -75,7 +86,7 @@ UnitTest.test('FitmentIVTest', () => {
     return {
       rows,
       cols,
-      grid: grid(isNew, rows, cols, prefix)
+      grid: grid(isNew, rows, cols, prefix),
     };
   };
 
@@ -91,7 +102,7 @@ UnitTest.test('FitmentIVTest', () => {
     const colDelta = rand(-GRID_MAX, GRID_MAX);
     return {
       rowDelta,
-      colDelta
+      colDelta,
     };
   };
 
@@ -100,32 +111,39 @@ UnitTest.test('FitmentIVTest', () => {
     const gridSpecB = gridGen(true);
     const start = startGen(gridSpecA);
 
-    const rowDelta = (gridSpecA.rows - start.row) - gridSpecB.rows;
-    const colDelta = (gridSpecA.cols - start.column) - gridSpecB.cols;
+    const rowDelta = gridSpecA.rows - start.row - gridSpecB.rows;
+    const colDelta = gridSpecA.cols - start.column - gridSpecB.cols;
 
     const info = {
       start: {
         row: start.row,
-        column: start.column
+        column: start.column,
       },
       gridA: {
         rows: gridSpecA.rows,
-        cols: gridSpecA.cols
+        cols: gridSpecA.cols,
       },
       gridB: {
         rows: gridSpecB.rows,
-        cols: gridSpecB.cols
-      }
+        cols: gridSpecB.cols,
+      },
     };
 
-    const test = Fun.curry(measureTest, {
-      rowDelta,
-      colDelta
-    }, start, gridSpecA.grid, gridSpecB.grid, Fun.noop );
+    const test = Fun.curry(
+      measureTest,
+      {
+        rowDelta,
+        colDelta,
+      },
+      start,
+      gridSpecA.grid,
+      gridSpecB.grid,
+      Fun.noop
+    );
 
     return {
       params: info,
-      test
+      test,
     };
   };
 
@@ -133,53 +151,66 @@ UnitTest.test('FitmentIVTest', () => {
     const gridSpecA = gridGen(false);
     const start = startGen(gridSpecA);
     const delta = deltaGen();
-    const expectedRows = delta.rowDelta < 0 ? Math.abs(delta.rowDelta) + gridSpecA.rows : gridSpecA.rows;
-    const expectedCols = delta.colDelta < 0 ? Math.abs(delta.colDelta) + gridSpecA.cols : gridSpecA.cols;
+    const expectedRows =
+      delta.rowDelta < 0
+        ? Math.abs(delta.rowDelta) + gridSpecA.rows
+        : gridSpecA.rows;
+    const expectedCols =
+      delta.colDelta < 0
+        ? Math.abs(delta.colDelta) + gridSpecA.cols
+        : gridSpecA.cols;
 
     const info = {
       start: {
         row: start.row,
-        column: start.column
+        column: start.column,
       },
       gridA: {
         rows: gridSpecA.rows,
-        cols: gridSpecA.cols
+        cols: gridSpecA.cols,
       },
       delta,
       expected: {
         rows: expectedRows,
-        cols: expectedCols
-      }
+        cols: expectedCols,
+      },
     };
 
-    const test = Fun.curry(tailorIVTest, {
-      rows: expectedRows,
-      cols: expectedCols
-    }, start, gridSpecA.grid, delta, generator);
+    const test = Fun.curry(
+      tailorIVTest,
+      {
+        rows: expectedRows,
+        cols: expectedCols,
+      },
+      start,
+      gridSpecA.grid,
+      delta,
+      generator
+    );
 
     return {
       params: info,
-      test
+      test,
     };
   };
 
   const mergeGridsIVTest = () => {
-    const gridSpecA = gridGen(false, 'a');
-    const gridSpecB = gridGen(true, 'b');
+    const gridSpecA = gridGen(false, "a");
+    const gridSpecB = gridGen(true, "b");
     const start = startGen(gridSpecA);
     const info = {
       start: {
         row: start.row,
-        column: start.column
+        column: start.column,
       },
       gridA: {
         rows: gridSpecA.rows,
-        cols: gridSpecA.cols
+        cols: gridSpecA.cols,
       },
       gridB: {
         rows: gridSpecB.rows,
-        cols: gridSpecB.cols
-      }
+        cols: gridSpecB.cols,
+      },
     };
 
     const queryliser2000 = (
@@ -199,40 +230,61 @@ UnitTest.test('FitmentIVTest', () => {
         Arr.each(row.cells, (cell, ci) => {
           const expected = (() => {
             // Assumption: both gridA and gridB are rectangular.
-            if (ri >= offsetRow && ri <= offsetRow + gridB.length - 1 &&
-                ci >= offsetCol && ci <= offsetCol + gridB[0].length - 1) {
+            if (
+              ri >= offsetRow &&
+              ri <= offsetRow + gridB.length - 1 &&
+              ci >= offsetCol &&
+              ci <= offsetCol + gridB[0].length - 1
+            ) {
               return gridB[ri - offsetRow][ci - offsetCol];
-            } else if (ri >= 0 && ri < gridA.length && ci >= 0 && ci < gridA[0].length) {
+            } else if (
+              ri >= 0 &&
+              ri < gridA.length &&
+              ci >= 0 &&
+              ci < gridA[0].length
+            ) {
               return gridA[ri][ci];
             } else {
-              return '?';
+              return "?";
             }
           })();
 
-          if (expected === '?') {
-            Assert.eq('', true, '?_' === (cell.element as unknown as string).substring(0, 2));
+          if (expected === "?") {
+            Assert.eq(
+              "",
+              true,
+              "?_" === (cell.element as unknown as string).substring(0, 2)
+            );
           } else {
-            Assert.eq('', expected.isNew, cell.isNew);
-            Assert.eq('', expected.element, cell.element);
+            Assert.eq("", expected.isNew, cell.isNew);
+            Assert.eq("", expected.element, cell.element);
           }
         });
       });
     };
 
-    const test = Fun.curry(mergeIVTest, queryliser2000, start, gridSpecA, gridSpecB, generator, Fun.tripleEquals);
+    const test = Fun.curry(
+      mergeIVTest,
+      queryliser2000,
+      start,
+      gridSpecA,
+      gridSpecB,
+      generator,
+      Fun.tripleEquals
+    );
 
     return {
       params: info,
-      test
+      test,
     };
   };
 
   /* eslint-disable no-console */
-  const measureCycles = inVariantRunner('measure', measureIVTest, CYCLE_TIME);
+  const measureCycles = inVariantRunner("measure", measureIVTest, CYCLE_TIME);
   console.log(`ran ${measureCycles} measure tests...`);
-  const tailorCycles = inVariantRunner('tailor', tailorTestIVTest, CYCLE_TIME);
-  console.log('ran ' + tailorCycles + ' tailor tests...');
-  const mergeCycles = inVariantRunner('merge', mergeGridsIVTest, CYCLE_TIME);
-  console.log('ran ' + mergeCycles + ' merge tests...');
-  console.log('FitmentIVTest done.');
+  const tailorCycles = inVariantRunner("tailor", tailorTestIVTest, CYCLE_TIME);
+  console.log("ran " + tailorCycles + " tailor tests...");
+  const mergeCycles = inVariantRunner("merge", mergeGridsIVTest, CYCLE_TIME);
+  console.log("ran " + mergeCycles + " merge tests...");
+  console.log("FitmentIVTest done.");
 });

@@ -1,4 +1,4 @@
-import { Keyboard, Mouse } from '@ephox/agar';
+import { Keyboard, Mouse } from 'avada-ephox-agar';
 
 import type { Editor } from '../../alien/EditorTypes';
 import * as TypeText from '../../keyboard/TypeText';

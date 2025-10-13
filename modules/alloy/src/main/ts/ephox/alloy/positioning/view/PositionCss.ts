@@ -1,5 +1,5 @@
-import { Optional } from '@ephox/katamari';
-import { Css, type SugarElement } from '@ephox/sugar';
+import { Optional } from "avada-ephox-katamari";
+import { Css, type SugarElement } from "@ephox/sugar";
 
 export interface PositionCss {
   readonly position: string;
@@ -16,26 +16,28 @@ const NuPositionCss = (
   right: Optional<number>,
   bottom: Optional<number>
 ): PositionCss => {
-  const toPx = (num: number) => num + 'px';
+  const toPx = (num: number) => num + "px";
   return {
     position,
     left: left.map(toPx),
     top: top.map(toPx),
     right: right.map(toPx),
-    bottom: bottom.map(toPx)
+    bottom: bottom.map(toPx),
   };
 };
 
-const toOptions = (position: PositionCss): Record<string, Optional<string>> => ({
+const toOptions = (
+  position: PositionCss
+): Record<string, Optional<string>> => ({
   ...position,
-  position: Optional.some(position.position)
+  position: Optional.some(position.position),
 });
 
-const applyPositionCss = (element: SugarElement<HTMLElement>, position: PositionCss): void => {
+const applyPositionCss = (
+  element: SugarElement<HTMLElement>,
+  position: PositionCss
+): void => {
   Css.setOptions(element, toOptions(position));
 };
 
-export {
-  NuPositionCss,
-  applyPositionCss
-};
+export { NuPositionCss, applyPositionCss };

@@ -1,4 +1,4 @@
-import { Arr, Fun, Optional } from '@ephox/katamari';
+import { Arr, Fun, Optional } from 'avada-ephox-katamari';
 import { DomDescent } from '@ephox/phoenix';
 import {
   CellMutations, ResizeBehaviour, type RunOperation, TableFill, TableGridSize, TableSection, TableOperations, TableLookup

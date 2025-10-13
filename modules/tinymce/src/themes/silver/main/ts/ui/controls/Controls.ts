@@ -1,5 +1,10 @@
-import { type AlloyComponent, AlloyEvents, type EventFormat, Representing } from '@ephox/alloy';
-import { type Cell, type Singleton, Type } from '@ephox/katamari';
+import {
+  type AlloyComponent,
+  AlloyEvents,
+  type EventFormat,
+  Representing,
+} from "avada-ephox-alloy";
+import { type Cell, type Singleton, Type } from "avada-ephox-katamari";
 
 export interface GetApiType<T> {
   readonly getApi: (comp: AlloyComponent) => T;
@@ -12,7 +17,10 @@ export interface OnControlAttachedType<T> extends GetApiType<T> {
   readonly onBeforeSetup?: (comp: AlloyComponent) => void;
 }
 
-const runWithApi = <T>(info: GetApiType<T>, comp: AlloyComponent): (f: OnDestroy<T>) => void => {
+const runWithApi = <T>(
+  info: GetApiType<T>,
+  comp: AlloyComponent
+): ((f: OnDestroy<T>) => void) => {
   const api = info.getApi(comp);
   return (f: OnDestroy<T>) => {
     f(api);
@@ -24,7 +32,10 @@ const runWithApi = <T>(info: GetApiType<T>, comp: AlloyComponent): (f: OnDestroy
 // by onSetup. The reason onControlAttached doesn't create the cell itself, is because
 // it also has to be passed into onControlDetached. We could make this function return
 // the cell and the onAttachedHandler, but that would provide too much complexity.
-const onControlAttached = <T>(info: OnControlAttachedType<T>, editorOffCell: Cell<OnDestroy<T>>): AlloyEvents.AlloyEventKeyAndHandler<EventFormat> =>
+const onControlAttached = <T>(
+  info: OnControlAttachedType<T>,
+  editorOffCell: Cell<OnDestroy<T>>
+): AlloyEvents.AlloyEventKeyAndHandler<EventFormat> =>
   AlloyEvents.runOnAttached((comp) => {
     if (Type.isFunction(info.onBeforeSetup)) {
       info.onBeforeSetup(comp);
@@ -39,13 +50,27 @@ const onControlAttached = <T>(info: OnControlAttachedType<T>, editorOffCell: Cel
     });
   });
 
-const onControlDetached = <T>(getApi: GetApiType<T>, editorOffCell: Cell<OnDestroy<T>>): AlloyEvents.AlloyEventKeyAndHandler<EventFormat> =>
-  AlloyEvents.runOnDetached((comp) => runWithApi(getApi, comp)(editorOffCell.get()));
+const onControlDetached = <T>(
+  getApi: GetApiType<T>,
+  editorOffCell: Cell<OnDestroy<T>>
+): AlloyEvents.AlloyEventKeyAndHandler<EventFormat> =>
+  AlloyEvents.runOnDetached((comp) =>
+    runWithApi(getApi, comp)(editorOffCell.get())
+  );
 
-const onContextFormControlDetached = <T>(getApi: GetApiType<T>, editorOffCell: Cell<OnDestroy<T>>, valueState: Singleton.Value<T>): AlloyEvents.AlloyEventKeyAndHandler<EventFormat> =>
+const onContextFormControlDetached = <T>(
+  getApi: GetApiType<T>,
+  editorOffCell: Cell<OnDestroy<T>>,
+  valueState: Singleton.Value<T>
+): AlloyEvents.AlloyEventKeyAndHandler<EventFormat> =>
   AlloyEvents.runOnDetached((comp) => {
     valueState.set(Representing.getValue(comp));
     return runWithApi(getApi, comp)(editorOffCell.get());
   });
 
-export { runWithApi, onControlAttached, onControlDetached, onContextFormControlDetached };
+export {
+  runWithApi,
+  onControlAttached,
+  onControlDetached,
+  onContextFormControlDetached,
+};

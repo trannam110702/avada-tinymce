@@ -1,35 +1,47 @@
-import { FieldSchema, StructureSchema } from '@ephox/boulder';
-import { Arr, Cell, Fun, Obj, Optional, Result } from '@ephox/katamari';
-import { SugarElement, Traverse } from '@ephox/sugar';
+import { FieldSchema, StructureSchema } from "@ephox/boulder";
+import { Arr, Cell, Fun, Obj, Optional, Result } from "avada-ephox-katamari";
+import { SugarElement, Traverse } from "@ephox/sugar";
 
-import * as DefaultEvents from '../../events/DefaultEvents';
-import * as Tagger from '../../registry/Tagger';
-import * as CustomSpec from '../../spec/CustomSpec';
-import { NoContextApi } from '../system/NoContextApi';
-import type { AlloySystemApi } from '../system/SystemApi';
-import * as GuiTypes from '../ui/GuiTypes';
+import * as DefaultEvents from "../../events/DefaultEvents";
+import * as Tagger from "../../registry/Tagger";
+import * as CustomSpec from "../../spec/CustomSpec";
+import { NoContextApi } from "../system/NoContextApi";
+import type { AlloySystemApi } from "../system/SystemApi";
+import * as GuiTypes from "../ui/GuiTypes";
 
-import * as Component from './Component';
-import type { AlloyComponent } from './ComponentApi';
-import type { AlloySpec, PremadeSpec, SimpleOrSketchSpec, SketchSpec } from './SpecTypes';
+import * as Component from "./Component";
+import type { AlloyComponent } from "./ComponentApi";
+import type {
+  AlloySpec,
+  PremadeSpec,
+  SimpleOrSketchSpec,
+  SketchSpec,
+} from "./SpecTypes";
 
 export interface ExternalElement {
   readonly uid?: string;
   readonly element: SugarElement<Node>;
 }
 
-const buildSubcomponents = (spec: SimpleOrSketchSpec, obsoleted: Optional<SugarElement<Node>>): AlloyComponent[] => {
-  const components = Obj.get(spec, 'components').getOr([ ]);
+const buildSubcomponents = (
+  spec: SimpleOrSketchSpec,
+  obsoleted: Optional<SugarElement<Node>>
+): AlloyComponent[] => {
+  const components = Obj.get(spec, "components").getOr([]);
 
   return obsoleted.fold(
     () => Arr.map(components, build),
-    (obs) => Arr.map(components, (c, i) => {
-      return buildOrPatch(c, Traverse.child(obs, i));
-    })
+    (obs) =>
+      Arr.map(components, (c, i) => {
+        return buildOrPatch(c, Traverse.child(obs, i));
+      })
   );
 };
 
-const buildFromSpec = (userSpec: SketchSpec, obsoleted: Optional<SugarElement<Node>>): Result<AlloyComponent, string> => {
+const buildFromSpec = (
+  userSpec: SketchSpec,
+  obsoleted: Optional<SugarElement<Node>>
+): Result<AlloyComponent, string> => {
   const { events: specEvents, ...spec }: SketchSpec = CustomSpec.make(userSpec);
 
   // Build the subcomponents. A spec hierarchy is built from the bottom up.
@@ -40,7 +52,7 @@ const buildFromSpec = (userSpec: SketchSpec, obsoleted: Optional<SugarElement<No
   const completeSpec = {
     ...spec,
     events: { ...DefaultEvents, ...specEvents },
-    components
+    components,
   };
 
   return Result.value(
@@ -53,15 +65,20 @@ const text = (textContent: string): PremadeSpec => {
   const element = SugarElement.fromText(textContent);
 
   return external({
-    element
+    element,
   });
 };
 
 const external = (spec: ExternalElement): PremadeSpec => {
-  const extSpec: { uid: Optional<string>; element: SugarElement<Node> } = StructureSchema.asRawOrDie('external.component', StructureSchema.objOfOnly([
-    FieldSchema.required('element'),
-    FieldSchema.option('uid')
-  ]), spec);
+  const extSpec: { uid: Optional<string>; element: SugarElement<Node> } =
+    StructureSchema.asRawOrDie(
+      "external.component",
+      StructureSchema.objOfOnly([
+        FieldSchema.required("element"),
+        FieldSchema.option("uid"),
+      ]),
+      spec
+    );
 
   const systemApi = Cell(NoContextApi());
 
@@ -73,7 +90,7 @@ const external = (spec: ExternalElement): PremadeSpec => {
     systemApi.set(NoContextApi(() => me));
   };
 
-  const uid = extSpec.uid.getOrThunk(() => Tagger.generate('external'));
+  const uid = extSpec.uid.getOrThunk(() => Tagger.generate("external"));
   Tagger.writeOnly(extSpec.element, uid);
 
   const me: AlloyComponent = {
@@ -83,13 +100,13 @@ const external = (spec: ExternalElement): PremadeSpec => {
     hasConfigured: Fun.never,
     connect,
     disconnect,
-    getApis: <A>(): A => ({ } as any),
+    getApis: <A>(): A => ({} as any),
     element: extSpec.element,
     spec,
-    readState: Fun.constant('No state'),
+    readState: Fun.constant("No state"),
     syncComponents: Fun.noop,
-    components: Fun.constant([ ]),
-    events: { }
+    components: Fun.constant([]),
+    events: {},
   };
   return GuiTypes.premade(me);
 };
@@ -103,27 +120,27 @@ const external = (spec: ExternalElement): PremadeSpec => {
 const uids = Tagger.generate;
 
 const isSketchSpec = (spec: AlloySpec): spec is SketchSpec =>
-  Obj.has(spec as SimpleOrSketchSpec, 'uid');
+  Obj.has(spec as SimpleOrSketchSpec, "uid");
 
 // INVESTIGATE: A better way to provide 'meta-specs'
-const buildOrPatch = (spec: AlloySpec, obsoleted: Optional<SugarElement<Node>>): AlloyComponent => GuiTypes.getPremade(spec).getOrThunk(() => {
-  // EFFICIENCY: Consider not merging here, and passing uid through separately
-  const userSpecWithUid = isSketchSpec(spec) ? spec : {
-    uid: uids(''),
-    ...spec
-  } as SketchSpec;
-  return buildFromSpec(userSpecWithUid, obsoleted).getOrDie();
-});
+const buildOrPatch = (
+  spec: AlloySpec,
+  obsoleted: Optional<SugarElement<Node>>
+): AlloyComponent =>
+  GuiTypes.getPremade(spec).getOrThunk(() => {
+    // EFFICIENCY: Consider not merging here, and passing uid through separately
+    const userSpecWithUid = isSketchSpec(spec)
+      ? spec
+      : ({
+          uid: uids(""),
+          ...spec,
+        } as SketchSpec);
+    return buildFromSpec(userSpecWithUid, obsoleted).getOrDie();
+  });
 
 const build = (spec: AlloySpec): AlloyComponent =>
   buildOrPatch(spec, Optional.none());
 
 const premade = GuiTypes.premade;
 
-export {
-  build,
-  buildOrPatch,
-  premade,
-  external,
-  text
-};
+export { build, buildOrPatch, premade, external, text };

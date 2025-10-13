@@ -1,4 +1,4 @@
-import { Arbitraries, Assertions, Pipeline, Step } from '@ephox/agar';
+import { Arbitraries, Assertions, Pipeline, Step } from 'avada-ephox-agar';
 import { UnitTest } from '@ephox/bedrock-client';
 import { PlatformDetection } from '@ephox/sand';
 import { SugarNode } from '@ephox/sugar';

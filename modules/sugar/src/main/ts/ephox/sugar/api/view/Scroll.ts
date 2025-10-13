@@ -1,13 +1,13 @@
-import { Optional, Type } from '@ephox/katamari';
-import { PlatformDetection } from '@ephox/sand';
+import { Optional, Type } from "avada-ephox-katamari";
+import { PlatformDetection } from "@ephox/sand";
 
-import * as Insert from '../dom/Insert';
-import * as Remove from '../dom/Remove';
-import * as SugarBody from '../node/SugarBody';
-import { SugarElement } from '../node/SugarElement';
+import * as Insert from "../dom/Insert";
+import * as Remove from "../dom/Remove";
+import * as SugarBody from "../node/SugarBody";
+import { SugarElement } from "../node/SugarElement";
 
-import * as SugarLocation from './SugarLocation';
-import { SugarPosition } from './SugarPosition';
+import * as SugarLocation from "./SugarLocation";
+import { SugarPosition } from "./SugarPosition";
 
 interface ScrollCapture {
   readonly save: () => void;
@@ -76,16 +76,22 @@ const capture = (doc: SugarElement<Document>): ScrollCapture => {
 
   save();
   return {
-    save,      /* Saves the current page scroll position */
-    restore /* Restores the page scroll to its former position when invoked */
+    save /* Saves the current page scroll position */,
+    restore /* Restores the page scroll to its former position when invoked */,
   };
 };
 
 // TBIO-4472 Safari 10 - Scrolling typeahead with keyboard scrolls page
-const intoView = (element: SugarElement<Element>, alignToTop: boolean): void => {
+const intoView = (
+  element: SugarElement<Element>,
+  alignToTop: boolean
+): void => {
   const isSafari = PlatformDetection.detect().browser.isSafari();
   // this method isn't in TypeScript
-  if (isSafari && Type.isFunction((element.dom as any).scrollIntoViewIfNeeded)) {
+  if (
+    isSafari &&
+    Type.isFunction((element.dom as any).scrollIntoViewIfNeeded)
+  ) {
     (element.dom as any).scrollIntoViewIfNeeded(false); // false=align to nearest edge
   } else {
     element.dom.scrollIntoView(alignToTop); // true=to top, false=to bottom
@@ -93,7 +99,10 @@ const intoView = (element: SugarElement<Element>, alignToTop: boolean): void => 
 };
 
 // If the element is above the container, or below the container, then scroll to the top or bottom
-const intoViewIfNeeded = (element: SugarElement<Element>, container: SugarElement<Element>): void => {
+const intoViewIfNeeded = (
+  element: SugarElement<Element>,
+  container: SugarElement<Element>
+): void => {
   const containerBox = container.dom.getBoundingClientRect();
   const elementBox = element.dom.getBoundingClientRect();
   if (elementBox.top < containerBox.top) {
@@ -108,11 +117,23 @@ const intoViewIfNeeded = (element: SugarElement<Element>, container: SugarElemen
 // Return the scroll bar width (calculated by temporarily inserting an element into the dom)
 const scrollBarWidth = (): number => {
   // From https://davidwalsh.name/detect-scrollbar-width
-  const scrollDiv = SugarElement.fromHtml<HTMLDivElement>('<div style="width: 100px; height: 100px; overflow: scroll; position: absolute; top: -9999px;"></div>');
+  const scrollDiv = SugarElement.fromHtml<HTMLDivElement>(
+    '<div style="width: 100px; height: 100px; overflow: scroll; position: absolute; top: -9999px;"></div>'
+  );
   Insert.after(SugarBody.body(), scrollDiv);
   const w = scrollDiv.dom.offsetWidth - scrollDiv.dom.clientWidth;
   Remove.remove(scrollDiv);
   return w;
 };
 
-export { get, to, by, preserve, capture, intoView, intoViewIfNeeded, setToElement, scrollBarWidth };
+export {
+  get,
+  to,
+  by,
+  preserve,
+  capture,
+  intoView,
+  intoViewIfNeeded,
+  setToElement,
+  scrollBarWidth,
+};

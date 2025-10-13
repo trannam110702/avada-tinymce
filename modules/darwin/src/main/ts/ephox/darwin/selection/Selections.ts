@@ -1,4 +1,4 @@
-import type { Optional } from '@ephox/katamari';
+import type { Optional } from 'avada-ephox-katamari';
 import type { SugarElement } from '@ephox/sugar';
 
 import * as SelectionTypes from '../api/SelectionTypes';

@@ -1,4 +1,4 @@
-import { Arr } from '@ephox/katamari';
+import { Arr } from "avada-ephox-katamari";
 
 type Task = () => void;
 
@@ -27,14 +27,16 @@ export const Cleaner = (): Cleaner => {
     tasks = [];
   };
 
-  const wrap = <T extends any[], U> (fn: (...a: T) => U) => (...args: T): U => {
-    run();
-    return fn.apply(null, args);
-  };
+  const wrap =
+    <T extends any[], U>(fn: (...a: T) => U) =>
+    (...args: T): U => {
+      run();
+      return fn.apply(null, args);
+    };
 
   return {
     add,
     run,
-    wrap
+    wrap,
   };
 };

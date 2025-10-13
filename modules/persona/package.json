@@ -1,5 +1,5 @@
 {
-  "name": "@tinymce/persona",
+  "name": "avada-tinymce-persona",
   "version": "1.0.0",
   "description": "Default avatar generation utility for TinyMCE",
   "repository": {
@@ -26,7 +26,7 @@
     "LICENSE.txt"
   ],
   "devDependencies": {
-    "@ephox/katamari": "^10.0.0"
+    "avada-ephox-katamari": "^10.0.0"
   },
   "main": "./lib/main/ts/main.js",
   "module": "./lib/main/ts/main.js",

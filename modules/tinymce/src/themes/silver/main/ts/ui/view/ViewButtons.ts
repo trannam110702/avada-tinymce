@@ -1,19 +1,34 @@
-import { type AlloyComponent, type Behaviour, Button as AlloyButton, GuiFactory, Memento, Replacing, type SimpleOrSketchSpec } from '@ephox/alloy';
-import { Optional } from '@ephox/katamari';
-import { Attribute, Class, Focus } from '@ephox/sugar';
+import {
+  type AlloyComponent,
+  type Behaviour,
+  Button as AlloyButton,
+  GuiFactory,
+  Memento,
+  Replacing,
+  type SimpleOrSketchSpec,
+} from "avada-ephox-alloy";
+import { Optional } from "avada-ephox-katamari";
+import { Attribute, Class, Focus } from "@ephox/sugar";
 
-import type { UiFactoryBackstageProviders } from '../../backstage/Backstage';
-import { renderReplaceableIconFromPack } from '../button/ButtonSlices';
-import { calculateClassesFromButtonType, type IconButtonWrapper, renderCommonSpec } from '../general/Button';
-import { componentRenderPipeline } from '../menus/item/build/CommonMenuItem';
-import { ViewButtonClasses } from '../toolbar/button/ButtonClasses';
+import type { UiFactoryBackstageProviders } from "../../backstage/Backstage";
+import { renderReplaceableIconFromPack } from "../button/ButtonSlices";
+import {
+  calculateClassesFromButtonType,
+  type IconButtonWrapper,
+  renderCommonSpec,
+} from "../general/Button";
+import { componentRenderPipeline } from "../menus/item/build/CommonMenuItem";
+import { ViewButtonClasses } from "../toolbar/button/ButtonClasses";
 
-import type { ViewButtonWithoutGroup } from './View';
+import type { ViewButtonWithoutGroup } from "./View";
 
 type Behaviours = Behaviour.NamedConfiguredBehaviour<any, any, any>[];
 
-export const renderButton = (spec: ViewButtonWithoutGroup, providers: UiFactoryBackstageProviders): SimpleOrSketchSpec => {
-  const isToggleButton = spec.type === 'togglebutton';
+export const renderButton = (
+  spec: ViewButtonWithoutGroup,
+  providers: UiFactoryBackstageProviders
+): SimpleOrSketchSpec => {
+  const isToggleButton = spec.type === "togglebutton";
 
   const optMemIcon = spec.icon
     .map((memIcon) => renderReplaceableIconFromPack(memIcon, providers.icons))
@@ -21,20 +36,22 @@ export const renderButton = (spec: ViewButtonWithoutGroup, providers: UiFactoryB
 
   const getAction = () => (comp: AlloyComponent) => {
     const setIcon = (newIcon: string) => {
-      optMemIcon.map((memIcon) => memIcon.getOpt(comp).each((displayIcon) => {
-        Replacing.set(displayIcon, [
-          renderReplaceableIconFromPack(newIcon, providers.icons)
-        ]);
-      }));
+      optMemIcon.map((memIcon) =>
+        memIcon.getOpt(comp).each((displayIcon) => {
+          Replacing.set(displayIcon, [
+            renderReplaceableIconFromPack(newIcon, providers.icons),
+          ]);
+        })
+      );
     };
     const setActive = (state: boolean) => {
       const elm = comp.element;
       if (state) {
         Class.add(elm, ViewButtonClasses.Ticked);
-        Attribute.set(elm, 'aria-pressed', true);
+        Attribute.set(elm, "aria-pressed", true);
       } else {
         Class.remove(elm, ViewButtonClasses.Ticked);
-        Attribute.remove(elm, 'aria-pressed');
+        Attribute.remove(elm, "aria-pressed");
       }
     };
     const isActive = () => Class.has(comp.element, ViewButtonClasses.Ticked);
@@ -44,7 +61,7 @@ export const renderButton = (spec: ViewButtonWithoutGroup, providers: UiFactoryB
     if (isToggleButton) {
       return spec.onAction({ setIcon, setActive, isActive, focus });
     }
-    if (spec.type === 'button') {
+    if (spec.type === "button") {
       return spec.onAction({ setIcon });
     }
   };
@@ -53,39 +70,66 @@ export const renderButton = (spec: ViewButtonWithoutGroup, providers: UiFactoryB
 
   const buttonSpec: IconButtonWrapper = {
     ...spec,
-    name: isToggleButton ? spec.text.getOr(spec.icon.getOr('')) : spec.text ?? spec.icon.getOr(''),
-    primary: spec.buttonType === 'primary',
+    name: isToggleButton
+      ? spec.text.getOr(spec.icon.getOr(""))
+      : spec.text ?? spec.icon.getOr(""),
+    primary: spec.buttonType === "primary",
     buttonType: Optional.from(spec.buttonType),
     tooltip: spec.tooltip,
     icon: spec.icon,
     enabled: true,
-    borderless: spec.borderless
+    borderless: spec.borderless,
   };
 
-  const buttonTypeClasses = calculateClassesFromButtonType(spec.buttonType ?? 'secondary');
-  const optTranslatedText = isToggleButton ? spec.text.map(providers.translate) : Optional.some(providers.translate(spec.text));
+  const buttonTypeClasses = calculateClassesFromButtonType(
+    spec.buttonType ?? "secondary"
+  );
+  const optTranslatedText = isToggleButton
+    ? spec.text.map(providers.translate)
+    : Optional.some(providers.translate(spec.text));
   const optTranslatedTextComponed = optTranslatedText.map(GuiFactory.text);
 
-  const ariaLabelAttributes = buttonSpec.tooltip.or(optTranslatedText).map<{}>((al) => ({
-    'aria-label': providers.translate(al),
-  })).getOr({});
+  const ariaLabelAttributes = buttonSpec.tooltip
+    .or(optTranslatedText)
+    .map<{}>((al) => ({
+      "aria-label": providers.translate(al),
+    }))
+    .getOr({});
 
   const optIconSpec = optMemIcon.map((memIcon) => memIcon.asSpec());
-  const components = componentRenderPipeline([ optIconSpec, optTranslatedTextComponed ]);
+  const components = componentRenderPipeline([
+    optIconSpec,
+    optTranslatedTextComponed,
+  ]);
 
-  const hasIconAndText = spec.icon.isSome() && optTranslatedTextComponed.isSome();
+  const hasIconAndText =
+    spec.icon.isSome() && optTranslatedTextComponed.isSome();
 
   const dom = {
-    tag: 'button',
+    tag: "button",
     classes: buttonTypeClasses
-      .concat(...spec.icon.isSome() && !hasIconAndText ? [ 'tox-button--icon' ] : [])
-      .concat(...hasIconAndText ? [ 'tox-button--icon-and-text' ] : [])
-      .concat(...spec.borderless ? [ 'tox-button--naked' ] : [])
-      .concat(...spec.type === 'togglebutton' && spec.active ? [ ViewButtonClasses.Ticked ] : []),
-    attributes: ariaLabelAttributes
+      .concat(
+        ...(spec.icon.isSome() && !hasIconAndText ? ["tox-button--icon"] : [])
+      )
+      .concat(...(hasIconAndText ? ["tox-button--icon-and-text"] : []))
+      .concat(...(spec.borderless ? ["tox-button--naked"] : []))
+      .concat(
+        ...(spec.type === "togglebutton" && spec.active
+          ? [ViewButtonClasses.Ticked]
+          : [])
+      ),
+    attributes: ariaLabelAttributes,
   };
   const extraBehaviours: Behaviours = [];
 
-  const iconButtonSpec = renderCommonSpec(buttonSpec, Optional.some(action), extraBehaviours, dom, components, spec.tooltip, providers);
+  const iconButtonSpec = renderCommonSpec(
+    buttonSpec,
+    Optional.some(action),
+    extraBehaviours,
+    dom,
+    components,
+    spec.tooltip,
+    providers
+  );
   return AlloyButton.sketch(iconButtonSpec);
 };

@@ -1,19 +1,19 @@
-import { Arr, Type } from '@ephox/katamari';
+import { Arr, Type } from "avada-ephox-katamari";
 
-import type Editor from '../api/Editor';
-import * as Options from '../api/Options';
+import type Editor from "../api/Editor";
+import * as Options from "../api/Options";
 
 export const addVisualInternal = (editor: Editor, elm?: HTMLElement): void => {
   const dom = editor.dom;
   const scope = Type.isNonNullable(elm) ? elm : editor.getBody();
 
-  Arr.each(dom.select('table,a', scope), (matchedElm) => {
+  Arr.each(dom.select("table,a", scope), (matchedElm) => {
     switch (matchedElm.nodeName) {
-      case 'TABLE':
+      case "TABLE":
         const cls = Options.getVisualAidsTableClass(editor);
-        const value = dom.getAttrib(matchedElm, 'border');
+        const value = dom.getAttrib(matchedElm, "border");
 
-        if ((!value || value === '0') && editor.hasVisual) {
+        if ((!value || value === "0") && editor.hasVisual) {
           dom.addClass(matchedElm, cls);
         } else {
           dom.removeClass(matchedElm, cls);
@@ -21,9 +21,9 @@ export const addVisualInternal = (editor: Editor, elm?: HTMLElement): void => {
 
         break;
 
-      case 'A':
-        if (!dom.getAttrib(matchedElm, 'href')) {
-          const value = dom.getAttrib(matchedElm, 'name') || matchedElm.id;
+      case "A":
+        if (!dom.getAttrib(matchedElm, "href")) {
+          const value = dom.getAttrib(matchedElm, "name") || matchedElm.id;
           const cls = Options.getVisualAidsAnchorClass(editor);
 
           if (value && editor.hasVisual) {
@@ -37,5 +37,5 @@ export const addVisualInternal = (editor: Editor, elm?: HTMLElement): void => {
     }
   });
 
-  editor.dispatch('VisualAid', { element: elm, hasVisual: editor.hasVisual });
+  editor.dispatch("VisualAid", { element: elm, hasVisual: editor.hasVisual });
 };

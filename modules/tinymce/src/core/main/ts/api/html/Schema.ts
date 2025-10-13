@@ -1,16 +1,24 @@
-import { Arr, Fun, Obj, Optional, Strings, Type } from '@ephox/katamari';
+import { Arr, Fun, Obj, Optional, Strings, Type } from "avada-ephox-katamari";
 
-import * as CustomElementsRuleParser from '../../schema/CustomElementsRuleParser';
-import * as GlobalAttributesSet from '../../schema/GlobalAttributesSet';
-import * as Presets from '../../schema/Presets';
-import * as SchemaLookupTable from '../../schema/SchemaLookupTable';
-import type { CustomElementSpec, ElementSettings, SchemaElement, SchemaMap, SchemaRegExpMap, SchemaSettings, SchemaType } from '../../schema/SchemaTypes';
-import * as SchemaUtils from '../../schema/SchemaUtils';
-import * as ValidChildrenRuleParser from '../../schema/ValidChildrenRuleParser';
-import * as ValidElementsRuleParser from '../../schema/ValidElementsRuleParser';
-import Tools from '../util/Tools';
+import * as CustomElementsRuleParser from "../../schema/CustomElementsRuleParser";
+import * as GlobalAttributesSet from "../../schema/GlobalAttributesSet";
+import * as Presets from "../../schema/Presets";
+import * as SchemaLookupTable from "../../schema/SchemaLookupTable";
+import type {
+  CustomElementSpec,
+  ElementSettings,
+  SchemaElement,
+  SchemaMap,
+  SchemaRegExpMap,
+  SchemaSettings,
+  SchemaType,
+} from "../../schema/SchemaTypes";
+import * as SchemaUtils from "../../schema/SchemaUtils";
+import * as ValidChildrenRuleParser from "../../schema/ValidChildrenRuleParser";
+import * as ValidElementsRuleParser from "../../schema/ValidElementsRuleParser";
+import Tools from "../util/Tools";
 
-export type * from '../../schema/SchemaTypes';
+export type * from "../../schema/SchemaTypes";
 
 interface Schema {
   type: SchemaType;
@@ -40,7 +48,9 @@ interface Schema {
   getCustomElements: () => SchemaMap;
   addValidElements: (validElements: string) => void;
   setValidElements: (validElements: string) => void;
-  addCustomElements: (customElements: string | Record<string, CustomElementSpec>) => void;
+  addCustomElements: (
+    customElements: string | Record<string, CustomElementSpec>
+  ) => void;
   addValidChildren: (validChildren: any) => void;
 }
 
@@ -60,10 +70,20 @@ interface Schema {
  */
 
 const mapCache: Record<string, SchemaMap> = {};
-const makeMap = Tools.makeMap, each = Tools.each, extend = Tools.extend, explode = Tools.explode;
+const makeMap = Tools.makeMap,
+  each = Tools.each,
+  extend = Tools.extend,
+  explode = Tools.explode;
 
-const createMap = (defaultValue: string, extendWith: SchemaMap = {}): SchemaMap => {
-  const value = makeMap(defaultValue, ' ', makeMap(defaultValue.toUpperCase(), ' '));
+const createMap = (
+  defaultValue: string,
+  extendWith: SchemaMap = {}
+): SchemaMap => {
+  const value = makeMap(
+    defaultValue,
+    " ",
+    makeMap(defaultValue.toUpperCase(), " ")
+  );
   return extend(value, extendWith);
 };
 
@@ -71,26 +91,31 @@ const createMap = (defaultValue: string, extendWith: SchemaMap = {}): SchemaMap 
 // TODO: TINY-8728 Investigate if the extras can be added directly to the default text block elements
 export const getTextRootBlockElements = (schema: Schema): SchemaMap =>
   createMap(
-    'td th li dt dd figcaption caption details summary',
+    "td th li dt dd figcaption caption details summary",
     schema.getTextBlockElements()
   );
 
 const compileElementMap: {
-  (value: string | Record<string, string> | undefined, mode: 'map'): Record<string, SchemaMap> | undefined;
-  (value: string | Record<string, string> | undefined): Record<string, string[]> | undefined;
+  (value: string | Record<string, string> | undefined, mode: "map"):
+    | Record<string, SchemaMap>
+    | undefined;
+  (value: string | Record<string, string> | undefined):
+    | Record<string, string[]>
+    | undefined;
 } = (value: string | Record<string, string> | undefined, mode?: string) => {
   if (value) {
     const styles: Record<string, any> = {};
 
     if (Type.isString(value)) {
       value = {
-        '*': value
+        "*": value,
       };
     }
 
     // Convert styles into a rule list
     each(value, (value, key) => {
-      styles[key] = styles[key.toUpperCase()] = mode === 'map' ? makeMap(value, /[, ]/) : explode(value, /[, ]/);
+      styles[key] = styles[key.toUpperCase()] =
+        mode === "map" ? makeMap(value, /[, ]/) : explode(value, /[, ]/);
     });
 
     return styles;
@@ -108,7 +133,11 @@ const Schema = (settings: SchemaSettings = {}): Schema => {
   const componentUrls: Record<string, string> = {};
 
   // Creates an lookup table map object for the specified option or the default value
-  const createLookupTable = (option: keyof ElementSettings, defaultValue: string, extendWith?: SchemaMap): SchemaMap => {
+  const createLookupTable = (
+    option: keyof ElementSettings,
+    defaultValue: string,
+    extendWith?: SchemaMap
+  ): SchemaMap => {
     const value = settings[option];
 
     if (!value) {
@@ -127,70 +156,116 @@ const Schema = (settings: SchemaSettings = {}): Schema => {
     }
   };
 
-  const schemaType = settings.schema ?? 'html5';
+  const schemaType = settings.schema ?? "html5";
   const schemaItems = SchemaLookupTable.makeSchema(schemaType);
 
   // Allow all elements and attributes if verify_html is set to false
   if (settings.verify_html === false) {
-    settings.valid_elements = '*[*]';
+    settings.valid_elements = "*[*]";
   }
 
   const validStyles = compileElementMap(settings.valid_styles);
-  const invalidStyles = compileElementMap(settings.invalid_styles, 'map');
-  const validClasses = compileElementMap(settings.valid_classes, 'map');
+  const invalidStyles = compileElementMap(settings.invalid_styles, "map");
+  const validClasses = compileElementMap(settings.valid_classes, "map");
 
   // Setup map objects
   const whitespaceElementsMap = createLookupTable(
-    'whitespace_elements',
-    'pre script noscript style textarea video audio iframe object code'
+    "whitespace_elements",
+    "pre script noscript style textarea video audio iframe object code"
   );
-  const selfClosingElementsMap = createLookupTable('self_closing_elements', 'colgroup dd dt li option p td tfoot th thead tr');
-  const voidElementsMap = createLookupTable('void_elements', 'area base basefont br col frame hr img input isindex link ' +
-    'meta param embed source wbr track');
-  const boolAttrMap = createLookupTable('boolean_attributes', 'checked compact declare defer disabled ismap multiple nohref noresize ' +
-    'noshade nowrap readonly selected autoplay loop controls allowfullscreen');
+  const selfClosingElementsMap = createLookupTable(
+    "self_closing_elements",
+    "colgroup dd dt li option p td tfoot th thead tr"
+  );
+  const voidElementsMap = createLookupTable(
+    "void_elements",
+    "area base basefont br col frame hr img input isindex link " +
+      "meta param embed source wbr track"
+  );
+  const boolAttrMap = createLookupTable(
+    "boolean_attributes",
+    "checked compact declare defer disabled ismap multiple nohref noresize " +
+      "noshade nowrap readonly selected autoplay loop controls allowfullscreen"
+  );
 
-  const nonEmptyOrMoveCaretBeforeOnEnter = 'td th iframe video audio object script code';
-  const nonEmptyElementsMap = createLookupTable('non_empty_elements', nonEmptyOrMoveCaretBeforeOnEnter + ' pre svg textarea summary', voidElementsMap);
-  const moveCaretBeforeOnEnterElementsMap = createLookupTable('move_caret_before_on_enter_elements', nonEmptyOrMoveCaretBeforeOnEnter + ' table', voidElementsMap);
+  const nonEmptyOrMoveCaretBeforeOnEnter =
+    "td th iframe video audio object script code";
+  const nonEmptyElementsMap = createLookupTable(
+    "non_empty_elements",
+    nonEmptyOrMoveCaretBeforeOnEnter + " pre svg textarea summary",
+    voidElementsMap
+  );
+  const moveCaretBeforeOnEnterElementsMap = createLookupTable(
+    "move_caret_before_on_enter_elements",
+    nonEmptyOrMoveCaretBeforeOnEnter + " table",
+    voidElementsMap
+  );
 
-  const headings = 'h1 h2 h3 h4 h5 h6';
-  const textBlockElementsMap = createLookupTable('text_block_elements', headings + ' p div address pre form ' +
-    'blockquote center dir fieldset header footer article section hgroup aside main nav figure');
-  const blockElementsMap = createLookupTable('block_elements', 'hr table tbody thead tfoot ' +
-    'th tr td li ol ul caption dl dt dd noscript menu isindex option ' +
-    'datalist select optgroup figcaption details summary html body multicol listing colgroup col', textBlockElementsMap);
-  const textInlineElementsMap = createLookupTable('text_inline_elements', 'span strong b em i font s strike u var cite ' +
-    'dfn code mark q sup sub samp');
+  const headings = "h1 h2 h3 h4 h5 h6";
+  const textBlockElementsMap = createLookupTable(
+    "text_block_elements",
+    headings +
+      " p div address pre form " +
+      "blockquote center dir fieldset header footer article section hgroup aside main nav figure"
+  );
+  const blockElementsMap = createLookupTable(
+    "block_elements",
+    "hr table tbody thead tfoot " +
+      "th tr td li ol ul caption dl dt dd noscript menu isindex option " +
+      "datalist select optgroup figcaption details summary html body multicol listing colgroup col",
+    textBlockElementsMap
+  );
+  const textInlineElementsMap = createLookupTable(
+    "text_inline_elements",
+    "span strong b em i font s strike u var cite " +
+      "dfn code mark q sup sub samp"
+  );
 
-  const transparentElementsMap = createLookupTable('transparent_elements', 'a ins del canvas map');
+  const transparentElementsMap = createLookupTable(
+    "transparent_elements",
+    "a ins del canvas map"
+  );
 
-  const wrapBlockElementsMap = createLookupTable('wrap_block_elements', 'pre ' + headings);
+  const wrapBlockElementsMap = createLookupTable(
+    "wrap_block_elements",
+    "pre " + headings
+  );
 
   // See https://html.spec.whatwg.org/multipage/parsing.html#parsing-html-fragments
-  each(('script noscript iframe noframes noembed title style textarea xmp plaintext').split(' '), (name) => {
-    specialElements[name] = new RegExp('<\/' + name + '[^>]*>', 'gi');
-  });
+  each(
+    "script noscript iframe noframes noembed title style textarea xmp plaintext".split(
+      " "
+    ),
+    (name) => {
+      specialElements[name] = new RegExp("</" + name + "[^>]*>", "gi");
+    }
+  );
 
   // Parses the specified valid_elements string and adds to the current rules
   const addValidElements = (validElements: string | undefined) => {
-    const globalElement = Optional.from(elements['@']);
+    const globalElement = Optional.from(elements["@"]);
     const hasPatternsRegExp = /[*?+]/;
 
-    Arr.each(ValidElementsRuleParser.parseValidElementsRules(globalElement, validElements ?? ''), ({ name, element, aliasName }) => {
-      if (aliasName) {
-        elements[aliasName] = element;
-      }
+    Arr.each(
+      ValidElementsRuleParser.parseValidElementsRules(
+        globalElement,
+        validElements ?? ""
+      ),
+      ({ name, element, aliasName }) => {
+        if (aliasName) {
+          elements[aliasName] = element;
+        }
 
-      // Add pattern or exact element
-      if (hasPatternsRegExp.test(name)) {
-        const patternElement = element as (SchemaElement & { pattern: RegExp });
-        patternElement.pattern = SchemaUtils.patternToRegExp(name);
-        patternElements.push(patternElement);
-      } else {
-        elements[name] = element;
+        // Add pattern or exact element
+        if (hasPatternsRegExp.test(name)) {
+          const patternElement = element as SchemaElement & { pattern: RegExp };
+          patternElement.pattern = SchemaUtils.patternToRegExp(name);
+          patternElements.push(patternElement);
+        } else {
+          elements[name] = element;
+        }
       }
-    });
+    );
   };
 
   const setValidElements = (validElements: string) => {
@@ -234,7 +309,7 @@ const Schema = (settings: SchemaSettings = {}): Schema => {
 
       elements[name] = customRule;
     } else {
-      elements[name] = { attributesOrder: [], attributes: { }};
+      elements[name] = { attributesOrder: [], attributes: {} };
     }
 
     // Add custom attributes
@@ -255,16 +330,19 @@ const Schema = (settings: SchemaSettings = {}): Schema => {
       customRule.attributes = {};
 
       Arr.each(spec.attributes, (attrName) => {
-        const globalAttrs = GlobalAttributesSet.getGlobalAttributeSet(schemaType);
-        ValidChildrenRuleParser.parseValidChild(attrName).each(({ preset, name }) => {
-          if (preset) {
-            if (name === 'global') {
-              Arr.each(globalAttrs, processAttrName);
+        const globalAttrs =
+          GlobalAttributesSet.getGlobalAttributeSet(schemaType);
+        ValidChildrenRuleParser.parseValidChild(attrName).each(
+          ({ preset, name }) => {
+            if (preset) {
+              if (name === "global") {
+                Arr.each(globalAttrs, processAttrName);
+              }
+            } else {
+              processAttrName(name);
             }
-          } else {
-            processAttrName(name);
           }
-        });
+        );
       });
 
       elements[name] = customRule;
@@ -292,13 +370,15 @@ const Schema = (settings: SchemaSettings = {}): Schema => {
       };
 
       Arr.each(spec.children, (child) => {
-        ValidChildrenRuleParser.parseValidChild(child).each(({ preset, name }) => {
-          if (preset) {
-            processPreset(name);
-          } else {
-            processNodeName(name);
+        ValidChildrenRuleParser.parseValidChild(child).each(
+          ({ preset, name }) => {
+            if (preset) {
+              processPreset(name);
+            } else {
+              processNodeName(name);
+            }
           }
-        });
+        );
       });
 
       children[name] = customElementChildren;
@@ -316,25 +396,33 @@ const Schema = (settings: SchemaSettings = {}): Schema => {
   };
 
   const addCustomElementsFromString = (customElements: string) => {
-    Arr.each(CustomElementsRuleParser.parseCustomElementsRules(customElements ?? ''), ({ name, cloneName }) => {
-      addCustomElement(name, { extends: cloneName });
-    });
+    Arr.each(
+      CustomElementsRuleParser.parseCustomElementsRules(customElements ?? ""),
+      ({ name, cloneName }) => {
+        addCustomElement(name, { extends: cloneName });
+      }
+    );
   };
 
   const addComponentUrl = (elementName: string, componentUrl: string) => {
     componentUrls[elementName] = componentUrl;
   };
 
-  const addCustomElements = (customElements: string | Record<string, CustomElementSpec> | undefined) => {
+  const addCustomElements = (
+    customElements: string | Record<string, CustomElementSpec> | undefined
+  ) => {
     if (Type.isObject(customElements)) {
-      Obj.each(customElements as Record<string, CustomElementSpec>, (spec, name) => {
-        const componentUrl = spec.componentUrl;
-        if (Type.isString(componentUrl)) {
-          addComponentUrl(name, componentUrl);
-        }
+      Obj.each(
+        customElements as Record<string, CustomElementSpec>,
+        (spec, name) => {
+          const componentUrl = spec.componentUrl;
+          if (Type.isString(componentUrl)) {
+            addComponentUrl(name, componentUrl);
+          }
 
-        addCustomElement(name, spec);
-      });
+          addCustomElement(name, spec);
+        }
+      );
     } else if (Type.isString(customElements)) {
       addCustomElementsFromString(customElements);
     }
@@ -342,32 +430,36 @@ const Schema = (settings: SchemaSettings = {}): Schema => {
 
   // Adds valid children to the schema object
   const addValidChildren = (validChildren: string | undefined) => {
-    Arr.each(ValidChildrenRuleParser.parseValidChildrenRules(validChildren ?? ''), ({ operation, name, validChildren }) => {
-      const parent = operation === 'replace' ? { '#comment': {}} : children[name];
-      const processNodeName = (name: string) => {
-        if (operation === 'remove') {
-          delete parent[name];
-        } else {
-          parent[name] = {};
-        }
-      };
+    Arr.each(
+      ValidChildrenRuleParser.parseValidChildrenRules(validChildren ?? ""),
+      ({ operation, name, validChildren }) => {
+        const parent =
+          operation === "replace" ? { "#comment": {} } : children[name];
+        const processNodeName = (name: string) => {
+          if (operation === "remove") {
+            delete parent[name];
+          } else {
+            parent[name] = {};
+          }
+        };
 
-      const processPreset = (name: string) => {
-        Presets.getElementsPreset(schemaType, name).each((names) => {
-          Arr.each(names, processNodeName);
+        const processPreset = (name: string) => {
+          Presets.getElementsPreset(schemaType, name).each((names) => {
+            Arr.each(names, processNodeName);
+          });
+        };
+
+        Arr.each(validChildren, ({ preset, name }) => {
+          if (preset) {
+            processPreset(name);
+          } else {
+            processNodeName(name);
+          }
         });
-      };
 
-      Arr.each(validChildren, ({ preset, name }) => {
-        if (preset) {
-          processPreset(name);
-        } else {
-          processNodeName(name);
-        }
-      });
-
-      children[name] = parent;
-    });
+        children[name] = parent;
+      }
+    );
   };
 
   const getElementRule = (name: string): SchemaElement | undefined => {
@@ -397,15 +489,15 @@ const Schema = (settings: SchemaSettings = {}): Schema => {
       each(schemaItems, (element, name) => {
         elements[name] = {
           attributes: element.attributes,
-          attributesOrder: element.attributesOrder
+          attributesOrder: element.attributesOrder,
         };
 
         children[name] = element.children;
       });
 
       // Prefer strong/em over b/i
-      each(SchemaUtils.split('strong/b em/i'), (item) => {
-        const items = SchemaUtils.split(item, '/');
+      each(SchemaUtils.split("strong/b em/i"), (item) => {
+        const items = SchemaUtils.split(item, "/");
         elements[items[1]].outputName = items[0];
       });
 
@@ -425,21 +517,26 @@ const Schema = (settings: SchemaSettings = {}): Schema => {
       });
 
       // Remove these if they are empty by default
-      each(SchemaUtils.split('ol ul blockquote a table tbody'), (name) => {
+      each(SchemaUtils.split("ol ul blockquote a table tbody"), (name) => {
         if (elements[name]) {
           elements[name].removeEmpty = true;
         }
       });
 
       // Padd these by default
-      each(SchemaUtils.split('p h1 h2 h3 h4 h5 h6 th td pre div address caption li summary'), (name) => {
-        if (elements[name]) {
-          elements[name].paddEmpty = true;
+      each(
+        SchemaUtils.split(
+          "p h1 h2 h3 h4 h5 h6 th td pre div address caption li summary"
+        ),
+        (name) => {
+          if (elements[name]) {
+            elements[name].paddEmpty = true;
+          }
         }
-      });
+      );
 
       // Remove these if they have no attributes
-      each(SchemaUtils.split('span'), (name) => {
+      each(SchemaUtils.split("span"), (name) => {
         elements[name].removeEmptyAttrs = true;
       });
 
@@ -464,27 +561,30 @@ const Schema = (settings: SchemaSettings = {}): Schema => {
     addValidElements(settings.extended_valid_elements);
 
     // Todo: Remove this when we fix list handling to be valid
-    addValidChildren('+ol[ul|ol],+ul[ul|ol]');
+    addValidChildren("+ol[ul|ol],+ul[ul|ol]");
 
     // Some elements are not valid by themselves - require parents
-    each({
-      dd: 'dl',
-      dt: 'dl',
-      li: 'ul ol',
-      td: 'tr',
-      th: 'tr',
-      tr: 'tbody thead tfoot',
-      tbody: 'table',
-      thead: 'table',
-      tfoot: 'table',
-      legend: 'fieldset',
-      area: 'map',
-      param: 'video audio object'
-    }, (parents, item) => {
-      if (elements[item]) {
-        elements[item].parentsRequired = SchemaUtils.split(parents);
+    each(
+      {
+        dd: "dl",
+        dt: "dl",
+        li: "ul ol",
+        td: "tr",
+        th: "tr",
+        tr: "tbody thead tfoot",
+        tbody: "table",
+        thead: "table",
+        tfoot: "table",
+        legend: "fieldset",
+        area: "map",
+        param: "video audio object",
+      },
+      (parents, item) => {
+        if (elements[item]) {
+          elements[item].parentsRequired = SchemaUtils.split(parents);
+        }
       }
-    });
+    );
 
     // Delete invalid elements
     if (settings.invalid_elements) {
@@ -496,8 +596,8 @@ const Schema = (settings: SchemaSettings = {}): Schema => {
     }
 
     // If the user didn't allow span only allow internal spans
-    if (!getElementRule('span')) {
-      addValidElements('span[!data-mce-type|*]');
+    if (!getElementRule("span")) {
+      addValidElements("span[!data-mce-type|*]");
     }
   };
 
@@ -600,7 +700,9 @@ const Schema = (settings: SchemaSettings = {}): Schema => {
    * @method getMoveCaretBeforeOnEnterElements
    * @return {Object} Name/value lookup map for elements to place the caret in front of.
    */
-  const getMoveCaretBeforeOnEnterElements = Fun.constant(moveCaretBeforeOnEnterElementsMap);
+  const getMoveCaretBeforeOnEnterElements = Fun.constant(
+    moveCaretBeforeOnEnterElementsMap
+  );
 
   /**
    * Returns a map with elements where white space is to be preserved. For example: <code>&#60;pre&#62;</code> or <code>&#60;script&#62;</code>.
@@ -686,9 +788,11 @@ const Schema = (settings: SchemaSettings = {}): Schema => {
   const isBlock = (name: string): boolean => Obj.has(getBlockElements(), name);
 
   // Check if name starts with # to detect non-element node names like #text and #comment
-  const isInline = (name: string): boolean => !Strings.startsWith(name, '#') && isValid(name) && !isBlock(name);
+  const isInline = (name: string): boolean =>
+    !Strings.startsWith(name, "#") && isValid(name) && !isBlock(name);
 
-  const isWrapper = (name: string): boolean => Obj.has(getWrapBlockElements(), name) || isInline(name);
+  const isWrapper = (name: string): boolean =>
+    Obj.has(getWrapBlockElements(), name) || isInline(name);
 
   /**
    * Returns true/false if the specified element is valid or not

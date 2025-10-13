@@ -1,9 +1,9 @@
-import { UnitTest } from '@ephox/bedrock-client';
-import { Fun } from '@ephox/katamari';
+import { UnitTest } from "@ephox/bedrock-client";
+import { Fun } from "avada-ephox-katamari";
 
-import { Event } from 'ephox/porkbun/Event';
+import { Event } from "ephox/porkbun/Event";
 
-UnitTest.test('EventUnbindTest', () => {
+UnitTest.test("EventUnbindTest", () => {
   const event = Event([]);
 
   const first = () => event.unbind(first);

@@ -1,9 +1,9 @@
-import { StructureSchema, FieldSchema } from '@ephox/boulder';
-import { Arr, Optional, Results, Obj } from '@ephox/katamari';
-import { DefaultAvatar } from '@tinymce/persona';
+import { StructureSchema, FieldSchema } from "@ephox/boulder";
+import { Arr, Optional, Results, Obj } from "avada-ephox-katamari";
+import { DefaultAvatar } from "avada-tinymce-persona";
 
-import type Editor from '../api/Editor';
-import * as Options from '../api/Options';
+import type Editor from "../api/Editor";
+import * as Options from "../api/Options";
 
 /**
  * TinyMCE User Lookup API
@@ -41,7 +41,7 @@ export interface User {
 export interface ExpectedUser {
   id: UserId;
   [key: string]: any;
-};
+}
 
 export interface ValidatedUser {
   id: UserId;
@@ -71,15 +71,15 @@ export interface UserLookup {
 }
 
 const userSchema = StructureSchema.objOf([
-  FieldSchema.required('id'),
-  FieldSchema.optionString('name'),
-  FieldSchema.optionString('avatar'),
-  FieldSchema.option('custom')
+  FieldSchema.required("id"),
+  FieldSchema.optionString("name"),
+  FieldSchema.optionString("avatar"),
+  FieldSchema.option("custom"),
 ]);
 
-const objectCat = <T extends object>(
-  obj: { [K in keyof T]: Optional<T[K]> }
-): Partial<T> => {
+const objectCat = <T extends object>(obj: {
+  [K in keyof T]: Optional<T[K]>;
+}): Partial<T> => {
   const result = {} as Partial<T>;
 
   Obj.each(obj, (value, key) => {
@@ -93,22 +93,28 @@ const objectCat = <T extends object>(
 
 const validateResponse = (items: unknown): User[] => {
   if (!Array.isArray(items)) {
-    throw new Error('fetch_users must return an array');
+    throw new Error("fetch_users must return an array");
   }
 
   const results = Arr.map(items, (item) =>
-    StructureSchema.asRaw<ValidatedUser>('Invalid user object', userSchema, item)
+    StructureSchema.asRaw<ValidatedUser>(
+      "Invalid user object",
+      userSchema,
+      item
+    )
   );
 
   const { errors, values } = Results.partition(results);
 
   if (errors.length > 0) {
-    const formattedErrors = Arr.map(errors, (error, idx) =>
-      `User at index ${idx}: ${StructureSchema.formatError(error)}`
+    const formattedErrors = Arr.map(
+      errors,
+      (error, idx) =>
+        `User at index ${idx}: ${StructureSchema.formatError(error)}`
     );
 
     // eslint-disable-next-line no-console
-    console.warn('User validation errors:\n' + formattedErrors.join('\n'));
+    console.warn("User validation errors:\n" + formattedErrors.join("\n"));
   }
 
   return Arr.map(values, (user) => {
@@ -117,7 +123,9 @@ const validateResponse = (items: unknown): User[] => {
     return {
       id,
       name: name.getOr(id),
-      avatar: avatar.getOr(DefaultAvatar.generateUserAvatar({ id, name: name.getOr(id) })),
+      avatar: avatar.getOr(
+        DefaultAvatar.generateUserAvatar({ id, name: name.getOr(id) })
+      ),
       ...objectCat(rest),
     };
   });
@@ -125,33 +133,31 @@ const validateResponse = (items: unknown): User[] => {
 
 const UserLookup = (editor: Editor): UserLookup => {
   const userCache = new Map<UserId, Promise<User>>();
-  const pendingResolvers = new Map<UserId, {
-    resolve: (user: User) => void;
-    reject: (error: unknown) => void;
-  }>();
+  const pendingResolvers = new Map<
+    UserId,
+    {
+      resolve: (user: User) => void;
+      reject: (error: unknown) => void;
+    }
+  >();
 
-  const lookup = (userId: UserId) =>
-    Optional.from(userCache.get(userId));
+  const lookup = (userId: UserId) => Optional.from(userCache.get(userId));
 
   const store = (user: Promise<User>, userId: UserId) => {
     userCache.set(userId, user);
   };
 
   const finallyReject = (userId: UserId, error: Error) =>
-    Optional
-      .from(pendingResolvers.get(userId))
-      .each(({ reject }) => {
-        reject(error);
-        pendingResolvers.delete(userId);
-      });
+    Optional.from(pendingResolvers.get(userId)).each(({ reject }) => {
+      reject(error);
+      pendingResolvers.delete(userId);
+    });
 
   const finallyResolve = (userId: UserId, user: User) =>
-    Optional
-      .from(pendingResolvers.get(userId))
-      .each(({ resolve }) => {
-        resolve(user);
-        pendingResolvers.delete(userId);
-      });
+    Optional.from(pendingResolvers.get(userId)).each(({ resolve }) => {
+      resolve(user);
+      pendingResolvers.delete(userId);
+    });
 
   const fetchUsers = (userIds: UserId[]): Record<UserId, Promise<User>> => {
     const fetchUsersFn = Options.getFetchUsers(editor);
@@ -163,11 +169,17 @@ const UserLookup = (editor: Editor): UserLookup => {
         Promise.resolve({
           id: userId,
           name: userId,
-          avatar: DefaultAvatar.generateUserAvatar({ id: userId, name: userId })
-        }));
+          avatar: DefaultAvatar.generateUserAvatar({
+            id: userId,
+            name: userId,
+          }),
+        })
+      );
     }
 
-    const uncachedIds = Arr.unique(Arr.filter((userIds), (userId) => !lookup(userId).isSome()));
+    const uncachedIds = Arr.unique(
+      Arr.filter(userIds, (userId) => !lookup(userId).isSome())
+    );
 
     Arr.each(uncachedIds, (userId) => {
       const newPromise = new Promise<User>((resolve, reject) => {
@@ -196,22 +208,29 @@ const UserLookup = (editor: Editor): UserLookup => {
           Arr.each(uncachedIds, (userId) =>
             finallyReject(
               userId,
-              error instanceof Error ? error : new Error('Network error')
+              error instanceof Error ? error : new Error("Network error")
             )
           );
         });
-    };
+    }
 
-    return Arr.foldl<UserId, Record<UserId, Promise<User>>>(userIds, (acc, userId) => {
-      acc[userId] = lookup(userId).getOr(
-        Promise.resolve({
-          id: userId,
-          name: userId,
-          avatar: DefaultAvatar.generateUserAvatar({ id: userId, name: userId })
-        })
-      );
-      return acc;
-    }, {});
+    return Arr.foldl<UserId, Record<UserId, Promise<User>>>(
+      userIds,
+      (acc, userId) => {
+        acc[userId] = lookup(userId).getOr(
+          Promise.resolve({
+            id: userId,
+            name: userId,
+            avatar: DefaultAvatar.generateUserAvatar({
+              id: userId,
+              name: userId,
+            }),
+          })
+        );
+        return acc;
+      },
+      {}
+    );
   };
 
   const userId = Options.getUserId(editor);
@@ -222,7 +241,6 @@ const UserLookup = (editor: Editor): UserLookup => {
   });
 };
 
-const createUserLookup = (editor: Editor): UserLookup =>
-  UserLookup(editor);
+const createUserLookup = (editor: Editor): UserLookup => UserLookup(editor);
 
 export { createUserLookup };

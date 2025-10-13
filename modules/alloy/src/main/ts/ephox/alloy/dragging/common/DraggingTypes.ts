@@ -1,18 +1,29 @@
-import type { Optional } from '@ephox/katamari';
-import type { EventArgs, SugarElement, SugarPosition } from '@ephox/sugar';
+import type { Optional } from "avada-ephox-katamari";
+import type { EventArgs, SugarElement, SugarPosition } from "@ephox/sugar";
 
-import type { Bounds } from '../../alien/Boxes';
-import type * as Behaviour from '../../api/behaviour/Behaviour';
-import type { AlloyComponent } from '../../api/component/ComponentApi';
-import type { CoordAdt } from '../../api/data/DragCoord';
-import type * as AlloyEvents from '../../api/events/AlloyEvents';
-import type { BehaviourState } from '../../behaviour/common/BehaviourState';
-import type { MouseDraggingConfigSpec } from '../mouse/MouseDraggingTypes';
-import type { MouseOrTouchDraggingConfigSpec } from '../mouseortouch/MouseOrTouchDraggingTypes';
-import type { TouchDraggingConfigSpec } from '../touch/TouchDraggingTypes';
+import type { Bounds } from "../../alien/Boxes";
+import type * as Behaviour from "../../api/behaviour/Behaviour";
+import type { AlloyComponent } from "../../api/component/ComponentApi";
+import type { CoordAdt } from "../../api/data/DragCoord";
+import type * as AlloyEvents from "../../api/events/AlloyEvents";
+import type { BehaviourState } from "../../behaviour/common/BehaviourState";
+import type { MouseDraggingConfigSpec } from "../mouse/MouseDraggingTypes";
+import type { MouseOrTouchDraggingConfigSpec } from "../mouseortouch/MouseOrTouchDraggingTypes";
+import type { TouchDraggingConfigSpec } from "../touch/TouchDraggingTypes";
 
-export interface DraggingBehaviour<E> extends Behaviour.AlloyBehaviour<DraggingConfigSpec<E>, DraggingConfig<E>, DraggingState> {
-  config: (config: DraggingConfigSpec<E>) => Behaviour.NamedConfiguredBehaviour<DraggingConfigSpec<E>, DraggingConfig<E>, DraggingState>;
+export interface DraggingBehaviour<E>
+  extends Behaviour.AlloyBehaviour<
+    DraggingConfigSpec<E>,
+    DraggingConfig<E>,
+    DraggingState
+  > {
+  config: (
+    config: DraggingConfigSpec<E>
+  ) => Behaviour.NamedConfiguredBehaviour<
+    DraggingConfigSpec<E>,
+    DraggingConfig<E>,
+    DraggingState
+  >;
   snap: (sConfig: SnapConfigSpec<E>) => SnapConfig<E>;
   snapTo: (component: AlloyComponent, sConfig: SnapConfig<E>) => void;
 }
@@ -23,9 +34,12 @@ export interface DraggingBehaviour<E> extends Behaviour.AlloyBehaviour<DraggingC
  *  - touch: Will allow dragging when using touch events only
  *  - mouseOrTouch: Will allow dragging with both mouse and touch events
  */
-export type DraggingMode = 'touch' | 'mouse' | 'mouseOrTouch';
+export type DraggingMode = "touch" | "mouse" | "mouseOrTouch";
 export type SensorCoords = (x: number, y: number) => CoordAdt;
-export type OutputCoords = (x: Optional<number>, y: Optional<number>) => CoordAdt;
+export type OutputCoords = (
+  x: Optional<number>,
+  y: Optional<number>
+) => CoordAdt;
 
 export interface SnapConfig<E> {
   readonly sensor: CoordAdt;
@@ -70,30 +84,54 @@ export interface SnapsConfigSpec<E> {
 }
 
 export interface DraggingConfig<E> {
-  readonly getTarget: (comp: SugarElement<HTMLElement>) => SugarElement<HTMLElement>;
+  readonly getTarget: (
+    comp: SugarElement<HTMLElement>
+  ) => SugarElement<HTMLElement>;
   readonly snaps: Optional<SnapsConfig<E>>;
-  readonly onDrop: (comp: AlloyComponent, target: SugarElement<HTMLElement>) => void;
+  readonly onDrop: (
+    comp: AlloyComponent,
+    target: SugarElement<HTMLElement>
+  ) => void;
   readonly repositionTarget: boolean;
-  readonly onDrag: (comp: AlloyComponent, target: SugarElement<HTMLElement>, delta: SugarPosition) => void;
+  readonly onDrag: (
+    comp: AlloyComponent,
+    target: SugarElement<HTMLElement>,
+    delta: SugarPosition
+  ) => void;
   readonly getBounds: () => Bounds;
   readonly blockerClass: string;
   readonly dragger: {
-    readonly handlers: (dragConfig: DraggingConfig<E>, dragState: DraggingState) => AlloyEvents.AlloyEventRecord;
+    readonly handlers: (
+      dragConfig: DraggingConfig<E>,
+      dragState: DraggingState
+    ) => AlloyEvents.AlloyEventRecord;
   };
 }
 
 export interface CommonDraggingConfigSpec<E> {
   readonly useFixed?: () => boolean;
-  readonly onDrop?: (comp: AlloyComponent, target: SugarElement<HTMLElement>) => void;
+  readonly onDrop?: (
+    comp: AlloyComponent,
+    target: SugarElement<HTMLElement>
+  ) => void;
   readonly repositionTarget?: boolean;
-  readonly onDrag?: (comp: AlloyComponent, target: SugarElement<HTMLElement>, delta: SugarPosition) => void;
-  readonly getTarget?: (elem: SugarElement<HTMLElement>) => SugarElement<HTMLElement>;
+  readonly onDrag?: (
+    comp: AlloyComponent,
+    target: SugarElement<HTMLElement>,
+    delta: SugarPosition
+  ) => void;
+  readonly getTarget?: (
+    elem: SugarElement<HTMLElement>
+  ) => SugarElement<HTMLElement>;
   readonly getBounds?: () => Bounds;
   readonly snaps?: SnapsConfigSpec<E>;
   readonly blockerClass: string;
 }
 
-export type DraggingConfigSpec<E> = MouseDraggingConfigSpec<E> | TouchDraggingConfigSpec<E> | MouseOrTouchDraggingConfigSpec<E>;
+export type DraggingConfigSpec<E> =
+  | MouseDraggingConfigSpec<E>
+  | TouchDraggingConfigSpec<E>
+  | MouseOrTouchDraggingConfigSpec<E>;
 
 export interface DragModeDeltas<E extends Event, T> {
   readonly getData: (event: EventArgs<E>) => Optional<T>;
@@ -107,10 +145,13 @@ export interface DragStartData {
 }
 
 export interface BaseDraggingState<T> extends BehaviourState {
-  readonly update: <E extends Event>(mode: DragModeDeltas<E, T>, dragEvent: EventArgs<E>) => Optional<T>;
+  readonly update: <E extends Event>(
+    mode: DragModeDeltas<E, T>,
+    dragEvent: EventArgs<E>
+  ) => Optional<T>;
   readonly setStartData: (data: DragStartData) => void;
   readonly getStartData: () => Optional<DragStartData>;
   readonly reset: () => void;
 }
 
-export interface DraggingState extends BaseDraggingState<SugarPosition> { }
+export interface DraggingState extends BaseDraggingState<SugarPosition> {}

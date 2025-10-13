@@ -1,6 +1,6 @@
-import { Arr, Obj } from '@ephox/katamari';
+import { Arr, Obj } from "avada-ephox-katamari";
 
-import Env from 'tinymce/core/api/Env';
+import Env from "tinymce/core/api/Env";
 
 // Converts shortcut format to Mac/PC variants
 // Note: This is different to the help shortcut converter, as it doesn't padd the + symbol with spaces
@@ -8,19 +8,19 @@ import Env from 'tinymce/core/api/Env';
 const convertText = (source: string): string => {
   const isMac = Env.os.isMacOS() || Env.os.isiOS();
   const mac = {
-    alt: '\u2325',
-    ctrl: '\u2303',
-    shift: '\u21E7',
-    meta: '\u2318',
-    access: '\u2303\u2325'
+    alt: "\u2325",
+    ctrl: "\u2303",
+    shift: "\u21E7",
+    meta: "\u2318",
+    access: "\u2303\u2325",
   };
   const other = {
-    meta: 'Ctrl',
-    access: 'Shift+Alt'
+    meta: "Ctrl",
+    access: "Shift+Alt",
   };
   const replace: Record<string, string> = isMac ? mac : other;
 
-  const shortcut = source.split('+');
+  const shortcut = source.split("+");
 
   const updated = Arr.map(shortcut, (segment: string) => {
     // search lowercase, but if not found use the original
@@ -28,9 +28,7 @@ const convertText = (source: string): string => {
     return Obj.has(replace, search) ? replace[search] : segment;
   });
 
-  return isMac ? updated.join('') : updated.join('+');
+  return isMac ? updated.join("") : updated.join("+");
 };
 
-export {
-  convertText
-};
+export { convertText };

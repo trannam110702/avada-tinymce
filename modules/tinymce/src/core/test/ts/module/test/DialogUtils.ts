@@ -1,30 +1,31 @@
-import type { Dialog } from '@ephox/bridge';
+import type { Dialog } from "avada-ephox-bridge";
 
-import type Editor from 'tinymce/core/api/Editor';
-import type { WindowParams } from 'tinymce/core/api/WindowManager';
+import type Editor from "tinymce/core/api/Editor";
+import type { WindowParams } from "tinymce/core/api/WindowManager";
 
 const dummyDialog: Dialog.DialogSpec<{}> = {
-  title: 'Dummy dialog',
+  title: "Dummy dialog",
   body: {
-    type: 'panel',
+    type: "panel",
     items: [
       {
-        type: 'htmlpanel',
-        html: 'Lorem ipsum'
-      }
-    ]
+        type: "htmlpanel",
+        html: "Lorem ipsum",
+      },
+    ],
   },
   buttons: [
     {
-      type: 'submit',
-      text: 'Ok'
-    }
-  ]
+      type: "submit",
+      text: "Ok",
+    },
+  ],
 };
 
-const open = (editor: Editor, params?: WindowParams): Dialog.DialogInstanceApi<{}> =>
+const open = (
+  editor: Editor,
+  params?: WindowParams
+): Dialog.DialogInstanceApi<{}> =>
   editor.windowManager.open(dummyDialog, params);
 
-export {
-  open
-};
+export { open };

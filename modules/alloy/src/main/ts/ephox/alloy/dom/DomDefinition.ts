@@ -1,5 +1,5 @@
-import type { Optional } from '@ephox/katamari';
-import type { SugarElement } from '@ephox/sugar';
+import type { Optional } from "avada-ephox-katamari";
+import type { SugarElement } from "@ephox/sugar";
 
 export interface GeneralDefinitionSpec<EC> {
   uid: string;
@@ -13,9 +13,8 @@ export interface GeneralDefinitionSpec<EC> {
   // defChildren?: DC[];
 }
 
-export interface DomDefinitionSpec extends GeneralDefinitionSpec<SugarElement<Node>> {
-
-}
+export interface DomDefinitionSpec
+  extends GeneralDefinitionSpec<SugarElement<Node>> {}
 
 export interface GeneralDefinitionDetail<EC> {
   uid: string;
@@ -28,27 +27,28 @@ export interface GeneralDefinitionDetail<EC> {
   domChildren: EC[];
 }
 
-export interface DomDefinitionDetail extends GeneralDefinitionDetail<SugarElement<Node>> {
-
-}
+export interface DomDefinitionDetail
+  extends GeneralDefinitionDetail<SugarElement<Node>> {}
 
 const defToStr = <EC>(defn: GeneralDefinitionDetail<EC>): string => {
   const raw = defToRaw(defn);
   return JSON.stringify(raw, null, 2);
 };
 
-const defToRaw = <EC>(defn: GeneralDefinitionDetail<EC>): GeneralDefinitionSpec<string> => ({
+const defToRaw = <EC>(
+  defn: GeneralDefinitionDetail<EC>
+): GeneralDefinitionSpec<string> => ({
   uid: defn.uid,
   tag: defn.tag,
   classes: defn.classes,
   attributes: defn.attributes,
   styles: defn.styles,
-  value: defn.value.getOr('<none>'),
-  innerHtml: defn.innerHtml.getOr('<none>'),
-  domChildren: defn.domChildren.length === 0 ? '0 children, but still specified' : String(defn.domChildren.length)
+  value: defn.value.getOr("<none>"),
+  innerHtml: defn.innerHtml.getOr("<none>"),
+  domChildren:
+    defn.domChildren.length === 0
+      ? "0 children, but still specified"
+      : String(defn.domChildren.length),
 });
 
-export {
-  defToStr,
-  defToRaw
-};
+export { defToStr, defToRaw };

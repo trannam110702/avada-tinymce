@@ -1,26 +1,29 @@
-import { Num, Optional } from '@ephox/katamari';
+import { Num, Optional } from "avada-ephox-katamari";
 
-import { Gene } from '../api/Gene';
-import { TextGene } from '../api/TextGene';
+import { Gene } from "../api/Gene";
+import { TextGene } from "../api/TextGene";
 
 interface Seed {
   readonly random: number;
 }
 
 const isNu = (item: Gene): boolean => {
-  return item.id === 'nu_' + item.name || Optional.from(item.text).exists((text) => item.id === '?_' + text);
+  return (
+    item.id === "nu_" + item.name ||
+    Optional.from(item.text).exists((text) => item.id === "?_" + text)
+  );
 };
 
 const seed = (): Seed => {
   return {
-    random: Num.random()
+    random: Num.random(),
   };
 };
 
 const nu = (name: string): Gene & Seed => {
   return {
-    ...Gene('nu_' + name, name),
-    ...seed()
+    ...Gene("nu_" + name, name),
+    ...seed(),
   };
 };
 
@@ -28,20 +31,15 @@ const clone = (item: Gene): Gene => {
   return {
     ...item,
     children: [],
-    id: 'clone**<' + item.id + '>'
+    id: "clone**<" + item.id + ">",
   };
 };
 
 const text = (value: string): Gene => {
   return {
-    ...TextGene('?_' + value, value),
-    ...seed()
+    ...TextGene("?_" + value, value),
+    ...seed(),
   };
 };
 
-export {
-  nu,
-  clone,
-  text,
-  isNu
-};
+export { nu, clone, text, isNu };

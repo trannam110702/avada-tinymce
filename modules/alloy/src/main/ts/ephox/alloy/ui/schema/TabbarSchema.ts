@@ -1,38 +1,38 @@
-import { FieldSchema } from '@ephox/boulder';
-import { Fun } from '@ephox/katamari';
+import { FieldSchema } from "@ephox/boulder";
+import { Fun } from "avada-ephox-katamari";
 
-import { Highlighting } from '../../api/behaviour/Highlighting';
-import { Keying } from '../../api/behaviour/Keying';
-import type { AlloyComponent } from '../../api/component/ComponentApi';
-import * as SketchBehaviours from '../../api/component/SketchBehaviours';
-import * as AlloyTriggers from '../../api/events/AlloyTriggers';
-import * as SystemEvents from '../../api/events/SystemEvents';
-import { TabButton } from '../../api/ui/TabButton';
-import * as Fields from '../../data/Fields';
-import * as PartType from '../../parts/PartType';
-import type { TabbarDetail } from '../types/TabbarTypes';
-import type { TabButtonSpec } from '../types/TabButtonTypes';
+import { Highlighting } from "../../api/behaviour/Highlighting";
+import { Keying } from "../../api/behaviour/Keying";
+import type { AlloyComponent } from "../../api/component/ComponentApi";
+import * as SketchBehaviours from "../../api/component/SketchBehaviours";
+import * as AlloyTriggers from "../../api/events/AlloyTriggers";
+import * as SystemEvents from "../../api/events/SystemEvents";
+import { TabButton } from "../../api/ui/TabButton";
+import * as Fields from "../../data/Fields";
+import * as PartType from "../../parts/PartType";
+import type { TabbarDetail } from "../types/TabbarTypes";
+import type { TabButtonSpec } from "../types/TabButtonTypes";
 
 const schema = Fun.constant([
-  FieldSchema.required('tabs'),
+  FieldSchema.required("tabs"),
 
-  FieldSchema.required('dom'),
+  FieldSchema.required("dom"),
 
-  FieldSchema.defaulted('clickToDismiss', false),
-  SketchBehaviours.field('tabbarBehaviours', [ Highlighting, Keying ]),
-  Fields.markers([ 'tabClass', 'selectedClass' ])
+  FieldSchema.defaulted("clickToDismiss", false),
+  SketchBehaviours.field("tabbarBehaviours", [Highlighting, Keying]),
+  Fields.markers(["tabClass", "selectedClass"]),
 ]);
 
 const tabsPart = PartType.group<TabbarDetail, TabButtonSpec>({
   factory: TabButton,
-  name: 'tabs',
-  unit: 'tab',
+  name: "tabs",
+  unit: "tab",
   overrides: (barDetail) => {
     const dismissTab = (tabbar: AlloyComponent, button: AlloyComponent) => {
       Highlighting.dehighlight(tabbar, button);
       AlloyTriggers.emitWith(tabbar, SystemEvents.dismissTab(), {
         tabbar,
-        button
+        button,
       });
     };
 
@@ -40,7 +40,7 @@ const tabsPart = PartType.group<TabbarDetail, TabButtonSpec>({
       Highlighting.highlight(tabbar, button);
       AlloyTriggers.emitWith(tabbar, SystemEvents.changeTab(), {
         tabbar,
-        button
+        button,
       });
     };
 
@@ -63,20 +63,14 @@ const tabsPart = PartType.group<TabbarDetail, TabButtonSpec>({
       },
 
       domModification: {
-        classes: [ barDetail.markers.tabClass ]
-      }
+        classes: [barDetail.markers.tabClass],
+      },
     };
-  }
+  },
 });
 
-const parts: () => PartType.PartTypeAdt[] = Fun.constant([
-  tabsPart
-]);
+const parts: () => PartType.PartTypeAdt[] = Fun.constant([tabsPart]);
 
-const name = Fun.constant('Tabbar');
+const name = Fun.constant("Tabbar");
 
-export {
-  name,
-  schema,
-  parts
-};
+export { name, schema, parts };

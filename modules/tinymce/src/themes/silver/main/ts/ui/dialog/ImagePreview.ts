@@ -1,12 +1,25 @@
-import { type AlloyComponent, Behaviour, Memento, type SimpleSpec } from '@ephox/alloy';
-import type { Dialog } from '@ephox/bridge';
-import { Cell, Optional, Type } from '@ephox/katamari';
-import { Attribute, Class, Css, Height, Ready, type SugarElement, Width } from '@ephox/sugar';
+import {
+  type AlloyComponent,
+  Behaviour,
+  Memento,
+  type SimpleSpec,
+} from "avada-ephox-alloy";
+import type { Dialog } from "avada-ephox-bridge";
+import { Cell, Optional, Type } from "avada-ephox-katamari";
+import {
+  Attribute,
+  Class,
+  Css,
+  Height,
+  Ready,
+  type SugarElement,
+  Width,
+} from "@ephox/sugar";
 
-import { ComposingConfigs } from '../alien/ComposingConfigs';
-import * as RepresentingConfigs from '../alien/RepresentingConfigs';
+import { ComposingConfigs } from "../alien/ComposingConfigs";
+import * as RepresentingConfigs from "../alien/RepresentingConfigs";
 
-type ImagePreviewSpec = Omit<Dialog.ImagePreview, 'type'>;
+type ImagePreviewSpec = Omit<Dialog.ImagePreview, "type">;
 
 export interface ImagePreviewDataSpec {
   readonly url: string;
@@ -16,65 +29,85 @@ export interface ImagePreviewDataSpec {
   readonly cachedHeight: Optional<number>;
 }
 
-const calculateImagePosition = (panelWidth: number, panelHeight: number, imageWidth: number, imageHeight: number, zoom: number) => {
+const calculateImagePosition = (
+  panelWidth: number,
+  panelHeight: number,
+  imageWidth: number,
+  imageHeight: number,
+  zoom: number
+) => {
   const width = imageWidth * zoom;
   const height = imageHeight * zoom;
   const left = Math.max(0, panelWidth / 2 - width / 2);
   const top = Math.max(0, panelHeight / 2 - height / 2);
 
   return {
-    left: left.toString() + 'px',
-    top: top.toString() + 'px',
-    width: width.toString() + 'px',
-    height: height.toString() + 'px',
+    left: left.toString() + "px",
+    top: top.toString() + "px",
+    width: width.toString() + "px",
+    height: height.toString() + "px",
   };
 };
 
-const zoomToFit = (panel: SugarElement<HTMLElement>, width: number, height: number) => {
+const zoomToFit = (
+  panel: SugarElement<HTMLElement>,
+  width: number,
+  height: number
+) => {
   const panelW = Width.get(panel);
   const panelH = Height.get(panel);
   return Math.min(panelW / width, panelH / height, 1);
 };
 
-export const renderImagePreview = (spec: ImagePreviewSpec, initialData: Optional<Dialog.ImagePreviewData>): SimpleSpec => {
-  const cachedData = Cell<Dialog.ImagePreviewData>(initialData.getOr({ url: '' }));
+export const renderImagePreview = (
+  spec: ImagePreviewSpec,
+  initialData: Optional<Dialog.ImagePreviewData>
+): SimpleSpec => {
+  const cachedData = Cell<Dialog.ImagePreviewData>(
+    initialData.getOr({ url: "" })
+  );
 
   const memImage = Memento.record({
     dom: {
-      tag: 'img',
-      classes: [ 'tox-imagepreview__image' ],
-      attributes: initialData.map((data) => ({ src: data.url })).getOr({})
+      tag: "img",
+      classes: ["tox-imagepreview__image"],
+      attributes: initialData.map((data) => ({ src: data.url })).getOr({}),
     },
   });
 
   const memContainer = Memento.record({
     dom: {
-      tag: 'div',
-      classes: [ 'tox-imagepreview__container' ],
+      tag: "div",
+      classes: ["tox-imagepreview__container"],
       attributes: {
-        role: 'presentation'
+        role: "presentation",
       },
     },
-    components: [
-      memImage.asSpec()
-    ]
+    components: [memImage.asSpec()],
   });
 
-  const setValue = (frameComponent: AlloyComponent, data: ImagePreviewDataSpec) => {
+  const setValue = (
+    frameComponent: AlloyComponent,
+    data: ImagePreviewDataSpec
+  ) => {
     const translatedData: Dialog.ImagePreviewData = {
-      url: data.url
+      url: data.url,
     };
     // update properties that are set by the data
-    data.zoom.each((z) => translatedData.zoom = z);
-    data.cachedWidth.each((z) => translatedData.cachedWidth = z);
-    data.cachedHeight.each((z) => translatedData.cachedHeight = z);
+    data.zoom.each((z) => (translatedData.zoom = z));
+    data.cachedWidth.each((z) => (translatedData.cachedWidth = z));
+    data.cachedHeight.each((z) => (translatedData.cachedHeight = z));
     cachedData.set(translatedData);
 
     const applyFramePositioning = () => {
       const { cachedWidth, cachedHeight, zoom } = translatedData;
       if (!Type.isUndefined(cachedWidth) && !Type.isUndefined(cachedHeight)) {
         if (Type.isUndefined(zoom)) {
-          const z = zoomToFit(frameComponent.element, cachedWidth, cachedHeight);
+          const z = zoomToFit(
+            frameComponent.element,
+            cachedWidth,
+            cachedHeight
+          );
           // sneaky mutation since we own the object
           translatedData.zoom = z;
         }
@@ -93,9 +126,9 @@ export const renderImagePreview = (spec: ImagePreviewSpec, initialData: Optional
 
     memImage.getOpt(frameComponent).each((imageComponent) => {
       const img = imageComponent.element;
-      if (data.url !== Attribute.get(img, 'src')) {
-        Attribute.set(img, 'src', data.url);
-        Class.remove(frameComponent.element, 'tox-imagepreview__loaded');
+      if (data.url !== Attribute.get(img, "src")) {
+        Attribute.set(img, "src", data.url);
+        Class.remove(frameComponent.element, "tox-imagepreview__loaded");
       }
 
       applyFramePositioning();
@@ -105,7 +138,7 @@ export const renderImagePreview = (spec: ImagePreviewSpec, initialData: Optional
         // Ensure the component hasn't been removed while the image was loading
         // if it is disconnected, just do nothing
         if (frameComponent.getSystem().isConnected()) {
-          Class.add(frameComponent.element, 'tox-imagepreview__loaded');
+          Class.add(frameComponent.element, "tox-imagepreview__loaded");
           // sneaky mutation since we own the object
           translatedData.cachedWidth = img.dom.naturalWidth;
           translatedData.cachedHeight = img.dom.naturalHeight;
@@ -116,28 +149,28 @@ export const renderImagePreview = (spec: ImagePreviewSpec, initialData: Optional
   };
 
   const styles: Record<string, string> = {};
-  spec.height.each((h) => styles.height = h);
+  spec.height.each((h) => (styles.height = h));
 
   // TODO: TINY-8393 Use the initial data properly once it's validated
-  const fakeValidatedData: Optional<ImagePreviewDataSpec> = initialData.map((d) => ({
-    url: d.url,
-    zoom: Optional.from(d.zoom),
-    cachedWidth: Optional.from(d.cachedWidth),
-    cachedHeight: Optional.from(d.cachedHeight),
-  }));
+  const fakeValidatedData: Optional<ImagePreviewDataSpec> = initialData.map(
+    (d) => ({
+      url: d.url,
+      zoom: Optional.from(d.zoom),
+      cachedWidth: Optional.from(d.cachedWidth),
+      cachedHeight: Optional.from(d.cachedHeight),
+    })
+  );
 
   return {
     dom: {
-      tag: 'div',
-      classes: [ 'tox-imagepreview' ],
+      tag: "div",
+      classes: ["tox-imagepreview"],
       styles,
       attributes: {
-        role: 'presentation'
-      }
+        role: "presentation",
+      },
     },
-    components: [
-      memContainer.asSpec(),
-    ],
+    components: [memContainer.asSpec()],
     behaviours: Behaviour.derive([
       ComposingConfigs.self(),
       RepresentingConfigs.withComp(
@@ -152,6 +185,6 @@ export const renderImagePreview = (spec: ImagePreviewSpec, initialData: Optional
           cachedData.get(),
         setValue
       ),
-    ])
+    ]),
   };
 };

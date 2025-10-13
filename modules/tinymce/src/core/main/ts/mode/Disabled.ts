@@ -1,27 +1,43 @@
-import { Arr, type Optional, Strings } from '@ephox/katamari';
-import { Attribute, Compare, ContentEditable, SelectorFilter, SelectorFind, SugarElement } from '@ephox/sugar';
+import { Arr, type Optional, Strings } from "avada-ephox-katamari";
+import {
+  Attribute,
+  Compare,
+  ContentEditable,
+  SelectorFilter,
+  SelectorFind,
+  SugarElement,
+} from "@ephox/sugar";
 
-import type Editor from '../api/Editor';
-import * as Options from '../api/Options';
-import VK from '../api/util/VK';
-import * as ModeUtils from '../util/ModeUtils';
+import type Editor from "../api/Editor";
+import * as Options from "../api/Options";
+import VK from "../api/util/VK";
+import * as ModeUtils from "../util/ModeUtils";
 
 const isDisabled = (editor: Editor): boolean => Options.isDisabled(editor);
 
-const internalContentEditableAttr = 'data-mce-contenteditable';
+const internalContentEditableAttr = "data-mce-contenteditable";
 
 const switchOffContentEditableTrue = (elm: SugarElement<Node>) => {
-  Arr.each(SelectorFilter.descendants<HTMLElement>(elm, '*[contenteditable="true"]'), (elm) => {
-    Attribute.set(elm, internalContentEditableAttr, 'true');
-    ContentEditable.set(elm, false);
-  });
+  Arr.each(
+    SelectorFilter.descendants<HTMLElement>(elm, '*[contenteditable="true"]'),
+    (elm) => {
+      Attribute.set(elm, internalContentEditableAttr, "true");
+      ContentEditable.set(elm, false);
+    }
+  );
 };
 
 const switchOnContentEditableTrue = (elm: SugarElement<Node>) => {
-  Arr.each(SelectorFilter.descendants<HTMLElement>(elm, `*[${internalContentEditableAttr}="true"]`), (elm) => {
-    Attribute.remove(elm, internalContentEditableAttr);
-    ContentEditable.set(elm, true);
-  });
+  Arr.each(
+    SelectorFilter.descendants<HTMLElement>(
+      elm,
+      `*[${internalContentEditableAttr}="true"]`
+    ),
+    (elm) => {
+      Attribute.remove(elm, internalContentEditableAttr);
+      ContentEditable.set(elm, true);
+    }
+  );
 };
 
 const toggleDisabled = (editor: Editor, state: boolean): void => {
@@ -41,18 +57,18 @@ const registerDisabledContentFilters = (editor: Editor): void => {
   if (editor.serializer) {
     registerFilters(editor);
   } else {
-    editor.on('PreInit', () => {
+    editor.on("PreInit", () => {
       registerFilters(editor);
     });
   }
 };
 
 const registerFilters = (editor: Editor): void => {
-  editor.parser.addAttributeFilter('contenteditable', (nodes) => {
+  editor.parser.addAttributeFilter("contenteditable", (nodes) => {
     if (isDisabled(editor)) {
       Arr.each(nodes, (node) => {
-        node.attr(internalContentEditableAttr, node.attr('contenteditable'));
-        node.attr('contenteditable', 'false');
+        node.attr(internalContentEditableAttr, node.attr("contenteditable"));
+        node.attr("contenteditable", "false");
       });
     }
   });
@@ -60,7 +76,7 @@ const registerFilters = (editor: Editor): void => {
   editor.serializer.addAttributeFilter(internalContentEditableAttr, (nodes) => {
     if (isDisabled(editor)) {
       Arr.each(nodes, (node) => {
-        node.attr('contenteditable', node.attr(internalContentEditableAttr));
+        node.attr("contenteditable", node.attr(internalContentEditableAttr));
       });
     }
   });
@@ -68,15 +84,22 @@ const registerFilters = (editor: Editor): void => {
   editor.serializer.addTempAttr(internalContentEditableAttr);
 };
 
-const isClickEvent = (e: Event): e is MouseEvent => e.type === 'click';
+const isClickEvent = (e: Event): e is MouseEvent => e.type === "click";
 
-const allowedEvents: ReadonlyArray<string> = [ 'copy' ];
+const allowedEvents: ReadonlyArray<string> = ["copy"];
 
-const isAllowedEventInDisabledMode = (e: Event) => Arr.contains(allowedEvents, e.type);
+const isAllowedEventInDisabledMode = (e: Event) =>
+  Arr.contains(allowedEvents, e.type);
 
-const getAnchorHrefOpt = (editor: Editor, elm: SugarElement<Node>): Optional<string> => {
-  const isRoot = (elm: SugarElement<Node>) => Compare.eq(elm, SugarElement.fromDom(editor.getBody()));
-  return SelectorFind.closest<HTMLAnchorElement>(elm, 'a', isRoot).bind((a) => Attribute.getOpt(a, 'href'));
+const getAnchorHrefOpt = (
+  editor: Editor,
+  elm: SugarElement<Node>
+): Optional<string> => {
+  const isRoot = (elm: SugarElement<Node>) =>
+    Compare.eq(elm, SugarElement.fromDom(editor.getBody()));
+  return SelectorFind.closest<HTMLAnchorElement>(elm, "a", isRoot).bind((a) =>
+    Attribute.getOpt(a, "href")
+  );
 };
 
 const processDisabledEvents = (editor: Editor, e: Event): void => {
@@ -91,12 +114,18 @@ const processDisabledEvents = (editor: Editor, e: Event): void => {
     getAnchorHrefOpt(editor, elm).each((href) => {
       e.preventDefault();
       if (/^#/.test(href)) {
-        const targetEl = editor.dom.select(`${href},[name="${Strings.removeLeading(href, '#')}"]`);
+        const targetEl = editor.dom.select(
+          `${href},[name="${Strings.removeLeading(href, "#")}"]`
+        );
         if (targetEl.length) {
           editor.selection.scrollIntoView(targetEl[0], true);
         }
       } else {
-        window.open(href, '_blank', 'rel=noopener noreferrer,menubar=yes,toolbar=yes,location=yes,status=yes,resizable=yes,scrollbars=yes');
+        window.open(
+          href,
+          "_blank",
+          "rel=noopener noreferrer,menubar=yes,toolbar=yes,location=yes,status=yes,resizable=yes,scrollbars=yes"
+        );
       }
     });
   } else if (isAllowedEventInDisabledMode(e)) {
@@ -105,14 +134,14 @@ const processDisabledEvents = (editor: Editor, e: Event): void => {
 };
 
 const registerDisabledModeEventHandlers = (editor: Editor): void => {
-  editor.on('ShowCaret ObjectSelected', (e) => {
+  editor.on("ShowCaret ObjectSelected", (e) => {
     if (isDisabled(editor)) {
       e.preventDefault();
     }
   });
 
   // Preprend to the handlers as this should be the first to fire
-  editor.on('DisabledStateChange', (e) => {
+  editor.on("DisabledStateChange", (e) => {
     if (!e.isDefaultPrevented()) {
       toggleDisabled(editor, e.state);
     }
@@ -129,5 +158,5 @@ export {
   processDisabledEvents,
   getAnchorHrefOpt,
   toggleDisabled,
-  registerEventsAndFilters
+  registerEventsAndFilters,
 };

@@ -1,7 +1,7 @@
-import type { Universe } from '@ephox/boss';
-import { Arr, Optional } from '@ephox/katamari';
-import { Spot, type SpotRange } from '@ephox/phoenix';
-import { PositionArray } from '@ephox/polaris';
+import type { Universe } from "@ephox/boss";
+import { Arr, Optional } from "avada-ephox-katamari";
+import { Spot, type SpotRange } from "@ephox/phoenix";
+import { PositionArray } from "@ephox/polaris";
 
 interface TextdataGet<E> {
   readonly list: SpotRange<E>[];
@@ -17,22 +17,33 @@ export interface Textdata<E> extends TextdataGet<E> {
  */
 const get = <E, D>(universe: Universe<E, D>, elements: E[]): TextdataGet<E> => {
   const list = PositionArray.generate(elements, (x, start) => {
-    return universe.property().isText(x) ?
-      Optional.some(Spot.range(x, start, start + universe.property().getText(x).length)) :
-      Optional.none<SpotRange<E>>();
+    return universe.property().isText(x)
+      ? Optional.some(
+          Spot.range(x, start, start + universe.property().getText(x).length)
+        )
+      : Optional.none<SpotRange<E>>();
   });
 
-  const allText = Arr.foldr(list, (b, a) => {
-    return universe.property().getText(a.element) + b;
-  }, '');
+  const allText = Arr.foldr(
+    list,
+    (b, a) => {
+      return universe.property().getText(a.element) + b;
+    },
+    ""
+  );
 
   return {
     list,
-    text: allText
+    text: allText,
   };
 };
 
-const cursor = <E, D>(universe: Universe<E, D>, data: TextdataGet<E>, current: E, offset: number): Textdata<E> => {
+const cursor = <E, D>(
+  universe: Universe<E, D>,
+  data: TextdataGet<E>,
+  current: E,
+  offset: number
+): Textdata<E> => {
   const position = PositionArray.find(data.list, (item) => {
     return universe.eq(item.element, current);
   }).map((element) => {
@@ -42,7 +53,7 @@ const cursor = <E, D>(universe: Universe<E, D>, data: TextdataGet<E>, current: E
   return {
     list: data.list,
     text: data.text,
-    cursor: position
+    cursor: position,
   };
 };
 
@@ -52,11 +63,16 @@ const cursor = <E, D>(universe: Universe<E, D>, data: TextdataGet<E>, current: E
  * - the text found, as a string
  * - the cursor position of 'offset' in the text
  */
-const from = <E, D>(universe: Universe<E, D>, elements: E[], current: E, offset: number): Textdata<E> => {
+const from = <E, D>(
+  universe: Universe<E, D>,
+  elements: E[],
+  current: E,
+  offset: number
+): Textdata<E> => {
   const data = get(universe, elements);
   return cursor(universe, data, current, offset);
 };
 
 export const Textdata = {
-  from
+  from,
 };

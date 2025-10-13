@@ -1,12 +1,12 @@
-import type { Universe } from '@ephox/boss';
-import { Fun, Optional } from '@ephox/katamari';
-import { Gather, type Traverse } from '@ephox/phoenix';
+import type { Universe } from "@ephox/boss";
+import { Fun, Optional } from "avada-ephox-katamari";
+import { Gather, type Traverse } from "@ephox/phoenix";
 
-import { ZonePosition } from '../api/general/ZonePosition';
-import type { ZoneViewports } from '../api/general/ZoneViewports';
-import type { WordDecisionItem } from '../words/WordDecision';
+import { ZonePosition } from "../api/general/ZonePosition";
+import type { ZoneViewports } from "../api/general/ZoneViewports";
+import type { WordDecisionItem } from "../words/WordDecision";
 
-import { LanguageZones, type ZoneDetails } from './LanguageZones';
+import { LanguageZones, type ZoneDetails } from "./LanguageZones";
 
 // Figure out which direction to take the next step in. Returns None if the traversal should stop.
 const getNextStep = <E, D>(
@@ -14,13 +14,17 @@ const getNextStep = <E, D>(
   viewport: ZoneViewports<E>,
   traverse: Traverse<E>
 ): Optional<Traverse<E>> => {
-  if (universe.property().isSpecial(traverse.item) || universe.property().isNonEditable(traverse.item)) {
+  if (
+    universe.property().isSpecial(traverse.item) ||
+    universe.property().isNonEditable(traverse.item)
+  ) {
     return Optional.some({ item: traverse.item, mode: Gather.sidestep });
   } else if (!universe.property().isBoundary(traverse.item)) {
     return Optional.some(traverse);
   } else {
     // We are in a boundary, take the time to check where we are relative to the viewport
-    return ZonePosition.cata(viewport.assess(traverse.item),
+    return ZonePosition.cata(
+      viewport.assess(traverse.item),
       () => {
         // We are above the viewport, so skip
         // Only sidestep if we haven't already tried it. Otherwise, we'll loop forever.
@@ -51,7 +55,8 @@ const visit = <E, D>(
     stack.addDetail(transform(universe, traverse.item));
   } else if (universe.property().isBoundary(traverse.item)) {
     // Only visit this item if we are inside the viewport
-    ZonePosition.cata(viewport.assess(traverse.item),
+    ZonePosition.cata(
+      viewport.assess(traverse.item),
       Fun.noop, // Do nothing when above the viewport
       () => {
         // We are in the viewport, so process normally
@@ -97,8 +102,10 @@ const walk = <E, D>(
 
   // INVESTIGATE: Make the language zone stack immutable *and* performant
   const stack = LanguageZones.nu<E>(defaultLang);
-  let state = Optional.some<Traverse<E>>({ item: start, mode: Gather.advance })
-    .filter(shouldContinue);
+  let state = Optional.some<Traverse<E>>({
+    item: start,
+    mode: Gather.advance,
+  }).filter(shouldContinue);
 
   while (state.isSome()) {
     state.each((state) => visit(universe, stack, transform, viewport, state));
@@ -106,7 +113,14 @@ const walk = <E, D>(
     state = state
       .bind((state) => getNextStep(universe, viewport, state))
       .filter(shouldContinue)
-      .bind((traverse) => Gather.walk(universe, traverse.item, traverse.mode, Gather.walkers().right()))
+      .bind((traverse) =>
+        Gather.walk(
+          universe,
+          traverse.item,
+          traverse.mode,
+          Gather.walkers().right()
+        )
+      )
       .filter(shouldContinue);
   }
 
@@ -117,6 +131,4 @@ const walk = <E, D>(
   return stack.done();
 };
 
-export {
-  walk
-};
+export { walk };

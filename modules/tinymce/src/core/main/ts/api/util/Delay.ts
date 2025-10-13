@@ -1,10 +1,18 @@
-import { Type } from '@ephox/katamari';
+import { Type } from "avada-ephox-katamari";
 
-import type Editor from '../Editor';
+import type Editor from "../Editor";
 
 interface Delay {
-  setEditorInterval: (editor: Editor, callback: () => void, time?: number) => number;
-  setEditorTimeout: (editor: Editor, callback: () => void, time?: number) => number;
+  setEditorInterval: (
+    editor: Editor,
+    callback: () => void,
+    time?: number
+  ) => number;
+  setEditorTimeout: (
+    editor: Editor,
+    callback: () => void,
+    time?: number
+  ) => number;
 }
 
 /**
@@ -67,7 +75,7 @@ const Delay: Delay = {
     }, time);
 
     return timer;
-  }
+  },
 };
 
 export default Delay;

@@ -1,11 +1,11 @@
-import { Optional } from '@ephox/katamari';
-import { SugarElement, SugarNode, Traverse } from '@ephox/sugar';
+import { Optional } from "avada-ephox-katamari";
+import { SugarElement, SugarNode, Traverse } from "@ephox/sugar";
 
-import type DOMUtils from '../api/dom/DOMUtils';
-import DomTreeWalker from '../api/dom/TreeWalker';
-import * as NodeType from '../dom/NodeType';
+import type DOMUtils from "../api/dom/DOMUtils";
+import DomTreeWalker from "../api/dom/TreeWalker";
+import * as NodeType from "../dom/NodeType";
 
-import { moveEndPoint } from './SelectionUtils';
+import { moveEndPoint } from "./SelectionUtils";
 
 const getEndpointElement = (
   root: Element,
@@ -19,19 +19,34 @@ const getEndpointElement = (
 
   return Optional.from(container)
     .map(SugarElement.fromDom)
-    .map((elm) => !real || !rng.collapsed ? Traverse.child(elm, resolve(elm, offset)).getOr(elm) : elm)
-    .bind((elm) => SugarNode.isElement(elm) ? Optional.some(elm) : Traverse.parent(elm).filter(SugarNode.isElement))
+    .map((elm) =>
+      !real || !rng.collapsed
+        ? Traverse.child(elm, resolve(elm, offset)).getOr(elm)
+        : elm
+    )
+    .bind((elm) =>
+      SugarNode.isElement(elm)
+        ? Optional.some(elm)
+        : Traverse.parent(elm).filter(SugarNode.isElement)
+    )
     .map((elm) => elm.dom)
     .getOr(root);
 };
 
 const getStart = (root: Element, rng: Range, real: boolean = false): Element =>
-  getEndpointElement(root, rng, true, real, (elm, offset) => Math.min(Traverse.childNodesCount(elm), offset));
+  getEndpointElement(root, rng, true, real, (elm, offset) =>
+    Math.min(Traverse.childNodesCount(elm), offset)
+  );
 
 const getEnd = (root: Element, rng: Range, real: boolean = false): Element =>
-  getEndpointElement(root, rng, false, real, (elm, offset) => offset > 0 ? offset - 1 : offset);
+  getEndpointElement(root, rng, false, real, (elm, offset) =>
+    offset > 0 ? offset - 1 : offset
+  );
 
-const skipEmptyTextNodes = (node: Node | null, forwards: boolean): Node | null => {
+const skipEmptyTextNodes = (
+  node: Node | null,
+  forwards: boolean
+): Node | null => {
   const orig = node;
 
   while (node && NodeType.isText(node) && node.length === 0) {
@@ -92,12 +107,23 @@ const getNode = (root: HTMLElement, rng: Range | undefined): HTMLElement => {
   return NodeType.isHTMLElement(elm) ? elm : root;
 };
 
-const getSelectedBlocks = (dom: DOMUtils, rng: Range, startElm?: Element, endElm?: Element): Element[] => {
+const getSelectedBlocks = (
+  dom: DOMUtils,
+  rng: Range,
+  startElm?: Element,
+  endElm?: Element
+): Element[] => {
   const selectedBlocks: Element[] = [];
 
   const root = dom.getRoot();
-  const start = dom.getParent(startElm || getStart(root, rng, rng.collapsed), dom.isBlock);
-  const end = dom.getParent(endElm || getEnd(root, rng, rng.collapsed), dom.isBlock);
+  const start = dom.getParent(
+    startElm || getStart(root, rng, rng.collapsed),
+    dom.isBlock
+  );
+  const end = dom.getParent(
+    endElm || getEnd(root, rng, rng.collapsed),
+    dom.isBlock
+  );
 
   if (start && start !== root) {
     selectedBlocks.push(start);
@@ -121,7 +147,11 @@ const getSelectedBlocks = (dom: DOMUtils, rng: Range, startElm?: Element, endElm
   return selectedBlocks;
 };
 
-const select = (dom: DOMUtils, node: Node | null, content?: boolean): Optional<Range> =>
+const select = (
+  dom: DOMUtils,
+  node: Node | null,
+  content?: boolean
+): Optional<Range> =>
   Optional.from(node).bind((node) =>
     Optional.from(node.parentNode).map((parent) => {
       const idx = dom.nodeIndex(node);
@@ -140,10 +170,4 @@ const select = (dom: DOMUtils, node: Node | null, content?: boolean): Optional<R
     })
   );
 
-export {
-  getStart,
-  getEnd,
-  getNode,
-  getSelectedBlocks,
-  select
-};
+export { getStart, getEnd, getNode, getSelectedBlocks, select };

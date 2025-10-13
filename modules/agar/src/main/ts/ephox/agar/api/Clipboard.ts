@@ -1,22 +1,29 @@
-import { Arr, Obj } from '@ephox/katamari';
-import { SugarBody, type SugarElement } from '@ephox/sugar';
+import { Arr, Obj } from "avada-ephox-katamari";
+import { SugarBody, type SugarElement } from "@ephox/sugar";
 
-import { createCopyEvent, createCutEvent, createPasteEvent } from '../clipboard/ClipboardEvents';
-import { createDataTransfer } from '../datatransfer/DataTransfer';
-import { getWindowFromElement } from '../dragndrop/DndEvents';
-import * as BlobReader from '../file/BlobReader';
+import {
+  createCopyEvent,
+  createCutEvent,
+  createPasteEvent,
+} from "../clipboard/ClipboardEvents";
+import { createDataTransfer } from "../datatransfer/DataTransfer";
+import { getWindowFromElement } from "../dragndrop/DndEvents";
+import * as BlobReader from "../file/BlobReader";
 
-import { Chain } from './Chain';
-import * as ChainSequence from './ChainSequence';
-import type { Step } from './Step';
-import { cFindIn } from './UiFinder';
+import { Chain } from "./Chain";
+import * as ChainSequence from "./ChainSequence";
+import type { Step } from "./Step";
+import { cFindIn } from "./UiFinder";
 
 export interface PasteUrlItem {
-  readonly kind: 'string' | 'file';
+  readonly kind: "string" | "file";
   readonly url: string;
 }
 
-const pasteDataTransfer = (target: SugarElement<Element>, mutator: (dataTransfer: DataTransfer) => void): void => {
+const pasteDataTransfer = (
+  target: SugarElement<Element>,
+  mutator: (dataTransfer: DataTransfer) => void
+): void => {
   const win = getWindowFromElement(target);
   const dataTransfer = createDataTransfer();
   const event = createPasteEvent(win, 0, 0, dataTransfer);
@@ -26,7 +33,10 @@ const pasteDataTransfer = (target: SugarElement<Element>, mutator: (dataTransfer
   target.dom.dispatchEvent(event);
 };
 
-const pasteItems = (target: SugarElement<Element>, items: Record<string, string>): void =>
+const pasteItems = (
+  target: SugarElement<Element>,
+  items: Record<string, string>
+): void =>
   pasteDataTransfer(target, (dataTransfer) => {
     Obj.each(items, (data, mime) => {
       dataTransfer.setData(mime, data);
@@ -40,58 +50,95 @@ const pasteFiles = (target: SugarElement<Element>, files: File[]): void =>
     });
   });
 
-const cPasteDataTransfer = <T extends Element>(mutator: (dataTransfer: DataTransfer) => void): Chain<SugarElement<T>, SugarElement<T>> =>
+const cPasteDataTransfer = <T extends Element>(
+  mutator: (dataTransfer: DataTransfer) => void
+): Chain<SugarElement<T>, SugarElement<T>> =>
   Chain.op((target) => pasteDataTransfer(target, mutator));
 
-const cPasteItems = <T extends Element>(items: Record<string, string>): Chain<SugarElement<T>, SugarElement<T>> =>
+const cPasteItems = <T extends Element>(
+  items: Record<string, string>
+): Chain<SugarElement<T>, SugarElement<T>> =>
   Chain.op((target) => pasteItems(target, items));
 
-const cPasteFiles = <T extends Element>(files: File[]): Chain<SugarElement<T>, SugarElement<T>> =>
+const cPasteFiles = <T extends Element>(
+  files: File[]
+): Chain<SugarElement<T>, SugarElement<T>> =>
   Chain.op((target) => pasteFiles(target, files));
 
-const sPasteDataTransfer = <T>(mutator: (dataTransfer: DataTransfer) => void, selector: string): Step<T, T> =>
-  Chain.isolate({}, ChainSequence.sequence([
-    Chain.injectThunked(SugarBody.body),
-    cFindIn(selector),
-    cPasteDataTransfer(mutator)
-  ]));
+const sPasteDataTransfer = <T>(
+  mutator: (dataTransfer: DataTransfer) => void,
+  selector: string
+): Step<T, T> =>
+  Chain.isolate(
+    {},
+    ChainSequence.sequence([
+      Chain.injectThunked(SugarBody.body),
+      cFindIn(selector),
+      cPasteDataTransfer(mutator),
+    ])
+  );
 
-const sPasteItems = <T>(items: Record<string, string>, selector: string): Step<T, T> =>
-  Chain.isolate({}, ChainSequence.sequence([
-    Chain.injectThunked(SugarBody.body),
-    cFindIn(selector),
-    cPasteItems(items)
-  ]));
+const sPasteItems = <T>(
+  items: Record<string, string>,
+  selector: string
+): Step<T, T> =>
+  Chain.isolate(
+    {},
+    ChainSequence.sequence([
+      Chain.injectThunked(SugarBody.body),
+      cFindIn(selector),
+      cPasteItems(items),
+    ])
+  );
 
 const sPasteFiles = <T>(files: File[], selector: string): Step<T, T> =>
-  Chain.isolate({}, ChainSequence.sequence([
-    Chain.injectThunked(SugarBody.body),
-    cFindIn(selector),
-    cPasteFiles(files)
-  ]));
+  Chain.isolate(
+    {},
+    ChainSequence.sequence([
+      Chain.injectThunked(SugarBody.body),
+      cFindIn(selector),
+      cPasteFiles(files),
+    ])
+  );
 
-const pPasteUrlItems = async (target: SugarElement<Element>, items: PasteUrlItem[]): Promise<void> => {
-  const dataItems = await Promise.all(Arr.map(items, async (item) => {
-    const resp = await window.fetch(item.url);
+const pPasteUrlItems = async (
+  target: SugarElement<Element>,
+  items: PasteUrlItem[]
+): Promise<void> => {
+  const dataItems = await Promise.all(
+    Arr.map(items, async (item) => {
+      const resp = await window.fetch(item.url);
 
-    if (resp.ok) {
-      const blob = await resp.blob();
-      const fileName = Arr.last(item.url.split('/')).getOr('filename.dat');
-      const mime = blob.type.split(';')[0]; // Only grab mime type not charset encoding
+      if (resp.ok) {
+        const blob = await resp.blob();
+        const fileName = Arr.last(item.url.split("/")).getOr("filename.dat");
+        const mime = blob.type.split(";")[0]; // Only grab mime type not charset encoding
 
-      if (item.kind === 'string') {
-        return { kind: 'string', mime, text: await BlobReader.readBlobAsString(blob) };
+        if (item.kind === "string") {
+          return {
+            kind: "string",
+            mime,
+            text: await BlobReader.readBlobAsString(blob),
+          };
+        } else {
+          return {
+            kind: item.kind,
+            file: new window.File([blob], fileName, { type: mime }),
+          };
+        }
       } else {
-        return { kind: item.kind, file: new window.File([ blob ], fileName, { type: mime }) };
+        return Promise.reject(
+          new Error(
+            `Failed to load paste URL item: "${item.url}", status: ${resp.status}`
+          )
+        );
       }
-    } else {
-      return Promise.reject(new Error(`Failed to load paste URL item: "${item.url}", status: ${resp.status}`));
-    }
-  }));
+    })
+  );
 
   pasteDataTransfer(target, (dataTransfer) => {
     Arr.each(dataItems, (dataItem) => {
-      if (dataItem.kind === 'string') {
+      if (dataItem.kind === "string") {
         dataTransfer.items.add(dataItem.text, dataItem.mime);
       } else {
         dataTransfer.items.add(dataItem.file);
@@ -120,11 +167,9 @@ const copy = (target: SugarElement<Element>): DataTransfer => {
   return dataTransfer;
 };
 
-const cCut: Chain<SugarElement<Element>, DataTransfer> =
-  Chain.mapper(cut);
+const cCut: Chain<SugarElement<Element>, DataTransfer> = Chain.mapper(cut);
 
-const cCopy: Chain<SugarElement<Element>, DataTransfer> =
-  Chain.mapper(copy);
+const cCopy: Chain<SugarElement<Element>, DataTransfer> = Chain.mapper(copy);
 
 export {
   pasteDataTransfer,
@@ -140,5 +185,5 @@ export {
   cut,
   copy,
   cCut,
-  cCopy
+  cCopy,
 };

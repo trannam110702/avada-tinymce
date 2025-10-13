@@ -1,32 +1,40 @@
-import { Arr, Fun, type Result } from '@ephox/katamari';
-import type { SugarElement } from '@ephox/sugar';
+import { Arr, Fun, type Result } from "avada-ephox-katamari";
+import type { SugarElement } from "@ephox/sugar";
 
-import type { SimpleGenerators } from '../api/Generators';
-import * as Structs from '../api/Structs';
-import * as MergingOperations from '../operate/MergingOperations';
-import * as LockedColumnUtils from '../util/LockedColumnUtils';
-import type { CompElm } from '../util/TableTypes';
+import type { SimpleGenerators } from "../api/Generators";
+import * as Structs from "../api/Structs";
+import * as MergingOperations from "../operate/MergingOperations";
+import * as LockedColumnUtils from "../util/LockedColumnUtils";
+import type { CompElm } from "../util/TableTypes";
 
-import * as Fitment from './Fitment';
-import * as GridRow from './GridRow';
+import * as Fitment from "./Fitment";
+import * as GridRow from "./GridRow";
 
-const isSpanning = (grid: Structs.RowCells[], row: number, col: number, comparator: CompElm): boolean => {
+const isSpanning = (
+  grid: Structs.RowCells[],
+  row: number,
+  col: number,
+  comparator: CompElm
+): boolean => {
   const candidate = GridRow.getCell(grid[row], col);
   const matching = Fun.curry(comparator, candidate.element);
   const currentRow = grid[row];
 
   // sanity check, 1x1 has no spans
-  return grid.length > 1 && GridRow.cellLength(currentRow) > 1 &&
-    (
-      // search left, if we're not on the left edge
-      // search down, if we're not on the bottom edge
-      (col > 0 && matching(GridRow.getCellElement(currentRow, col - 1))) ||
+  return (
+    grid.length > 1 &&
+    GridRow.cellLength(currentRow) > 1 &&
+    // search left, if we're not on the left edge
+    // search down, if we're not on the bottom edge
+    ((col > 0 && matching(GridRow.getCellElement(currentRow, col - 1))) ||
       // search right, if we're not on the right edge
-      (col < currentRow.cells.length - 1 && matching(GridRow.getCellElement(currentRow, col + 1))) ||
+      (col < currentRow.cells.length - 1 &&
+        matching(GridRow.getCellElement(currentRow, col + 1))) ||
       // search up, if we're not on the top edge
       (row > 0 && matching(GridRow.getCellElement(grid[row - 1], col))) ||
-      (row < grid.length - 1 && matching(GridRow.getCellElement(grid[row + 1], col)))
-    );
+      (row < grid.length - 1 &&
+        matching(GridRow.getCellElement(grid[row + 1], col))))
+  );
 };
 
 const mergeTables = (
@@ -57,20 +65,33 @@ const mergeTables = (
 
       if (isSpanning(gridA, r, c, comparator)) {
         // mutation within mutation, it's mutatception
-        MergingOperations.unmerge(gridA, GridRow.getCellElement(gridA[r], c), comparator, generator.cell);
+        MergingOperations.unmerge(
+          gridA,
+          GridRow.getCellElement(gridA[r], c),
+          comparator,
+          generator.cell
+        );
       }
       const gridBColIndex = c - startCol - skippedCol;
       const newCell = GridRow.getCell(gridBRows[r - startRow], gridBColIndex);
       // This can't be a col element at this point so we can cast it to a cell
       const newCellElm = newCell.element as SugarElement<HTMLTableCellElement>;
       const replacement = generator.replace(newCellElm);
-      GridRow.mutateCell(gridA[r], c, Structs.elementnew(replacement, true, newCell.isLocked));
+      GridRow.mutateCell(
+        gridA[r],
+        c,
+        Structs.elementnew(replacement, true, newCell.isLocked)
+      );
     }
   }
   return gridA;
 };
 
-const getValidStartAddress = (currentStartAddress: Structs.Address, grid: Structs.RowCells[], lockedColumns: number[]): Structs.Address => {
+const getValidStartAddress = (
+  currentStartAddress: Structs.Address,
+  grid: Structs.RowCells[],
+  lockedColumns: number[]
+): Structs.Address => {
   const gridColLength = GridRow.cellLength(grid[0]);
   /*
     When we paste from a table without colgroups to a table that has them, we need to ensure we are inserting them at
@@ -78,28 +99,57 @@ const getValidStartAddress = (currentStartAddress: Structs.Address, grid: Struct
 
     To do this, we get the number of `col`s in the destination table and add that to the startAddress row.
   */
-  const adjustedRowAddress = GridRow.extractGridDetails(grid).cols.length + currentStartAddress.row;
-  const possibleColAddresses = Arr.range(gridColLength - currentStartAddress.column, (num) => num + currentStartAddress.column);
+  const adjustedRowAddress =
+    GridRow.extractGridDetails(grid).cols.length + currentStartAddress.row;
+  const possibleColAddresses = Arr.range(
+    gridColLength - currentStartAddress.column,
+    (num) => num + currentStartAddress.column
+  );
   // Find a starting column address that isn't a locked column
-  const validColAddress = Arr.find(possibleColAddresses, (num) => Arr.forall(lockedColumns, (col) => col !== num)).getOr(gridColLength - 1);
+  const validColAddress = Arr.find(possibleColAddresses, (num) =>
+    Arr.forall(lockedColumns, (col) => col !== num)
+  ).getOr(gridColLength - 1);
   return {
     row: adjustedRowAddress,
-    column: validColAddress
+    column: validColAddress,
   };
 };
 
-const getLockedColumnsWithinBounds = (startAddress: Structs.Address, rows: Structs.RowCells<HTMLTableRowElement>[], lockedColumns: number[]) =>
-  Arr.filter(lockedColumns, (colNum) => colNum >= startAddress.column && colNum <= GridRow.cellLength(rows[0]) + startAddress.column);
+const getLockedColumnsWithinBounds = (
+  startAddress: Structs.Address,
+  rows: Structs.RowCells<HTMLTableRowElement>[],
+  lockedColumns: number[]
+) =>
+  Arr.filter(
+    lockedColumns,
+    (colNum) =>
+      colNum >= startAddress.column &&
+      colNum <= GridRow.cellLength(rows[0]) + startAddress.column
+  );
 
-const merge = (startAddress: Structs.Address, gridA: Structs.RowCells[], gridB: Structs.RowCells[], generator: SimpleGenerators, comparator: CompElm): Result<Structs.RowCells[], string> => {
+const merge = (
+  startAddress: Structs.Address,
+  gridA: Structs.RowCells[],
+  gridB: Structs.RowCells[],
+  generator: SimpleGenerators,
+  comparator: CompElm
+): Result<Structs.RowCells[], string> => {
   const lockedColumns = LockedColumnUtils.getLockedColumnsFromGrid(gridA);
-  const validStartAddress = getValidStartAddress(startAddress, gridA, lockedColumns);
+  const validStartAddress = getValidStartAddress(
+    startAddress,
+    gridA,
+    lockedColumns
+  );
   /*
     We always remove the cols (extract the rows) from the table being pasted. This ensures that if we are pasting from a table with colgroups into a table
     without them, we don't insert the `col` elements as if they were `td`s
   */
   const gridBRows = GridRow.extractGridDetails(gridB).rows;
-  const lockedColumnsWithinBounds = getLockedColumnsWithinBounds(validStartAddress, gridBRows, lockedColumns);
+  const lockedColumnsWithinBounds = getLockedColumnsWithinBounds(
+    validStartAddress,
+    gridBRows,
+    lockedColumns
+  );
 
   const result = Fitment.measure(validStartAddress, gridA, gridBRows);
   /*
@@ -109,19 +159,37 @@ const merge = (startAddress: Structs.Address, gridA: Structs.RowCells[], gridB: 
   return result.map((diff) => {
     const delta: Fitment.Delta = {
       ...diff,
-      colDelta: diff.colDelta - lockedColumnsWithinBounds.length
+      colDelta: diff.colDelta - lockedColumnsWithinBounds.length,
     };
 
     const fittedGrid = Fitment.tailor(gridA, delta, generator);
 
     // Need to recalculate lockedColumnsWithinBounds as tailoring may have inserted columns before last locked column which changes the locked index
-    const newLockedColumns = LockedColumnUtils.getLockedColumnsFromGrid(fittedGrid);
-    const newLockedColumnsWithinBounds = getLockedColumnsWithinBounds(validStartAddress, gridBRows, newLockedColumns);
-    return mergeTables(validStartAddress, fittedGrid, gridBRows, generator, comparator, newLockedColumnsWithinBounds);
+    const newLockedColumns =
+      LockedColumnUtils.getLockedColumnsFromGrid(fittedGrid);
+    const newLockedColumnsWithinBounds = getLockedColumnsWithinBounds(
+      validStartAddress,
+      gridBRows,
+      newLockedColumns
+    );
+    return mergeTables(
+      validStartAddress,
+      fittedGrid,
+      gridBRows,
+      generator,
+      comparator,
+      newLockedColumnsWithinBounds
+    );
   });
 };
 
-const insertCols = (index: number, gridA: Structs.RowCells[], gridB: Structs.RowCells[], generator: SimpleGenerators, comparator: CompElm): Structs.RowCells[] => {
+const insertCols = (
+  index: number,
+  gridA: Structs.RowCells[],
+  gridB: Structs.RowCells[],
+  generator: SimpleGenerators,
+  comparator: CompElm
+): Structs.RowCells[] => {
   MergingOperations.splitCols(gridA, index, comparator, generator.cell);
 
   const delta = Fitment.measureHeight(gridB, gridA);
@@ -148,24 +216,31 @@ const insertCols = (index: number, gridA: Structs.RowCells[], gridB: Structs.Row
   - Tailor gridB by adding extra columns to end of gridB if required
 */
 
-const insertRows = (index: number, gridA: Structs.RowCells[], gridB: Structs.RowCells[], generator: SimpleGenerators, comparator: CompElm): Structs.RowCells[] => {
+const insertRows = (
+  index: number,
+  gridA: Structs.RowCells[],
+  gridB: Structs.RowCells[],
+  generator: SimpleGenerators,
+  comparator: CompElm
+): Structs.RowCells[] => {
   MergingOperations.splitRows(gridA, index, comparator, generator.cell);
 
   const locked = LockedColumnUtils.getLockedColumnsFromGrid(gridA);
   const diff = Fitment.measureWidth(gridA, gridB);
   const delta: Fitment.Delta = {
     ...diff,
-    colDelta: diff.colDelta - locked.length
+    colDelta: diff.colDelta - locked.length,
   };
   const fittedOldGrid = Fitment.tailor(gridA, delta, generator);
-  const { cols: oldCols, rows: oldRows } = GridRow.extractGridDetails(fittedOldGrid);
+  const { cols: oldCols, rows: oldRows } =
+    GridRow.extractGridDetails(fittedOldGrid);
 
   const newLocked = LockedColumnUtils.getLockedColumnsFromGrid(fittedOldGrid);
   const secondDiff = Fitment.measureWidth(gridB, gridA);
   // Don't want the locked columns to count towards to the colDelta as column filling for locked columns is handled separately
   const secondDelta: Fitment.Delta = {
     ...secondDiff,
-    colDelta: secondDiff.colDelta + newLocked.length
+    colDelta: secondDiff.colDelta + newLocked.length,
   };
   const fittedGridB = Fitment.lockedColFill(gridB, generator, newLocked);
   const fittedNewGrid = Fitment.tailor(fittedGridB, secondDelta, generator);
@@ -174,12 +249,8 @@ const insertRows = (index: number, gridA: Structs.RowCells[], gridB: Structs.Row
     ...oldCols,
     ...oldRows.slice(0, index),
     ...fittedNewGrid,
-    ...oldRows.slice(index, oldRows.length)
+    ...oldRows.slice(index, oldRows.length),
   ];
 };
 
-export {
-  merge,
-  insertCols,
-  insertRows
-};
+export { merge, insertCols, insertRows };

@@ -1,27 +1,30 @@
-import type { Cell } from '@ephox/katamari';
+import type { Cell } from "avada-ephox-katamari";
 
-import type Editor from '../api/Editor';
-import * as Events from '../api/Events';
+import type Editor from "../api/Editor";
+import * as Events from "../api/Events";
 
-import * as Clipboard from './Clipboard';
+import * as Clipboard from "./Clipboard";
 
-const togglePlainTextPaste = (editor: Editor, pasteFormat: Cell<string>): void => {
-  if (pasteFormat.get() === 'text') {
-    pasteFormat.set('html');
+const togglePlainTextPaste = (
+  editor: Editor,
+  pasteFormat: Cell<string>
+): void => {
+  if (pasteFormat.get() === "text") {
+    pasteFormat.set("html");
     Events.firePastePlainTextToggle(editor, false);
   } else {
-    pasteFormat.set('text');
+    pasteFormat.set("text");
     Events.firePastePlainTextToggle(editor, true);
   }
   editor.focus();
 };
 
 const register = (editor: Editor, pasteFormat: Cell<string>): void => {
-  editor.addCommand('mceTogglePlainTextPaste', () => {
+  editor.addCommand("mceTogglePlainTextPaste", () => {
     togglePlainTextPaste(editor, pasteFormat);
   });
 
-  editor.addCommand('mceInsertClipboardContent', (ui, value) => {
+  editor.addCommand("mceInsertClipboardContent", (ui, value) => {
     if (value.html) {
       // TINY-9997: Input events are not simulated when using paste commands, similar to how the 'mceInsertContent'
       // and 'Delete' commands work.
@@ -34,6 +37,4 @@ const register = (editor: Editor, pasteFormat: Cell<string>): void => {
   });
 };
 
-export {
-  register
-};
+export { register };

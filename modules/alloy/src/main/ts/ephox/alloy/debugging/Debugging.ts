@@ -1,29 +1,45 @@
-import { Objects } from '@ephox/boulder';
-import { Arr, Cell, Fun, Global, Obj, Optional } from '@ephox/katamari';
-import type { SugarElement } from '@ephox/sugar';
+import { Objects } from "@ephox/boulder";
+import { Arr, Cell, Fun, Global, Obj, Optional } from "avada-ephox-katamari";
+import type { SugarElement } from "@ephox/sugar";
 
-import type { AlloyComponent } from '../api/component/ComponentApi';
-import * as SystemEvents from '../api/events/SystemEvents';
-import type { GuiSystem } from '../api/system/Gui';
-import * as AlloyLogger from '../log/AlloyLogger';
+import type { AlloyComponent } from "../api/component/ComponentApi";
+import * as SystemEvents from "../api/events/SystemEvents";
+import type { GuiSystem } from "../api/system/Gui";
+import * as AlloyLogger from "../log/AlloyLogger";
 
 export interface DebuggerLogger {
-  logEventCut: (eventName: string, target: SugarElement<Node>, purpose: string) => void;
-  logEventStopped: (eventName: string, target: SugarElement<Node>, purpose: string) => void;
-  logNoParent: (eventName: string, target: SugarElement<Node>, purpose: string) => void;
+  logEventCut: (
+    eventName: string,
+    target: SugarElement<Node>,
+    purpose: string
+  ) => void;
+  logEventStopped: (
+    eventName: string,
+    target: SugarElement<Node>,
+    purpose: string
+  ) => void;
+  logNoParent: (
+    eventName: string,
+    target: SugarElement<Node>,
+    purpose: string
+  ) => void;
   logEventNoHandlers: (eventName: string, target: SugarElement<Node>) => void;
-  logEventResponse: (eventName: string, target: SugarElement<Node>, purpose: string) => void;
+  logEventResponse: (
+    eventName: string,
+    target: SugarElement<Node>,
+    purpose: string
+  ) => void;
   write: () => void;
 }
 
 export interface InspectorInfo {
-  '(original.spec)': any;
-  '(dom.ref)': Node;
-  '(element)': string;
-  '(initComponents)': InspectorInfo[];
-  '(components)': InspectorInfo[];
-  '(bound.events)': string;
-  '(behaviours)': string | Record<string, any>;
+  "(original.spec)": any;
+  "(dom.ref)": Node;
+  "(element)": string;
+  "(initComponents)": InspectorInfo[];
+  "(components)": InspectorInfo[];
+  "(bound.events)": string;
+  "(behaviours)": string | Record<string, any>;
 }
 
 type LookupInfo = { [key: string]: InspectorInfo } | { error: string };
@@ -42,7 +58,7 @@ interface AlloyGlobal {
   __CHROME_INSPECTOR_CONNECTION_TO_ALLOY__: Inspector;
 }
 
-const unknown = 'unknown';
+const unknown = "unknown";
 
 /*
   typescipt qwerk:
@@ -53,41 +69,69 @@ const unknown = 'unknown';
 */
 const debugging: any = true;
 
-const CHROME_INSPECTOR_GLOBAL = '__CHROME_INSPECTOR_CONNECTION_TO_ALLOY__';
+const CHROME_INSPECTOR_GLOBAL = "__CHROME_INSPECTOR_CONNECTION_TO_ALLOY__";
 
 enum EventConfiguration {
   STOP,
   NORMAL,
-  LOGGING
+  LOGGING,
 }
 
-const eventConfig = Cell<Record<string, EventConfiguration>>({ });
+const eventConfig = Cell<Record<string, EventConfiguration>>({});
 
 export type EventProcessor = (logger: DebuggerLogger) => boolean;
 
-const makeEventLogger = (eventName: string, initialTarget: SugarElement<Node>): DebuggerLogger => {
-  const sequence: Array<{ outcome: string; target: SugarElement<Node>; purpose?: string }> = [ ];
+const makeEventLogger = (
+  eventName: string,
+  initialTarget: SugarElement<Node>
+): DebuggerLogger => {
+  const sequence: Array<{
+    outcome: string;
+    target: SugarElement<Node>;
+    purpose?: string;
+  }> = [];
   const startTime = new Date().getTime();
 
   return {
-    logEventCut: (_name: string, target: SugarElement<Node>, purpose: string) => {
-      sequence.push({ outcome: 'cut', target, purpose });
+    logEventCut: (
+      _name: string,
+      target: SugarElement<Node>,
+      purpose: string
+    ) => {
+      sequence.push({ outcome: "cut", target, purpose });
     },
-    logEventStopped: (_name: string, target: SugarElement<Node>, purpose: string) => {
-      sequence.push({ outcome: 'stopped', target, purpose });
+    logEventStopped: (
+      _name: string,
+      target: SugarElement<Node>,
+      purpose: string
+    ) => {
+      sequence.push({ outcome: "stopped", target, purpose });
     },
-    logNoParent: (_name: string, target: SugarElement<Node>, purpose: string) => {
-      sequence.push({ outcome: 'no-parent', target, purpose });
+    logNoParent: (
+      _name: string,
+      target: SugarElement<Node>,
+      purpose: string
+    ) => {
+      sequence.push({ outcome: "no-parent", target, purpose });
     },
     logEventNoHandlers: (_name: string, target: SugarElement<Node>) => {
-      sequence.push({ outcome: 'no-handlers-left', target });
+      sequence.push({ outcome: "no-handlers-left", target });
     },
-    logEventResponse: (_name: string, target: SugarElement<Node>, purpose: string) => {
-      sequence.push({ outcome: 'response', purpose, target });
+    logEventResponse: (
+      _name: string,
+      target: SugarElement<Node>,
+      purpose: string
+    ) => {
+      sequence.push({ outcome: "response", purpose, target });
     },
     write: () => {
       const finishTime = new Date().getTime();
-      if (Arr.contains([ 'mousemove', 'mouseover', 'mouseout', SystemEvents.systemInit() ], eventName)) {
+      if (
+        Arr.contains(
+          ["mousemove", "mouseover", "mouseout", SystemEvents.systemInit()],
+          eventName
+        )
+      ) {
         return;
       }
       // eslint-disable-next-line no-console
@@ -96,24 +140,40 @@ const makeEventLogger = (eventName: string, initialTarget: SugarElement<Node>): 
         time: finishTime - startTime,
         target: initialTarget.dom,
         sequence: Arr.map(sequence, (s) => {
-          if (!Arr.contains([ 'cut', 'stopped', 'response' ], s.outcome)) {
+          if (!Arr.contains(["cut", "stopped", "response"], s.outcome)) {
             return s.outcome;
           } else {
-            return '{' + s.purpose + '} ' + s.outcome + ' at (' + AlloyLogger.element(s.target) + ')';
+            return (
+              "{" +
+              s.purpose +
+              "} " +
+              s.outcome +
+              " at (" +
+              AlloyLogger.element(s.target) +
+              ")"
+            );
           }
-        })
+        }),
       });
-    }
+    },
   };
 };
 
-const processEvent = (eventName: string, initialTarget: SugarElement<Node>, f: EventProcessor) => {
-  const status = Obj.get(eventConfig.get(), eventName).orThunk(() => {
-    const patterns = Obj.keys(eventConfig.get());
-    return Arr.findMap(patterns, (p) => eventName.indexOf(p) > -1 ? Optional.some(eventConfig.get()[p]) : Optional.none());
-  }).getOr(
-    EventConfiguration.NORMAL
-  );
+const processEvent = (
+  eventName: string,
+  initialTarget: SugarElement<Node>,
+  f: EventProcessor
+) => {
+  const status = Obj.get(eventConfig.get(), eventName)
+    .orThunk(() => {
+      const patterns = Obj.keys(eventConfig.get());
+      return Arr.findMap(patterns, (p) =>
+        eventName.indexOf(p) > -1
+          ? Optional.some(eventConfig.get()[p])
+          : Optional.none()
+      );
+    })
+    .getOr(EventConfiguration.NORMAL);
 
   switch (status) {
     case EventConfiguration.NORMAL:
@@ -131,10 +191,7 @@ const processEvent = (eventName: string, initialTarget: SugarElement<Node>, f: E
 };
 
 // Ignore these files in the error stack
-const path = [
-  'alloy/data/Fields',
-  'alloy/debugging/Debugging'
-];
+const path = ["alloy/data/Fields", "alloy/debugging/Debugging"];
 
 const getTrace = (): string => {
   if (debugging === false) {
@@ -142,14 +199,23 @@ const getTrace = (): string => {
   }
   const err = new Error();
   if (err.stack !== undefined) {
-    const lines = err.stack.split('\n');
-    return Arr.find(lines, (line) => line.indexOf('alloy') > 0 && !Arr.exists(path, (p) => line.indexOf(p) > -1)).getOr(unknown);
+    const lines = err.stack.split("\n");
+    return Arr.find(
+      lines,
+      (line) =>
+        line.indexOf("alloy") > 0 &&
+        !Arr.exists(path, (p) => line.indexOf(p) > -1)
+    ).getOr(unknown);
   } else {
     return unknown;
   }
 };
 
-const logHandler = (_label: string, _handlerName: string, _trace: any): void => {
+const logHandler = (
+  _label: string,
+  _handlerName: string,
+  _trace: any
+): void => {
   // if (debugging) console.log(label + ' [' + handlerName + ']', trace);
 };
 
@@ -159,28 +225,41 @@ const ignoreEvent = {
   logNoParent: Fun.noop,
   logEventNoHandlers: Fun.noop,
   logEventResponse: Fun.noop,
-  write: Fun.noop
+  write: Fun.noop,
 };
 
-const monitorEvent = (eventName: string, initialTarget: SugarElement<Node>, f: EventProcessor): boolean =>
-  processEvent(eventName, initialTarget, f);
+const monitorEvent = (
+  eventName: string,
+  initialTarget: SugarElement<Node>,
+  f: EventProcessor
+): boolean => processEvent(eventName, initialTarget, f);
 
 const inspectorInfo = (comp: AlloyComponent) => {
   const go = (c: AlloyComponent): InspectorInfo => {
     const cSpec = c.spec;
 
     return {
-      '(original.spec)': cSpec,
-      '(dom.ref)': c.element.dom,
-      '(element)': AlloyLogger.element(c.element),
-      '(initComponents)': Arr.map(cSpec.components !== undefined ? cSpec.components : [ ], go),
-      '(components)': Arr.map(c.components(), go),
-      '(bound.events)': Obj.mapToArray(c.events, (_v, k) => [ k ]).join(', '),
-      '(behaviours)': cSpec.behaviours !== undefined ? Obj.map(cSpec.behaviours, (v, k) => v === undefined ? '--revoked--' : {
-        'config': v.configAsRaw(),
-        'original-config': v.initialConfig,
-        'state': c.readState(k)
-      }) : 'none'
+      "(original.spec)": cSpec,
+      "(dom.ref)": c.element.dom,
+      "(element)": AlloyLogger.element(c.element),
+      "(initComponents)": Arr.map(
+        cSpec.components !== undefined ? cSpec.components : [],
+        go
+      ),
+      "(components)": Arr.map(c.components(), go),
+      "(bound.events)": Obj.mapToArray(c.events, (_v, k) => [k]).join(", "),
+      "(behaviours)":
+        cSpec.behaviours !== undefined
+          ? Obj.map(cSpec.behaviours, (v, k) =>
+              v === undefined
+                ? "--revoked--"
+                : {
+                    config: v.configAsRaw(),
+                    "original-config": v.initialConfig,
+                    state: c.readState(k),
+                  }
+            )
+          : "none",
     };
   };
 
@@ -202,16 +281,31 @@ const getOrInitConnection = (): Inspector => {
     };
 
     win[CHROME_INSPECTOR_GLOBAL] = {
-      systems: { },
+      systems: {},
       lookup: (uid: string) => {
         const systems = win[CHROME_INSPECTOR_GLOBAL].systems;
         const connections: string[] = Obj.keys(systems);
         return Arr.findMap(connections, (conn) => {
           const connGui = systems[conn];
-          return connGui.getByUid(uid).toOptional().map((comp): LookupInfo => Objects.wrap(AlloyLogger.element(comp.element), inspectorInfo(comp)));
-        }).orThunk(() => Optional.some<LookupInfo>({
-          error: 'Systems (' + connections.join(', ') + ') did not contain uid: ' + uid
-        }));
+          return connGui
+            .getByUid(uid)
+            .toOptional()
+            .map(
+              (comp): LookupInfo =>
+                Objects.wrap(
+                  AlloyLogger.element(comp.element),
+                  inspectorInfo(comp)
+                )
+            );
+        }).orThunk(() =>
+          Optional.some<LookupInfo>({
+            error:
+              "Systems (" +
+              connections.join(", ") +
+              ") did not contain uid: " +
+              uid,
+          })
+        );
       },
 
       events: {
@@ -223,8 +317,8 @@ const getOrInitConnection = (): Inspector => {
         },
         setToStop: (eventName: string) => {
           setEventStatus(eventName, EventConfiguration.STOP);
-        }
-      }
+        },
+      },
     };
     return win[CHROME_INSPECTOR_GLOBAL];
   }
@@ -244,5 +338,5 @@ export {
   getTrace,
   monitorEvent,
   isDebugging,
-  registerInspector
+  registerInspector,
 };

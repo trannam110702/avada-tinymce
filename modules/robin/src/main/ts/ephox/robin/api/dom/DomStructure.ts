@@ -1,7 +1,7 @@
-import { DomUniverse } from '@ephox/boss';
-import type { SugarElement } from '@ephox/sugar';
+import { DomUniverse } from "avada-ephox-boss";
+import type { SugarElement } from "@ephox/sugar";
 
-import * as Structure from '../general/Structure';
+import * as Structure from "../general/Structure";
 
 const universe = DomUniverse();
 
@@ -45,5 +45,5 @@ export {
   isContainer,
   isEmptyTag,
   isFrame,
-  isInline
+  isInline,
 };

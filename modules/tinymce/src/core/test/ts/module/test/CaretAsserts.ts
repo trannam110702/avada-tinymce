@@ -1,13 +1,17 @@
-import { Assert } from '@ephox/bedrock-client';
-import { Type } from '@ephox/katamari';
-import { assert } from 'chai';
+import { Assert } from "@ephox/bedrock-client";
+import { Type } from "avada-ephox-katamari";
+import { assert } from "chai";
 
-import DOMUtils from 'tinymce/core/api/dom/DOMUtils';
-import type CaretPosition from 'tinymce/core/caret/CaretPosition';
+import DOMUtils from "tinymce/core/api/dom/DOMUtils";
+import type CaretPosition from "tinymce/core/caret/CaretPosition";
 
-const assertCaretPosition = (actual: CaretPosition | null, expected: CaretPosition | null, message?: string): void => {
+const assertCaretPosition = (
+  actual: CaretPosition | null,
+  expected: CaretPosition | null,
+  message?: string
+): void => {
   if (expected === null) {
-    assert.strictEqual(actual, expected, message || 'Expected null.');
+    assert.strictEqual(actual, expected, message || "Expected null.");
     return;
   }
 
@@ -16,21 +20,52 @@ const assertCaretPosition = (actual: CaretPosition | null, expected: CaretPositi
     return;
   }
 
-  const defaultMessage = () => `["${expected.getNode()?.textContent}", ${expected.offset()}] doesn't match actual position ["${actual.getNode()?.textContent}", ${actual.offset()}]`;
+  const defaultMessage = () =>
+    `["${
+      expected.getNode()?.textContent
+    }", ${expected.offset()}] doesn't match actual position ["${
+      actual.getNode()?.textContent
+    }", ${actual.offset()}]`;
   Assert.eq(() => message || defaultMessage(), true, expected.isEqual(actual));
 };
 
 const assertRange = (expected: Range, actual: Range): void => {
-  assert.strictEqual(actual.startContainer, expected.startContainer, 'startContainers should be equal');
-  assert.strictEqual(actual.startOffset, expected.startOffset, 'startOffset should be equal');
-  assert.strictEqual(actual.endContainer, expected.endContainer, 'endContainer should be equal');
-  assert.strictEqual(actual.endOffset, expected.endOffset, 'endOffset should be equal');
+  assert.strictEqual(
+    actual.startContainer,
+    expected.startContainer,
+    "startContainers should be equal"
+  );
+  assert.strictEqual(
+    actual.startOffset,
+    expected.startOffset,
+    "startOffset should be equal"
+  );
+  assert.strictEqual(
+    actual.endContainer,
+    expected.endContainer,
+    "endContainer should be equal"
+  );
+  assert.strictEqual(
+    actual.endOffset,
+    expected.endOffset,
+    "endOffset should be equal"
+  );
 };
 
 const createRange: {
   (startContainer: Node, startOffset: number): Range;
-  (startContainer: Node, startOffset: number, endContainer: Node, endOffset: number): Range;
-} = (startContainer: Node, startOffset: number, endContainer?: Node, endOffset?: number): Range => {
+  (
+    startContainer: Node,
+    startOffset: number,
+    endContainer: Node,
+    endOffset: number
+  ): Range;
+} = (
+  startContainer: Node,
+  startOffset: number,
+  endContainer?: Node,
+  endOffset?: number
+): Range => {
   const rng = DOMUtils.DOM.createRng();
 
   rng.setStart(startContainer, startOffset);
@@ -42,8 +77,4 @@ const createRange: {
   return rng;
 };
 
-export {
-  createRange,
-  assertCaretPosition,
-  assertRange
-};
+export { createRange, assertCaretPosition, assertRange };

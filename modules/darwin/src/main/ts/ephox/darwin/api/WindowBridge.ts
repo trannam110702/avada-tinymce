@@ -1,4 +1,4 @@
-import type { Optional } from '@ephox/katamari';
+import type { Optional } from 'avada-ephox-katamari';
 import { type RawRect, Scroll, type SimRange, SimSelection, type Situ, SugarElement, WindowSelection } from '@ephox/sugar';
 
 import { Situs } from '../selection/Situs';

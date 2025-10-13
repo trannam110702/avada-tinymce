@@ -1,12 +1,26 @@
-import { Arr, type Optional } from '@ephox/katamari';
-import { Compare, Insert, Remove, SugarElement, SugarNode, Traverse } from '@ephox/sugar';
+import { Arr, type Optional } from "avada-ephox-katamari";
+import {
+  Compare,
+  Insert,
+  Remove,
+  SugarElement,
+  SugarNode,
+  Traverse,
+} from "@ephox/sugar";
 
-import type { AlloyComponent } from '../api/component/ComponentApi';
-import type { AlloySpec } from '../api/component/SpecTypes';
+import type { AlloyComponent } from "../api/component/ComponentApi";
+import type { AlloySpec } from "../api/component/SpecTypes";
 
-type SpecBuilder = (spec: AlloySpec, optObs: Optional<SugarElement<Node>>) => AlloyComponent;
+type SpecBuilder = (
+  spec: AlloySpec,
+  optObs: Optional<SugarElement<Node>>
+) => AlloyComponent;
 
-const determineObsoleted = (parent: SugarElement<Element>, index: number, oldObsoleted: Optional<SugarElement<Node>>): Optional<SugarElement<Node>> => {
+const determineObsoleted = (
+  parent: SugarElement<Element>,
+  index: number,
+  oldObsoleted: Optional<SugarElement<Node>>
+): Optional<SugarElement<Node>> => {
   // When dealing with premades, the process of building something may have moved existing nodes around, so we see
   // if the child at the index position is still the same. If it isn't, we need to introduce some complex behaviour
   //
@@ -24,7 +38,7 @@ const determineObsoleted = (parent: SugarElement<Element>, index: number, oldObs
     // Adding a marker prevents the case where a premade is added to something shifting it from where
     // it was. That in turn un-synced all trailing children and made it so they couldn't be patched.
     if (elemChanged) {
-      const oldTag = oldObsoleted.map(SugarNode.name).getOr('span');
+      const oldTag = oldObsoleted.map(SugarNode.name).getOr("span");
       const marker = SugarElement.fromTag(oldTag);
       Insert.before(newObs, marker);
       return marker;
@@ -34,7 +48,11 @@ const determineObsoleted = (parent: SugarElement<Element>, index: number, oldObs
   });
 };
 
-const ensureInDom = (parent: SugarElement<Element>, child: SugarElement<Node>, obsoleted: Optional<SugarElement<Node>>): void => {
+const ensureInDom = (
+  parent: SugarElement<Element>,
+  child: SugarElement<Node>,
+  obsoleted: Optional<SugarElement<Node>>
+): void => {
   obsoleted.fold(
     // There is nothing here, so just append to the parent
     () => Insert.append(parent, child),
@@ -51,7 +69,11 @@ const ensureInDom = (parent: SugarElement<Element>, child: SugarElement<Node>, o
   );
 };
 
-const patchChildrenWith = <T, C>(parent: SugarElement<Element>, nu: T[], f: (n: T, i: number) => C) => {
+const patchChildrenWith = <T, C>(
+  parent: SugarElement<Element>,
+  nu: T[],
+  f: (n: T, i: number) => C
+) => {
   const builtChildren = Arr.map(nu, f);
 
   // Need to regather the children in case some of the previous children have moved
@@ -62,7 +84,12 @@ const patchChildrenWith = <T, C>(parent: SugarElement<Element>, nu: T[], f: (n: 
   return builtChildren;
 };
 
-const patchSpecChild = (parent: SugarElement<Element>, index: number, spec: AlloySpec, build: SpecBuilder): AlloyComponent => {
+const patchSpecChild = (
+  parent: SugarElement<Element>,
+  index: number,
+  spec: AlloySpec,
+  build: SpecBuilder
+): AlloyComponent => {
   // Before building anything, this is the DOM element we are going to try to use.
   const oldObsoleted = Traverse.child(parent, index);
   const childComp = build(spec, oldObsoleted);
@@ -73,20 +100,23 @@ const patchSpecChild = (parent: SugarElement<Element>, index: number, spec: Allo
   return childComp;
 };
 
-const patchSpecChildren = (parent: SugarElement<Element>, specs: AlloySpec[], build: SpecBuilder): AlloyComponent[] =>
+const patchSpecChildren = (
+  parent: SugarElement<Element>,
+  specs: AlloySpec[],
+  build: SpecBuilder
+): AlloyComponent[] =>
   patchChildrenWith(parent, specs, (spec, index) =>
     patchSpecChild(parent, index, spec, build)
   );
 
-const patchDomChildren = (parent: SugarElement<Element>, nodes: SugarElement<Node>[]): SugarElement<Node>[] =>
+const patchDomChildren = (
+  parent: SugarElement<Element>,
+  nodes: SugarElement<Node>[]
+): SugarElement<Node>[] =>
   patchChildrenWith(parent, nodes, (node, index) => {
     const optObsoleted = Traverse.child(parent, index);
     ensureInDom(parent, node, optObsoleted);
     return node;
   });
 
-export {
-  patchDomChildren,
-  patchSpecChild,
-  patchSpecChildren
-};
+export { patchDomChildren, patchSpecChild, patchSpecChildren };

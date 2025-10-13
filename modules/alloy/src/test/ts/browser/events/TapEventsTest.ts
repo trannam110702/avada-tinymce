@@ -1,4 +1,4 @@
-import { GeneralSteps, Logger, Pipeline, Step, TestStore, Waiter } from '@ephox/agar';
+import { GeneralSteps, Logger, Pipeline, Step, TestStore, Waiter } from 'avada-ephox-agar';
 import { UnitTest } from '@ephox/bedrock-client';
 import { type EventArgs, SugarElement } from '@ephox/sugar';
 

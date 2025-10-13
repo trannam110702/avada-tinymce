@@ -1,14 +1,14 @@
-import { type FieldProcessor, FieldSchema } from '@ephox/boulder';
-import type { Optional } from '@ephox/katamari';
+import { type FieldProcessor, FieldSchema } from "@ephox/boulder";
+import type { Optional } from "avada-ephox-katamari";
 
-import * as ComponentSchema from '../../core/ComponentSchema';
+import * as ComponentSchema from "../../core/ComponentSchema";
 
-import type { BodyComponent, BodyComponentSpec } from './BodyComponent';
+import type { BodyComponent, BodyComponentSpec } from "./BodyComponent";
 
-type Alignment = 'start' | 'center' | 'end';
+type Alignment = "start" | "center" | "end";
 
 export interface LabelSpec {
-  type: 'label';
+  type: "label";
   label: string;
   items: BodyComponentSpec[];
   align?: Alignment;
@@ -16,17 +16,19 @@ export interface LabelSpec {
 }
 
 export interface Label {
-  type: 'label';
+  type: "label";
   label: string;
   items: BodyComponent[];
   align: Alignment;
   for: Optional<string>;
 }
 
-export const createLabelFields = (itemsField: FieldProcessor): FieldProcessor[] => [
+export const createLabelFields = (
+  itemsField: FieldProcessor
+): FieldProcessor[] => [
   ComponentSchema.type,
   ComponentSchema.label,
   itemsField,
-  FieldSchema.defaultedStringEnum('align', 'start', [ 'start', 'center', 'end' ]),
-  FieldSchema.optionString('for')
+  FieldSchema.defaultedStringEnum("align", "start", ["start", "center", "end"]),
+  FieldSchema.optionString("for"),
 ];

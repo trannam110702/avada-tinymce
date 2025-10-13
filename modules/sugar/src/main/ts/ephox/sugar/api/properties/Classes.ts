@@ -1,9 +1,9 @@
-import { Arr } from '@ephox/katamari';
+import { Arr } from "avada-ephox-katamari";
 
-import * as ClassList from '../../impl/ClassList';
-import type { SugarElement } from '../node/SugarElement';
+import * as ClassList from "../../impl/ClassList";
+import type { SugarElement } from "../node/SugarElement";
 
-import * as Class from './Class';
+import * as Class from "./Class";
 
 /*
  * ClassList is IE10 minimum:
@@ -48,11 +48,4 @@ const getNative = (element: SugarElement<Element>): string[] => {
 const get = (element: SugarElement<Element>): string[] =>
   ClassList.supports(element) ? getNative(element) : ClassList.get(element);
 
-export {
-  add,
-  remove,
-  toggle,
-  hasAll,
-  hasAny,
-  get
-};
+export { add, remove, toggle, hasAll, hasAny, get };

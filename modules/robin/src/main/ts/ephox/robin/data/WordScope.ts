@@ -1,4 +1,4 @@
-import type { Optional } from '@ephox/katamari';
+import type { Optional } from "avada-ephox-katamari";
 
 export interface WordScope {
   readonly word: string;
@@ -6,8 +6,12 @@ export interface WordScope {
   readonly right: Optional<string>;
 }
 
-export const WordScope = (word: string, left: Optional<string>, right: Optional<string>): WordScope => ({
+export const WordScope = (
+  word: string,
+  left: Optional<string>,
+  right: Optional<string>
+): WordScope => ({
   word,
   left,
-  right
+  right,
 });

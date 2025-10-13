@@ -1,15 +1,19 @@
-import { Optional } from '@ephox/katamari';
+import { Optional } from "avada-ephox-katamari";
 
-import type DOMUtils from '../api/dom/DOMUtils';
-import DomTreeWalker from '../api/dom/TreeWalker';
-import * as CaretContainer from '../caret/CaretContainer';
-import { CaretPosition } from '../caret/CaretPosition';
-import * as NodeType from '../dom/NodeType';
-import { isCaretNode } from '../fmt/FormatContainer';
+import type DOMUtils from "../api/dom/DOMUtils";
+import DomTreeWalker from "../api/dom/TreeWalker";
+import * as CaretContainer from "../caret/CaretContainer";
+import { CaretPosition } from "../caret/CaretPosition";
+import * as NodeType from "../dom/NodeType";
+import { isCaretNode } from "../fmt/FormatContainer";
 
-import * as RangeCompare from './RangeCompare';
+import * as RangeCompare from "./RangeCompare";
 
-const findParent = (node: Node, rootNode: Node, predicate: (node: Node) => boolean): Node | null => {
+const findParent = (
+  node: Node,
+  rootNode: Node,
+  predicate: (node: Node) => boolean
+): Node | null => {
   let currentNode: Node | null = node;
   while (currentNode && currentNode !== rootNode) {
     if (predicate(currentNode)) {
@@ -22,21 +26,29 @@ const findParent = (node: Node, rootNode: Node, predicate: (node: Node) => boole
   return null;
 };
 
-const hasParent = (node: Node, rootNode: Node, predicate: (node: Node) => boolean): boolean =>
-  findParent(node, rootNode, predicate) !== null;
+const hasParent = (
+  node: Node,
+  rootNode: Node,
+  predicate: (node: Node) => boolean
+): boolean => findParent(node, rootNode, predicate) !== null;
 
 const hasParentWithName = (node: Node, rootNode: Node, name: string): boolean =>
   hasParent(node, rootNode, (node) => node.nodeName === name);
 
-const isCeFalseCaretContainer = (node: Node, rootNode: Node) => CaretContainer.isCaretContainer(node) && !hasParent(node, rootNode, isCaretNode);
+const isCeFalseCaretContainer = (node: Node, rootNode: Node) =>
+  CaretContainer.isCaretContainer(node) &&
+  !hasParent(node, rootNode, isCaretNode);
 
 const hasBrBeforeAfter = (dom: DOMUtils, node: Node, left: boolean) => {
   const parentNode = node.parentNode;
   if (parentNode) {
-    const walker = new DomTreeWalker(node, dom.getParent(parentNode, dom.isBlock) || dom.getRoot());
+    const walker = new DomTreeWalker(
+      node,
+      dom.getParent(parentNode, dom.isBlock) || dom.getRoot()
+    );
 
     let currentNode: Node | null | undefined;
-    while ((currentNode = walker[left ? 'prev' : 'next']())) {
+    while ((currentNode = walker[left ? "prev" : "next"]())) {
       if (NodeType.isBr(currentNode)) {
         return true;
       }
@@ -49,7 +61,10 @@ const hasBrBeforeAfter = (dom: DOMUtils, node: Node, left: boolean) => {
 const isPrevNode = (node: Node, name: string): boolean =>
   node.previousSibling?.nodeName === name;
 
-const hasContentEditableFalseParent = (root: HTMLElement, node: Node): boolean => {
+const hasContentEditableFalseParent = (
+  root: HTMLElement,
+  node: Node
+): boolean => {
   let currentNode: Node | null = node;
   while (currentNode && currentNode !== root) {
     if (NodeType.isContentEditableFalse(currentNode)) {
@@ -64,7 +79,13 @@ const hasContentEditableFalseParent = (root: HTMLElement, node: Node): boolean =
 
 // Walks the dom left/right to find a suitable text node to move the endpoint into
 // It will only walk within the current parent block or body and will stop if it hits a block or a BR/IMG
-const findTextNodeRelative = (dom: DOMUtils, isAfterNode: boolean, collapsed: boolean, left: boolean, startNode: Node): Optional<CaretPosition> => {
+const findTextNodeRelative = (
+  dom: DOMUtils,
+  isAfterNode: boolean,
+  collapsed: boolean,
+  left: boolean,
+  startNode: Node
+): Optional<CaretPosition> => {
   const body = dom.getRoot();
   const nonEmptyElementsMap = dom.schema.getNonEmptyElements();
   const parentNode = startNode.parentNode;
@@ -79,21 +100,29 @@ const findTextNodeRelative = (dom: DOMUtils, isAfterNode: boolean, collapsed: bo
 
   // Lean left before the BR element if it's the only BR within a block element. Gecko bug: #6680
   // This: <p><br>|</p> becomes <p>|<br></p>
-  if (left && NodeType.isBr(startNode) && isAfterNode && dom.isEmpty(parentBlockContainer)) {
+  if (
+    left &&
+    NodeType.isBr(startNode) &&
+    isAfterNode &&
+    dom.isEmpty(parentBlockContainer)
+  ) {
     return Optional.some(CaretPosition(parentNode, dom.nodeIndex(startNode)));
   }
 
   // Walk left until we hit a text node we can move to or a block/br/img
   const walker = new DomTreeWalker(startNode, parentBlockContainer);
-  while ((node = walker[left ? 'prev' : 'next']())) {
+  while ((node = walker[left ? "prev" : "next"]())) {
     // Break if we hit a non content editable node
-    if (dom.getContentEditableParent(node) === 'false' || isCeFalseCaretContainer(node, body)) {
+    if (
+      dom.getContentEditableParent(node) === "false" ||
+      isCeFalseCaretContainer(node, body)
+    ) {
       return Optional.none();
     }
 
     // Found text node that has a length
     if (NodeType.isText(node) && node.data.length > 0) {
-      if (!hasParentWithName(node, body, 'A')) {
+      if (!hasParentWithName(node, body, "A")) {
         return Optional.some(CaretPosition(node, left ? node.data.length : 0));
       }
 
@@ -120,14 +149,20 @@ const findTextNodeRelative = (dom: DOMUtils, isAfterNode: boolean, collapsed: bo
   return Optional.none();
 };
 
-const normalizeEndPoint = (dom: DOMUtils, collapsed: boolean, start: boolean, rng: Range): Optional<CaretPosition> => {
+const normalizeEndPoint = (
+  dom: DOMUtils,
+  collapsed: boolean,
+  start: boolean,
+  rng: Range
+): Optional<CaretPosition> => {
   const body = dom.getRoot();
   let node: Node | null | undefined;
   let normalized = false;
 
   let container: Node | null = start ? rng.startContainer : rng.endContainer;
   let offset = start ? rng.startOffset : rng.endOffset;
-  const isAfterNode = NodeType.isElement(container) && offset === container.childNodes.length;
+  const isAfterNode =
+    NodeType.isElement(container) && offset === container.childNodes.length;
   const nonEmptyElementsMap = dom.schema.getNonEmptyElements();
   let directionLeft = start;
 
@@ -135,7 +170,10 @@ const normalizeEndPoint = (dom: DOMUtils, collapsed: boolean, start: boolean, rn
     return Optional.none();
   }
 
-  if (NodeType.isElement(container) && offset > container.childNodes.length - 1) {
+  if (
+    NodeType.isElement(container) &&
+    offset > container.childNodes.length - 1
+  ) {
     directionLeft = false;
   }
 
@@ -163,16 +201,27 @@ const normalizeEndPoint = (dom: DOMUtils, collapsed: boolean, start: boolean, rn
 
     // Resolve the index
     if (container.hasChildNodes()) {
-      offset = Math.min(!directionLeft && offset > 0 ? offset - 1 : offset, container.childNodes.length - 1);
+      offset = Math.min(
+        !directionLeft && offset > 0 ? offset - 1 : offset,
+        container.childNodes.length - 1
+      );
       container = container.childNodes[offset];
-      offset = NodeType.isText(container) && isAfterNode ? container.data.length : 0;
+      offset =
+        NodeType.isText(container) && isAfterNode ? container.data.length : 0;
 
       // Don't normalize non collapsed selections like <p>[a</p><table></table>]
-      if (!collapsed && container === body.lastChild && NodeType.isTable(container)) {
+      if (
+        !collapsed &&
+        container === body.lastChild &&
+        NodeType.isTable(container)
+      ) {
         return Optional.none();
       }
 
-      if (hasContentEditableFalseParent(body, container) || CaretContainer.isCaretContainer(container)) {
+      if (
+        hasContentEditableFalseParent(body, container) ||
+        CaretContainer.isCaretContainer(container)
+      ) {
         return Optional.none();
       }
 
@@ -187,7 +236,10 @@ const normalizeEndPoint = (dom: DOMUtils, collapsed: boolean, start: boolean, rn
         const walker = new DomTreeWalker(container, body);
 
         do {
-          if (NodeType.isContentEditableFalse(node) || CaretContainer.isCaretContainer(node)) {
+          if (
+            NodeType.isContentEditableFalse(node) ||
+            CaretContainer.isCaretContainer(node)
+          ) {
             normalized = false;
             break;
           }
@@ -201,7 +253,10 @@ const normalizeEndPoint = (dom: DOMUtils, collapsed: boolean, start: boolean, rn
           }
 
           // Found a BR/IMG/PRE element that we can place the caret before
-          if (nonEmptyElementsMap[node.nodeName.toLowerCase()] && !NodeType.isTableCellOrCaption(node)) {
+          if (
+            nonEmptyElementsMap[node.nodeName.toLowerCase()] &&
+            !NodeType.isTableCellOrCaption(node)
+          ) {
             offset = dom.nodeIndex(node);
             container = node.parentNode;
 
@@ -213,7 +268,7 @@ const normalizeEndPoint = (dom: DOMUtils, collapsed: boolean, start: boolean, rn
             normalized = true;
             break;
           }
-        } while ((node = (directionLeft ? walker.next() : walker.prev())));
+        } while ((node = directionLeft ? walker.next() : walker.prev()));
       }
     }
   }
@@ -224,11 +279,13 @@ const normalizeEndPoint = (dom: DOMUtils, collapsed: boolean, start: boolean, rn
     // Becomes: <b>x|</b><i>x</i>
     // Seems that only gecko has issues with this
     if (NodeType.isText(container) && offset === 0) {
-      findTextNodeRelative(dom, isAfterNode, collapsed, true, container).each((pos) => {
-        container = pos.container();
-        offset = pos.offset();
-        normalized = true;
-      });
+      findTextNodeRelative(dom, isAfterNode, collapsed, true, container).each(
+        (pos) => {
+          container = pos.container();
+          offset = pos.offset();
+          normalized = true;
+        }
+      );
     }
 
     // Lean left into empty inline elements when the caret is before a BR
@@ -245,13 +302,20 @@ const normalizeEndPoint = (dom: DOMUtils, collapsed: boolean, start: boolean, rn
         node = container.childNodes[offset - 1];
       }
 
-      if (node && NodeType.isBr(node) && !isPrevNode(node, 'A') &&
-        !hasBrBeforeAfter(dom, node, false) && !hasBrBeforeAfter(dom, node, true)) {
-        findTextNodeRelative(dom, isAfterNode, collapsed, true, node).each((pos) => {
-          container = pos.container();
-          offset = pos.offset();
-          normalized = true;
-        });
+      if (
+        node &&
+        NodeType.isBr(node) &&
+        !isPrevNode(node, "A") &&
+        !hasBrBeforeAfter(dom, node, false) &&
+        !hasBrBeforeAfter(dom, node, true)
+      ) {
+        findTextNodeRelative(dom, isAfterNode, collapsed, true, node).each(
+          (pos) => {
+            container = pos.container();
+            offset = pos.offset();
+            normalized = true;
+          }
+        );
       }
     }
   }
@@ -259,19 +323,29 @@ const normalizeEndPoint = (dom: DOMUtils, collapsed: boolean, start: boolean, rn
   // Lean the start of the selection right if possible
   // So this: x[<b>x]</b>
   // Becomes: x<b>[x]</b>
-  if (directionLeft && !collapsed && NodeType.isText(container) && offset === container.data.length) {
-    findTextNodeRelative(dom, isAfterNode, collapsed, false, container).each((pos) => {
-      container = pos.container();
-      offset = pos.offset();
-      normalized = true;
-    });
+  if (
+    directionLeft &&
+    !collapsed &&
+    NodeType.isText(container) &&
+    offset === container.data.length
+  ) {
+    findTextNodeRelative(dom, isAfterNode, collapsed, false, container).each(
+      (pos) => {
+        container = pos.container();
+        offset = pos.offset();
+        normalized = true;
+      }
+    );
   }
 
-  return normalized && container ? Optional.some(CaretPosition(container, offset)) : Optional.none();
+  return normalized && container
+    ? Optional.some(CaretPosition(container, offset))
+    : Optional.none();
 };
 
 const normalize = (dom: DOMUtils, rng: Range): Optional<Range> => {
-  const collapsed = rng.collapsed, normRng = rng.cloneRange();
+  const collapsed = rng.collapsed,
+    normRng = rng.cloneRange();
   const startPos = CaretPosition.fromRangeStart(rng);
 
   normalizeEndPoint(dom, collapsed, true, normRng).each((pos) => {
@@ -292,9 +366,9 @@ const normalize = (dom: DOMUtils, rng: Range): Optional<Range> => {
     normRng.collapse(true);
   }
 
-  return RangeCompare.isEq(rng, normRng) ? Optional.none() : Optional.some(normRng);
+  return RangeCompare.isEq(rng, normRng)
+    ? Optional.none()
+    : Optional.some(normRng);
 };
 
-export {
-  normalize
-};
+export { normalize };

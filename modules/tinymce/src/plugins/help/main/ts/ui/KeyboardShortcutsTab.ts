@@ -1,9 +1,9 @@
-import { Arr } from '@ephox/katamari';
+import { Arr } from "avada-ephox-katamari";
 
-import type { Dialog } from 'tinymce/core/api/ui/Ui';
+import type { Dialog } from "tinymce/core/api/ui/Ui";
 
-import * as ConvertShortcut from '../alien/ConvertShortcut';
-import * as KeyboardShortcuts from '../data/KeyboardShortcuts';
+import * as ConvertShortcut from "../alien/ConvertShortcut";
+import * as KeyboardShortcuts from "../data/KeyboardShortcuts";
 
 export interface ShortcutActionPairType {
   shortcuts: string[];
@@ -11,26 +11,28 @@ export interface ShortcutActionPairType {
 }
 
 const tab = (): Dialog.TabSpec & { name: string } => {
-  const shortcutList = Arr.map(KeyboardShortcuts.shortcuts, (shortcut: ShortcutActionPairType) => {
-    const shortcutText = Arr.map(shortcut.shortcuts, ConvertShortcut.convertText).join(' or ');
-    return [ shortcut.action, shortcutText ];
-  });
+  const shortcutList = Arr.map(
+    KeyboardShortcuts.shortcuts,
+    (shortcut: ShortcutActionPairType) => {
+      const shortcutText = Arr.map(
+        shortcut.shortcuts,
+        ConvertShortcut.convertText
+      ).join(" or ");
+      return [shortcut.action, shortcutText];
+    }
+  );
 
   const tablePanel: Dialog.TableSpec = {
-    type: 'table',
+    type: "table",
     // TODO: Fix table styles #TINY-2909
-    header: [ 'Action', 'Shortcut' ],
-    cells: shortcutList
+    header: ["Action", "Shortcut"],
+    cells: shortcutList,
   };
   return {
-    name: 'shortcuts',
-    title: 'Handy Shortcuts',
-    items: [
-      tablePanel
-    ]
+    name: "shortcuts",
+    title: "Handy Shortcuts",
+    items: [tablePanel],
   };
 };
 
-export {
-  tab
-};
+export { tab };

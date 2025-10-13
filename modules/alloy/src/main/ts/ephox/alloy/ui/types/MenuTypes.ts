@@ -1,19 +1,27 @@
-import type { Optional } from '@ephox/katamari';
-import type { SugarElement } from '@ephox/sugar';
+import type { Optional } from "avada-ephox-katamari";
+import type { SugarElement } from "@ephox/sugar";
 
-import type { AlloyBehaviourRecord } from '../../api/behaviour/Behaviour';
-import type { AlloyComponent } from '../../api/component/ComponentApi';
-import type { SketchBehaviours } from '../../api/component/SketchBehaviours';
-import type { AlloySpec, RawDomSchema } from '../../api/component/SpecTypes';
-import type { FocusManager } from '../../api/focus/FocusManagers';
-import type { CompositeSketch, CompositeSketchDetail, CompositeSketchSpec } from '../../api/ui/Sketcher';
-import type { CustomEvent } from '../../events/SimulatedEvent';
-import type { FlatgridConfigSpec, MatrixConfigSpec, MenuConfigSpec } from '../../keying/KeyingModeTypes';
+import type { AlloyBehaviourRecord } from "../../api/behaviour/Behaviour";
+import type { AlloyComponent } from "../../api/component/ComponentApi";
+import type { SketchBehaviours } from "../../api/component/SketchBehaviours";
+import type { AlloySpec, RawDomSchema } from "../../api/component/SpecTypes";
+import type { FocusManager } from "../../api/focus/FocusManagers";
+import type {
+  CompositeSketch,
+  CompositeSketchDetail,
+  CompositeSketchSpec,
+} from "../../api/ui/Sketcher";
+import type { CustomEvent } from "../../events/SimulatedEvent";
+import type {
+  FlatgridConfigSpec,
+  MatrixConfigSpec,
+  MenuConfigSpec,
+} from "../../keying/KeyingModeTypes";
 
-import type { ItemSpec } from './ItemTypes';
+import type { ItemSpec } from "./ItemTypes";
 
 export interface MenuGridMovementSpec {
-  mode: 'grid';
+  mode: "grid";
   initSize: {
     numColumns: number;
     numRows: number;
@@ -21,22 +29,30 @@ export interface MenuGridMovementSpec {
 }
 
 export interface MenuMatrixMovementSpec {
-  mode: 'matrix';
+  mode: "matrix";
   rowSelector: string;
-  previousSelector?: (comp: AlloyComponent) => Optional<SugarElement<HTMLElement>>;
+  previousSelector?: (
+    comp: AlloyComponent
+  ) => Optional<SugarElement<HTMLElement>>;
 }
 
 export interface MenuNormalMovementSpec {
-  mode: 'menu';
+  mode: "menu";
   moveOnTab?: boolean;
 }
 
-export type MenuMovementSpec = MenuGridMovementSpec | MenuMatrixMovementSpec | MenuNormalMovementSpec;
+export type MenuMovementSpec =
+  | MenuGridMovementSpec
+  | MenuMatrixMovementSpec
+  | MenuNormalMovementSpec;
 
 // config: (detail: MenuDetail,  movementInfo: MenuMovement) => KeyingConfigSpec
 export interface MenuGridMovement {
-  mode: 'grid';
-  config: (detail: MenuDetail, movementInfo: MenuMovement) => FlatgridConfigSpec;
+  mode: "grid";
+  config: (
+    detail: MenuDetail,
+    movementInfo: MenuMovement
+  ) => FlatgridConfigSpec;
   initSize: {
     numColumns: number;
     numRows: number;
@@ -44,24 +60,29 @@ export interface MenuGridMovement {
 }
 
 export interface MenuMatrixMovement {
-  mode: 'matrix';
+  mode: "matrix";
   config: (detail: MenuDetail, movementInfo: MenuMovement) => MatrixConfigSpec;
   rowSelector: string;
-  previousSelector: (comp: AlloyComponent) => Optional<SugarElement<HTMLElement>>;
+  previousSelector: (
+    comp: AlloyComponent
+  ) => Optional<SugarElement<HTMLElement>>;
 }
 
 export interface MenuNormalMovement {
-  mode: 'menu';
+  mode: "menu";
   config: (detail: MenuDetail, movement: MenuMovement) => MenuConfigSpec;
   moveOnTab: boolean;
 }
 
-export type MenuMovement = MenuGridMovement | MenuMatrixMovement | MenuNormalMovement;
+export type MenuMovement =
+  | MenuGridMovement
+  | MenuMatrixMovement
+  | MenuNormalMovement;
 
 export interface MenuDetail extends CompositeSketchDetail {
   uid: string;
   dom: RawDomSchema;
-  components: AlloySpec[ ];
+  components: AlloySpec[];
   menuBehaviours: SketchBehaviours;
 
   fakeFocus: boolean;
@@ -106,7 +127,7 @@ export interface MenuSpec extends CompositeSketchSpec {
   role?: string;
 }
 
-export interface MenuSketcher extends CompositeSketch<MenuSpec> { }
+export interface MenuSketcher extends CompositeSketch<MenuSpec> {}
 
 export interface MenuItemToggledEvent extends CustomEvent {
   readonly item: AlloyComponent;

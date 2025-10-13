@@ -1,4 +1,4 @@
-import { Keyboard, Keys, Logger, Pipeline, Step } from '@ephox/agar';
+import { Keyboard, Keys, Logger, Pipeline, Step } from 'avada-ephox-agar';
 import { UnitTest } from '@ephox/bedrock-client';
 
 import * as Behaviour from 'ephox/alloy/api/behaviour/Behaviour';

@@ -1,25 +1,50 @@
-import { type AlloyComponent, type Behaviour, Boxes, Channels, Docking, type DockingTypes, Focusing, Receiving } from '@ephox/alloy';
-import { Arr, Optional, type Result, Singleton } from '@ephox/katamari';
-import { Class, Classes, Compare, Css, Focus, Height, Scroll, SugarElement, SugarLocation, Traverse, Visibility, Width } from '@ephox/sugar';
+import {
+  type AlloyComponent,
+  type Behaviour,
+  Boxes,
+  Channels,
+  Docking,
+  type DockingTypes,
+  Focusing,
+  Receiving,
+} from "avada-ephox-alloy";
+import { Arr, Optional, type Result, Singleton } from "avada-ephox-katamari";
+import {
+  Class,
+  Classes,
+  Compare,
+  Css,
+  Focus,
+  Height,
+  Scroll,
+  SugarElement,
+  SugarLocation,
+  Traverse,
+  Visibility,
+  Width,
+} from "@ephox/sugar";
 
-import type Editor from 'tinymce/core/api/Editor';
-import type { ScrollIntoViewEvent } from 'tinymce/core/api/EventTypes';
+import type Editor from "tinymce/core/api/Editor";
+import type { ScrollIntoViewEvent } from "tinymce/core/api/EventTypes";
 
-import * as Options from '../../api/Options';
-import type { UiFactoryBackstageShared } from '../../backstage/Backstage';
-import * as EditorChannels from '../../Channels';
-import * as ScrollingContext from '../../modes/ScrollingContext';
+import * as Options from "../../api/Options";
+import type { UiFactoryBackstageShared } from "../../backstage/Backstage";
+import * as EditorChannels from "../../Channels";
+import * as ScrollingContext from "../../modes/ScrollingContext";
 
 const visibility = {
-  fadeInClass: 'tox-editor-dock-fadein',
-  fadeOutClass: 'tox-editor-dock-fadeout',
-  transitionClass: 'tox-editor-dock-transition'
+  fadeInClass: "tox-editor-dock-fadein",
+  fadeOutClass: "tox-editor-dock-fadeout",
+  transitionClass: "tox-editor-dock-transition",
 };
 
-const editorStickyOnClass = 'tox-tinymce--toolbar-sticky-on';
-const editorStickyOffClass = 'tox-tinymce--toolbar-sticky-off';
+const editorStickyOnClass = "tox-tinymce--toolbar-sticky-on";
+const editorStickyOffClass = "tox-tinymce--toolbar-sticky-off";
 
-const scrollFromBehindHeader = (e: ScrollIntoViewEvent, containerHeader: SugarElement<HTMLElement>) => {
+const scrollFromBehindHeader = (
+  e: ScrollIntoViewEvent,
+  containerHeader: SugarElement<HTMLElement>
+) => {
   const doc = Traverse.owner(containerHeader);
   const win = Traverse.defaultView(containerHeader);
   const viewHeight = win.dom.innerHeight;
@@ -38,7 +63,8 @@ const scrollFromBehindHeader = (e: ScrollIntoViewEvent, containerHeader: SugarEl
 
   // Check to see if the header is docked to the top/bottom of the page (eg is floating)
   const editorHeaderDockedAtTop = Math.abs(editorHeaderTop - scrollPos.top) < 2;
-  const editorHeaderDockedAtBottom = Math.abs(editorHeaderBottom - (scrollPos.top + viewHeight)) < 2;
+  const editorHeaderDockedAtBottom =
+    Math.abs(editorHeaderBottom - (scrollPos.top + viewHeight)) < 2;
 
   // If the element is behind the header at the top of the page, then
   // scroll the element down by the header height
@@ -47,40 +73,48 @@ const scrollFromBehindHeader = (e: ScrollIntoViewEvent, containerHeader: SugarEl
     // If the element is behind the header at the bottom of the page, then
     // scroll the element up by the header height
   } else if (editorHeaderDockedAtBottom && markerBottom > editorHeaderTop) {
-    const y = (markerTop - viewHeight) + markerHeight + editorHeaderHeight;
+    const y = markerTop - viewHeight + markerHeight + editorHeaderHeight;
     Scroll.to(scrollPos.left, y, doc);
   }
 };
 
-const isDockedMode = (header: AlloyComponent, mode: 'top' | 'bottom') => Arr.contains(Docking.getModes(header), mode);
+const isDockedMode = (header: AlloyComponent, mode: "top" | "bottom") =>
+  Arr.contains(Docking.getModes(header), mode);
 
 const updateIframeContentFlow = (header: AlloyComponent): void => {
-  const getOccupiedHeight = (elm: SugarElement<HTMLElement>) => Height.getOuter(elm) +
-      (parseInt(Css.get(elm, 'margin-top'), 10) || 0) +
-      (parseInt(Css.get(elm, 'margin-bottom'), 10) || 0);
+  const getOccupiedHeight = (elm: SugarElement<HTMLElement>) =>
+    Height.getOuter(elm) +
+    (parseInt(Css.get(elm, "margin-top"), 10) || 0) +
+    (parseInt(Css.get(elm, "margin-bottom"), 10) || 0);
 
   const elm = header.element;
   Traverse.parentElement(elm).each((parentElem) => {
-    const padding = 'padding-' + Docking.getModes(header)[0];
+    const padding = "padding-" + Docking.getModes(header)[0];
 
     if (Docking.isDocked(header)) {
       const parentWidth = Width.get(parentElem);
-      Css.set(elm, 'width', parentWidth + 'px');
-      Css.set(parentElem, padding, getOccupiedHeight(elm) + 'px');
+      Css.set(elm, "width", parentWidth + "px");
+      Css.set(parentElem, padding, getOccupiedHeight(elm) + "px");
     } else {
-      Css.remove(elm, 'width');
+      Css.remove(elm, "width");
       Css.remove(parentElem, padding);
     }
   });
 };
 
-const updateSinkVisibility = (sinkElem: SugarElement<HTMLElement>, visible: boolean): void => {
+const updateSinkVisibility = (
+  sinkElem: SugarElement<HTMLElement>,
+  visible: boolean
+): void => {
   if (visible) {
     Class.remove(sinkElem, visibility.fadeOutClass);
-    Classes.add(sinkElem, [ visibility.transitionClass, visibility.fadeInClass ]);
+    Classes.add(sinkElem, [visibility.transitionClass, visibility.fadeInClass]);
   } else {
     Class.remove(sinkElem, visibility.fadeInClass);
-    Classes.add(sinkElem, [ visibility.fadeOutClass, visibility.transitionClass ]);
+    Classes.add(sinkElem, [
+      visibility.fadeOutClass,
+      visibility.transitionClass,
+    ]);
   }
 };
 
@@ -99,39 +133,56 @@ const restoreFocus = (headerElem: SugarElement, focusedElem: SugarElement) => {
   // When the header is hidden, then the element that was focused will be lost
   // so we need to restore it if nothing else has already been focused (eg anything other than the body)
   const ownerDoc = Traverse.owner(focusedElem);
-  Focus.active(ownerDoc).filter((activeElm) =>
-    // Don't try to refocus the same element
-    !Compare.eq(focusedElem, activeElm)
-  ).filter((activeElm) =>
-    // Only attempt to refocus if the current focus is the body or is in the header element
-    Compare.eq(activeElm, SugarElement.fromDom(ownerDoc.dom.body)) || Compare.contains(headerElem, activeElm)
-  ).each(() => Focus.focus(focusedElem));
+  Focus.active(ownerDoc)
+    .filter(
+      (activeElm) =>
+        // Don't try to refocus the same element
+        !Compare.eq(focusedElem, activeElm)
+    )
+    .filter(
+      (activeElm) =>
+        // Only attempt to refocus if the current focus is the body or is in the header element
+        Compare.eq(activeElm, SugarElement.fromDom(ownerDoc.dom.body)) ||
+        Compare.contains(headerElem, activeElm)
+    )
+    .each(() => Focus.focus(focusedElem));
 };
 
-const findFocusedElem = (rootElm: SugarElement, lazySink: () => Result<AlloyComponent, Error>): Optional<SugarElement> =>
+const findFocusedElem = (
+  rootElm: SugarElement,
+  lazySink: () => Result<AlloyComponent, Error>
+): Optional<SugarElement> =>
   // Check to see if an element is focused inside the header or inside the sink
   // and if so store the element so we can restore it later
-  Focus.search(rootElm).orThunk(() => lazySink().toOptional().bind((sink) => Focus.search(sink.element)));
+  Focus.search(rootElm).orThunk(() =>
+    lazySink()
+      .toOptional()
+      .bind((sink) => Focus.search(sink.element))
+  );
 
-const setup = (editor: Editor, sharedBackstage: UiFactoryBackstageShared, lazyHeader: () => Optional<AlloyComponent>): void => {
+const setup = (
+  editor: Editor,
+  sharedBackstage: UiFactoryBackstageShared,
+  lazyHeader: () => Optional<AlloyComponent>
+): void => {
   if (!editor.inline) {
     // If using bottom toolbar then when the editor resizes we need to reset docking
     // otherwise it won't know the original toolbar position has moved
     if (!sharedBackstage.header.isPositionedAtTop()) {
-      editor.on('ResizeEditor', () => {
+      editor.on("ResizeEditor", () => {
         lazyHeader().each(Docking.reset);
       });
     }
 
     // No need to update the content flow in inline mode as the header always floats
-    editor.on('ResizeWindow ResizeEditor', () => {
+    editor.on("ResizeWindow ResizeEditor", () => {
       lazyHeader().each(updateIframeContentFlow);
     });
 
     // Need to reset the docking position on skin loaded as the original position will have
     // changed due the skins styles being applied.
     // Note: Inline handles it's own skin loading, as it needs to do other initial positioning
-    editor.on('SkinLoaded', () => {
+    editor.on("SkinLoaded", () => {
       lazyHeader().each((comp) => {
         Docking.isDocked(comp) ? Docking.reset(comp) : Docking.refresh(comp);
       });
@@ -139,14 +190,14 @@ const setup = (editor: Editor, sharedBackstage: UiFactoryBackstageShared, lazyHe
 
     // Need to reset when we go fullscreen so that if the header is docked,
     // then it'll undock and viceversa
-    editor.on('FullscreenStateChanged', () => {
+    editor.on("FullscreenStateChanged", () => {
       lazyHeader().each(Docking.reset);
     });
   }
 
   // If inline or sticky toolbars is enabled, then when scrolling into view we may still be
   // behind the editor header so we need to adjust the scroll position to account for that
-  editor.on('AfterScrollIntoView', (e) => {
+  editor.on("AfterScrollIntoView", (e) => {
     lazyHeader().each((header) => {
       // We need to make sure the header docking has refreshed, otherwise if a large scroll occurred
       // the header may have gone off page and need to be docked before doing calculations
@@ -161,24 +212,28 @@ const setup = (editor: Editor, sharedBackstage: UiFactoryBackstageShared, lazyHe
   });
 
   // Update the editor classes once initial rendering has completed
-  editor.on('PostRender', () => {
+  editor.on("PostRender", () => {
     updateEditorClasses(editor, false);
   });
 };
 
-const isDocked = (lazyHeader: () => Optional<AlloyComponent>): boolean => lazyHeader().map(Docking.isDocked).getOr(false);
+const isDocked = (lazyHeader: () => Optional<AlloyComponent>): boolean =>
+  lazyHeader().map(Docking.isDocked).getOr(false);
 
 const getIframeBehaviours = () => [
   Receiving.config({
     channels: {
       [EditorChannels.toolbarHeightChange()]: {
-        onReceive: updateIframeContentFlow
-      }
-    }
-  })
+        onReceive: updateIframeContentFlow,
+      },
+    },
+  }),
 ];
 
-const getBehaviours = (editor: Editor, sharedBackstage: UiFactoryBackstageShared): Behaviour.NamedConfiguredBehaviour<any, any, any>[] => {
+const getBehaviours = (
+  editor: Editor,
+  sharedBackstage: UiFactoryBackstageShared
+): Behaviour.NamedConfiguredBehaviour<any, any, any>[] => {
   const focusedElm = Singleton.value<SugarElement>();
   const lazySink = sharedBackstage.getSink;
 
@@ -195,30 +250,36 @@ const getBehaviours = (editor: Editor, sharedBackstage: UiFactoryBackstageShared
     // TINY-9223: This will only reposition the popups in the same mothership as the StickyHeader
     // and its sink. If we need to reposition the popups in all motherships (in the two sink
     // model) then we'll need a reference to all motherships here.
-    comp.getSystem().broadcastOn( [ Channels.repositionPopups() ], { });
-    lazySink().each(
-      (sink) => sink.getSystem().broadcastOn( [ Channels.repositionPopups() ], { })
+    comp.getSystem().broadcastOn([Channels.repositionPopups()], {});
+    lazySink().each((sink) =>
+      sink.getSystem().broadcastOn([Channels.repositionPopups()], {})
     );
   };
 
-  const additionalBehaviours = editor.inline ? [ ] : getIframeBehaviours();
+  const additionalBehaviours = editor.inline ? [] : getIframeBehaviours();
 
   return [
-    Focusing.config({ }),
+    Focusing.config({}),
     Docking.config({
       contextual: {
         lazyContext: (comp) => {
           const headerHeight = Height.getOuter(comp.element);
-          const container = editor.inline ? editor.getContentAreaContainer() : editor.getContainer();
+          const container = editor.inline
+            ? editor.getContentAreaContainer()
+            : editor.getContainer();
 
           return Optional.from(container).map((c) => {
             const box = Boxes.box(SugarElement.fromDom(c));
-            const optScrollingContext = ScrollingContext.detectWhenSplitUiMode(editor, comp.element);
+            const optScrollingContext = ScrollingContext.detectWhenSplitUiMode(
+              editor,
+              comp.element
+            );
             return optScrollingContext.fold(
               () => {
                 // Force the header to hide before it overflows outside the container
                 const boxHeight = box.height - headerHeight;
-                const topBound = box.y + (isDockedMode(comp, 'top') ? 0 : headerHeight);
+                const topBound =
+                  box.y + (isDockedMode(comp, "top") ? 0 : headerHeight);
                 return Boxes.bounds(box.x, topBound, box.width, boxHeight);
               },
               (scrollEnv) => {
@@ -231,7 +292,7 @@ const getBehaviours = (editor: Editor, sharedBackstage: UiFactoryBackstageShared
                 // This is so that as you scroll the scrollable container/the page, it will dock at the top and when there's insufficient height/space (that's the reason of deducting the headerHeight for the available height), it will be hidden.
                 // When the toolbar location is set to the bottom, y is the top of the container plus the header height, as the toolbar will be placed at the bottom of the container, beyond the container, so that's why we need to add the headerHeight
                 // When there's insufficient height/space, it will be hidden, and when you scroll past the editor, it will be hidden
-                const constrainedBoundsY = isDockedMode(comp, 'top')
+                const constrainedBoundsY = isDockedMode(comp, "top")
                   ? constrainedBounds.y
                   : constrainedBounds.y + headerHeight;
 
@@ -252,7 +313,12 @@ const getBehaviours = (editor: Editor, sharedBackstage: UiFactoryBackstageShared
           runOnSinkElement((elem) => updateSinkVisibility(elem, true));
         },
         onShown: (comp) => {
-          runOnSinkElement((elem) => Classes.remove(elem, [ visibility.transitionClass, visibility.fadeInClass ]));
+          runOnSinkElement((elem) =>
+            Classes.remove(elem, [
+              visibility.transitionClass,
+              visibility.fadeInClass,
+            ])
+          );
           // Restore focus and reset the stored focused element
           focusedElm.get().each((elem) => {
             restoreFocus(comp.element, elem);
@@ -260,26 +326,46 @@ const getBehaviours = (editor: Editor, sharedBackstage: UiFactoryBackstageShared
           });
         },
         onHide: (comp) => {
-          findFocusedElem(comp.element, lazySink).fold(focusedElm.clear, focusedElm.set);
+          findFocusedElem(comp.element, lazySink).fold(
+            focusedElm.clear,
+            focusedElm.set
+          );
           runOnSinkElement((elem) => updateSinkVisibility(elem, false));
         },
         onHidden: () => {
-          runOnSinkElement((elem) => Classes.remove(elem, [ visibility.transitionClass ]));
+          runOnSinkElement((elem) =>
+            Classes.remove(elem, [visibility.transitionClass])
+          );
         },
-        ...visibility
+        ...visibility,
       },
       lazyViewport: (comp) => {
-        const optScrollingContext = ScrollingContext.detectWhenSplitUiMode(editor, comp.element);
+        const optScrollingContext = ScrollingContext.detectWhenSplitUiMode(
+          editor,
+          comp.element
+        );
         return optScrollingContext.fold<DockingTypes.DockingViewport>(
           () => {
             const boundsWithoutOffset = Boxes.win();
             const offset = Options.getStickyToolbarOffset(editor);
-            const top = boundsWithoutOffset.y + (isDockedMode(comp, 'top') && !ScrollingContext.isFullscreen(editor) ? offset : 0);
-            const height = boundsWithoutOffset.height - (isDockedMode(comp, 'bottom') ? offset : 0);
+            const top =
+              boundsWithoutOffset.y +
+              (isDockedMode(comp, "top") &&
+              !ScrollingContext.isFullscreen(editor)
+                ? offset
+                : 0);
+            const height =
+              boundsWithoutOffset.height -
+              (isDockedMode(comp, "bottom") ? offset : 0);
             // No scrolling context, so just window
             return {
-              bounds: Boxes.bounds(boundsWithoutOffset.x, top, boundsWithoutOffset.width, height),
-              optScrollEnv: Optional.none()
+              bounds: Boxes.bounds(
+                boundsWithoutOffset.x,
+                top,
+                boundsWithoutOffset.width,
+                height
+              ),
+              optScrollEnv: Optional.none(),
             };
           },
           (sc) => {
@@ -289,23 +375,19 @@ const getBehaviours = (editor: Editor, sharedBackstage: UiFactoryBackstageShared
               bounds: combinedBounds,
               optScrollEnv: Optional.some({
                 currentScrollTop: sc.element.dom.scrollTop,
-                scrollElmTop: SugarLocation.absolute(sc.element).top
-              })
+                scrollElmTop: SugarLocation.absolute(sc.element).top,
+              }),
             };
           }
         );
       },
-      modes: [ sharedBackstage.header.getDockingMode() ],
+      modes: [sharedBackstage.header.getDockingMode()],
       onDocked: onDockingSwitch,
-      onUndocked: onDockingSwitch
+      onUndocked: onDockingSwitch,
     }),
 
-    ...additionalBehaviours
+    ...additionalBehaviours,
   ];
 };
 
-export {
-  setup,
-  isDocked,
-  getBehaviours
-};
+export { setup, isDocked, getBehaviours };

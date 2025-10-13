@@ -1,13 +1,17 @@
-import { after, before, context, describe, it } from '@ephox/bedrock-client';
-import { Obj } from '@ephox/katamari';
-import { assert } from 'chai';
+import { after, before, context, describe, it } from "@ephox/bedrock-client";
+import { Obj } from "avada-ephox-katamari";
+import { assert } from "chai";
 
-import AddOnManager from 'tinymce/core/api/AddOnManager';
-import ScriptLoader from 'tinymce/core/api/dom/ScriptLoader';
-import PluginManager from 'tinymce/core/api/PluginManager';
-import I18n from 'tinymce/core/api/util/I18n';
+import AddOnManager from "tinymce/core/api/AddOnManager";
+import ScriptLoader from "tinymce/core/api/dom/ScriptLoader";
+import PluginManager from "tinymce/core/api/PluginManager";
+import I18n from "tinymce/core/api/util/I18n";
 
-const patch = <T extends ((...args: any[]) => any)>(proto: any, name: string, patchFunc: T): void => {
+const patch = <T extends (...args: any[]) => any>(
+  proto: any,
+  name: string,
+  patchFunc: T
+): void => {
   let originalFunc = proto[name];
   let originalFuncs = proto.__originalFuncs;
 
@@ -46,45 +50,50 @@ const unpatch = (proto: any, name?: string): void => {
   }
 };
 
-describe('browser.tinymce.core.AddOnManagerTest', () => {
+describe("browser.tinymce.core.AddOnManagerTest", () => {
   let languagePackUrl: string | null;
 
   const getLanguagePackUrl = (code: string, languages?: string) => {
     languagePackUrl = null;
     I18n.setCode(code);
-    PluginManager.requireLangPack('plugin', languages);
+    PluginManager.requireLangPack("plugin", languages);
     return languagePackUrl;
   };
 
-  before(() => patch(ScriptLoader.ScriptLoader, 'add', (origFunc, url) => {
-    languagePackUrl = url;
-    return Promise.resolve();
-  }));
+  before(() =>
+    patch(ScriptLoader.ScriptLoader, "add", (origFunc, url) => {
+      languagePackUrl = url;
+      return Promise.resolve();
+    })
+  );
 
   after(() => unpatch(ScriptLoader.ScriptLoader));
 
-  context('requireLangPack', () => {
-    it('requiring a language pack waits for the plugin to be loaded', () => {
-      assert.isNull(getLanguagePackUrl('sv', 'sv'));
+  context("requireLangPack", () => {
+    it("requiring a language pack waits for the plugin to be loaded", () => {
+      assert.isNull(getLanguagePackUrl("sv", "sv"));
     });
 
-    it('loading language packs works after loading the plugin', async () => {
-      await AddOnManager.PluginManager.load('plugin', '/root/plugin.js');
+    it("loading language packs works after loading the plugin", async () => {
+      await AddOnManager.PluginManager.load("plugin", "/root/plugin.js");
 
-      assert.equal(getLanguagePackUrl('sv_SE'), '/root/langs/sv_SE.js');
-      assert.equal(getLanguagePackUrl('sv_SE', 'sv_SE,en_US'), '/root/langs/sv_SE.js');
-      assert.equal(getLanguagePackUrl('sv'), '/root/langs/sv.js');
-      assert.equal(getLanguagePackUrl('sv', 'sv'), '/root/langs/sv.js');
-      assert.equal(getLanguagePackUrl('sv', 'sv,en,us'), '/root/langs/sv.js');
-      assert.equal(getLanguagePackUrl('sv', 'en,sv,us'), '/root/langs/sv.js');
-      assert.equal(getLanguagePackUrl('sv', 'en,us,sv'), '/root/langs/sv.js');
-      assert.isNull(getLanguagePackUrl('sv_SE', 'sv,en,us'));
-      assert.isNull(getLanguagePackUrl('sv', 'en,us'));
+      assert.equal(getLanguagePackUrl("sv_SE"), "/root/langs/sv_SE.js");
+      assert.equal(
+        getLanguagePackUrl("sv_SE", "sv_SE,en_US"),
+        "/root/langs/sv_SE.js"
+      );
+      assert.equal(getLanguagePackUrl("sv"), "/root/langs/sv.js");
+      assert.equal(getLanguagePackUrl("sv", "sv"), "/root/langs/sv.js");
+      assert.equal(getLanguagePackUrl("sv", "sv,en,us"), "/root/langs/sv.js");
+      assert.equal(getLanguagePackUrl("sv", "en,sv,us"), "/root/langs/sv.js");
+      assert.equal(getLanguagePackUrl("sv", "en,us,sv"), "/root/langs/sv.js");
+      assert.isNull(getLanguagePackUrl("sv_SE", "sv,en,us"));
+      assert.isNull(getLanguagePackUrl("sv", "en,us"));
     });
 
     it(`language packs aren't loaded when languageLoad is false`, () => {
       AddOnManager.languageLoad = false;
-      assert.isNull(getLanguagePackUrl('sv', 'sv'));
+      assert.isNull(getLanguagePackUrl("sv", "sv"));
     });
   });
 });

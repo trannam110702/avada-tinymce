@@ -1,4 +1,4 @@
-import { Optional } from '@ephox/katamari';
+import { Optional } from 'avada-ephox-katamari';
 import { Awareness, type RawRect, type SugarElement, SugarNode } from '@ephox/sugar';
 
 import type { WindowBridge } from '../api/WindowBridge';

@@ -1,7 +1,7 @@
-import { FieldSchema, StructureSchema } from '@ephox/boulder';
-import { Fun, type Optional, type Result } from '@ephox/katamari';
+import { FieldSchema, StructureSchema } from "@ephox/boulder";
+import { Fun, type Optional, type Result } from "avada-ephox-katamari";
 
-import * as ComponentSchema from '../../core/ComponentSchema';
+import * as ComponentSchema from "../../core/ComponentSchema";
 
 export interface SidebarInstanceApi {
   element: () => HTMLElement;
@@ -26,9 +26,12 @@ export interface Sidebar {
 export const sidebarSchema = StructureSchema.objOf([
   ComponentSchema.optionalIcon,
   ComponentSchema.optionalTooltip,
-  FieldSchema.defaultedFunction('onShow', Fun.noop),
-  FieldSchema.defaultedFunction('onHide', Fun.noop),
-  ComponentSchema.onSetup
+  FieldSchema.defaultedFunction("onShow", Fun.noop),
+  FieldSchema.defaultedFunction("onHide", Fun.noop),
+  ComponentSchema.onSetup,
 ]);
 
-export const createSidebar = (spec: SidebarSpec): Result<Sidebar, StructureSchema.SchemaError<any>> => StructureSchema.asRaw('sidebar', sidebarSchema, spec);
+export const createSidebar = (
+  spec: SidebarSpec
+): Result<Sidebar, StructureSchema.SchemaError<any>> =>
+  StructureSchema.asRaw("sidebar", sidebarSchema, spec);

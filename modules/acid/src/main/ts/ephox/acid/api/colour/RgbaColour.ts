@@ -1,22 +1,29 @@
-import { Optional } from '@ephox/katamari';
+import { Optional } from "avada-ephox-katamari";
 
-import type { Hex, Hsv, Rgba } from './ColourTypes';
-import * as HexColour from './HexColour';
+import type { Hex, Hsv, Rgba } from "./ColourTypes";
+import * as HexColour from "./HexColour";
 
 const min = Math.min;
 const max = Math.max;
 const round = Math.round;
 
-const rgbRegex = /^\s*rgb\s*\(\s*(\d+)\s*[,\s]\s*(\d+)\s*[,\s]\s*(\d+)\s*\)\s*$/i;
+const rgbRegex =
+  /^\s*rgb\s*\(\s*(\d+)\s*[,\s]\s*(\d+)\s*[,\s]\s*(\d+)\s*\)\s*$/i;
 
 // This regex will match rgba(0, 0, 0, 0.5) or rgba(0, 0, 0, 50%) , or without commas
-const rgbaRegex = /^\s*rgba\s*\(\s*(\d+)\s*[,\s]\s*(\d+)\s*[,\s]\s*(\d+)\s*[,\s]\s*((?:\d?\.\d+|\d+)%?)\s*\)\s*$/i;
+const rgbaRegex =
+  /^\s*rgba\s*\(\s*(\d+)\s*[,\s]\s*(\d+)\s*[,\s]\s*(\d+)\s*[,\s]\s*((?:\d?\.\d+|\d+)%?)\s*\)\s*$/i;
 
-const rgbaColour = (red: number, green: number, blue: number, alpha: number): Rgba => ({
+const rgbaColour = (
+  red: number,
+  green: number,
+  blue: number,
+  alpha: number
+): Rgba => ({
   red,
   green,
   blue,
-  alpha
+  alpha,
 });
 
 const isRgbaComponent = (value: string): boolean => {
@@ -25,7 +32,9 @@ const isRgbaComponent = (value: string): boolean => {
 };
 
 const fromHsv = (hsv: Hsv): Rgba => {
-  let r; let g; let b;
+  let r;
+  let g;
+  let b;
   const hue = (hsv.hue || 0) % 360;
   let saturation = hsv.saturation / 100;
   let brightness = hsv.value / 100;
@@ -39,7 +48,7 @@ const fromHsv = (hsv: Hsv): Rgba => {
 
   const side = hue / 60;
   const chroma = brightness * saturation;
-  const x = chroma * (1 - Math.abs(side % 2 - 1));
+  const x = chroma * (1 - Math.abs((side % 2) - 1));
   const match = brightness - chroma;
 
   switch (Math.floor(side)) {
@@ -99,7 +108,12 @@ const fromHex = (hexColour: Hex): Rgba => {
   return rgbaColour(red, green, blue, 1);
 };
 
-const fromStringValues = (red: string, green: string, blue: string, alpha: string): Rgba => {
+const fromStringValues = (
+  red: string,
+  green: string,
+  blue: string,
+  alpha: string
+): Rgba => {
   const r = parseInt(red, 10);
   const g = parseInt(green, 10);
   const b = parseInt(blue, 10);
@@ -110,26 +124,31 @@ const fromStringValues = (red: string, green: string, blue: string, alpha: strin
 
 const getColorFormat = (colorString: string): string => {
   if (rgbRegex.test(colorString)) {
-    return 'rgb';
+    return "rgb";
   } else if (rgbaRegex.test(colorString)) {
-    return 'rgba';
+    return "rgba";
   }
-  return 'other';
+  return "other";
 };
 
 const fromString = (rgbaString: string): Optional<Rgba> => {
   const rgbMatch = rgbRegex.exec(rgbaString);
   if (rgbMatch !== null) {
-    return Optional.some(fromStringValues(rgbMatch[1], rgbMatch[2], rgbMatch[3], '1'));
+    return Optional.some(
+      fromStringValues(rgbMatch[1], rgbMatch[2], rgbMatch[3], "1")
+    );
   }
   const rgbaMatch = rgbaRegex.exec(rgbaString);
   if (rgbaMatch !== null) {
-    return Optional.some(fromStringValues(rgbaMatch[1], rgbaMatch[2], rgbaMatch[3], rgbaMatch[4]));
+    return Optional.some(
+      fromStringValues(rgbaMatch[1], rgbaMatch[2], rgbaMatch[3], rgbaMatch[4])
+    );
   }
   return Optional.none();
 };
 
-const toString = (rgba: Rgba): string => `rgba(${rgba.red},${rgba.green},${rgba.blue},${rgba.alpha})`;
+const toString = (rgba: Rgba): string =>
+  `rgba(${rgba.red},${rgba.green},${rgba.blue},${rgba.alpha})`;
 
 const red = rgbaColour(255, 0, 0, 1);
 
@@ -141,5 +160,5 @@ export {
   isRgbaComponent,
   red,
   rgbaColour,
-  toString
+  toString,
 };

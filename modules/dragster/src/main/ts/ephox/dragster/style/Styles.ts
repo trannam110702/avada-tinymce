@@ -1,5 +1,5 @@
-import { Namespace } from '@ephox/katamari';
+import { Namespace } from "avada-ephox-katamari";
 
-const styles = Namespace.css('ephox-dragster');
+const styles = Namespace.css("ephox-dragster");
 
 export const resolve = styles.resolve;

@@ -1,69 +1,68 @@
-import { Fun, Id } from '@ephox/katamari';
-import { Attribute, type SugarElement } from '@ephox/sugar';
+import { Fun, Id } from "avada-ephox-katamari";
+import { Attribute, type SugarElement } from "@ephox/sugar";
 
-import * as SeleniumAction from '../server/SeleniumAction';
+import * as SeleniumAction from "../server/SeleniumAction";
 
-import { Chain } from './Chain';
-import type { Step } from './Step';
+import { Chain } from "./Chain";
+import type { Step } from "./Step";
 
-const BedrockIdAttribute = 'data-bedrockid';
+const BedrockIdAttribute = "data-bedrockid";
 
 const sActionOn = <T>(selector: string, type: string): Step<T, T> =>
-  SeleniumAction.sPerform<T>('/mouse', {
+  SeleniumAction.sPerform<T>("/mouse", {
     selector,
-    type
+    type,
   });
 
 const pActionOn = (selector: string, type: string): Promise<{}> =>
-  SeleniumAction.pPerform('/mouse', {
+  SeleniumAction.pPerform("/mouse", {
     selector,
-    type
+    type,
   });
 
 const sMoveToOn = <T>(selector: string): Step<T, T> =>
-  sActionOn<T>(selector, 'move');
+  sActionOn<T>(selector, "move");
 
 const sDownOn = <T>(selector: string): Step<T, T> =>
-  sActionOn<T>(selector, 'down');
+  sActionOn<T>(selector, "down");
 
-const sUpOn = <T>(selector: string): Step<T, T> =>
-  sActionOn<T>(selector, 'up');
+const sUpOn = <T>(selector: string): Step<T, T> => sActionOn<T>(selector, "up");
 
 const sClickOn = <T>(selector: string): Step<T, T> =>
-  sActionOn<T>(selector, 'click');
+  sActionOn<T>(selector, "click");
 
 const cAction = (action: string) =>
   Chain.fromChains([
     Chain.mapper((selector) => ({
       selector,
-      type: action
+      type: action,
     })),
-    SeleniumAction.cPerform('/mouse')
+    SeleniumAction.cPerform("/mouse"),
   ]);
 
 const cClick = (): Chain<SugarElement<Element>, SugarElement<Element>> =>
   Chain.fromParent(Chain.mapper(Fun.identity), [
     Chain.fromChains([
       Chain.mapper((elem: SugarElement<Element>) => {
-        const id = Id.generate('');
+        const id = Id.generate("");
         Attribute.set(elem, BedrockIdAttribute, id);
         return `[${BedrockIdAttribute}="${id}"]`;
       }),
-      cAction('click')
+      cAction("click"),
     ]),
     Chain.op((elem: SugarElement<Element>) => {
       Attribute.remove(elem, BedrockIdAttribute);
-    })
+    }),
   ]);
 
 const pClickOn = (selector: string): Promise<{}> =>
-  pActionOn(selector, 'click');
+  pActionOn(selector, "click");
 
 const pRightClickOn = (selector: string): Promise<{}> =>
-  pActionOn(selector, 'rightClick');
+  pActionOn(selector, "rightClick");
 
 const pClick = async (elem: SugarElement<Element>): Promise<{}> => {
-  const id = Id.generate('');
+  const id = Id.generate("");
   Attribute.set(elem, BedrockIdAttribute, id);
   const selector = `[${BedrockIdAttribute}="${id}"]`;
   try {
@@ -73,14 +72,12 @@ const pClick = async (elem: SugarElement<Element>): Promise<{}> => {
   }
 };
 
-const pUpOn = (selector: string): Promise<{}> =>
-  pActionOn(selector, 'up');
+const pUpOn = (selector: string): Promise<{}> => pActionOn(selector, "up");
 
-const pDownOn = (selector: string): Promise<{}> =>
-  pActionOn(selector, 'down');
+const pDownOn = (selector: string): Promise<{}> => pActionOn(selector, "down");
 
 const pMoveToOn = (selector: string): Promise<{}> =>
-  pActionOn(selector, 'move');
+  pActionOn(selector, "move");
 
 export {
   sMoveToOn,
@@ -89,11 +86,10 @@ export {
   sClickOn,
   cClick,
   BedrockIdAttribute,
-
   pClickOn,
   pClick,
   pRightClickOn,
   pUpOn,
   pDownOn,
-  pMoveToOn
+  pMoveToOn,
 };

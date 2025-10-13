@@ -1,6 +1,6 @@
-import { Arr, Fun } from '@ephox/katamari';
+import { Arr, Fun } from "avada-ephox-katamari";
 
-import { type Bindable, Event, type EventHandler } from './Event';
+import { type Bindable, Event, type EventHandler } from "./Event";
 
 export default (fields: string[], source: Bindable<any>): Event => {
   const mine = Event(fields);
@@ -33,6 +33,6 @@ export default (fields: string[], source: Bindable<any>): Event => {
   return {
     bind,
     unbind,
-    trigger: Fun.die('Cannot trigger a source event.')
+    trigger: Fun.die("Cannot trigger a source event."),
   };
 };

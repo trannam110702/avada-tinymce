@@ -1,12 +1,12 @@
-import { Arr, Fun } from '@ephox/katamari';
+import { Arr, Fun } from "avada-ephox-katamari";
 
-import * as NodeType from '../dom/NodeType';
-import * as ArrUtils from '../util/ArrUtils';
+import * as NodeType from "../dom/NodeType";
+import * as ArrUtils from "../util/ArrUtils";
 
-import * as CaretCandidate from './CaretCandidate';
-import { HDirection, isBackwards, isForwards } from './CaretDirection';
-import CaretPosition from './CaretPosition';
-import { findNode } from './CaretUtils';
+import * as CaretCandidate from "./CaretCandidate";
+import { HDirection, isBackwards, isForwards } from "./CaretDirection";
+import CaretPosition from "./CaretPosition";
+import { findNode } from "./CaretUtils";
 
 export interface CaretWalker {
   next: (caretPosition: CaretPosition | null) => CaretPosition | null;
@@ -59,9 +59,15 @@ const nodeAtIndex = (container: Node, offset: number): Node | null => {
   return null;
 };
 
-const getCaretCandidatePosition = (direction: HDirection, node: Node): CaretPosition => {
+const getCaretCandidatePosition = (
+  direction: HDirection,
+  node: Node
+): CaretPosition => {
   if (isForwards(direction)) {
-    if (isCaretCandidate(node.previousSibling) && !isText(node.previousSibling)) {
+    if (
+      isCaretCandidate(node.previousSibling) &&
+      !isText(node.previousSibling)
+    ) {
       return CaretPosition.before(node);
     }
 
@@ -91,7 +97,10 @@ const getCaretCandidatePosition = (direction: HDirection, node: Node): CaretPosi
   return CaretPosition.before(node);
 };
 
-const moveForwardFromBr = (root: Element, nextNode: Node): CaretPosition | null => {
+const moveForwardFromBr = (
+  root: Element,
+  nextNode: Node
+): CaretPosition | null => {
   const nextSibling = nextNode.nextSibling;
 
   if (nextSibling && isCaretCandidate(nextSibling)) {
@@ -101,11 +110,19 @@ const moveForwardFromBr = (root: Element, nextNode: Node): CaretPosition | null 
       return CaretPosition.before(nextSibling);
     }
   } else {
-    return findCaretPosition(HDirection.Forwards, CaretPosition.after(nextNode), root);
+    return findCaretPosition(
+      HDirection.Forwards,
+      CaretPosition.after(nextNode),
+      root
+    );
   }
 };
 
-const findCaretPosition = (direction: HDirection, startPos: CaretPosition | null, root: Node): CaretPosition | null => {
+const findCaretPosition = (
+  direction: HDirection,
+  startPos: CaretPosition | null,
+  root: Node
+): CaretPosition | null => {
   let node: Node | null | undefined;
   let nextNode: Node | null | undefined;
   let innerNode: Node | null | undefined;
@@ -117,8 +134,14 @@ const findCaretPosition = (direction: HDirection, startPos: CaretPosition | null
 
   if (startPos.isEqual(CaretPosition.after(root)) && root.lastChild) {
     caretPosition = CaretPosition.after(root.lastChild);
-    if (isBackwards(direction) && isCaretCandidate(root.lastChild) && isElement(root.lastChild)) {
-      return isBr(root.lastChild) ? CaretPosition.before(root.lastChild) : caretPosition;
+    if (
+      isBackwards(direction) &&
+      isCaretCandidate(root.lastChild) &&
+      isElement(root.lastChild)
+    ) {
+      return isBr(root.lastChild)
+        ? CaretPosition.before(root.lastChild)
+        : caretPosition;
     }
   } else {
     caretPosition = startPos;
@@ -142,7 +165,12 @@ const findCaretPosition = (direction: HDirection, startPos: CaretPosition | null
       nextNode = nodeAtIndex(container, offset - 1);
       if (isCaretCandidate(nextNode)) {
         if (!isAtomic(nextNode)) {
-          innerNode = findNode(nextNode, direction, isEditableCaretCandidate, nextNode);
+          innerNode = findNode(
+            nextNode,
+            direction,
+            isEditableCaretCandidate,
+            nextNode
+          );
           if (innerNode) {
             if (isText(innerNode)) {
               return CaretPosition(innerNode, innerNode.data.length);
@@ -168,7 +196,12 @@ const findCaretPosition = (direction: HDirection, startPos: CaretPosition | null
         }
 
         if (!isAtomic(nextNode)) {
-          innerNode = findNode(nextNode, direction, isEditableCaretCandidate, nextNode);
+          innerNode = findNode(
+            nextNode,
+            direction,
+            isEditableCaretCandidate,
+            nextNode
+          );
           if (innerNode) {
             if (isText(innerNode)) {
               return CaretPosition(innerNode, 0);
@@ -189,17 +222,28 @@ const findCaretPosition = (direction: HDirection, startPos: CaretPosition | null
     node = nextNode ? nextNode : caretPosition.getNode();
   }
 
-  if (node && ((isForwards(direction) && caretPosition.isAtEnd()) || (isBackwards(direction) && caretPosition.isAtStart()))) {
+  if (
+    node &&
+    ((isForwards(direction) && caretPosition.isAtEnd()) ||
+      (isBackwards(direction) && caretPosition.isAtStart()))
+  ) {
     node = findNode(node, direction, Fun.always, root, true);
     if (isEditableCaretCandidate(node, root)) {
       return getCaretCandidatePosition(direction, node);
     }
   }
 
-  nextNode = node ? findNode(node, direction, isEditableCaretCandidate, root) : node;
+  nextNode = node
+    ? findNode(node, direction, isEditableCaretCandidate, root)
+    : node;
 
-  const rootContentEditableFalseElm = ArrUtils.last(Arr.filter(getParents(container, root), isContentEditableFalse));
-  if (rootContentEditableFalseElm && (!nextNode || !rootContentEditableFalseElm.contains(nextNode))) {
+  const rootContentEditableFalseElm = ArrUtils.last(
+    Arr.filter(getParents(container, root), isContentEditableFalse)
+  );
+  if (
+    rootContentEditableFalseElm &&
+    (!nextNode || !rootContentEditableFalseElm.contains(nextNode))
+  ) {
     if (isForwards(direction)) {
       caretPosition = CaretPosition.after(rootContentEditableFalseElm);
     } else {
@@ -218,28 +262,28 @@ const findCaretPosition = (direction: HDirection, startPos: CaretPosition | null
 
 export const CaretWalker = (root: Node): CaretWalker => ({
   /**
-     * Returns the next logical caret position from the specified input
-     * caretPosition or null if there isn't any more positions left for example
-     * at the end specified root element.
-     *
-     * @method next
-     * @param {tinymce.caret.CaretPosition} caretPosition Caret position to start from.
-     * @return {tinymce.caret.CaretPosition} CaretPosition or null if no position was found.
-     */
+   * Returns the next logical caret position from the specified input
+   * caretPosition or null if there isn't any more positions left for example
+   * at the end specified root element.
+   *
+   * @method next
+   * @param {tinymce.caret.CaretPosition} caretPosition Caret position to start from.
+   * @return {tinymce.caret.CaretPosition} CaretPosition or null if no position was found.
+   */
   next: (caretPosition: CaretPosition | null): CaretPosition | null => {
     return findCaretPosition(HDirection.Forwards, caretPosition, root);
   },
 
   /**
-     * Returns the previous logical caret position from the specified input
-     * caretPosition or null if there isn't any more positions left for example
-     * at the end specified root element.
-     *
-     * @method prev
-     * @param {tinymce.caret.CaretPosition} caretPosition Caret position to start from.
-     * @return {tinymce.caret.CaretPosition} CaretPosition or null if no position was found.
-     */
+   * Returns the previous logical caret position from the specified input
+   * caretPosition or null if there isn't any more positions left for example
+   * at the end specified root element.
+   *
+   * @method prev
+   * @param {tinymce.caret.CaretPosition} caretPosition Caret position to start from.
+   * @return {tinymce.caret.CaretPosition} CaretPosition or null if no position was found.
+   */
   prev: (caretPosition: CaretPosition | null): CaretPosition | null => {
     return findCaretPosition(HDirection.Backwards, caretPosition, root);
-  }
+  },
 });

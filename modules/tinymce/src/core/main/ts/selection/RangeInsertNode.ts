@@ -1,7 +1,7 @@
-import { Optional } from '@ephox/katamari';
+import { Optional } from "avada-ephox-katamari";
 
-import type DOMUtils from '../api/dom/DOMUtils';
-import * as NodeType from '../dom/NodeType';
+import type DOMUtils from "../api/dom/DOMUtils";
+import * as NodeType from "../dom/NodeType";
 
 const trimEmptyTextNode = (dom: DOMUtils, node: Node | null) => {
   if (NodeType.isText(node) && node.data.length === 0) {
@@ -27,7 +27,11 @@ const insertFragment = (dom: DOMUtils, rng: Range, frag: DocumentFragment) => {
 
 // Wrapper to Range.insertNode which removes any empty text nodes created in the process.
 // Doesn't merge adjacent text nodes - this is according to the DOM spec.
-const rangeInsertNode = (dom: DOMUtils, rng: Range, node: Node | DocumentFragment): void => {
+const rangeInsertNode = (
+  dom: DOMUtils,
+  rng: Range,
+  node: Node | DocumentFragment
+): void => {
   if (NodeType.isDocumentFragment(node)) {
     insertFragment(dom, rng, node);
   } else {
@@ -35,6 +39,4 @@ const rangeInsertNode = (dom: DOMUtils, rng: Range, node: Node | DocumentFragmen
   }
 };
 
-export {
-  rangeInsertNode
-};
+export { rangeInsertNode };

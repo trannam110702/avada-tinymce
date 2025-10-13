@@ -1,5 +1,12 @@
-import { Id, type Optional } from '@ephox/katamari';
-import { Attribute, PredicateFind, SelectorFind, type SugarElement, SugarNode, SugarShadowDom } from '@ephox/sugar';
+import { Id, type Optional } from "avada-ephox-katamari";
+import {
+  Attribute,
+  PredicateFind,
+  SelectorFind,
+  type SugarElement,
+  SugarNode,
+  SugarShadowDom,
+} from "@ephox/sugar";
 
 export interface AriaManager {
   readonly id: string;
@@ -7,19 +14,24 @@ export interface AriaManager {
   readonly unlink: (elem: SugarElement<Element>) => void;
 }
 
-const attribute = 'aria-controls';
+const attribute = "aria-controls";
 
-const find = (queryElem: SugarElement<Node>): Optional<SugarElement<Element>> => {
-  const dependent = PredicateFind.closest(queryElem, (elem): elem is SugarElement<Element> => {
-    if (!SugarNode.isElement(elem)) {
-      return false;
+const find = (
+  queryElem: SugarElement<Node>
+): Optional<SugarElement<Element>> => {
+  const dependent = PredicateFind.closest(
+    queryElem,
+    (elem): elem is SugarElement<Element> => {
+      if (!SugarNode.isElement(elem)) {
+        return false;
+      }
+      const id = Attribute.get(elem, "id");
+      return id !== undefined && id.indexOf(attribute) > -1;
     }
-    const id = Attribute.get(elem, 'id');
-    return id !== undefined && id.indexOf(attribute) > -1;
-  });
+  );
 
   return dependent.bind((dep) => {
-    const id = Attribute.get(dep, 'id');
+    const id = Attribute.get(dep, "id");
     const dos = SugarShadowDom.getRootNode(dep);
 
     return SelectorFind.descendant(dos, `[${attribute}="${id}"]`);
@@ -44,7 +56,4 @@ const manager = (): AriaManager => {
   };
 };
 
-export {
-  find,
-  manager
-};
+export { find, manager };

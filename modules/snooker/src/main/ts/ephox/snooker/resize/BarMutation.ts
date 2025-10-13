@@ -1,8 +1,8 @@
-import { Optional } from '@ephox/katamari';
-import { type Bindable, Event, Events } from '@ephox/porkbun';
-import type { SugarElement } from '@ephox/sugar';
+import { Optional } from "avada-ephox-katamari";
+import { type Bindable, Event, Events } from "@ephox/porkbun";
+import type { SugarElement } from "@ephox/sugar";
 
-import { type DragDistanceEvent, Mutation } from './Mutation';
+import { type DragDistanceEvent, Mutation } from "./Mutation";
 
 export interface DragEvent extends DragDistanceEvent {
   readonly target: SugarElement<Element>;
@@ -13,7 +13,11 @@ interface DragDistanceEvents {
     drag: Bindable<DragEvent>;
   };
   trigger: {
-    drag: (xDelta: number, yDelta: number, target: SugarElement<Element>) => void;
+    drag: (
+      xDelta: number,
+      yDelta: number,
+      target: SugarElement<Element>
+    ) => void;
   };
 }
 
@@ -28,7 +32,7 @@ export interface BarMutation {
 
 export const BarMutation = (): BarMutation => {
   const events: DragDistanceEvents = Events.create({
-    drag: Event([ 'xDelta', 'yDelta', 'target' ])
+    drag: Event(["xDelta", "yDelta", "target"]),
   });
 
   let target = Optional.none<SugarElement<Element>>();
@@ -54,6 +58,6 @@ export const BarMutation = (): BarMutation => {
     assign,
     get,
     mutate: delegate.mutate,
-    events: events.registry
+    events: events.registry,
   };
 };

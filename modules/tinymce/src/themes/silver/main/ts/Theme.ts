@@ -1,18 +1,21 @@
-import { type AlloyComponent, Boxes } from '@ephox/alloy';
-import { Fun, Singleton } from '@ephox/katamari';
-import { SelectorFind, SugarElement } from '@ephox/sugar';
+import { type AlloyComponent, Boxes } from "avada-ephox-alloy";
+import { Fun, Singleton } from "avada-ephox-katamari";
+import { SelectorFind, SugarElement } from "@ephox/sugar";
 
-import type Editor from 'tinymce/core/api/Editor';
-import ThemeManager, { type RenderResult, type Theme } from 'tinymce/core/api/ThemeManager';
+import type Editor from "tinymce/core/api/Editor";
+import ThemeManager, {
+  type RenderResult,
+  type Theme,
+} from "tinymce/core/api/ThemeManager";
 
-import NotificationManagerImpl from './alien/NotificationManagerImpl';
-import * as Options from './api/Options';
-import { Autocompleter } from './Autocompleter';
-import * as ScrollingContext from './modes/ScrollingContext';
-import * as Render from './Render';
-import * as ColorOptions from './ui/core/color/Options';
-import * as WindowManager from './ui/dialog/WindowManager';
-import * as ContextMenuOptions from './ui/menus/contextmenu/Options';
+import NotificationManagerImpl from "./alien/NotificationManagerImpl";
+import * as Options from "./api/Options";
+import { Autocompleter } from "./Autocompleter";
+import * as ScrollingContext from "./modes/ScrollingContext";
+import * as Render from "./Render";
+import * as ColorOptions from "./ui/core/color/Options";
+import * as WindowManager from "./ui/dialog/WindowManager";
+import * as ContextMenuOptions from "./ui/menus/contextmenu/Options";
 
 type RenderInfo = Render.RenderInfo;
 
@@ -23,7 +26,7 @@ const registerOptions = (editor: Editor) => {
 };
 
 export default (): void => {
-  ThemeManager.add('silver', (editor): Theme => {
+  ThemeManager.add("silver", (editor): Theme => {
     registerOptions(editor);
 
     // When using the ui_mode: split, the popup sink is placed as a sibling to the
@@ -33,10 +36,14 @@ export default (): void => {
     // of time, so we use a mutable variable whose value will change if there is a scrolling context.
     let popupSinkBounds = () => Boxes.win();
 
-    const { dialogs, popups, renderUI: renderModeUI }: RenderInfo = Render.setup(editor, {
+    const {
+      dialogs,
+      popups,
+      renderUI: renderModeUI,
+    }: RenderInfo = Render.setup(editor, {
       // consult the mutable variable to find out the bounds for the popup sink. When renderUI is
       // called, this mutable variable might be reassigned
-      getPopupSinkBounds: () => popupSinkBounds()
+      getPopupSinkBounds: () => popupSinkBounds(),
     });
 
     // We wrap the `renderModeUI` function being returned by Render so that we can update
@@ -49,16 +56,14 @@ export default (): void => {
         editor,
         popups.getMothership().element
       );
-      optScrollingContext.each(
-        (sc) => {
-          popupSinkBounds = () => {
-            // At this stage, it looks like we need to calculate the bounds each time, just in
-            // case the scrolling context details have changed since the last time. The bounds considers
-            // the Boxes.box sizes, which might change over time.
-            return ScrollingContext.getBoundsFrom(sc);
-          };
-        }
-      );
+      optScrollingContext.each((sc) => {
+        popupSinkBounds = () => {
+          // At this stage, it looks like we need to calculate the bounds each time, just in
+          // case the scrolling context details have changed since the last time. The bounds considers
+          // the Boxes.box sizes, which might change over time.
+          return ScrollingContext.getBoundsFrom(sc);
+        };
+      });
 
       return renderResult;
     };
@@ -69,31 +74,34 @@ export default (): void => {
       editor,
       backstages: {
         popup: popups.backstage,
-        dialog: dialogs.backstage
-      }
+        dialog: dialogs.backstage,
+      },
     });
 
     const notificationRegion = Singleton.value<AlloyComponent>();
     // The NotificationManager uses the popup mothership (and sink)
-    const getNotificationManagerImpl = () => NotificationManagerImpl(
-      editor,
-      { backstage: popups.backstage },
-      popups.getMothership(),
-      notificationRegion
-    );
+    const getNotificationManagerImpl = () =>
+      NotificationManagerImpl(
+        editor,
+        { backstage: popups.backstage },
+        popups.getMothership(),
+        notificationRegion
+      );
 
     const getPromotionElement = (): HTMLElement | null => {
       return SelectorFind.descendant<HTMLElement>(
         SugarElement.fromDom(editor.getContainer()),
-        '.tox-promotion'
-      ).map((promotion) => promotion.dom).getOrNull();
+        ".tox-promotion"
+      )
+        .map((promotion) => promotion.dom)
+        .getOrNull();
     };
 
     return {
       renderUI,
       getWindowManagerImpl: Fun.constant(windowMgr),
       getNotificationManagerImpl,
-      getPromotionElement
+      getPromotionElement,
     };
   });
 };

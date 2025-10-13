@@ -1,6 +1,6 @@
-import { Fun, Type } from '@ephox/katamari';
+import { Fun, Type } from "avada-ephox-katamari";
 
-import type { DomDefinitionDetail } from './DomDefinition';
+import type { DomDefinitionDetail } from "./DomDefinition";
 
 export interface DomModification {
   classes: string[];
@@ -8,15 +8,13 @@ export interface DomModification {
   styles: Record<string, string>;
 }
 
-export interface DomModificationSpec extends Partial<DomModification> {
-
-}
+export interface DomModificationSpec extends Partial<DomModification> {}
 
 // Maybe we'll need to allow add/remove
 const nu = (s: DomModificationSpec): DomModification => ({
-  classes: Type.isUndefined(s.classes) ? [ ] : s.classes,
-  attributes: Type.isUndefined(s.attributes) ? { } : s.attributes,
-  styles: Type.isUndefined(s.styles) ? { } : s.styles
+  classes: Type.isUndefined(s.classes) ? [] : s.classes,
+  attributes: Type.isUndefined(s.attributes) ? {} : s.attributes,
+  styles: Type.isUndefined(s.styles) ? {} : s.styles,
 });
 
 const modToStr = (mod: DomModification): string => {
@@ -26,11 +24,14 @@ const modToStr = (mod: DomModification): string => {
 
 const modToRaw: (mod: DomModification) => any = Fun.identity;
 
-const merge = (defnA: DomDefinitionDetail, mod: DomModification): DomDefinitionDetail => ({
+const merge = (
+  defnA: DomDefinitionDetail,
+  mod: DomModification
+): DomDefinitionDetail => ({
   ...defnA,
   attributes: { ...defnA.attributes, ...mod.attributes },
   styles: { ...defnA.styles, ...mod.styles },
-  classes: defnA.classes.concat(mod.classes)
+  classes: defnA.classes.concat(mod.classes),
 });
 
 export {
@@ -38,5 +39,5 @@ export {
   merge,
   // combine: combine,
   modToStr,
-  modToRaw
+  modToRaw,
 };

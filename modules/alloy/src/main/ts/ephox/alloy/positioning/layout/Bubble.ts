@@ -1,5 +1,5 @@
-import { Arr, Obj } from '@ephox/katamari';
-import { SugarPosition } from '@ephox/sugar';
+import { Arr, Obj } from "avada-ephox-katamari";
+import { SugarPosition } from "@ephox/sugar";
 
 export interface BubbleInstance {
   readonly offset: SugarPosition;
@@ -50,58 +50,81 @@ export interface BubbleAlignments {
 }
 
 const allAlignments: Array<keyof BubbleAlignments> = [
-  'valignCentre',
+  "valignCentre",
 
-  'alignLeft',
-  'alignRight',
-  'alignCentre',
+  "alignLeft",
+  "alignRight",
+  "alignCentre",
 
-  'top',
-  'bottom',
-  'left',
-  'right',
+  "top",
+  "bottom",
+  "left",
+  "right",
 
-  'inset'
+  "inset",
 ];
 
-const nu = (xOffset: number, yOffset: number, classes: BubbleAlignments, insetModifier: number = 1): Bubble => {
+const nu = (
+  xOffset: number,
+  yOffset: number,
+  classes: BubbleAlignments,
+  insetModifier: number = 1
+): Bubble => {
   const insetXOffset = xOffset * insetModifier;
   const insetYOffset = yOffset * insetModifier;
 
-  const getClasses = (prop: keyof BubbleAlignments): string[] => Obj.get(classes, prop).getOr([ ]);
+  const getClasses = (prop: keyof BubbleAlignments): string[] =>
+    Obj.get(classes, prop).getOr([]);
 
-  const make = (xDelta: number, yDelta: number, alignmentsOn: Array<(keyof BubbleAlignments)>) => {
+  const make = (
+    xDelta: number,
+    yDelta: number,
+    alignmentsOn: Array<keyof BubbleAlignments>
+  ) => {
     const alignmentsOff = Arr.difference(allAlignments, alignmentsOn);
     return {
       offset: SugarPosition(xDelta, yDelta),
       classesOn: Arr.bind(alignmentsOn, getClasses),
-      classesOff: Arr.bind(alignmentsOff, getClasses)
+      classesOff: Arr.bind(alignmentsOff, getClasses),
     };
   };
 
   return {
-    southeast: () => make(-xOffset, yOffset, [ 'top', 'alignLeft' ]),
-    southwest: () => make(xOffset, yOffset, [ 'top', 'alignRight' ]),
-    south: () => make(-xOffset / 2, yOffset, [ 'top', 'alignCentre' ]),
-    northeast: () => make(-xOffset, -yOffset, [ 'bottom', 'alignLeft' ]),
-    northwest: () => make(xOffset, -yOffset, [ 'bottom', 'alignRight' ]),
-    north: () => make(-xOffset / 2, -yOffset, [ 'bottom', 'alignCentre' ]),
-    east: () => make(xOffset, -yOffset / 2, [ 'valignCentre', 'left' ]),
-    west: () => make(-xOffset, -yOffset / 2, [ 'valignCentre', 'right' ]),
-    insetNortheast: () => make(insetXOffset, insetYOffset, [ 'top', 'alignLeft', 'inset' ]),
-    insetNorthwest: () => make(-insetXOffset, insetYOffset, [ 'top', 'alignRight', 'inset' ]),
-    insetNorth: () => make(-insetXOffset / 2, insetYOffset, [ 'top', 'alignCentre', 'inset' ]),
-    insetSoutheast: () => make(insetXOffset, -insetYOffset, [ 'bottom', 'alignLeft', 'inset' ]),
-    insetSouthwest: () => make(-insetXOffset, -insetYOffset, [ 'bottom', 'alignRight', 'inset' ]),
-    insetSouth: () => make(-insetXOffset / 2, -insetYOffset, [ 'bottom', 'alignCentre', 'inset' ]),
-    insetEast: () => make(-insetXOffset, -insetYOffset / 2, [ 'valignCentre', 'right', 'inset' ]),
-    insetWest: () => make(insetXOffset, -insetYOffset / 2, [ 'valignCentre', 'left', 'inset' ])
+    southeast: () => make(-xOffset, yOffset, ["top", "alignLeft"]),
+    southwest: () => make(xOffset, yOffset, ["top", "alignRight"]),
+    south: () => make(-xOffset / 2, yOffset, ["top", "alignCentre"]),
+    northeast: () => make(-xOffset, -yOffset, ["bottom", "alignLeft"]),
+    northwest: () => make(xOffset, -yOffset, ["bottom", "alignRight"]),
+    north: () => make(-xOffset / 2, -yOffset, ["bottom", "alignCentre"]),
+    east: () => make(xOffset, -yOffset / 2, ["valignCentre", "left"]),
+    west: () => make(-xOffset, -yOffset / 2, ["valignCentre", "right"]),
+    insetNortheast: () =>
+      make(insetXOffset, insetYOffset, ["top", "alignLeft", "inset"]),
+    insetNorthwest: () =>
+      make(-insetXOffset, insetYOffset, ["top", "alignRight", "inset"]),
+    insetNorth: () =>
+      make(-insetXOffset / 2, insetYOffset, ["top", "alignCentre", "inset"]),
+    insetSoutheast: () =>
+      make(insetXOffset, -insetYOffset, ["bottom", "alignLeft", "inset"]),
+    insetSouthwest: () =>
+      make(-insetXOffset, -insetYOffset, ["bottom", "alignRight", "inset"]),
+    insetSouth: () =>
+      make(-insetXOffset / 2, -insetYOffset, [
+        "bottom",
+        "alignCentre",
+        "inset",
+      ]),
+    insetEast: () =>
+      make(-insetXOffset, -insetYOffset / 2, [
+        "valignCentre",
+        "right",
+        "inset",
+      ]),
+    insetWest: () =>
+      make(insetXOffset, -insetYOffset / 2, ["valignCentre", "left", "inset"]),
   };
 };
 
-const fallback = (): Bubble => nu(0, 0, { });
+const fallback = (): Bubble => nu(0, 0, {});
 
-export {
-  nu,
-  fallback
-};
+export { nu, fallback };

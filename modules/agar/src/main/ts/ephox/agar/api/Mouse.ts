@@ -1,23 +1,52 @@
-import { Fun } from '@ephox/katamari';
-import { Focus, type SugarElement } from '@ephox/sugar';
+import { Fun } from "avada-ephox-katamari";
+import { Focus, type SugarElement } from "@ephox/sugar";
 
-import * as Clicks from '../mouse/Clicks';
+import * as Clicks from "../mouse/Clicks";
 
-import { Chain } from './Chain';
-import { Step } from './Step';
-import * as UiFinder from './UiFinder';
+import { Chain } from "./Chain";
+import { Step } from "./Step";
+import * as UiFinder from "./UiFinder";
 
-const click = (element: SugarElement<Node>, settings: Clicks.Settings = { }): void => Clicks.click(settings)(element);
-const dblclick = (element: SugarElement<Node>, settings: Clicks.Settings = { }): void => Clicks.dblclick(settings)(element);
-const mouseOver = (element: SugarElement<Node>, settings: Clicks.Settings = { }): void => Clicks.mouseOver(settings)(element);
-const mouseDown = (element: SugarElement<Node>, settings: Clicks.Settings = { }): void => Clicks.mouseDown(settings)(element);
-const mouseUp = (element: SugarElement<Node>, settings: Clicks.Settings = { }): void => Clicks.mouseUp(settings)(element);
-const mouseMove = (element: SugarElement<Node>, settings: Clicks.Settings = { }): void => Clicks.mouseMove(settings)(element);
-const mouseOut = (element: SugarElement<Node>, settings: Clicks.Settings = { }): void => Clicks.mouseOut(settings)(element);
-const mouseMoveTo = (element: SugarElement<Node>, dx: number, dy: number, settings: Omit<Clicks.Settings, 'dx' | 'dy'> = { }): void =>
-  Clicks.mouseMove({ ...settings, dx, dy })(element);
-const mouseUpTo = (element: SugarElement<Node>, dx: number, dy: number, settings: Omit<Clicks.Settings, 'dx' | 'dy'> = { }): void =>
-  Clicks.mouseUp({ ...settings, dx, dy })(element);
+const click = (
+  element: SugarElement<Node>,
+  settings: Clicks.Settings = {}
+): void => Clicks.click(settings)(element);
+const dblclick = (
+  element: SugarElement<Node>,
+  settings: Clicks.Settings = {}
+): void => Clicks.dblclick(settings)(element);
+const mouseOver = (
+  element: SugarElement<Node>,
+  settings: Clicks.Settings = {}
+): void => Clicks.mouseOver(settings)(element);
+const mouseDown = (
+  element: SugarElement<Node>,
+  settings: Clicks.Settings = {}
+): void => Clicks.mouseDown(settings)(element);
+const mouseUp = (
+  element: SugarElement<Node>,
+  settings: Clicks.Settings = {}
+): void => Clicks.mouseUp(settings)(element);
+const mouseMove = (
+  element: SugarElement<Node>,
+  settings: Clicks.Settings = {}
+): void => Clicks.mouseMove(settings)(element);
+const mouseOut = (
+  element: SugarElement<Node>,
+  settings: Clicks.Settings = {}
+): void => Clicks.mouseOut(settings)(element);
+const mouseMoveTo = (
+  element: SugarElement<Node>,
+  dx: number,
+  dy: number,
+  settings: Omit<Clicks.Settings, "dx" | "dy"> = {}
+): void => Clicks.mouseMove({ ...settings, dx, dy })(element);
+const mouseUpTo = (
+  element: SugarElement<Node>,
+  dx: number,
+  dy: number,
+  settings: Omit<Clicks.Settings, "dx" | "dy"> = {}
+): void => Clicks.mouseUp({ ...settings, dx, dy })(element);
 
 // Custom event creation
 const cClickWith = Fun.compose(Chain.op, Clicks.click);
@@ -32,81 +61,119 @@ const cMouseOutWith = Fun.compose(Chain.op, Clicks.mouseOut);
 // With delta position (shifted relative to top-left of component)
 /**
  * @deprecated use cMouseUpWith({ dx, dy }) instead */
-const cMouseUpTo = (dx: number, dy: number): Chain<SugarElement<Node>, SugarElement<Node>> => cMouseUpWith({ dx, dy });
+const cMouseUpTo = (
+  dx: number,
+  dy: number
+): Chain<SugarElement<Node>, SugarElement<Node>> => cMouseUpWith({ dx, dy });
 /**
  * @deprecated use cMouseMoveWith({ dx, dy }) instead */
-const cMouseMoveTo = (dx: number, dy: number): Chain<SugarElement<Node>, SugarElement<Node>> => cMouseMoveWith({ dx, dy });
+const cMouseMoveTo = (
+  dx: number,
+  dy: number
+): Chain<SugarElement<Node>, SugarElement<Node>> => cMouseMoveWith({ dx, dy });
 
 // No extra settings
 /**
  * @deprecated use cClickWith({ }) instead*/
-const cClick = cClickWith({ });
+const cClick = cClickWith({});
 /**
  * @deprecated use cContextMenuWith({ }) instead */
-const cContextMenu = cContextMenuWith({ });
+const cContextMenu = cContextMenuWith({});
 /**
  * @deprecated use cMouseOverWith({ }) instead */
-const cMouseOver = cMouseOverWith({ });
+const cMouseOver = cMouseOverWith({});
 /**
  * @deprecated use cMouseDownWith({ }) instead */
-const cMouseDown = cMouseDownWith({ });
+const cMouseDown = cMouseDownWith({});
 /**
  * @deprecated use cMouseUpWith({ }) instead */
-const cMouseUp = cMouseUpWith({ });
+const cMouseUp = cMouseUpWith({});
 /**
  * @deprecated use cMouseMoveWith({ }) instead */
-const cMouseMove = cMouseMoveWith({ });
+const cMouseMove = cMouseMoveWith({});
 /**
  * @deprecated use cMouseOutWith({ }) instead */
-const cMouseOut = cMouseOutWith({ });
+const cMouseOut = cMouseOutWith({});
 
-const triggerOn = <T extends Element>(container: SugarElement<Node>, selector: string, action: (ele: SugarElement<T>) => void): SugarElement<T> => {
+const triggerOn = <T extends Element>(
+  container: SugarElement<Node>,
+  selector: string,
+  action: (ele: SugarElement<T>) => void
+): SugarElement<T> => {
   const ele = UiFinder.findIn<T>(container, selector).getOrDie();
   action(ele);
   return ele;
 };
 
-const triggerByLabel = <T extends Element>(container: SugarElement<Node>, label: string, action: (ele: SugarElement<T>) => void): SugarElement<T> => {
+const triggerByLabel = <T extends Element>(
+  container: SugarElement<Node>,
+  label: string,
+  action: (ele: SugarElement<T>) => void
+): SugarElement<T> => {
   const ele = UiFinder.findTargetByLabel<T>(container, label).getOrDie();
   action(ele);
   return ele;
 };
 
 // Work with selectors
-const sTriggerOn = <T, U extends Element>(container: SugarElement<Node>, selector: string, action: (ele: SugarElement<U>) => void) =>
-  Step.sync<T>(() => triggerOn(container, selector, action));
+const sTriggerOn = <T, U extends Element>(
+  container: SugarElement<Node>,
+  selector: string,
+  action: (ele: SugarElement<U>) => void
+) => Step.sync<T>(() => triggerOn(container, selector, action));
 
-const clickOn = <T extends HTMLElement>(container: SugarElement<Node>, selector: string): SugarElement<T> =>
-  triggerOn<T>(container, selector, Clicks.trigger);
+const clickOn = <T extends HTMLElement>(
+  container: SugarElement<Node>,
+  selector: string
+): SugarElement<T> => triggerOn<T>(container, selector, Clicks.trigger);
 
-const clickByLabel = <T extends HTMLElement>(container: SugarElement<Node>, label: string): SugarElement<T> =>
-  triggerByLabel<T>(container, label, Clicks.trigger);
+const clickByLabel = <T extends HTMLElement>(
+  container: SugarElement<Node>,
+  label: string
+): SugarElement<T> => triggerByLabel<T>(container, label, Clicks.trigger);
 
-const dblclickOn = <T extends HTMLElement>(container: SugarElement<Node>, selector: string): SugarElement<T> =>
-  triggerOn<T>(container, selector, Clicks.dblclick({ }));
+const dblclickOn = <T extends HTMLElement>(
+  container: SugarElement<Node>,
+  selector: string
+): SugarElement<T> => triggerOn<T>(container, selector, Clicks.dblclick({}));
 
-const hoverOn = <T extends Element>(container: SugarElement<Node>, selector: string): SugarElement<T> =>
-  triggerOn<T>(container, selector, mouseOver);
+const hoverOn = <T extends Element>(
+  container: SugarElement<Node>,
+  selector: string
+): SugarElement<T> => triggerOn<T>(container, selector, mouseOver);
 
-const contextMenuOn = <T extends Element>(container: SugarElement<Node>, selector: string): SugarElement<T> =>
-  triggerOn<T>(container, selector, Clicks.contextMenu({ }));
+const contextMenuOn = <T extends Element>(
+  container: SugarElement<Node>,
+  selector: string
+): SugarElement<T> => triggerOn<T>(container, selector, Clicks.contextMenu({}));
 
-const sClickOn = <T>(container: SugarElement<Node>, selector: string): Step<T, T> =>
-  sTriggerOn<T, Element>(container, selector, Clicks.trigger);
+const sClickOn = <T>(
+  container: SugarElement<Node>,
+  selector: string
+): Step<T, T> => sTriggerOn<T, Element>(container, selector, Clicks.trigger);
 
-const sDblclickOn = <T>(container: SugarElement<Node>, selector: string): Step<T, T> =>
-  sTriggerOn<T, Element>(container, selector, Clicks.dblclick({ }));
+const sDblclickOn = <T>(
+  container: SugarElement<Node>,
+  selector: string
+): Step<T, T> =>
+  sTriggerOn<T, Element>(container, selector, Clicks.dblclick({}));
 
-const sHoverOn = <T>(container: SugarElement<Node>, selector: string): Step<T, T> =>
-  sTriggerOn<T, Element>(container, selector, Clicks.mouseOver({ }));
+const sHoverOn = <T>(
+  container: SugarElement<Node>,
+  selector: string
+): Step<T, T> =>
+  sTriggerOn<T, Element>(container, selector, Clicks.mouseOver({}));
 
-const sContextMenuOn = <T>(container: SugarElement<Node>, selector: string): Step<T, T> =>
-  sTriggerOn<T, Element>(container, selector, Clicks.contextMenu({ }));
+const sContextMenuOn = <T>(
+  container: SugarElement<Node>,
+  selector: string
+): Step<T, T> =>
+  sTriggerOn<T, Element>(container, selector, Clicks.contextMenu({}));
 
-const cClickOn = <T>(selector: string): Chain<SugarElement<T>, SugarElement<T>> => Chain.fromIsolatedChains([
-  UiFinder.cFindIn(selector),
-  cClick
-]);
+const cClickOn = <T>(
+  selector: string
+): Chain<SugarElement<T>, SugarElement<T>> =>
+  Chain.fromIsolatedChains([UiFinder.cFindIn(selector), cClick]);
 
 // True click utilities: mouse down / mouse up / click events all in one
 const trueClick = (elem: SugarElement<HTMLElement>): void => {
@@ -120,8 +187,10 @@ const trueClickOn = (container: SugarElement<Node>, selector: string): void => {
   triggerOn(container, selector, trueClick);
 };
 const cTrueClick = Chain.op(trueClick);
-const sTrueClickOn = <T>(container: SugarElement<Node>, selector: string): Step<T, T> =>
-  sTriggerOn<T, HTMLElement>(container, selector, trueClick);
+const sTrueClickOn = <T>(
+  container: SugarElement<Node>,
+  selector: string
+): Step<T, T> => sTriggerOn<T, HTMLElement>(container, selector, trueClick);
 
 // Low level exports
 const leftClickButton = Clicks.leftClickButton;
@@ -144,7 +213,6 @@ export {
   cMouseUpWith,
   cMouseMoveWith,
   cMouseOutWith,
-
   cClick,
   cContextMenu,
   cMouseOver,
@@ -152,28 +220,23 @@ export {
   cMouseUp,
   cMouseMove,
   cMouseOut,
-
   cMouseUpTo,
   cMouseMoveTo,
-
   sClickOn,
   sDblclickOn,
   sHoverOn,
   sContextMenuOn,
   cClickOn,
-
   trueClick,
   trueClickOn,
   cTrueClick,
   sTrueClickOn,
-
   leftClickButton,
   middleClickButton,
   rightClickButton,
   leftClickButtons,
   rightClickButtons,
   middleClickButtons,
-
   click,
   dblclick,
   mouseOver,
@@ -183,13 +246,11 @@ export {
   mouseMove,
   mouseMoveTo,
   mouseOut,
-
   clickOn,
   clickByLabel,
   dblclickOn,
   contextMenuOn,
   hoverOn,
-
   point,
-  event
+  event,
 };

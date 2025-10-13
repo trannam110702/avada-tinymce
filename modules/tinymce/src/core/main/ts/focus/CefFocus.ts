@@ -1,7 +1,7 @@
-import { Throttler } from '@ephox/katamari';
+import { Throttler } from "avada-ephox-katamari";
 
-import type Editor from '../api/Editor';
-import * as FakeCaretUtils from '../caret/FakeCaretUtils';
+import type Editor from "../api/Editor";
+import * as FakeCaretUtils from "../caret/FakeCaretUtils";
 
 const setup = (editor: Editor): void => {
   const renderFocusCaret = Throttler.first(() => {
@@ -12,22 +12,21 @@ const setup = (editor: Editor): void => {
     // so focus goes to the dialog's buttons correctly.
     if (!editor.removed && editor.getBody().contains(document.activeElement)) {
       const rng = editor.selection.getRng();
-      if (rng.collapsed) { // see TINY-1479
+      if (rng.collapsed) {
+        // see TINY-1479
         const caretRange = FakeCaretUtils.renderRangeCaret(editor, rng, false);
         editor.selection.setRng(caretRange);
       }
     }
   }, 0);
 
-  editor.on('focus', () => {
+  editor.on("focus", () => {
     renderFocusCaret.throttle();
   });
 
-  editor.on('blur', () => {
+  editor.on("blur", () => {
     renderFocusCaret.cancel();
   });
 };
 
-export {
-  setup
-};
+export { setup };

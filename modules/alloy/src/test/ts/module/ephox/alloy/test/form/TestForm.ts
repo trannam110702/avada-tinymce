@@ -1,8 +1,8 @@
-import { Assertions, Step } from '@ephox/agar';
-import { Obj, type Optional } from '@ephox/katamari';
+import { Assertions, Step } from "avada-ephox-agar";
+import { Obj, type Optional } from "avada-ephox-katamari";
 
-import { Representing } from 'ephox/alloy/api/behaviour/Representing';
-import type { AlloyComponent } from 'ephox/alloy/api/component/ComponentApi';
+import { Representing } from "ephox/alloy/api/behaviour/Representing";
+import type { AlloyComponent } from "ephox/alloy/api/component/ComponentApi";
 
 interface TestForm {
   readonly sAssertRep: <T>(expected: Record<string, string>) => Step<T, T>;
@@ -10,26 +10,28 @@ interface TestForm {
 }
 
 const helper = (component: AlloyComponent): TestForm => {
-  const sAssertRep = <T>(expected: Record<string, string>) => Step.sync<T>(() => {
-    const val: Record<string, Optional<string>> = Representing.getValue(component);
-    Assertions.assertEq(
-      'Checking form value',
-      expected,
+  const sAssertRep = <T>(expected: Record<string, string>) =>
+    Step.sync<T>(() => {
+      const val: Record<string, Optional<string>> = Representing.getValue(
+        component
+      );
+      Assertions.assertEq(
+        "Checking form value",
+        expected,
 
-      Obj.map(val, (v, k) => v.getOrDie(k + ' field is "None"'))
-    );
-  });
+        Obj.map(val, (v, k) => v.getOrDie(k + ' field is "None"'))
+      );
+    });
 
-  const sSetRep = <T>(newValues: Record<string, string>) => Step.sync<T>(() => {
-    Representing.setValue(component, newValues);
-  });
+  const sSetRep = <T>(newValues: Record<string, string>) =>
+    Step.sync<T>(() => {
+      Representing.setValue(component, newValues);
+    });
 
   return {
     sAssertRep,
-    sSetRep
+    sSetRep,
   };
 };
 
-export {
-  helper
-};
+export { helper };

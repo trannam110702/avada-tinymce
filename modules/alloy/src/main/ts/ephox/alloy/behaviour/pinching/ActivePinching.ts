@@ -1,11 +1,15 @@
-import { Optional } from '@ephox/katamari';
-import type { EventArgs } from '@ephox/sugar';
+import { Optional } from "avada-ephox-katamari";
+import type { EventArgs } from "@ephox/sugar";
 
-import * as AlloyEvents from '../../api/events/AlloyEvents';
-import * as NativeEvents from '../../api/events/NativeEvents';
-import type { DragModeDeltas } from '../../dragging/common/DraggingTypes';
+import * as AlloyEvents from "../../api/events/AlloyEvents";
+import * as NativeEvents from "../../api/events/NativeEvents";
+import type { DragModeDeltas } from "../../dragging/common/DraggingTypes";
 
-import type { PinchDragData, PinchingConfig, PinchingState } from './PinchingTypes';
+import type {
+  PinchDragData,
+  PinchingConfig,
+  PinchingState,
+} from "./PinchingTypes";
 
 const mode: DragModeDeltas<TouchEvent, PinchDragData> = {
   getData: (e: EventArgs<TouchEvent>) => {
@@ -23,7 +27,7 @@ const mode: DragModeDeltas<TouchEvent, PinchDragData> = {
     return Optional.some({
       deltaX,
       deltaY,
-      deltaDistance
+      deltaDistance,
     });
   },
 
@@ -35,33 +39,39 @@ const mode: DragModeDeltas<TouchEvent, PinchDragData> = {
     return {
       deltaX: changeX,
       deltaY: changeY,
-      deltaDistance: changeDistance
+      deltaDistance: changeDistance,
     };
-  }
+  },
 };
 
-const events = (pinchConfig: PinchingConfig, pinchState: PinchingState): AlloyEvents.AlloyEventRecord => AlloyEvents.derive([
-  // TODO: Only run on iOS. It prevents default behaviour like zooming and showing all the tabs.
-  // Note: in testing, it didn't seem to cause problems on Android. Check.
-  AlloyEvents.preventDefault(NativeEvents.gesturestart()),
+const events = (
+  pinchConfig: PinchingConfig,
+  pinchState: PinchingState
+): AlloyEvents.AlloyEventRecord =>
+  AlloyEvents.derive([
+    // TODO: Only run on iOS. It prevents default behaviour like zooming and showing all the tabs.
+    // Note: in testing, it didn't seem to cause problems on Android. Check.
+    AlloyEvents.preventDefault(NativeEvents.gesturestart()),
 
-  AlloyEvents.run<EventArgs<TouchEvent>>(NativeEvents.touchmove(), (component, simulatedEvent) => {
-    simulatedEvent.stop();
+    AlloyEvents.run<EventArgs<TouchEvent>>(
+      NativeEvents.touchmove(),
+      (component, simulatedEvent) => {
+        simulatedEvent.stop();
 
-    const delta = pinchState.update(mode, simulatedEvent.event);
-    delta.each((dlt) => {
-      const multiplier = dlt.deltaDistance > 0 ? 1 : -1;
-      const changeX = multiplier * Math.abs(dlt.deltaX);
-      const changeY = multiplier * Math.abs(dlt.deltaY);
+        const delta = pinchState.update(mode, simulatedEvent.event);
+        delta.each((dlt) => {
+          const multiplier = dlt.deltaDistance > 0 ? 1 : -1;
+          const changeX = multiplier * Math.abs(dlt.deltaX);
+          const changeY = multiplier * Math.abs(dlt.deltaY);
 
-      const f = multiplier === 1 ? pinchConfig.onPunch : pinchConfig.onPinch;
-      f(component.element, changeX, changeY);
-    });
-  }),
+          const f =
+            multiplier === 1 ? pinchConfig.onPunch : pinchConfig.onPinch;
+          f(component.element, changeX, changeY);
+        });
+      }
+    ),
 
-  AlloyEvents.run(NativeEvents.touchend(), pinchState.reset)
-]);
+    AlloyEvents.run(NativeEvents.touchend(), pinchState.reset),
+  ]);
 
-export {
-  events
-};
+export { events };

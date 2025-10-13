@@ -1,15 +1,18 @@
-import type { Optional } from '@ephox/katamari';
+import type { Optional } from "avada-ephox-katamari";
 
-import type { AlloyBehaviourRecord } from '../../api/behaviour/Behaviour';
-import type { AlloyComponent } from '../../api/component/ComponentApi';
-import type { SketchBehaviours } from '../../api/component/SketchBehaviours';
-import type { AlloySpec, RawDomSchema } from '../../api/component/SpecTypes';
-import type { CompositeSketch, CompositeSketchDetail } from '../../api/ui/Sketcher';
+import type { AlloyBehaviourRecord } from "../../api/behaviour/Behaviour";
+import type { AlloyComponent } from "../../api/component/ComponentApi";
+import type { SketchBehaviours } from "../../api/component/SketchBehaviours";
+import type { AlloySpec, RawDomSchema } from "../../api/component/SpecTypes";
+import type {
+  CompositeSketch,
+  CompositeSketchDetail,
+} from "../../api/ui/Sketcher";
 
 export interface ExpandableFormDetail extends CompositeSketchDetail {
   uid: string;
   dom: RawDomSchema;
-  components: AlloySpec[ ];
+  components: AlloySpec[];
   expandableBehaviours: SketchBehaviours;
   action: Optional<ExpandableFormAction>;
   role: Optional<string>;
@@ -52,10 +55,15 @@ export interface ExpandableFormSpec {
 
 export interface ExpandableFormApis {
   toggleForm: (component: AlloyComponent) => void;
-  getField: (component: AlloyComponent, key: string) => Optional<AlloyComponent>;
+  getField: (
+    component: AlloyComponent,
+    key: string
+  ) => Optional<AlloyComponent>;
   collapseForm: (component: AlloyComponent) => void;
   collapseFormImmediately: (component: AlloyComponent) => void;
   expandForm: (component: AlloyComponent) => void;
 }
 
-export interface ExpandableFormSketcher extends CompositeSketch<ExpandableFormSpec>, ExpandableFormApis { }
+export interface ExpandableFormSketcher
+  extends CompositeSketch<ExpandableFormSpec>,
+    ExpandableFormApis {}

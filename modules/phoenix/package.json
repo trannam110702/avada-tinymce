@@ -20,13 +20,13 @@
     "LICENSE.txt"
   ],
   "dependencies": {
-    "@ephox/boss": "^7.0.0",
-    "@ephox/katamari": "^10.0.0",
+    "avada-ephox-boss": "^7.0.0",
+    "avada-ephox-katamari": "^10.0.0",
     "@ephox/polaris": "^7.0.0",
     "@ephox/sugar": "^10.0.0"
   },
   "devDependencies": {
-    "@ephox/katamari-assertions": "^5.0.0"
+    "avada-ephox-katamari-assertions": "^5.0.0"
   },
   "scripts": {
     "test-manual": "bedrock -d src/test",

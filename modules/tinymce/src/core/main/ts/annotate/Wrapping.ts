@@ -1,15 +1,25 @@
-import { Arr, Id, Obj, Singleton, Unicode } from '@ephox/katamari';
-import { Attribute, Class, Classes, Html, Insert, Replication, SugarElement, SugarNode, Traverse } from '@ephox/sugar';
+import { Arr, Id, Obj, Singleton, Unicode } from "avada-ephox-katamari";
+import {
+  Attribute,
+  Class,
+  Classes,
+  Html,
+  Insert,
+  Replication,
+  SugarElement,
+  SugarNode,
+  Traverse,
+} from "@ephox/sugar";
 
-import type Editor from '../api/Editor';
-import * as ExpandRange from '../fmt/ExpandRange';
-import * as RangeWalk from '../selection/RangeWalk';
-import * as SelectionUtils from '../selection/SelectionUtils';
-import * as TableCellSelection from '../selection/TableCellSelection';
+import type Editor from "../api/Editor";
+import * as ExpandRange from "../fmt/ExpandRange";
+import * as RangeWalk from "../selection/RangeWalk";
+import * as SelectionUtils from "../selection/SelectionUtils";
+import * as TableCellSelection from "../selection/TableCellSelection";
 
-import { ChildContext, context } from './AnnotationContext';
-import type { AnnotatorSettings } from './AnnotationsRegistry';
-import * as Markings from './Markings';
+import { ChildContext, context } from "./AnnotationContext";
+import type { AnnotatorSettings } from "./AnnotationsRegistry";
+import * as Markings from "./Markings";
 
 export type DecoratorData = Record<string, any>;
 
@@ -22,7 +32,7 @@ export type Decorator = (
 };
 
 const applyWordGrab = (editor: Editor, rng: Range): void => {
-  const r = ExpandRange.expandRng(editor.dom, rng, [{ inline: 'span' }]);
+  const r = ExpandRange.expandRng(editor.dom, rng, [{ inline: "span" }]);
   rng.setStart(r.startContainer, r.startOffset);
   rng.setEnd(r.endContainer, r.endOffset);
   editor.selection.setRng(rng);
@@ -47,11 +57,19 @@ const applyAnnotation = (
 
   if (directAnnotation) {
     if (classes.length > 0) {
-      Attribute.set(elem, `${Markings.dataAnnotationClasses()}`, classes.join(','));
+      Attribute.set(
+        elem,
+        `${Markings.dataAnnotationClasses()}`,
+        classes.join(",")
+      );
     }
     const attributeNames = Obj.keys(attributes);
     if (attributeNames.length > 0) {
-      Attribute.set(elem, `${Markings.dataAnnotationAttributes()}`, attributeNames.join(','));
+      Attribute.set(
+        elem,
+        `${Markings.dataAnnotationAttributes()}`,
+        attributeNames.join(",")
+      );
     }
   }
 };
@@ -62,26 +80,55 @@ const removeDirectAnnotation = (elem: SugarElement<Element>): void => {
   Attribute.remove(elem, `${Markings.dataAnnotation()}`);
   Attribute.remove(elem, `${Markings.dataAnnotationActive()}`);
 
-  const customAttrNames = Attribute.getOpt(elem, `${Markings.dataAnnotationAttributes()}`).map((names) => names.split(',')).getOr([]);
-  const customClasses = Attribute.getOpt(elem, `${Markings.dataAnnotationClasses()}`).map((names) => names.split(',')).getOr([]);
+  const customAttrNames = Attribute.getOpt(
+    elem,
+    `${Markings.dataAnnotationAttributes()}`
+  )
+    .map((names) => names.split(","))
+    .getOr([]);
+  const customClasses = Attribute.getOpt(
+    elem,
+    `${Markings.dataAnnotationClasses()}`
+  )
+    .map((names) => names.split(","))
+    .getOr([]);
   Arr.each(customAttrNames, (name) => Attribute.remove(elem, name));
   Classes.remove(elem, customClasses);
   Attribute.remove(elem, `${Markings.dataAnnotationClasses()}`);
   Attribute.remove(elem, `${Markings.dataAnnotationAttributes()}`);
 };
 
-const makeAnnotation = (eDoc: Document, uid: string, data: DecoratorData, annotationName: string, decorate: Decorator): SugarElement<HTMLSpanElement> => {
-  const master = SugarElement.fromTag('span', eDoc);
+const makeAnnotation = (
+  eDoc: Document,
+  uid: string,
+  data: DecoratorData,
+  annotationName: string,
+  decorate: Decorator
+): SugarElement<HTMLSpanElement> => {
+  const master = SugarElement.fromTag("span", eDoc);
   applyAnnotation(master, uid, data, annotationName, decorate, false);
   return master;
 };
 
-const annotate = (editor: Editor, rng: Range, uid: string, annotationName: string, decorate: Decorator, data: DecoratorData): SugarElement<HTMLSpanElement>[] => {
+const annotate = (
+  editor: Editor,
+  rng: Range,
+  uid: string,
+  annotationName: string,
+  decorate: Decorator,
+  data: DecoratorData
+): SugarElement<HTMLSpanElement>[] => {
   // Setup all the wrappers that are going to be used.
   const newWrappers: SugarElement<HTMLSpanElement>[] = [];
 
   // Setup the spans for the comments
-  const master = makeAnnotation(editor.getDoc(), uid, data, annotationName, decorate);
+  const master = makeAnnotation(
+    editor.getDoc(),
+    uid,
+    data,
+    annotationName,
+    decorate
+  );
 
   // Set the current wrapping element
   const wrapper = Singleton.value<SugarElement<HTMLSpanElement>>();
@@ -106,7 +153,7 @@ const annotate = (editor: Editor, rng: Range, uid: string, annotationName: strin
   };
 
   const processElement = (elem: SugarElement<Node>) => {
-    const ctx = context(editor, elem, 'span', SugarNode.name(elem));
+    const ctx = context(editor, elem, "span", SugarNode.name(elem));
 
     switch (ctx) {
       case ChildContext.InvalidChild: {
@@ -119,7 +166,14 @@ const annotate = (editor: Editor, rng: Range, uid: string, annotationName: strin
 
       case ChildContext.ValidBlock: {
         finishWrapper();
-        applyAnnotation(elem as SugarElement<Element>, uid, data, annotationName, decorate, true);
+        applyAnnotation(
+          elem as SugarElement<Element>,
+          uid,
+          data,
+          annotationName,
+          decorate,
+          true
+        );
         break;
       }
 
@@ -151,12 +205,18 @@ const annotate = (editor: Editor, rng: Range, uid: string, annotationName: strin
   return newWrappers;
 };
 
-const annotateWithBookmark = (editor: Editor, name: string, settings: AnnotatorSettings, data: {}): void => {
+const annotateWithBookmark = (
+  editor: Editor,
+  name: string,
+  settings: AnnotatorSettings,
+  data: {}
+): void => {
   editor.undoManager.transact(() => {
     const selection = editor.selection;
     const initialRng = selection.getRng();
-    const hasFakeSelection = TableCellSelection.getCellsFromEditor(editor).length > 0;
-    const masterUid = Id.generate('mce-annotation');
+    const hasFakeSelection =
+      TableCellSelection.getCellsFromEditor(editor).length > 0;
+    const masterUid = Id.generate("mce-annotation");
 
     if (initialRng.collapsed && !hasFakeSelection) {
       applyWordGrab(editor, initialRng);
@@ -165,7 +225,13 @@ const annotateWithBookmark = (editor: Editor, name: string, settings: AnnotatorS
     // Even after applying word grab, we could not find a selection. Therefore,
     // just make a wrapper and insert it at the current cursor
     if (selection.getRng().collapsed && !hasFakeSelection) {
-      const wrapper = makeAnnotation(editor.getDoc(), masterUid, data, name, settings.decorate);
+      const wrapper = makeAnnotation(
+        editor.getDoc(),
+        masterUid,
+        data,
+        name,
+        settings.decorate
+      );
       // Put something visible in the marker
       Html.set(wrapper, Unicode.nbsp);
       selection.getRng().insertNode(wrapper.dom);
@@ -176,14 +242,18 @@ const annotateWithBookmark = (editor: Editor, name: string, settings: AnnotatorS
       // to stop an empty paragraph splitting into two paragraphs. Probably a better way exists.
       SelectionUtils.preserve(selection, false, () => {
         SelectionUtils.runOnRanges(editor, (selectionRng) => {
-          annotate(editor, selectionRng, masterUid, name, settings.decorate, data);
+          annotate(
+            editor,
+            selectionRng,
+            masterUid,
+            name,
+            settings.decorate,
+            data
+          );
         });
       });
     }
   });
 };
 
-export {
-  removeDirectAnnotation,
-  annotateWithBookmark
-};
+export { removeDirectAnnotation, annotateWithBookmark };

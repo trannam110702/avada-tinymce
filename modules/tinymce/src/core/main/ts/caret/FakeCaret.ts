@@ -1,14 +1,19 @@
-import { Singleton } from '@ephox/katamari';
-import { ContentEditable, SelectorFilter, SugarElement, Traverse } from '@ephox/sugar';
+import { Singleton } from "avada-ephox-katamari";
+import {
+  ContentEditable,
+  SelectorFilter,
+  SugarElement,
+  Traverse,
+} from "@ephox/sugar";
 
-import type Editor from '../api/Editor';
-import Env from '../api/Env';
-import * as Options from '../api/Options';
-import * as NodeType from '../dom/NodeType';
-import * as ClientRect from '../geom/ClientRect';
+import type Editor from "../api/Editor";
+import Env from "../api/Env";
+import * as Options from "../api/Options";
+import * as NodeType from "../dom/NodeType";
+import * as ClientRect from "../geom/ClientRect";
 
-import * as CaretContainer from './CaretContainer';
-import * as CaretContainerRemove from './CaretContainerRemove';
+import * as CaretContainer from "./CaretContainer";
+import * as CaretContainerRemove from "./CaretContainerRemove";
 
 type GeomClientRect = ClientRect.ClientRect;
 
@@ -30,14 +35,22 @@ interface CaretState {
 const isContentEditableFalse = NodeType.isContentEditableFalse;
 const isMedia = NodeType.isMedia;
 const isTableCell = NodeType.isTableCell;
-const inlineFakeCaretSelector = '*[contentEditable=false],video,audio,embed,object';
+const inlineFakeCaretSelector =
+  "*[contentEditable=false],video,audio,embed,object";
 
-const getAbsoluteClientRect = (root: HTMLElement, element: HTMLElement, before: boolean): GeomClientRect => {
-  const clientRect = ClientRect.collapse(element.getBoundingClientRect(), before);
+const getAbsoluteClientRect = (
+  root: HTMLElement,
+  element: HTMLElement,
+  before: boolean
+): GeomClientRect => {
+  const clientRect = ClientRect.collapse(
+    element.getBoundingClientRect(),
+    before
+  );
   let scrollX: number;
   let scrollY: number;
 
-  if (root.tagName === 'BODY') {
+  if (root.tagName === "BODY") {
     const docElm = root.ownerDocument.documentElement;
     scrollX = root.scrollLeft || docElm.scrollLeft;
     scrollY = root.scrollTop || docElm.scrollTop;
@@ -68,7 +81,10 @@ const getAbsoluteClientRect = (root: HTMLElement, element: HTMLElement, before: 
 };
 
 const trimInlineCaretContainers = (root: HTMLElement): void => {
-  const fakeCaretTargetNodes = SelectorFilter.descendants(SugarElement.fromDom(root), inlineFakeCaretSelector);
+  const fakeCaretTargetNodes = SelectorFilter.descendants(
+    SugarElement.fromDom(root),
+    inlineFakeCaretSelector
+  );
   for (let i = 0; i < fakeCaretTargetNodes.length; i++) {
     const node = fakeCaretTargetNodes[i].dom;
 
@@ -96,7 +112,12 @@ const trimInlineCaretContainers = (root: HTMLElement): void => {
   }
 };
 
-export const FakeCaret = (editor: Editor, root: HTMLElement, isBlock: (node: Node) => node is HTMLElement, hasFocus: () => boolean): FakeCaret => {
+export const FakeCaret = (
+  editor: Editor,
+  root: HTMLElement,
+  isBlock: (node: Node) => node is HTMLElement,
+  hasFocus: () => boolean
+): FakeCaret => {
   const lastVisualCaret = Singleton.value<CaretState>();
   let cursorInterval: number | undefined;
   let caretContainerNode: Node | null;
@@ -113,19 +134,26 @@ export const FakeCaret = (editor: Editor, root: HTMLElement, isBlock: (node: Nod
     }
 
     if (isBlock(element)) {
-      const caretContainer = CaretContainer.insertBlock(caretBlock, element, before);
+      const caretContainer = CaretContainer.insertBlock(
+        caretBlock,
+        element,
+        before
+      );
       const clientRect = getAbsoluteClientRect(root, element, before);
-      dom.setStyle(caretContainer, 'top', clientRect.top);
-      dom.setStyle(caretContainer, 'caret-color', 'transparent');
+      dom.setStyle(caretContainer, "top", clientRect.top);
+      dom.setStyle(caretContainer, "caret-color", "transparent");
       caretContainerNode = caretContainer;
 
-      const caret = dom.create('div', { 'class': 'mce-visual-caret', 'data-mce-bogus': 'all' });
+      const caret = dom.create("div", {
+        class: "mce-visual-caret",
+        "data-mce-bogus": "all",
+      });
       dom.setStyles(caret, { ...clientRect });
       dom.add(root, caret);
       lastVisualCaret.set({ caret, element, before });
 
       if (before) {
-        dom.addClass(caret, 'mce-visual-caret-before');
+        dom.addClass(caret, "mce-visual-caret-before");
       }
       startBlink();
 
@@ -175,9 +203,9 @@ export const FakeCaret = (editor: Editor, root: HTMLElement, isBlock: (node: Nod
     cursorInterval = window.setInterval(() => {
       lastVisualCaret.on((caretState) => {
         if (hasFocus()) {
-          dom.toggleClass(caretState.caret, 'mce-visual-caret-hidden');
+          dom.toggleClass(caretState.caret, "mce-visual-caret-hidden");
         } else {
-          dom.addClass(caretState.caret, 'mce-visual-caret-hidden');
+          dom.addClass(caretState.caret, "mce-visual-caret-hidden");
         }
       });
     }, 500);
@@ -185,32 +213,35 @@ export const FakeCaret = (editor: Editor, root: HTMLElement, isBlock: (node: Nod
 
   const reposition = () => {
     lastVisualCaret.on((caretState) => {
-      const clientRect = getAbsoluteClientRect(root, caretState.element, caretState.before);
+      const clientRect = getAbsoluteClientRect(
+        root,
+        caretState.element,
+        caretState.before
+      );
       dom.setStyles(caretState.caret, { ...clientRect });
     });
   };
 
   const destroy = () => clearInterval(cursorInterval);
 
-  const getCss = () => (
-    '.mce-visual-caret {' +
-      'position: absolute;' +
-      'background-color: black;' +
-      'background-color: currentcolor;' +
-      // 'background-color: red;' +
-      '}' +
-      '.mce-visual-caret-hidden {' +
-      'display: none;' +
-      '}' +
-      '*[data-mce-caret] {' +
-      'position: absolute;' +
-      'left: -1000px;' +
-      'right: auto;' +
-      'top: 0;' +
-      'margin: 0;' +
-      'padding: 0;' +
-      '}'
-  );
+  const getCss = () =>
+    ".mce-visual-caret {" +
+    "position: absolute;" +
+    "background-color: black;" +
+    "background-color: currentcolor;" +
+    // 'background-color: red;' +
+    "}" +
+    ".mce-visual-caret-hidden {" +
+    "display: none;" +
+    "}" +
+    "*[data-mce-caret] {" +
+    "position: absolute;" +
+    "left: -1000px;" +
+    "right: auto;" +
+    "top: 0;" +
+    "margin: 0;" +
+    "padding: 0;" +
+    "}";
 
   return {
     isShowing: lastVisualCaret.isSet,
@@ -218,16 +249,26 @@ export const FakeCaret = (editor: Editor, root: HTMLElement, isBlock: (node: Nod
     hide,
     getCss,
     reposition,
-    destroy
+    destroy,
   };
 };
 
 export const isFakeCaretTableBrowser = (): boolean => Env.browser.isFirefox();
 
-export const isInlineFakeCaretTarget = (node: Node | undefined | null): node is HTMLElement =>
-  isContentEditableFalse(node) || isMedia(node);
+export const isInlineFakeCaretTarget = (
+  node: Node | undefined | null
+): node is HTMLElement => isContentEditableFalse(node) || isMedia(node);
 
-export const isFakeCaretTarget = (node: Node | undefined | null): node is HTMLElement => {
-  const isTarget = isInlineFakeCaretTarget(node) || (NodeType.isTable(node) && isFakeCaretTableBrowser());
-  return isTarget && Traverse.parentElement(SugarElement.fromDom(node)).exists(ContentEditable.isEditable);
+export const isFakeCaretTarget = (
+  node: Node | undefined | null
+): node is HTMLElement => {
+  const isTarget =
+    isInlineFakeCaretTarget(node) ||
+    (NodeType.isTable(node) && isFakeCaretTableBrowser());
+  return (
+    isTarget &&
+    Traverse.parentElement(SugarElement.fromDom(node)).exists(
+      ContentEditable.isEditable
+    )
+  );
 };

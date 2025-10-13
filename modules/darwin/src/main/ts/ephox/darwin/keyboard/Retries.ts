@@ -1,4 +1,4 @@
-import { Adt, Fun, Optional } from '@ephox/katamari';
+import { Adt, Fun, Optional } from 'avada-ephox-katamari';
 import { DomGather } from '@ephox/phoenix';
 import { DomStructure } from '@ephox/robin';
 import { PredicateFind, type SugarElement, SugarNode } from '@ephox/sugar';

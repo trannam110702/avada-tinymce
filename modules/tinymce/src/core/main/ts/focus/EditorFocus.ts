@@ -1,45 +1,66 @@
-import { Optional, Type } from '@ephox/katamari';
-import { Compare, Focus, SugarElement, SugarShadowDom } from '@ephox/sugar';
+import { Optional, Type } from "avada-ephox-katamari";
+import { Compare, Focus, SugarElement, SugarShadowDom } from "@ephox/sugar";
 
-import type EditorSelection from '../api/dom/Selection';
-import type Editor from '../api/Editor';
-import Env from '../api/Env';
-import * as CaretFinder from '../caret/CaretFinder';
-import type { CaretPosition } from '../caret/CaretPosition';
-import * as ElementType from '../dom/ElementType';
-import * as RangeNodes from '../selection/RangeNodes';
-import * as SelectionBookmark from '../selection/SelectionBookmark';
+import type EditorSelection from "../api/dom/Selection";
+import type Editor from "../api/Editor";
+import Env from "../api/Env";
+import * as CaretFinder from "../caret/CaretFinder";
+import type { CaretPosition } from "../caret/CaretPosition";
+import * as ElementType from "../dom/ElementType";
+import * as RangeNodes from "../selection/RangeNodes";
+import * as SelectionBookmark from "../selection/SelectionBookmark";
 
-import * as FocusController from './FocusController';
+import * as FocusController from "./FocusController";
 
-const getContentEditableHost = (editor: Editor, node: Node): HTMLElement | null =>
-  editor.dom.getParent(node, (node): node is HTMLElement => editor.dom.getContentEditable(node) === 'true');
+const getContentEditableHost = (
+  editor: Editor,
+  node: Node
+): HTMLElement | null =>
+  editor.dom.getParent(
+    node,
+    (node): node is HTMLElement =>
+      editor.dom.getContentEditable(node) === "true"
+  );
 
 const hasContentEditableFalseParent = (editor: Editor, node: Node): boolean =>
-  editor.dom.getParent(node, (node): node is HTMLElement => editor.dom.getContentEditable(node) === 'false') !== null;
+  editor.dom.getParent(
+    node,
+    (node): node is HTMLElement =>
+      editor.dom.getContentEditable(node) === "false"
+  ) !== null;
 
 const getCollapsedNode = (rng: Range): Optional<SugarElement<Node>> =>
-  rng.collapsed ? Optional.from(RangeNodes.getNode(rng.startContainer, rng.startOffset)).map(SugarElement.fromDom) : Optional.none();
+  rng.collapsed
+    ? Optional.from(
+        RangeNodes.getNode(rng.startContainer, rng.startOffset)
+      ).map(SugarElement.fromDom)
+    : Optional.none();
 
-const getFocusInElement = (root: SugarElement<Node>, rng: Range): Optional<SugarElement<Node>> => getCollapsedNode(rng).bind((node) => {
-  if (ElementType.isTableSection(node)) {
-    return Optional.some(node);
-  } else if (!Compare.contains(root, node)) {
-    return Optional.some(root);
-  } else {
-    return Optional.none();
-  }
-});
+const getFocusInElement = (
+  root: SugarElement<Node>,
+  rng: Range
+): Optional<SugarElement<Node>> =>
+  getCollapsedNode(rng).bind((node) => {
+    if (ElementType.isTableSection(node)) {
+      return Optional.some(node);
+    } else if (!Compare.contains(root, node)) {
+      return Optional.some(root);
+    } else {
+      return Optional.none();
+    }
+  });
 
 const normalizeSelection = (editor: Editor, rng: Range): void => {
-  getFocusInElement(SugarElement.fromDom(editor.getBody()), rng).bind((elm) => {
-    return CaretFinder.firstPositionIn(elm.dom);
-  }).fold(
-    () => {
-      editor.selection.normalize();
-    },
-    (caretPos: CaretPosition) => editor.selection.setRng(caretPos.toRange())
-  );
+  getFocusInElement(SugarElement.fromDom(editor.getBody()), rng)
+    .bind((elm) => {
+      return CaretFinder.firstPositionIn(elm.dom);
+    })
+    .fold(
+      () => {
+        editor.selection.normalize();
+      },
+      (caretPos: CaretPosition) => editor.selection.setRng(caretPos.toRange())
+    );
 };
 
 const focusBody = (body: HTMLElement & { setActive?: VoidFunction }) => {
@@ -56,10 +77,12 @@ const focusBody = (body: HTMLElement & { setActive?: VoidFunction }) => {
   }
 };
 
-const hasElementFocus = (elm: SugarElement<Element>): boolean => Focus.hasFocus(elm) || Focus.search(elm).isSome();
+const hasElementFocus = (elm: SugarElement<Element>): boolean =>
+  Focus.hasFocus(elm) || Focus.search(elm).isSome();
 
 const hasIframeFocus = (editor: Editor): boolean =>
-  Type.isNonNullable(editor.iframeElement) && Focus.hasFocus(SugarElement.fromDom(editor.iframeElement));
+  Type.isNonNullable(editor.iframeElement) &&
+  Focus.hasFocus(SugarElement.fromDom(editor.iframeElement));
 
 const hasInlineFocus = (editor: Editor): boolean => {
   const rawBody = editor.getBody();
@@ -67,17 +90,25 @@ const hasInlineFocus = (editor: Editor): boolean => {
 };
 
 const hasUiFocus = (editor: Editor): boolean => {
-  const dos = SugarShadowDom.getRootNode(SugarElement.fromDom(editor.getElement()));
+  const dos = SugarShadowDom.getRootNode(
+    SugarElement.fromDom(editor.getElement())
+  );
   // Editor container is the obvious one (Menubar, Toolbar, Status bar, Sidebar) and dialogs and menus are in an auxiliary element (silver theme specific)
   // This can't use Focus.search() because only the theme has this element reference
   return Focus.active(dos)
-    .filter((elem) => !FocusController.isEditorContentAreaElement(elem.dom) && FocusController.isUIElement(editor, elem.dom))
+    .filter(
+      (elem) =>
+        !FocusController.isEditorContentAreaElement(elem.dom) &&
+        FocusController.isUIElement(editor, elem.dom)
+    )
     .isSome();
 };
 
-const hasFocus = (editor: Editor): boolean => editor.inline ? hasInlineFocus(editor) : hasIframeFocus(editor);
+const hasFocus = (editor: Editor): boolean =>
+  editor.inline ? hasInlineFocus(editor) : hasIframeFocus(editor);
 
-const hasEditorOrUiFocus = (editor: Editor): boolean => hasFocus(editor) || hasUiFocus(editor);
+const hasEditorOrUiFocus = (editor: Editor): boolean =>
+  hasFocus(editor) || hasUiFocus(editor);
 
 const focusEditor = (editor: Editor) => {
   const selection: EditorSelection = editor.selection;
@@ -97,7 +128,10 @@ const focusEditor = (editor: Editor) => {
   }
 
   // Move focus to contentEditable=true child if needed
-  const contentEditableHost = getContentEditableHost(editor, selection.getNode());
+  const contentEditableHost = getContentEditableHost(
+    editor,
+    selection.getNode()
+  );
   if (contentEditableHost && editor.dom.isChildOf(contentEditableHost, body)) {
     if (!hasContentEditableFalseParent(editor, contentEditableHost)) {
       focusBody(body);
@@ -132,7 +166,8 @@ const focusEditor = (editor: Editor) => {
   activateEditor(editor);
 };
 
-const activateEditor = (editor: Editor) => editor.editorManager.setActive(editor);
+const activateEditor = (editor: Editor) =>
+  editor.editorManager.setActive(editor);
 
 const focus = (editor: Editor, skipFocus: boolean): void => {
   if (editor.removed) {
@@ -146,8 +181,4 @@ const focus = (editor: Editor, skipFocus: boolean): void => {
   }
 };
 
-export {
-  focus,
-  hasFocus,
-  hasEditorOrUiFocus
-};
+export { focus, hasFocus, hasEditorOrUiFocus };

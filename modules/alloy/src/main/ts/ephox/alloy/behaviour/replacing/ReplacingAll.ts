@@ -1,14 +1,16 @@
-import { Arr } from '@ephox/katamari';
+import { Arr } from "avada-ephox-katamari";
 
-import type { AlloyComponent } from '../../api/component/ComponentApi';
-import type { AlloySpec } from '../../api/component/SpecTypes';
-import * as AriaFocus from '../../aria/AriaFocus';
-import { patchSpecChildren } from '../../dom/Patching';
-import * as InternalAttachment from '../../system/InternalAttachment';
+import type { AlloyComponent } from "../../api/component/ComponentApi";
+import type { AlloySpec } from "../../api/component/SpecTypes";
+import * as AriaFocus from "../../aria/AriaFocus";
+import { patchSpecChildren } from "../../dom/Patching";
+import * as InternalAttachment from "../../system/InternalAttachment";
 
 const withoutReuse = (parent: AlloyComponent, data: AlloySpec[]): void => {
   AriaFocus.preserve(() => {
-    InternalAttachment.replaceChildren(parent, data, () => Arr.map(data, parent.getSystem().build));
+    InternalAttachment.replaceChildren(parent, data, () =>
+      Arr.map(data, parent.getSystem().build)
+    );
   }, parent.element);
 };
 
@@ -27,7 +29,4 @@ const withReuse = (parent: AlloyComponent, data: AlloySpec[]): void => {
   }, parent.element);
 };
 
-export {
-  withoutReuse,
-  withReuse
-};
+export { withoutReuse, withReuse };

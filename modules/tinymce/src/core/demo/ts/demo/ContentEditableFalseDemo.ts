@@ -1,15 +1,13 @@
 /* eslint-disable no-console */
-import { Global } from '@ephox/katamari';
+import { Global } from "avada-ephox-katamari";
 
-import type { Editor, TinyMCE } from 'tinymce/core/api/PublicApi';
-import type CaretPosition from 'tinymce/core/caret/CaretPosition';
+import type { Editor, TinyMCE } from "tinymce/core/api/PublicApi";
+import type CaretPosition from "tinymce/core/caret/CaretPosition";
 
 declare const tinymce: TinyMCE;
 
 export default (): void => {
-
-  const isTextNode = (node: Node): node is Text =>
-    node.nodeType === 3;
+  const isTextNode = (node: Node): node is Text => node.nodeType === 3;
 
   const paintClientRect = (rect: DOMRect, color: string, id: string) => {
     const editor = tinymce.activeEditor as Editor;
@@ -20,22 +18,22 @@ export default (): void => {
       return;
     }
 
-    color = color || 'red';
+    color = color || "red";
     let rectDiv = dom.get(id || color);
 
     if (!rectDiv) {
-      rectDiv = dom.add(editor.getBody(), 'div');
+      rectDiv = dom.add(editor.getBody(), "div");
     }
 
-    dom.setAttrib(rectDiv, 'id', id);
+    dom.setAttrib(rectDiv, "id", id);
     dom.setStyles(rectDiv, {
-      position: 'absolute',
-      left: (rect.left + viewPort.x) + 'px',
-      top: (rect.top + viewPort.y) + 'px',
-      width: (rect.width || 1) + 'px',
-      height: rect.height + 'px',
+      position: "absolute",
+      left: rect.left + viewPort.x + "px",
+      top: rect.top + viewPort.y + "px",
+      width: (rect.width || 1) + "px",
+      height: rect.height + "px",
       background: color,
-      opacity: 0.8
+      opacity: 0.8,
     });
   };
 
@@ -53,7 +51,7 @@ export default (): void => {
       if (container.data[offset]) {
         console.log(container.data[offset]);
       } else {
-        console.log('<end of text node>');
+        console.log("<end of text node>");
       }
     } else {
       console.log(container, offset, caretPosition.getNode());
@@ -65,26 +63,28 @@ export default (): void => {
   Global.logPos = logPos;
 
   tinymce.init({
-    selector: 'textarea.tinymce',
-    license_key: 'gpl',
-    skin_url: '../../../../js/tinymce/skins/ui/oxide',
+    selector: "textarea.tinymce",
+    license_key: "gpl",
+    skin_url: "../../../../js/tinymce/skins/ui/oxide",
     add_unload_trigger: false,
-    toolbar: 'insertfile undo redo | styles | bold italic | alignleft aligncenter alignright alignjustify' +
-    ' | bullist numlist outdent indent | link image | print preview media | forecolor backcolor emoticons table codesample',
-    plugins: [ 'code' ],
-    content_css: '../css/content_editable.css',
-    height: 400
+    toolbar:
+      "insertfile undo redo | styles | bold italic | alignleft aligncenter alignright alignjustify" +
+      " | bullist numlist outdent indent | link image | print preview media | forecolor backcolor emoticons table codesample",
+    plugins: ["code"],
+    content_css: "../css/content_editable.css",
+    height: 400,
   });
 
   tinymce.init({
-    selector: 'div.tinymce',
-    license_key: 'gpl',
+    selector: "div.tinymce",
+    license_key: "gpl",
     inline: true,
-    skin_url: '../../../../js/tinymce/skins/ui/oxide',
+    skin_url: "../../../../js/tinymce/skins/ui/oxide",
     add_unload_trigger: false,
-    toolbar: 'insertfile undo redo | styles | bold italic | alignleft aligncenter alignright alignjustify' +
-    ' | bullist numlist outdent indent | link image | print preview media | forecolor backcolor emoticons table codesample',
-    plugins: [ 'code' ],
-    content_css: '../css/content_editable.css'
+    toolbar:
+      "insertfile undo redo | styles | bold italic | alignleft aligncenter alignright alignjustify" +
+      " | bullist numlist outdent indent | link image | print preview media | forecolor backcolor emoticons table codesample",
+    plugins: ["code"],
+    content_css: "../css/content_editable.css",
   });
 };

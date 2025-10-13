@@ -1,9 +1,14 @@
-import { FieldSchema, StructureSchema, ValueType } from '@ephox/boulder';
-import type { Result } from '@ephox/katamari';
+import { FieldSchema, StructureSchema, ValueType } from "@ephox/boulder";
+import type { Result } from "avada-ephox-katamari";
 
-import * as ComponentSchema from '../../core/ComponentSchema';
+import * as ComponentSchema from "../../core/ComponentSchema";
 
-import { type BaseToolbarButton, baseToolbarButtonFields, type BaseToolbarButtonInstanceApi, type BaseToolbarButtonSpec } from './ToolbarButton';
+import {
+  type BaseToolbarButton,
+  baseToolbarButtonFields,
+  type BaseToolbarButtonInstanceApi,
+  type BaseToolbarButtonSpec,
+} from "./ToolbarButton";
 
 interface ToolbarGroupSetting {
   name: string;
@@ -13,30 +18,42 @@ interface ToolbarGroupSetting {
 type ToolbarConfig = string | ToolbarGroupSetting[];
 
 // tslint:disable-next-line:no-empty-interface
-export interface GroupToolbarButtonInstanceApi extends BaseToolbarButtonInstanceApi {
+export interface GroupToolbarButtonInstanceApi
+  extends BaseToolbarButtonInstanceApi {}
 
-}
-
-export interface GroupToolbarButtonSpec extends BaseToolbarButtonSpec<GroupToolbarButtonInstanceApi> {
-  type?: 'grouptoolbarbutton';
+export interface GroupToolbarButtonSpec
+  extends BaseToolbarButtonSpec<GroupToolbarButtonInstanceApi> {
+  type?: "grouptoolbarbutton";
   items?: ToolbarConfig;
 }
 
-export interface GroupToolbarButton extends BaseToolbarButton<GroupToolbarButtonInstanceApi> {
-  type: 'grouptoolbarbutton';
+export interface GroupToolbarButton
+  extends BaseToolbarButton<GroupToolbarButtonInstanceApi> {
+  type: "grouptoolbarbutton";
   items: ToolbarConfig;
 }
 
-export const groupToolbarButtonSchema = StructureSchema.objOf([
-  ComponentSchema.type,
-  FieldSchema.requiredOf('items', StructureSchema.oneOf([
-    StructureSchema.arrOfObj([
-      ComponentSchema.name,
-      FieldSchema.requiredArrayOf('items', ValueType.string)
-    ]),
-    ValueType.string
-  ]))
-].concat(baseToolbarButtonFields));
+export const groupToolbarButtonSchema = StructureSchema.objOf(
+  [
+    ComponentSchema.type,
+    FieldSchema.requiredOf(
+      "items",
+      StructureSchema.oneOf([
+        StructureSchema.arrOfObj([
+          ComponentSchema.name,
+          FieldSchema.requiredArrayOf("items", ValueType.string),
+        ]),
+        ValueType.string,
+      ])
+    ),
+  ].concat(baseToolbarButtonFields)
+);
 
-export const createGroupToolbarButton = (spec: GroupToolbarButtonSpec): Result<GroupToolbarButton, StructureSchema.SchemaError<any>> =>
-  StructureSchema.asRaw<GroupToolbarButton>('GroupToolbarButton', groupToolbarButtonSchema, spec);
+export const createGroupToolbarButton = (
+  spec: GroupToolbarButtonSpec
+): Result<GroupToolbarButton, StructureSchema.SchemaError<any>> =>
+  StructureSchema.asRaw<GroupToolbarButton>(
+    "GroupToolbarButton",
+    groupToolbarButtonSchema,
+    spec
+  );

@@ -1,14 +1,20 @@
-import { Fun, Optional } from '@ephox/katamari';
+import { Fun, Optional } from "avada-ephox-katamari";
 
-import * as NodeType from '../dom/NodeType';
+import * as NodeType from "../dom/NodeType";
 
-import * as CaretCandidate from './CaretCandidate';
-import CaretPosition from './CaretPosition';
-import * as CaretUtils from './CaretUtils';
-import { CaretWalker } from './CaretWalker';
+import * as CaretCandidate from "./CaretCandidate";
+import CaretPosition from "./CaretPosition";
+import * as CaretUtils from "./CaretUtils";
+import { CaretWalker } from "./CaretWalker";
 
-const walkToPositionIn = (forward: boolean, root: Node, start: Node): Optional<CaretPosition> => {
-  const position = forward ? CaretPosition.before(start) : CaretPosition.after(start);
+const walkToPositionIn = (
+  forward: boolean,
+  root: Node,
+  start: Node
+): Optional<CaretPosition> => {
+  const position = forward
+    ? CaretPosition.before(start)
+    : CaretPosition.after(start);
   return fromPosition(forward, root, position);
 };
 
@@ -32,30 +38,59 @@ const isAfterOrEnd = (position: CaretPosition): boolean => {
   }
 };
 
-const isBeforeAfterSameElement = (from: CaretPosition, to: CaretPosition): boolean =>
-  !CaretPosition.isTextPosition(from) && !CaretPosition.isTextPosition(to) && from.getNode() === to.getNode(true);
+const isBeforeAfterSameElement = (
+  from: CaretPosition,
+  to: CaretPosition
+): boolean =>
+  !CaretPosition.isTextPosition(from) &&
+  !CaretPosition.isTextPosition(to) &&
+  from.getNode() === to.getNode(true);
 
 const isAtBr = (position: CaretPosition): boolean =>
   !CaretPosition.isTextPosition(position) && NodeType.isBr(position.getNode());
 
-const shouldSkipPosition = (forward: boolean, from: CaretPosition, to: CaretPosition): boolean => {
+const shouldSkipPosition = (
+  forward: boolean,
+  from: CaretPosition,
+  to: CaretPosition
+): boolean => {
   if (forward) {
-    return !isBeforeAfterSameElement(from, to) && !isAtBr(from) && isAfterOrEnd(from) && isBeforeOrStart(to);
+    return (
+      !isBeforeAfterSameElement(from, to) &&
+      !isAtBr(from) &&
+      isAfterOrEnd(from) &&
+      isBeforeOrStart(to)
+    );
   } else {
-    return !isBeforeAfterSameElement(to, from) && isBeforeOrStart(from) && isAfterOrEnd(to);
+    return (
+      !isBeforeAfterSameElement(to, from) &&
+      isBeforeOrStart(from) &&
+      isAfterOrEnd(to)
+    );
   }
 };
 
 // Finds: <p>a|<b>b</b></p> -> <p>a<b>|b</b></p>
-const fromPosition = (forward: boolean, root: Node, pos: CaretPosition): Optional<CaretPosition> => {
+const fromPosition = (
+  forward: boolean,
+  root: Node,
+  pos: CaretPosition
+): Optional<CaretPosition> => {
   const walker = CaretWalker(root);
   return Optional.from(forward ? walker.next(pos) : walker.prev(pos));
 };
 
 // Finds: <p>a|<b>b</b></p> -> <p>a<b>b|</b></p>
-const navigate = (forward: boolean, root: Node, from: CaretPosition): Optional<CaretPosition> =>
+const navigate = (
+  forward: boolean,
+  root: Node,
+  from: CaretPosition
+): Optional<CaretPosition> =>
   fromPosition(forward, root, from).bind((to) => {
-    if (CaretUtils.isInSameBlock(from, to, root) && shouldSkipPosition(forward, from, to)) {
+    if (
+      CaretUtils.isInSameBlock(from, to, root) &&
+      shouldSkipPosition(forward, from, to)
+    ) {
       return fromPosition(forward, root, to);
     } else {
       return Optional.some(to);
@@ -67,16 +102,27 @@ const navigateIgnore = (
   root: Node,
   from: CaretPosition,
   ignoreFilter: (pos: CaretPosition) => boolean
-): Optional<CaretPosition> => navigate(forward, root, from)
-  .bind((pos) => ignoreFilter(pos) ? navigateIgnore(forward, root, pos, ignoreFilter) : Optional.some(pos));
+): Optional<CaretPosition> =>
+  navigate(forward, root, from).bind((pos) =>
+    ignoreFilter(pos)
+      ? navigateIgnore(forward, root, pos, ignoreFilter)
+      : Optional.some(pos)
+  );
 
-const positionIn = (forward: boolean, element: Node): Optional<CaretPosition> => {
+const positionIn = (
+  forward: boolean,
+  element: Node
+): Optional<CaretPosition> => {
   const startNode = forward ? element.firstChild : element.lastChild;
   if (NodeType.isText(startNode)) {
-    return Optional.some(CaretPosition(startNode, forward ? 0 : startNode.data.length));
+    return Optional.some(
+      CaretPosition(startNode, forward ? 0 : startNode.data.length)
+    );
   } else if (startNode) {
     if (CaretCandidate.isCaretCandidate(startNode)) {
-      return Optional.some(forward ? CaretPosition.before(startNode) : afterElement(startNode));
+      return Optional.some(
+        forward ? CaretPosition.before(startNode) : afterElement(startNode)
+      );
     } else {
       return walkToPositionIn(forward, element, startNode);
     }
@@ -85,11 +131,23 @@ const positionIn = (forward: boolean, element: Node): Optional<CaretPosition> =>
   }
 };
 
-const nextPosition: (root: Node, pos: CaretPosition) => Optional<CaretPosition> = Fun.curry(fromPosition, true);
-const prevPosition: (root: Node, pos: CaretPosition) => Optional<CaretPosition> = Fun.curry(fromPosition, false);
+const nextPosition: (
+  root: Node,
+  pos: CaretPosition
+) => Optional<CaretPosition> = Fun.curry(fromPosition, true);
+const prevPosition: (
+  root: Node,
+  pos: CaretPosition
+) => Optional<CaretPosition> = Fun.curry(fromPosition, false);
 
-const firstPositionIn: (element: Node) => Optional<CaretPosition> = Fun.curry(positionIn, true);
-const lastPositionIn: (element: Node) => Optional<CaretPosition> = Fun.curry(positionIn, false);
+const firstPositionIn: (element: Node) => Optional<CaretPosition> = Fun.curry(
+  positionIn,
+  true
+);
+const lastPositionIn: (element: Node) => Optional<CaretPosition> = Fun.curry(
+  positionIn,
+  false
+);
 
 export {
   fromPosition,
@@ -99,5 +157,5 @@ export {
   navigateIgnore,
   positionIn,
   firstPositionIn,
-  lastPositionIn
+  lastPositionIn,
 };

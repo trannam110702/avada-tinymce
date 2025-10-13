@@ -1,18 +1,26 @@
-import { Arr, type Optional } from '@ephox/katamari';
-import { SugarText, SugarElement } from '@ephox/sugar';
+import { Arr, type Optional } from "avada-ephox-katamari";
+import { SugarText, SugarElement } from "@ephox/sugar";
 
-import type DOMUtils from '../../api/dom/DOMUtils';
-import type Editor from '../../api/Editor';
-import * as InlinePattern from '../core/InlinePattern';
-import type { PatternSet } from '../core/PatternTypes';
-import * as Utils from '../utils/Utils';
+import type DOMUtils from "../../api/dom/DOMUtils";
+import type Editor from "../../api/Editor";
+import * as InlinePattern from "../core/InlinePattern";
+import type { PatternSet } from "../core/PatternTypes";
+import * as Utils from "../utils/Utils";
 
-import * as BlockPatternUtils from './BlockPatternUtils';
-import type { BlockPattern, BlockPatternMatch, InlinePatternMatch } from './PatternTypes';
+import * as BlockPatternUtils from "./BlockPatternUtils";
+import type {
+  BlockPattern,
+  BlockPatternMatch,
+  InlinePatternMatch,
+} from "./PatternTypes";
 
 const startsWithSingleSpace = (s: string): boolean => /^\s[^\s]/.test(s);
 
-const stripPattern = (dom: DOMUtils, block: Node, pattern: BlockPattern): void => {
+const stripPattern = (
+  dom: DOMUtils,
+  block: Node,
+  pattern: BlockPattern
+): void => {
   BlockPatternUtils.stripPattern(dom, block, pattern).each((node) => {
     /**
      * TINY-9603: If there is a single space between pattern.start and text (e.g. # 1)
@@ -32,21 +40,46 @@ const stripPattern = (dom: DOMUtils, block: Node, pattern: BlockPattern): void =
 
 const applyPattern = BlockPatternUtils.createApplyPattern(stripPattern);
 
-const findPattern = BlockPatternUtils.findPattern((pattern, text, nuText) => text.indexOf(pattern.start) === 0 || nuText.indexOf(pattern.start) === 0);
+const findPattern = BlockPatternUtils.findPattern(
+  (pattern, text, nuText) =>
+    text.indexOf(pattern.start) === 0 || nuText.indexOf(pattern.start) === 0
+);
 
 const findPatterns = BlockPatternUtils.createFindPatterns(findPattern, true);
 
-const getMatches = (editor: Editor, patternSet: PatternSet): Optional<{ inlineMatches: InlinePatternMatch[]; blockMatches: BlockPatternMatch[] }> => {
+const getMatches = (
+  editor: Editor,
+  patternSet: PatternSet
+): Optional<{
+  inlineMatches: InlinePatternMatch[];
+  blockMatches: BlockPatternMatch[];
+}> => {
   const rng = editor.selection.getRng();
-  return Utils.getParentBlock(editor, rng).map((block) => {
-    const offset = Math.max(0, rng.startOffset);
-    const dynamicPatternSet = Utils.resolveFromDynamicPatterns(patternSet, block, block.textContent ?? '');
-    // IMPORTANT: We need to get normalized match results since undoing and redoing the editor state
-    // via undoManager.extra() will result in the DOM being normalized.
-    const inlineMatches = InlinePattern.findPatterns(editor, block, rng.startContainer, offset, dynamicPatternSet, true);
-    const blockMatches = findPatterns(editor, block, dynamicPatternSet, true);
-    return { inlineMatches, blockMatches };
-  }).filter(({ inlineMatches, blockMatches }) => blockMatches.length > 0 || inlineMatches.length > 0);
+  return Utils.getParentBlock(editor, rng)
+    .map((block) => {
+      const offset = Math.max(0, rng.startOffset);
+      const dynamicPatternSet = Utils.resolveFromDynamicPatterns(
+        patternSet,
+        block,
+        block.textContent ?? ""
+      );
+      // IMPORTANT: We need to get normalized match results since undoing and redoing the editor state
+      // via undoManager.extra() will result in the DOM being normalized.
+      const inlineMatches = InlinePattern.findPatterns(
+        editor,
+        block,
+        rng.startContainer,
+        offset,
+        dynamicPatternSet,
+        true
+      );
+      const blockMatches = findPatterns(editor, block, dynamicPatternSet, true);
+      return { inlineMatches, blockMatches };
+    })
+    .filter(
+      ({ inlineMatches, blockMatches }) =>
+        blockMatches.length > 0 || inlineMatches.length > 0
+    );
 };
 
 const applyMatches = (editor: Editor, matches: BlockPatternMatch[]): void => {

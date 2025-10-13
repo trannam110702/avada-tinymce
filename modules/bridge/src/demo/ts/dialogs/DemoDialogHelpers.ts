@@ -1,17 +1,26 @@
-import { type StructureProcessor, StructureSchema } from '@ephox/boulder';
-import { Cell, Fun, Merger } from '@ephox/katamari';
+import { type StructureProcessor, StructureSchema } from "@ephox/boulder";
+import { Cell, Fun, Merger } from "avada-ephox-katamari";
 
-import { DialogManager } from '../../../main/ts/ephox/bridge/api/DialogManager';
-import type { Dialog, DialogData, DialogInstanceApi, DialogSpec } from '../../../main/ts/ephox/bridge/components/dialog/Dialog';
+import { DialogManager } from "../../../main/ts/ephox/bridge/api/DialogManager";
+import type {
+  Dialog,
+  DialogData,
+  DialogInstanceApi,
+  DialogSpec,
+} from "../../../main/ts/ephox/bridge/components/dialog/Dialog";
 
 // This is the function that would be implemented in modern theme/silver theme for creating dialogs
-const createDemoApi = <T extends DialogData>(internalStructure: Dialog<T>, initialData: Partial<T>, dataValidator: StructureProcessor): DialogInstanceApi<T> => {
+const createDemoApi = <T extends DialogData>(
+  internalStructure: Dialog<T>,
+  initialData: Partial<T>,
+  dataValidator: StructureProcessor
+): DialogInstanceApi<T> => {
   const data = Cell(initialData);
 
   // eslint-disable-next-line no-console
   console.log({
     internalStructure,
-    initialData
+    initialData,
   });
 
   return {
@@ -20,7 +29,9 @@ const createDemoApi = <T extends DialogData>(internalStructure: Dialog<T>, initi
       data.get() as any,
     setData: (newData: Partial<T>) => {
       const mergedData = Merger.deepMerge(data.get(), newData);
-      const newInternalData = StructureSchema.getOrDie(StructureSchema.asRaw('data', dataValidator, mergedData));
+      const newInternalData = StructureSchema.getOrDie(
+        StructureSchema.asRaw("data", dataValidator, mergedData)
+      );
       data.set(newInternalData);
     },
     redial: Fun.noop,
@@ -30,10 +41,12 @@ const createDemoApi = <T extends DialogData>(internalStructure: Dialog<T>, initi
     block: (_message: string) => {},
     unblock: Fun.noop,
     close: Fun.noop,
-    toggleFullscreen: Fun.noop
+    toggleFullscreen: Fun.noop,
   };
 };
 
-export const openDemoDialog = <T extends DialogData>(structure: DialogSpec<T>): void => {
+export const openDemoDialog = <T extends DialogData>(
+  structure: DialogSpec<T>
+): void => {
   DialogManager.open(createDemoApi, structure);
 };

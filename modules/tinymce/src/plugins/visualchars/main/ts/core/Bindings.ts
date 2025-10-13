@@ -1,8 +1,8 @@
-import type { Cell } from '@ephox/katamari';
+import type { Cell } from "avada-ephox-katamari";
 
-import type Editor from 'tinymce/core/api/Editor';
+import type Editor from "tinymce/core/api/Editor";
 
-import * as Actions from './Actions';
+import * as Actions from "./Actions";
 
 const setup = (editor: Editor, toggleState: Cell<boolean>): void => {
   /*
@@ -16,11 +16,9 @@ const setup = (editor: Editor, toggleState: Cell<boolean>): void => {
     but rather wrapped/unwrapped when applying styling for visualchars so that selection
     is not lost.
   */
-  editor.on('init', () => {
+  editor.on("init", () => {
     Actions.applyVisualChars(editor, toggleState);
   });
 };
 
-export {
-  setup
-};
+export { setup };

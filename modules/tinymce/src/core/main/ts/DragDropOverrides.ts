@@ -1,23 +1,29 @@
-import { DataTransfer, DataTransferContent } from '@ephox/dragster';
-import { Arr, Optional, Singleton, Throttler, Type } from '@ephox/katamari';
-import { SugarElement } from '@ephox/sugar';
+import { DataTransfer, DataTransferContent } from "@ephox/dragster";
+import {
+  Arr,
+  Optional,
+  Singleton,
+  Throttler,
+  Type,
+} from "avada-ephox-katamari";
+import { SugarElement } from "@ephox/sugar";
 
-import DOMUtils from './api/dom/DOMUtils';
-import type { EventUtilsEvent } from './api/dom/EventUtils';
-import type EditorSelection from './api/dom/Selection';
-import type Editor from './api/Editor';
-import * as Options from './api/Options';
-import Delay from './api/util/Delay';
-import type { EditorEvent } from './api/util/EventDispatcher';
-import VK from './api/util/VK';
-import * as ClosestCaretCandidate from './caret/ClosestCaretCandidate';
-import * as MousePosition from './dom/MousePosition';
-import * as NodeType from './dom/NodeType';
-import * as PaddingBr from './dom/PaddingBr';
-import * as ErrorReporter from './ErrorReporter';
-import * as DragEvents from './events/DragEvents';
-import { isUIElement } from './focus/FocusController';
-import * as Predicate from './util/Predicate';
+import DOMUtils from "./api/dom/DOMUtils";
+import type { EventUtilsEvent } from "./api/dom/EventUtils";
+import type EditorSelection from "./api/dom/Selection";
+import type Editor from "./api/Editor";
+import * as Options from "./api/Options";
+import Delay from "./api/util/Delay";
+import type { EditorEvent } from "./api/util/EventDispatcher";
+import VK from "./api/util/VK";
+import * as ClosestCaretCandidate from "./caret/ClosestCaretCandidate";
+import * as MousePosition from "./dom/MousePosition";
+import * as NodeType from "./dom/NodeType";
+import * as PaddingBr from "./dom/PaddingBr";
+import * as ErrorReporter from "./ErrorReporter";
+import * as DragEvents from "./events/DragEvents";
+import { isUIElement } from "./focus/FocusController";
+import * as Predicate from "./util/Predicate";
 
 /**
  * This module contains logic overriding the drag/drop logic of the editor.
@@ -49,49 +55,66 @@ interface State {
 }
 
 const isContentEditableFalse = NodeType.isContentEditableFalse;
-const isContentEditable = Predicate.or(isContentEditableFalse, NodeType.isContentEditableTrue) as (node: Node) => node is HTMLElement;
+const isContentEditable = Predicate.or(
+  isContentEditableFalse,
+  NodeType.isContentEditableTrue
+) as (node: Node) => node is HTMLElement;
 
 const isDraggable = (dom: DOMUtils, rootElm: HTMLElement, elm: HTMLElement) =>
-  isContentEditableFalse(elm) && elm !== rootElm && dom.isEditable(elm.parentElement);
+  isContentEditableFalse(elm) &&
+  elm !== rootElm &&
+  dom.isEditable(elm.parentElement);
 
-const isValidDropTarget = (editor: Editor, targetElement: Node | null, dragElement: Node) => {
+const isValidDropTarget = (
+  editor: Editor,
+  targetElement: Node | null,
+  dragElement: Node
+) => {
   if (Type.isNullable(targetElement)) {
     return false;
-  } else if (targetElement === dragElement || editor.dom.isChildOf(targetElement, dragElement)) {
+  } else if (
+    targetElement === dragElement ||
+    editor.dom.isChildOf(targetElement, dragElement)
+  ) {
     return false;
   } else {
     return editor.dom.isEditable(targetElement);
   }
 };
 
-const createGhost = (editor: Editor, elm: HTMLElement, width: number, height: number) => {
+const createGhost = (
+  editor: Editor,
+  elm: HTMLElement,
+  width: number,
+  height: number
+) => {
   const dom = editor.dom;
   const clonedElm = elm.cloneNode(true) as HTMLElement;
 
   dom.setStyles(clonedElm, { width, height });
-  dom.setAttrib(clonedElm, 'data-mce-selected', null);
+  dom.setAttrib(clonedElm, "data-mce-selected", null);
 
-  const ghostElm = dom.create('div', {
-    'class': 'mce-drag-container',
-    'data-mce-bogus': 'all',
-    'unselectable': 'on',
-    'contenteditable': 'false'
+  const ghostElm = dom.create("div", {
+    class: "mce-drag-container",
+    "data-mce-bogus": "all",
+    unselectable: "on",
+    contenteditable: "false",
   });
 
   dom.setStyles(ghostElm, {
-    position: 'absolute',
+    position: "absolute",
     opacity: 0.5,
-    overflow: 'hidden',
+    overflow: "hidden",
     border: 0,
     padding: 0,
     margin: 0,
     width,
-    height
+    height,
   });
 
   dom.setStyles(clonedElm, {
     margin: 0,
-    boxSizing: 'border-box'
+    boxSizing: "border-box",
   });
 
   ghostElm.appendChild(clonedElm);
@@ -106,18 +129,19 @@ const appendGhostToBody = (ghostElm: HTMLElement, bodyElm: HTMLElement) => {
 };
 
 // Helper function needed for scrolling the editor inside moveGhost function
-const scrollEditor = (direction: 'top' | 'left', amount: number) => (win: Window) => () => {
-  const current = direction === 'left' ? win.scrollX : win.scrollY;
-  win.scroll({
-    [direction]: current + amount,
-    behavior: 'smooth',
-  });
-};
+const scrollEditor =
+  (direction: "top" | "left", amount: number) => (win: Window) => () => {
+    const current = direction === "left" ? win.scrollX : win.scrollY;
+    win.scroll({
+      [direction]: current + amount,
+      behavior: "smooth",
+    });
+  };
 
-const scrollLeft = scrollEditor('left', -scrollPixelsPerInterval);
-const scrollRight = scrollEditor('left', scrollPixelsPerInterval);
-const scrollUp = scrollEditor('top', -scrollPixelsPerInterval);
-const scrollDown = scrollEditor('top', scrollPixelsPerInterval);
+const scrollLeft = scrollEditor("left", -scrollPixelsPerInterval);
+const scrollRight = scrollEditor("left", scrollPixelsPerInterval);
+const scrollUp = scrollEditor("top", -scrollPixelsPerInterval);
+const scrollDown = scrollEditor("top", scrollPixelsPerInterval);
 
 const moveGhost = (
   ghostElm: HTMLElement,
@@ -133,21 +157,22 @@ const moveGhost = (
   state: Singleton.Value<State>,
   mouseEventOriginatedFromWithinTheEditor: boolean
 ) => {
-  let overflowX = 0, overflowY = 0;
+  let overflowX = 0,
+    overflowY = 0;
 
-  ghostElm.style.left = position.pageX + 'px';
-  ghostElm.style.top = position.pageY + 'px';
+  ghostElm.style.left = position.pageX + "px";
+  ghostElm.style.top = position.pageY + "px";
 
   if (position.pageX + width > maxX) {
-    overflowX = (position.pageX + width) - maxX;
+    overflowX = position.pageX + width - maxX;
   }
 
   if (position.pageY + height > maxY) {
-    overflowY = (position.pageY + height) - maxY;
+    overflowY = position.pageY + height - maxY;
   }
 
-  ghostElm.style.width = (width - overflowX) + 'px';
-  ghostElm.style.height = (height - overflowY) + 'px';
+  ghostElm.style.width = width - overflowX + "px";
+  ghostElm.style.height = height - overflowY + "px";
 
   // Code needed for dragging CEF elements (specifically fixing TINY-8874)
   // The idea behind the algorithm is that the user will start dragging the
@@ -160,7 +185,8 @@ const moveGhost = (
   const clientHeight = contentAreaContainer.clientHeight;
   const clientWidth = contentAreaContainer.clientWidth;
   const outerMouseY = mouseY + contentAreaContainer.getBoundingClientRect().top;
-  const outerMouseX = mouseX + contentAreaContainer.getBoundingClientRect().left;
+  const outerMouseX =
+    mouseX + contentAreaContainer.getBoundingClientRect().left;
 
   state.on((state) => {
     state.intervalId.clear();
@@ -175,7 +201,10 @@ const moveGhost = (
         state.intervalId.set(scrollUp(win));
         // This basically means that the mouse is close to the right edge
         // (within MouseRange pixels of the right edge)
-      } else if (mouseX + mouseRangeToTriggerScrollInsideEditor >= clientWidth) {
+      } else if (
+        mouseX + mouseRangeToTriggerScrollInsideEditor >=
+        clientWidth
+      ) {
         state.intervalId.set(scrollRight(win));
         // This basically means that the mouse is close to the left edge
         // (within MouseRange pixels of the left edge)
@@ -184,7 +213,10 @@ const moveGhost = (
         // This basically means that the mouse is close to the bottom edge
         // of the page (within MouseRange pixels) when the bottom of
         // the editor is offscreen
-      } else if (outerMouseY + mouseRangeToTriggerScrollOutsideEditor >= window.innerHeight) {
+      } else if (
+        outerMouseY + mouseRangeToTriggerScrollOutsideEditor >=
+        window.innerHeight
+      ) {
         state.intervalId.set(scrollDown(window));
         // This basically means that the mouse is close to the upper edge
         // of the page (within MouseRange pixels) when the top of
@@ -194,7 +226,10 @@ const moveGhost = (
         // This basically means that the mouse is close to the right edge
         // of the page (within MouseRange pixels) when the right edge of
         // the editor is offscreen
-      } else if (outerMouseX + mouseRangeToTriggerScrollOutsideEditor >= window.innerWidth) {
+      } else if (
+        outerMouseX + mouseRangeToTriggerScrollOutsideEditor >=
+        window.innerWidth
+      ) {
         state.intervalId.set(scrollRight(window));
         // This basically means that the mouse is close to the left edge
         // of the page (within MouseRange pixels) when the left edge of
@@ -216,7 +251,11 @@ const removeElementWithPadding = (dom: DOMUtils, elm: HTMLElement) => {
   const parentBlock = dom.getParent(elm.parentNode, dom.isBlock);
 
   removeElement(elm);
-  if (parentBlock && parentBlock !== dom.getRoot() && dom.isEmpty(parentBlock)) {
+  if (
+    parentBlock &&
+    parentBlock !== dom.getRoot() &&
+    dom.isEmpty(parentBlock)
+  ) {
     PaddingBr.fillWithPaddingBr(SugarElement.fromDom(parentBlock));
   }
 };
@@ -225,43 +264,66 @@ const isLeftMouseButtonPressed = (e: EditorEvent<MouseEvent>) => e.button === 0;
 
 const applyRelPos = (state: State, position: MousePosition.PagePosition) => ({
   pageX: position.pageX - state.relX,
-  pageY: position.pageY + 5
+  pageY: position.pageY + 5,
 });
 
-const start = (state: Singleton.Value<State>, editor: Editor) => (e: EditorEvent<MouseEvent>) => {
-  if (isLeftMouseButtonPressed(e)) {
-    const ceElm = Arr.find(editor.dom.getParents(e.target as Node), isContentEditable).getOr(null);
+const start =
+  (state: Singleton.Value<State>, editor: Editor) =>
+  (e: EditorEvent<MouseEvent>) => {
+    if (isLeftMouseButtonPressed(e)) {
+      const ceElm = Arr.find(
+        editor.dom.getParents(e.target as Node),
+        isContentEditable
+      ).getOr(null);
 
-    if (Type.isNonNullable(ceElm) && isDraggable(editor.dom, editor.getBody(), ceElm)) {
-      const elmPos = editor.dom.getPos(ceElm);
-      const bodyElm = editor.getBody();
-      const docElm = editor.getDoc().documentElement;
+      if (
+        Type.isNonNullable(ceElm) &&
+        isDraggable(editor.dom, editor.getBody(), ceElm)
+      ) {
+        const elmPos = editor.dom.getPos(ceElm);
+        const bodyElm = editor.getBody();
+        const docElm = editor.getDoc().documentElement;
 
-      state.set({
-        element: ceElm,
-        dataTransfer: DataTransfer.createDataTransfer(),
-        dragging: false,
-        screenX: e.screenX,
-        screenY: e.screenY,
-        maxX: (editor.inline ? bodyElm.scrollWidth : docElm.offsetWidth) - 2,
-        maxY: (editor.inline ? bodyElm.scrollHeight : docElm.offsetHeight) - 2,
-        relX: e.pageX - elmPos.x,
-        relY: e.pageY - elmPos.y,
-        width: ceElm.offsetWidth,
-        height: ceElm.offsetHeight,
-        ghost: createGhost(editor, ceElm, ceElm.offsetWidth, ceElm.offsetHeight),
-        intervalId: Singleton.repeatable(scrollIntervalValue)
-      });
+        state.set({
+          element: ceElm,
+          dataTransfer: DataTransfer.createDataTransfer(),
+          dragging: false,
+          screenX: e.screenX,
+          screenY: e.screenY,
+          maxX: (editor.inline ? bodyElm.scrollWidth : docElm.offsetWidth) - 2,
+          maxY:
+            (editor.inline ? bodyElm.scrollHeight : docElm.offsetHeight) - 2,
+          relX: e.pageX - elmPos.x,
+          relY: e.pageY - elmPos.y,
+          width: ceElm.offsetWidth,
+          height: ceElm.offsetHeight,
+          ghost: createGhost(
+            editor,
+            ceElm,
+            ceElm.offsetWidth,
+            ceElm.offsetHeight
+          ),
+          intervalId: Singleton.repeatable(scrollIntervalValue),
+        });
+      }
     }
-  }
-};
+  };
 
 const placeCaretAt = (editor: Editor, clientX: number, clientY: number) => {
   editor._selectionOverrides.hideFakeCaret();
-  ClosestCaretCandidate.closestFakeCaretCandidate(editor.getBody(), clientX, clientY).fold(
+  ClosestCaretCandidate.closestFakeCaretCandidate(
+    editor.getBody(),
+    clientX,
+    clientY
+  ).fold(
     () => editor.selection.placeCaretAt(clientX, clientY),
     (caretInfo) => {
-      const range = editor._selectionOverrides.showCaret(1, caretInfo.node as HTMLElement, caretInfo.position === ClosestCaretCandidate.FakeCaretPosition.Before, false);
+      const range = editor._selectionOverrides.showCaret(
+        1,
+        caretInfo.node as HTMLElement,
+        caretInfo.position === ClosestCaretCandidate.FakeCaretPosition.Before,
+        false
+      );
       if (range) {
         editor.selection.setRng(range);
       } else {
@@ -271,12 +333,26 @@ const placeCaretAt = (editor: Editor, clientX: number, clientY: number) => {
   );
 };
 
-const dispatchDragEvent = (editor: Editor, type: DragEvents.DragEventType, target: Element, dataTransfer: DataTransfer, mouseEvent?: EditorEvent<MouseEvent>): EditorEvent<DragEvent> => {
-  if (type === 'dragstart') {
-    DataTransferContent.setHtmlData(dataTransfer, editor.dom.getOuterHTML(target));
+const dispatchDragEvent = (
+  editor: Editor,
+  type: DragEvents.DragEventType,
+  target: Element,
+  dataTransfer: DataTransfer,
+  mouseEvent?: EditorEvent<MouseEvent>
+): EditorEvent<DragEvent> => {
+  if (type === "dragstart") {
+    DataTransferContent.setHtmlData(
+      dataTransfer,
+      editor.dom.getOuterHTML(target)
+    );
   }
 
-  const event = DragEvents.makeDragEvent(type, target, dataTransfer, mouseEvent);
+  const event = DragEvents.makeDragEvent(
+    type,
+    target,
+    dataTransfer,
+    mouseEvent
+  );
   const args = editor.dispatch(type, event);
 
   return args;
@@ -284,36 +360,64 @@ const dispatchDragEvent = (editor: Editor, type: DragEvents.DragEventType, targe
 
 const move = (state: Singleton.Value<State>, editor: Editor) => {
   // Reduces laggy drag behavior on Gecko
-  const throttledPlaceCaretAt = Throttler.first((clientX: number, clientY: number) => placeCaretAt(editor, clientX, clientY), 0);
-  editor.on('remove', throttledPlaceCaretAt.cancel);
+  const throttledPlaceCaretAt = Throttler.first(
+    (clientX: number, clientY: number) =>
+      placeCaretAt(editor, clientX, clientY),
+    0
+  );
+  editor.on("remove", throttledPlaceCaretAt.cancel);
   const state_ = state;
 
-  return (e: EditorEvent<MouseEvent>) => state.on((state) => {
-    const movement = Math.max(Math.abs(e.screenX - state.screenX), Math.abs(e.screenY - state.screenY));
+  return (e: EditorEvent<MouseEvent>) =>
+    state.on((state) => {
+      const movement = Math.max(
+        Math.abs(e.screenX - state.screenX),
+        Math.abs(e.screenY - state.screenY)
+      );
 
-    if (!state.dragging && movement > 10) {
-      const args = dispatchDragEvent(editor, 'dragstart', state.element, state.dataTransfer, e);
-      // TINY-9601: dataTransfer is writable in dragstart, so keep it up-to-date
-      if (Type.isNonNullable(args.dataTransfer)) {
-        state.dataTransfer = args.dataTransfer;
+      if (!state.dragging && movement > 10) {
+        const args = dispatchDragEvent(
+          editor,
+          "dragstart",
+          state.element,
+          state.dataTransfer,
+          e
+        );
+        // TINY-9601: dataTransfer is writable in dragstart, so keep it up-to-date
+        if (Type.isNonNullable(args.dataTransfer)) {
+          state.dataTransfer = args.dataTransfer;
+        }
+
+        if (args.isDefaultPrevented()) {
+          return;
+        }
+
+        state.dragging = true;
+        editor.focus();
       }
 
-      if (args.isDefaultPrevented()) {
-        return;
+      if (state.dragging) {
+        const mouseEventOriginatedFromWithinTheEditor =
+          e.currentTarget === editor.getDoc().documentElement;
+        const targetPos = applyRelPos(state, MousePosition.calc(editor, e));
+        appendGhostToBody(state.ghost, editor.getBody());
+        moveGhost(
+          state.ghost,
+          targetPos,
+          state.width,
+          state.height,
+          state.maxX,
+          state.maxY,
+          e.clientY,
+          e.clientX,
+          editor.getContentAreaContainer(),
+          editor.getWin(),
+          state_,
+          mouseEventOriginatedFromWithinTheEditor
+        );
+        throttledPlaceCaretAt.throttle(e.clientX, e.clientY);
       }
-
-      state.dragging = true;
-      editor.focus();
-    }
-
-    if (state.dragging) {
-      const mouseEventOriginatedFromWithinTheEditor = e.currentTarget === editor.getDoc().documentElement;
-      const targetPos = applyRelPos(state, MousePosition.calc(editor, e));
-      appendGhostToBody(state.ghost, editor.getBody());
-      moveGhost(state.ghost, targetPos, state.width, state.height, state.maxX, state.maxY, e.clientY, e.clientX, editor.getContentAreaContainer(), editor.getWin(), state_, mouseEventOriginatedFromWithinTheEditor);
-      throttledPlaceCaretAt.throttle(e.clientX, e.clientY);
-    }
-  });
+    });
 };
 
 // Returns the raw element instead of the fake cE=false element
@@ -322,54 +426,99 @@ const getRawTarget = (selection: EditorSelection): Node | null => {
   if (Type.isNonNullable(sel)) {
     const rng = sel.getRangeAt(0);
     const startContainer = rng.startContainer;
-    return NodeType.isText(startContainer) ? startContainer.parentNode : startContainer;
+    return NodeType.isText(startContainer)
+      ? startContainer.parentNode
+      : startContainer;
   } else {
     return null;
   }
 };
 
-const drop = (state: Singleton.Value<State>, editor: Editor) => (e: EditorEvent<MouseEvent>) => {
-  state.on((state) => {
-    state.intervalId.clear();
-    if (state.dragging) {
-      if (isValidDropTarget(editor, getRawTarget(editor.selection), state.element)) {
-        const dropTarget = editor.getDoc().elementFromPoint(e.clientX, e.clientY) ?? editor.getBody();
-        const args = dispatchDragEvent(editor, 'drop', dropTarget, state.dataTransfer, e);
+const drop =
+  (state: Singleton.Value<State>, editor: Editor) =>
+  (e: EditorEvent<MouseEvent>) => {
+    state.on((state) => {
+      state.intervalId.clear();
+      if (state.dragging) {
+        if (
+          isValidDropTarget(
+            editor,
+            getRawTarget(editor.selection),
+            state.element
+          )
+        ) {
+          const dropTarget =
+            editor.getDoc().elementFromPoint(e.clientX, e.clientY) ??
+            editor.getBody();
+          const args = dispatchDragEvent(
+            editor,
+            "drop",
+            dropTarget,
+            state.dataTransfer,
+            e
+          );
 
-        if (!args.isDefaultPrevented()) {
-          editor.undoManager.transact(() => {
-            removeElementWithPadding(editor.dom, state.element);
-            // TINY-9601: Use dataTransfer property to determine inserted content on drop. This allows users to
-            // manipulate drop content by modifying dataTransfer in the dragstart event.
-            DataTransferContent.getHtmlData(state.dataTransfer).each((content) => editor.insertContent(content));
-            editor._selectionOverrides.hideFakeCaret();
-          });
+          if (!args.isDefaultPrevented()) {
+            editor.undoManager.transact(() => {
+              removeElementWithPadding(editor.dom, state.element);
+              // TINY-9601: Use dataTransfer property to determine inserted content on drop. This allows users to
+              // manipulate drop content by modifying dataTransfer in the dragstart event.
+              DataTransferContent.getHtmlData(state.dataTransfer).each(
+                (content) => editor.insertContent(content)
+              );
+              editor._selectionOverrides.hideFakeCaret();
+            });
+          }
         }
+
+        // Use body as the target since the element we are dragging no longer exists. Native drag/drop works in a similar way.
+        dispatchDragEvent(
+          editor,
+          "dragend",
+          editor.getBody(),
+          state.dataTransfer,
+          e
+        );
       }
+    });
 
-      // Use body as the target since the element we are dragging no longer exists. Native drag/drop works in a similar way.
-      dispatchDragEvent(editor, 'dragend', editor.getBody(), state.dataTransfer, e);
-    }
-  });
+    removeDragState(state);
+  };
 
-  removeDragState(state);
-};
-
-const stopDragging = (state: Singleton.Value<State>, editor: Editor, e: Optional<EditorEvent<MouseEvent>>) => {
+const stopDragging = (
+  state: Singleton.Value<State>,
+  editor: Editor,
+  e: Optional<EditorEvent<MouseEvent>>
+) => {
   state.on((state) => {
     state.intervalId.clear();
     if (state.dragging) {
       e.fold(
-        () => dispatchDragEvent(editor, 'dragend', state.element, state.dataTransfer),
-        (mouseEvent) => dispatchDragEvent(editor, 'dragend', state.element, state.dataTransfer, mouseEvent)
+        () =>
+          dispatchDragEvent(
+            editor,
+            "dragend",
+            state.element,
+            state.dataTransfer
+          ),
+        (mouseEvent) =>
+          dispatchDragEvent(
+            editor,
+            "dragend",
+            state.element,
+            state.dataTransfer,
+            mouseEvent
+          )
       );
     }
   });
   removeDragState(state);
 };
 
-const stop = (state: Singleton.Value<State>, editor: Editor) => (e: EditorEvent<MouseEvent>) =>
-  stopDragging(state, editor, Optional.some(e));
+const stop =
+  (state: Singleton.Value<State>, editor: Editor) =>
+  (e: EditorEvent<MouseEvent>) =>
+    stopDragging(state, editor, Optional.some(e));
 
 const removeDragState = (state: Singleton.Value<State>) => {
   state.on((state) => {
@@ -389,19 +538,19 @@ const bindFakeDragEvents = (editor: Editor) => {
   const dropHandler = drop(state, editor);
   const dragEndHandler = stop(state, editor);
 
-  editor.on('mousedown', dragStartHandler);
-  editor.on('mousemove', dragHandler);
-  editor.on('mouseup', dropHandler);
+  editor.on("mousedown", dragStartHandler);
+  editor.on("mousemove", dragHandler);
+  editor.on("mouseup", dropHandler);
 
-  pageDom.bind(rootDocument, 'mousemove', dragHandler);
-  pageDom.bind(rootDocument, 'mouseup', dragEndHandler);
+  pageDom.bind(rootDocument, "mousemove", dragHandler);
+  pageDom.bind(rootDocument, "mouseup", dragEndHandler);
 
-  editor.on('remove', () => {
-    pageDom.unbind(rootDocument, 'mousemove', dragHandler);
-    pageDom.unbind(rootDocument, 'mouseup', dragEndHandler);
+  editor.on("remove", () => {
+    pageDom.unbind(rootDocument, "mousemove", dragHandler);
+    pageDom.unbind(rootDocument, "mouseup", dragEndHandler);
   });
 
-  editor.on('keydown', (e) => {
+  editor.on("keydown", (e) => {
     // Fire 'dragend' when the escape key is pressed
     if (e.keyCode === VK.ESC) {
       stopDragging(state, editor, Optional.none());
@@ -418,10 +567,17 @@ const blockUnsupportedFileDrop = (editor: Editor) => {
     if (!e.isDefaultPrevented()) {
       // Prevent file drop events within the editor, as they'll cause the browser to navigate away
       const dataTransfer = e.dataTransfer;
-      if (dataTransfer && (Arr.contains(dataTransfer.types, 'Files') || dataTransfer.files.length > 0)) {
+      if (
+        dataTransfer &&
+        (Arr.contains(dataTransfer.types, "Files") ||
+          dataTransfer.files.length > 0)
+      ) {
         e.preventDefault();
-        if (e.type === 'drop') {
-          ErrorReporter.displayError(editor, 'Dropped file type is not supported');
+        if (e.type === "drop") {
+          ErrorReporter.displayError(
+            editor,
+            "Dropped file type is not supported"
+          );
         }
       }
     }
@@ -439,13 +595,13 @@ const blockUnsupportedFileDrop = (editor: Editor) => {
     const doc = document;
     const editorRoot = editor.inline ? editor.getBody() : editor.getDoc();
 
-    const eventNames = [ 'drop', 'dragover' ];
+    const eventNames = ["drop", "dragover"];
     Arr.each(eventNames, (name) => {
       pageDom.bind(doc, name, preventFileDropIfUIElement);
       dom.bind(editorRoot, name, preventFileDrop);
     });
 
-    editor.on('remove', () => {
+    editor.on("remove", () => {
       Arr.each(eventNames, (name) => {
         pageDom.unbind(doc, name, preventFileDropIfUIElement);
         dom.unbind(editorRoot, name, preventFileDrop);
@@ -453,7 +609,7 @@ const blockUnsupportedFileDrop = (editor: Editor) => {
     });
   };
 
-  editor.on('init', () => {
+  editor.on("init", () => {
     // Use a timeout to ensure this fires after all other init callbacks
     Delay.setEditorTimeout(editor, setup, 0);
   });
@@ -467,6 +623,4 @@ const init = (editor: Editor): void => {
   }
 };
 
-export {
-  init
-};
+export { init };

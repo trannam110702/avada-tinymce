@@ -1,60 +1,90 @@
-import { Arr, Optional, Type } from '@ephox/katamari';
-import { ContentEditable, Insert, PredicateFilter, SugarElement, SugarNode, Traverse } from '@ephox/sugar';
+import { Arr, Optional, Type } from "avada-ephox-katamari";
+import {
+  ContentEditable,
+  Insert,
+  PredicateFilter,
+  SugarElement,
+  SugarNode,
+  Traverse,
+} from "@ephox/sugar";
 
-import type DOMUtils from '../api/dom/DOMUtils';
-import DomTreeWalker from '../api/dom/TreeWalker';
-import type Editor from '../api/Editor';
-import type { SchemaMap } from '../api/html/Schema';
-import * as Options from '../api/Options';
-import type { EditorEvent } from '../api/util/EventDispatcher';
-import Tools from '../api/util/Tools';
-import { findPreviousBr, isAfterBr } from '../caret/CaretBr';
-import * as CaretContainer from '../caret/CaretContainer';
-import CaretPosition from '../caret/CaretPosition';
-import { isAfterTable } from '../caret/CaretPositionPredicates';
-import * as NodeType from '../dom/NodeType';
-import * as NormalizeRange from '../selection/NormalizeRange';
-import { isWhitespaceText } from '../text/Whitespace';
-import * as Zwsp from '../text/Zwsp';
+import type DOMUtils from "../api/dom/DOMUtils";
+import DomTreeWalker from "../api/dom/TreeWalker";
+import type Editor from "../api/Editor";
+import type { SchemaMap } from "../api/html/Schema";
+import * as Options from "../api/Options";
+import type { EditorEvent } from "../api/util/EventDispatcher";
+import Tools from "../api/util/Tools";
+import { findPreviousBr, isAfterBr } from "../caret/CaretBr";
+import * as CaretContainer from "../caret/CaretContainer";
+import CaretPosition from "../caret/CaretPosition";
+import { isAfterTable } from "../caret/CaretPositionPredicates";
+import * as NodeType from "../dom/NodeType";
+import * as NormalizeRange from "../selection/NormalizeRange";
+import { isWhitespaceText } from "../text/Whitespace";
+import * as Zwsp from "../text/Zwsp";
 
-import * as InsertDetailsNewLine from './InsertDetailsNewLine';
-import * as InsertLi from './InsertLi';
-import * as NewLineUtils from './NewLineUtils';
+import * as InsertDetailsNewLine from "./InsertDetailsNewLine";
+import * as InsertLi from "./InsertLi";
+import * as NewLineUtils from "./NewLineUtils";
 
 const trimZwsp = (fragment: DocumentFragment) => {
-  Arr.each(PredicateFilter.descendants(SugarElement.fromDom(fragment), SugarNode.isText), (text) => {
-    const rawNode = text.dom;
-    rawNode.nodeValue = Zwsp.trim(rawNode.data);
-  });
+  Arr.each(
+    PredicateFilter.descendants(
+      SugarElement.fromDom(fragment),
+      SugarNode.isText
+    ),
+    (text) => {
+      const rawNode = text.dom;
+      rawNode.nodeValue = Zwsp.trim(rawNode.data);
+    }
+  );
 };
 
 const isWithinNonEditableList = (editor: Editor, node: Node): boolean => {
-  const parentList = editor.dom.getParent(node, 'ol,ul,dl');
-  return parentList !== null && editor.dom.getContentEditableParent(parentList) === 'false';
+  const parentList = editor.dom.getParent(node, "ol,ul,dl");
+  return (
+    parentList !== null &&
+    editor.dom.getContentEditableParent(parentList) === "false"
+  );
 };
 
 const isEmptyAnchor = (dom: DOMUtils, elm: Node): boolean => {
-  return elm && elm.nodeName === 'A' && dom.isEmpty(elm);
+  return elm && elm.nodeName === "A" && dom.isEmpty(elm);
 };
 
 const containerAndPreviousSiblingName = (container: Node, nodeName: string) => {
-  return container.nodeName === nodeName || (container.previousSibling && container.previousSibling.nodeName === nodeName);
+  return (
+    container.nodeName === nodeName ||
+    (container.previousSibling &&
+      container.previousSibling.nodeName === nodeName)
+  );
 };
 const containerAndNextSiblingName = (container: Node, nodeName: string) => {
-  return container.nodeName === nodeName || (container.nextSibling && container.nextSibling.nodeName === nodeName);
+  return (
+    container.nodeName === nodeName ||
+    (container.nextSibling && container.nextSibling.nodeName === nodeName)
+  );
 };
 
 // Returns true if the block can be split into two blocks or not
 const canSplitBlock = (dom: DOMUtils, node: Node | null): node is Element => {
-  return Type.isNonNullable(node) &&
+  return (
+    Type.isNonNullable(node) &&
     dom.isBlock(node) &&
     !/^(TD|TH|CAPTION|FORM)$/.test(node.nodeName) &&
     !/^(fixed|absolute)/i.test(node.style.position) &&
-    dom.isEditable(node.parentNode) && dom.getContentEditable(node) !== 'false';
+    dom.isEditable(node.parentNode) &&
+    dom.getContentEditable(node) !== "false"
+  );
 };
 
 // Remove the first empty inline element of the block so this: <p><b><em></em></b>x</p> becomes this: <p>x</p>
-const trimInlineElementsOnLeftSideOfBlock = (dom: DOMUtils, nonEmptyElementsMap: SchemaMap, block: Element) => {
+const trimInlineElementsOnLeftSideOfBlock = (
+  dom: DOMUtils,
+  nonEmptyElementsMap: SchemaMap,
+  block: Element
+) => {
   const firstChilds = [];
 
   if (!block) {
@@ -68,7 +98,10 @@ const trimInlineElementsOnLeftSideOfBlock = (dom: DOMUtils, nonEmptyElementsMap:
       return;
     }
 
-    if (NodeType.isElement(currentNode) && !nonEmptyElementsMap[currentNode.nodeName.toLowerCase()]) {
+    if (
+      NodeType.isElement(currentNode) &&
+      !nonEmptyElementsMap[currentNode.nodeName.toLowerCase()]
+    ) {
       firstChilds.push(currentNode);
     }
   }
@@ -76,7 +109,11 @@ const trimInlineElementsOnLeftSideOfBlock = (dom: DOMUtils, nonEmptyElementsMap:
   let i = firstChilds.length;
   while (i--) {
     currentNode = firstChilds[i];
-    if (!currentNode.hasChildNodes() || (currentNode.firstChild === currentNode.lastChild && currentNode.firstChild?.nodeValue === '')) {
+    if (
+      !currentNode.hasChildNodes() ||
+      (currentNode.firstChild === currentNode.lastChild &&
+        currentNode.firstChild?.nodeValue === "")
+    ) {
       dom.remove(currentNode);
     } else {
       if (isEmptyAnchor(dom, currentNode)) {
@@ -86,20 +123,35 @@ const trimInlineElementsOnLeftSideOfBlock = (dom: DOMUtils, nonEmptyElementsMap:
   }
 };
 
-const normalizeZwspOffset = (start: boolean, container: Node, offset: number) => {
+const normalizeZwspOffset = (
+  start: boolean,
+  container: Node,
+  offset: number
+) => {
   if (!NodeType.isText(container)) {
     return offset;
   } else if (start) {
-    return offset === 1 && container.data.charAt(offset - 1) === Zwsp.ZWSP ? 0 : offset;
+    return offset === 1 && container.data.charAt(offset - 1) === Zwsp.ZWSP
+      ? 0
+      : offset;
   } else {
-    return offset === container.data.length - 1 && container.data.charAt(offset) === Zwsp.ZWSP ? container.data.length : offset;
+    return offset === container.data.length - 1 &&
+      container.data.charAt(offset) === Zwsp.ZWSP
+      ? container.data.length
+      : offset;
   }
 };
 
 const includeZwspInRange = (rng: Range) => {
   const newRng = rng.cloneRange();
-  newRng.setStart(rng.startContainer, normalizeZwspOffset(true, rng.startContainer, rng.startOffset));
-  newRng.setEnd(rng.endContainer, normalizeZwspOffset(false, rng.endContainer, rng.endOffset));
+  newRng.setStart(
+    rng.startContainer,
+    normalizeZwspOffset(true, rng.startContainer, rng.startOffset)
+  );
+  newRng.setEnd(
+    rng.endContainer,
+    normalizeZwspOffset(false, rng.endContainer, rng.endOffset)
+  );
   return newRng;
 };
 
@@ -108,7 +160,7 @@ const trimLeadingLineBreaks = (node: Node) => {
   let currentNode: Node | null = node;
   do {
     if (NodeType.isText(currentNode)) {
-      currentNode.data = currentNode.data.replace(/^[\r\n]+/, '');
+      currentNode.data = currentNode.data.replace(/^[\r\n]+/, "");
     }
 
     currentNode = currentNode.firstChild;
@@ -116,9 +168,16 @@ const trimLeadingLineBreaks = (node: Node) => {
 };
 
 // Wraps any text nodes or inline elements in the specified forced root block name
-const wrapSelfAndSiblingsInDefaultBlock = (editor: Editor, newBlockName: string, rng: Range, container: Node, offset: number) => {
+const wrapSelfAndSiblingsInDefaultBlock = (
+  editor: Editor,
+  newBlockName: string,
+  rng: Range,
+  container: Node,
+  offset: number
+) => {
   const dom = editor.dom;
-  const editableRoot = NewLineUtils.getEditableRoot(dom, container) ?? dom.getRoot();
+  const editableRoot =
+    NewLineUtils.getEditableRoot(dom, container) ?? dom.getRoot();
 
   // Not in a block element or in a table cell or caption
   let parentBlock = dom.getParent(container, dom.isBlock);
@@ -148,7 +207,11 @@ const wrapSelfAndSiblingsInDefaultBlock = (editor: Editor, newBlockName: string,
     }
 
     const startNodeName = startNode?.parentElement?.nodeName;
-    if (startNode && startNodeName && editor.schema.isValidChild(startNodeName, newBlockName.toLowerCase())) {
+    if (
+      startNode &&
+      startNodeName &&
+      editor.schema.isValidChild(startNodeName, newBlockName.toLowerCase())
+    ) {
       // This should never be null since we check it above
       const startNodeParent = startNode.parentNode as Node;
       const newBlock = dom.create(newBlockName);
@@ -180,17 +243,27 @@ const addBrToBlockIfNeeded = (dom: DOMUtils, block: Node) => {
 
   // Check if the block is empty or contains a floated last child
   const lastChild = block.lastChild;
-  if (!lastChild || NodeType.isElement(lastChild) && (/^(left|right)$/gi.test(dom.getStyle(lastChild, 'float', true)))) {
-    dom.add(block, 'br');
+  if (
+    !lastChild ||
+    (NodeType.isElement(lastChild) &&
+      /^(left|right)$/gi.test(dom.getStyle(lastChild, "float", true)))
+  ) {
+    dom.add(block, "br");
   }
 };
 
-const shouldEndContainer = (editor: Editor, container: Node | null | undefined) => {
+const shouldEndContainer = (
+  editor: Editor,
+  container: Node | null | undefined
+) => {
   const optionValue = Options.shouldEndContainerOnEmptyBlock(editor);
   if (Type.isNullable(container)) {
     return false;
   } else if (Type.isString(optionValue)) {
-    return Arr.contains(Tools.explode(optionValue), container.nodeName.toLowerCase());
+    return Arr.contains(
+      Tools.explode(optionValue),
+      container.nodeName.toLowerCase()
+    );
   } else {
     return optionValue;
   }
@@ -203,14 +276,18 @@ const insert = (editor: Editor, evt?: EditorEvent<KeyboardEvent>): void => {
   let containerBlock: Node | null;
   let isAfterLastNodeInContainer = false;
   const dom = editor.dom;
-  const schema = editor.schema, nonEmptyElementsMap = schema.getNonEmptyElements();
+  const schema = editor.schema,
+    nonEmptyElementsMap = schema.getNonEmptyElements();
   const rng = editor.selection.getRng();
   const newBlockName = Options.getForcedRootBlock(editor);
 
   const start = SugarElement.fromDom(rng.startContainer);
 
   const child = Traverse.child(start, rng.startOffset);
-  const isCef = child.exists((element) => SugarNode.isHTMLElement(element) && !ContentEditable.isEditable(element));
+  const isCef = child.exists(
+    (element) =>
+      SugarNode.isHTMLElement(element) && !ContentEditable.isEditable(element)
+  );
 
   const collapsedAndCef = rng.collapsed && isCef;
 
@@ -222,7 +299,8 @@ const insert = (editor: Editor, evt?: EditorEvent<KeyboardEvent>): void => {
       editableRoot,
       Options.shouldKeepStyles(editor),
       name,
-      styles);
+      styles
+    );
   };
 
   // Returns true/false if the caret is at the start/end of the parent block element
@@ -230,26 +308,43 @@ const insert = (editor: Editor, evt?: EditorEvent<KeyboardEvent>): void => {
     const normalizedOffset = normalizeZwspOffset(start, container, offset);
 
     // Caret is in the middle of a text node like "a|b"
-    if (NodeType.isText(container) && (start ? normalizedOffset > 0 : normalizedOffset < container.data.length)) {
+    if (
+      NodeType.isText(container) &&
+      (start ? normalizedOffset > 0 : normalizedOffset < container.data.length)
+    ) {
       return false;
     }
 
     // If after the last element in block node edge case for #5091
-    if ((container.parentNode === parentBlock || container === parentBlock) && isAfterLastNodeInContainer && !start) {
+    if (
+      (container.parentNode === parentBlock || container === parentBlock) &&
+      isAfterLastNodeInContainer &&
+      !start
+    ) {
       return true;
     }
 
     // If the caret if before the first element in parentBlock
-    if (start && NodeType.isElement(container) && container === parentBlock.firstChild) {
+    if (
+      start &&
+      NodeType.isElement(container) &&
+      container === parentBlock.firstChild
+    ) {
       return true;
     }
 
     // Caret can be before/after a table or a hr
-    if (containerAndPreviousSiblingName(container, 'TABLE') || containerAndPreviousSiblingName(container, 'HR')) {
-      if (containerAndNextSiblingName(container, 'BR')) {
+    if (
+      containerAndPreviousSiblingName(container, "TABLE") ||
+      containerAndPreviousSiblingName(container, "HR")
+    ) {
+      if (containerAndNextSiblingName(container, "BR")) {
         return !start;
       }
-      return (isAfterLastNodeInContainer && !start) || (!isAfterLastNodeInContainer && start);
+      return (
+        (isAfterLastNodeInContainer && !start) ||
+        (!isAfterLastNodeInContainer && start)
+      );
     }
 
     // Walk the DOM and look for text nodes or non empty elements
@@ -268,10 +363,10 @@ const insert = (editor: Editor, evt?: EditorEvent<KeyboardEvent>): void => {
     while ((node = walker.current())) {
       if (NodeType.isElement(node)) {
         // Ignore bogus elements
-        if (!node.getAttribute('data-mce-bogus')) {
+        if (!node.getAttribute("data-mce-bogus")) {
           // Keep empty elements like <img /> <input /> but not trailing br:s like <p>text|<br></p>
           const name = node.nodeName.toLowerCase();
-          if (nonEmptyElementsMap[name] && name !== 'br') {
+          if (nonEmptyElementsMap[name] && name !== "br") {
             return false;
           }
         }
@@ -292,14 +387,21 @@ const insert = (editor: Editor, evt?: EditorEvent<KeyboardEvent>): void => {
   const insertNewBlockAfter = () => {
     let block: Element;
     // If the caret is at the end of a header we produce a P tag after it similar to Word unless we are in a hgroup
-    if (/^(H[1-6]|PRE|FIGURE)$/.test(parentBlockName) && containerBlockName !== 'HGROUP') {
+    if (
+      /^(H[1-6]|PRE|FIGURE)$/.test(parentBlockName) &&
+      containerBlockName !== "HGROUP"
+    ) {
       block = createNewBlock(newBlockName);
     } else {
       block = createNewBlock();
     }
 
     // Split the current container block element if enter is pressed inside an empty inner block element
-    if (shouldEndContainer(editor, containerBlock) && canSplitBlock(dom, containerBlock) && dom.isEmpty(parentBlock, undefined, { includeZwsp: true })) {
+    if (
+      shouldEndContainer(editor, containerBlock) &&
+      canSplitBlock(dom, containerBlock) &&
+      dom.isEmpty(parentBlock, undefined, { includeZwsp: true })
+    ) {
       // Split container block for example a BLOCKQUOTE at the current blockParent location for example a P
       block = dom.split(containerBlock, parentBlock) as Element;
     } else {
@@ -322,10 +424,16 @@ const insert = (editor: Editor, evt?: EditorEvent<KeyboardEvent>): void => {
   const ctrlKey = !!(evt && evt.ctrlKey);
 
   // Resolve node index
-  if (NodeType.isElement(container) && container.hasChildNodes() && !collapsedAndCef) {
+  if (
+    NodeType.isElement(container) &&
+    container.hasChildNodes() &&
+    !collapsedAndCef
+  ) {
     isAfterLastNodeInContainer = offset > container.childNodes.length - 1;
 
-    container = container.childNodes[Math.min(offset, container.childNodes.length - 1)] || container;
+    container =
+      container.childNodes[Math.min(offset, container.childNodes.length - 1)] ||
+      container;
     if (isAfterLastNodeInContainer && NodeType.isText(container)) {
       offset = container.data.length;
     } else {
@@ -345,40 +453,74 @@ const insert = (editor: Editor, evt?: EditorEvent<KeyboardEvent>): void => {
   // for example this <td>text|<b>text2</b></td> will become this <td><p>text|<b>text2</p></b></td>
   // This won't happen if root blocks are disabled or the shiftKey is pressed
   if (!shiftKey) {
-    container = wrapSelfAndSiblingsInDefaultBlock(editor, newBlockName, rng, container, offset);
+    container = wrapSelfAndSiblingsInDefaultBlock(
+      editor,
+      newBlockName,
+      rng,
+      container,
+      offset
+    );
   }
 
   // Find parent block and setup empty block paddings
-  let parentBlock: HTMLElement = dom.getParent(container, dom.isBlock) || dom.getRoot();
-  containerBlock = Type.isNonNullable(parentBlock?.parentNode) ? dom.getParent(parentBlock.parentNode, dom.isBlock) : null;
+  let parentBlock: HTMLElement =
+    dom.getParent(container, dom.isBlock) || dom.getRoot();
+  containerBlock = Type.isNonNullable(parentBlock?.parentNode)
+    ? dom.getParent(parentBlock.parentNode, dom.isBlock)
+    : null;
 
   // Setup block names
-  parentBlockName = parentBlock ? parentBlock.nodeName.toUpperCase() : ''; // IE < 9 & HTML5
-  const containerBlockName = containerBlock ? containerBlock.nodeName.toUpperCase() : ''; // IE < 9 & HTML5
+  parentBlockName = parentBlock ? parentBlock.nodeName.toUpperCase() : ""; // IE < 9 & HTML5
+  const containerBlockName = containerBlock
+    ? containerBlock.nodeName.toUpperCase()
+    : ""; // IE < 9 & HTML5
 
   // Enter inside block contained within a LI then split or insert before/after LI
-  if (containerBlockName === 'LI' && !ctrlKey) {
+  if (containerBlockName === "LI" && !ctrlKey) {
     const liBlock = containerBlock as HTMLLIElement;
     parentBlock = liBlock;
     containerBlock = liBlock.parentNode;
     parentBlockName = containerBlockName;
   }
 
-  if (NodeType.isElement(containerBlock) && InsertDetailsNewLine.isLastEmptyBlockInDetails(editor, shiftKey, parentBlock)) {
-    return InsertDetailsNewLine.insertNewLine(editor, createNewBlock, parentBlock);
+  if (
+    NodeType.isElement(containerBlock) &&
+    InsertDetailsNewLine.isLastEmptyBlockInDetails(
+      editor,
+      shiftKey,
+      parentBlock
+    )
+  ) {
+    return InsertDetailsNewLine.insertNewLine(
+      editor,
+      createNewBlock,
+      parentBlock
+    );
   }
 
   // Handle enter in list item
-  if (/^(LI|DT|DD)$/.test(parentBlockName) && NodeType.isElement(containerBlock)) {
+  if (
+    /^(LI|DT|DD)$/.test(parentBlockName) &&
+    NodeType.isElement(containerBlock)
+  ) {
     // Handle enter inside an empty list item
     if (dom.isEmpty(parentBlock)) {
-      InsertLi.insert(editor, createNewBlock, containerBlock, parentBlock, newBlockName);
+      InsertLi.insert(
+        editor,
+        createNewBlock,
+        containerBlock,
+        parentBlock,
+        newBlockName
+      );
       return;
     }
   }
 
   // Never split the body or blocks that we can't split like noneditable host elements
-  if (!collapsedAndCef && (parentBlock === editor.getBody() || !canSplitBlock(dom, parentBlock))) {
+  if (
+    !collapsedAndCef &&
+    (parentBlock === editor.getBody() || !canSplitBlock(dom, parentBlock))
+  ) {
     return;
   }
   const parentBlockParent = parentBlock.parentNode;
@@ -415,12 +557,17 @@ const insert = (editor: Editor, evt?: EditorEvent<KeyboardEvent>): void => {
     const parentBlockSugar = SugarElement.fromDom(parentBlock);
     const afterBr = isAfterBr(parentBlockSugar, caretPos, editor.schema);
     const prevBrOpt = afterBr
-      ? findPreviousBr(parentBlockSugar, caretPos, editor.schema).bind((pos) => Optional.from(pos.getNode()))
+      ? findPreviousBr(parentBlockSugar, caretPos, editor.schema).bind((pos) =>
+          Optional.from(pos.getNode())
+        )
       : Optional.none();
 
     newBlock = parentBlockParent.insertBefore(createNewBlock(), parentBlock);
 
-    const root = containerAndPreviousSiblingName(parentBlock, 'HR') || afterTable ? newBlock : prevBrOpt.getOr(parentBlock);
+    const root =
+      containerAndPreviousSiblingName(parentBlock, "HR") || afterTable
+        ? newBlock
+        : prevBrOpt.getOr(parentBlock);
     NewLineUtils.moveToCaretPosition(editor, root);
   } else {
     // Extract after fragment and insert it after the current block
@@ -430,7 +577,8 @@ const insert = (editor: Editor, evt?: EditorEvent<KeyboardEvent>): void => {
     trimZwsp(fragment);
     trimLeadingLineBreaks(fragment);
     newBlock = fragment.firstChild as Element;
-    if (parentBlock === newBlock) { // Can't add yourself to yourself. Additionally the newBlock is removed from the DOM earlier, so even if you could, it'd still not work.
+    if (parentBlock === newBlock) {
+      // Can't add yourself to yourself. Additionally the newBlock is removed from the DOM earlier, so even if you could, it'd still not work.
       if (Type.isNonNullable(parentBlockParent)) {
         dom.insertAfter(fragment, parentBlockParent);
       }
@@ -456,15 +604,15 @@ const insert = (editor: Editor, evt?: EditorEvent<KeyboardEvent>): void => {
     }
   }
 
-  dom.setAttrib(newBlock, 'id', ''); // Remove ID since it needs to be document unique
+  dom.setAttrib(newBlock, "id", ""); // Remove ID since it needs to be document unique
 
   // Allow custom handling of new blocks
-  editor.dispatch('NewBlock', { newBlock });
+  editor.dispatch("NewBlock", { newBlock });
 };
 
-const fakeEventName = 'insertParagraph';
+const fakeEventName = "insertParagraph";
 
 export const blockbreak = {
   insert,
-  fakeEventName
+  fakeEventName,
 };

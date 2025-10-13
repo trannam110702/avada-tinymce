@@ -1,12 +1,12 @@
-import { Arr, Obj, Optional } from '@ephox/katamari';
-import type { SugarElement } from '@ephox/sugar';
+import { Arr, Obj, Optional } from "avada-ephox-katamari";
+import type { SugarElement } from "@ephox/sugar";
 
-import * as Structs from '../api/Structs';
-import * as DetailsList from '../model/DetailsList';
-import * as LockedColumnUtils from '../util/LockedColumnUtils';
-import type { CompElm } from '../util/TableTypes';
+import * as Structs from "../api/Structs";
+import * as DetailsList from "../model/DetailsList";
+import * as LockedColumnUtils from "../util/LockedColumnUtils";
+import type { CompElm } from "../util/TableTypes";
 
-import * as TableLookup from './TableLookup';
+import * as TableLookup from "./TableLookup";
 
 export interface Warehouse {
   readonly grid: Structs.Grid;
@@ -17,13 +17,21 @@ export interface Warehouse {
 }
 
 const key = (row: number, column: number): string => {
-  return row + ',' + column;
+  return row + "," + column;
 };
 
-const getAt = (warehouse: Warehouse, row: number, column: number): Optional<Structs.DetailExt> =>
+const getAt = (
+  warehouse: Warehouse,
+  row: number,
+  column: number
+): Optional<Structs.DetailExt> =>
   Optional.from(warehouse.access[key(row, column)]);
 
-const findItem = (warehouse: Warehouse, item: SugarElement<HTMLTableCellElement>, comparator: CompElm): Optional<Structs.DetailExt> => {
+const findItem = (
+  warehouse: Warehouse,
+  item: SugarElement<HTMLTableCellElement>,
+  comparator: CompElm
+): Optional<Structs.DetailExt> => {
   const filtered = filterItems(warehouse, (detail) => {
     return comparator(item, detail.element);
   });
@@ -31,14 +39,22 @@ const findItem = (warehouse: Warehouse, item: SugarElement<HTMLTableCellElement>
   return filtered.length > 0 ? Optional.some(filtered[0]) : Optional.none();
 };
 
-const filterItems = (warehouse: Warehouse, predicate: (x: Structs.DetailExt, i: number) => boolean): Structs.DetailExt[] => {
+const filterItems = (
+  warehouse: Warehouse,
+  predicate: (x: Structs.DetailExt, i: number) => boolean
+): Structs.DetailExt[] => {
   const all = Arr.bind(warehouse.all, (r) => {
     return r.cells;
   });
   return Arr.filter(all, predicate);
 };
 
-const generateColumns = (rowData: Structs.RowDetail<Structs.Detail<HTMLTableColElement>, HTMLTableColElement>): Record<number, Structs.ColumnExt> => {
+const generateColumns = (
+  rowData: Structs.RowDetail<
+    Structs.Detail<HTMLTableColElement>,
+    HTMLTableColElement
+  >
+): Record<number, Structs.ColumnExt> => {
   const columnsGroup: Record<number, Structs.ColumnExt> = {};
   let index = 0;
 
@@ -47,7 +63,11 @@ const generateColumns = (rowData: Structs.RowDetail<Structs.Detail<HTMLTableColE
 
     Arr.range(colspan, (columnIndex) => {
       const colIndex = index + columnIndex;
-      columnsGroup[colIndex] = Structs.columnext(column.element, colspan, colIndex);
+      columnsGroup[colIndex] = Structs.columnext(
+        column.element,
+        colspan,
+        colIndex
+      );
     });
 
     index += colspan;
@@ -73,61 +93,102 @@ const generate = (list: Structs.RowDetail<Structs.Detail>[]): Warehouse => {
   const access: Record<string, Structs.DetailExt> = {};
   const cells: Structs.RowDetail<Structs.DetailExt, HTMLTableRowElement>[] = [];
 
-  const tableOpt = Arr.head(list).map((rowData) => rowData.element).bind(TableLookup.table);
-  const lockedColumns: Record<string, true> = tableOpt.bind(LockedColumnUtils.getLockedColumnsFromTable).getOr({});
+  const tableOpt = Arr.head(list)
+    .map((rowData) => rowData.element)
+    .bind(TableLookup.table);
+  const lockedColumns: Record<string, true> = tableOpt
+    .bind(LockedColumnUtils.getLockedColumnsFromTable)
+    .getOr({});
 
   let maxRows = 0;
   let maxColumns = 0;
   let rowCount = 0;
 
-  const { pass: colgroupRows, fail: rows } = Arr.partition(list, (rowData) => rowData.section === 'colgroup');
+  const { pass: colgroupRows, fail: rows } = Arr.partition(
+    list,
+    (rowData) => rowData.section === "colgroup"
+  );
 
   // Handle rows first
-  Arr.each(rows as Array<Structs.RowDetail<Structs.Detail<HTMLTableCellElement>, HTMLTableRowElement>>, (rowData) => {
-    const currentRow: Structs.DetailExt[] = [];
-    Arr.each(rowData.cells, (rowCell) => {
-      let start = 0;
+  Arr.each(
+    rows as Array<
+      Structs.RowDetail<
+        Structs.Detail<HTMLTableCellElement>,
+        HTMLTableRowElement
+      >
+    >,
+    (rowData) => {
+      const currentRow: Structs.DetailExt[] = [];
+      Arr.each(rowData.cells, (rowCell) => {
+        let start = 0;
 
-      // If this spot has been taken by a previous rowspan, skip it.
-      while (access[key(rowCount, start)] !== undefined) {
-        start++;
-      }
-
-      const isLocked = Obj.hasNonNullableKey(lockedColumns, start.toString());
-      const current = Structs.extended(rowCell.element, rowCell.rowspan, rowCell.colspan, rowCount, start, isLocked);
-
-      // Occupy all the (row, column) positions that this cell spans for.
-      for (let occupiedColumnPosition = 0; occupiedColumnPosition < rowCell.colspan; occupiedColumnPosition++) {
-        for (let occupiedRowPosition = 0; occupiedRowPosition < rowCell.rowspan; occupiedRowPosition++) {
-          const rowPosition = rowCount + occupiedRowPosition;
-          const columnPosition = start + occupiedColumnPosition;
-          const newpos = key(rowPosition, columnPosition);
-          access[newpos] = current;
-          maxColumns = Math.max(maxColumns, columnPosition + 1);
+        // If this spot has been taken by a previous rowspan, skip it.
+        while (access[key(rowCount, start)] !== undefined) {
+          start++;
         }
-      }
 
-      currentRow.push(current);
-    });
+        const isLocked = Obj.hasNonNullableKey(lockedColumns, start.toString());
+        const current = Structs.extended(
+          rowCell.element,
+          rowCell.rowspan,
+          rowCell.colspan,
+          rowCount,
+          start,
+          isLocked
+        );
 
-    maxRows++;
-    cells.push(Structs.rowdetail(rowData.element, currentRow, rowData.section));
-    rowCount++;
-  });
+        // Occupy all the (row, column) positions that this cell spans for.
+        for (
+          let occupiedColumnPosition = 0;
+          occupiedColumnPosition < rowCell.colspan;
+          occupiedColumnPosition++
+        ) {
+          for (
+            let occupiedRowPosition = 0;
+            occupiedRowPosition < rowCell.rowspan;
+            occupiedRowPosition++
+          ) {
+            const rowPosition = rowCount + occupiedRowPosition;
+            const columnPosition = start + occupiedColumnPosition;
+            const newpos = key(rowPosition, columnPosition);
+            access[newpos] = current;
+            maxColumns = Math.max(maxColumns, columnPosition + 1);
+          }
+        }
+
+        currentRow.push(current);
+      });
+
+      maxRows++;
+      cells.push(
+        Structs.rowdetail(rowData.element, currentRow, rowData.section)
+      );
+      rowCount++;
+    }
+  );
 
   // Handle colgroups
   // Note: Currently only a single colgroup is supported so just use the last one
-  const { columns, colgroups } = Arr.last(colgroupRows as Array<Structs.RowDetail<Structs.Detail<HTMLTableColElement>, HTMLTableColElement>>).map((rowData) => {
-    const columns = generateColumns(rowData);
-    const colgroup = Structs.colgroup(rowData.element, Obj.values(columns));
-    return {
-      colgroups: [ colgroup ],
-      columns
-    };
-  }).getOrThunk(() => ({
-    colgroups: [],
-    columns: {}
-  }));
+  const { columns, colgroups } = Arr.last(
+    colgroupRows as Array<
+      Structs.RowDetail<
+        Structs.Detail<HTMLTableColElement>,
+        HTMLTableColElement
+      >
+    >
+  )
+    .map((rowData) => {
+      const columns = generateColumns(rowData);
+      const colgroup = Structs.colgroup(rowData.element, Obj.values(columns));
+      return {
+        colgroups: [colgroup],
+        columns,
+      };
+    })
+    .getOrThunk(() => ({
+      colgroups: [],
+      columns: {},
+    }));
 
   const grid = Structs.grid(maxRows, maxColumns);
 
@@ -136,7 +197,7 @@ const generate = (list: Structs.RowDetail<Structs.Detail>[]): Warehouse => {
     access,
     all: cells,
     columns,
-    colgroups
+    colgroups,
   };
 };
 
@@ -154,8 +215,10 @@ const justColumns = (warehouse: Warehouse): Structs.ColumnExt[] =>
 const hasColumns = (warehouse: Warehouse): boolean =>
   Obj.keys(warehouse.columns).length > 0;
 
-const getColumnAt = (warehouse: Warehouse, columnIndex: number): Optional<Structs.ColumnExt> =>
-  Optional.from(warehouse.columns[columnIndex]);
+const getColumnAt = (
+  warehouse: Warehouse,
+  columnIndex: number
+): Optional<Structs.ColumnExt> => Optional.from(warehouse.columns[columnIndex]);
 
 export const Warehouse = {
   fromTable,
@@ -166,5 +229,5 @@ export const Warehouse = {
   justCells,
   justColumns,
   hasColumns,
-  getColumnAt
+  getColumnAt,
 };

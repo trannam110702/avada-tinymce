@@ -1,15 +1,21 @@
-import { type AlloyComponent, Disabling, type ItemTypes, Toggling, Tooltipping } from '@ephox/alloy';
-import type { Menu } from '@ephox/bridge';
-import { Fun, Merger, Optional } from '@ephox/katamari';
+import {
+  type AlloyComponent,
+  Disabling,
+  type ItemTypes,
+  Toggling,
+  Tooltipping,
+} from "avada-ephox-alloy";
+import type { Menu } from "avada-ephox-bridge";
+import { Fun, Merger, Optional } from "avada-ephox-katamari";
 
-import type { UiFactoryBackstageProviders } from 'tinymce/themes/silver/backstage/Backstage';
+import type { UiFactoryBackstageProviders } from "tinymce/themes/silver/backstage/Backstage";
 
-import * as ItemClasses from '../ItemClasses';
-import type ItemResponse from '../ItemResponse';
-import { renderCheckmark } from '../structure/ItemSlices';
-import { renderItemStructure } from '../structure/ItemStructure';
+import * as ItemClasses from "../ItemClasses";
+import type ItemResponse from "../ItemResponse";
+import { renderCheckmark } from "../structure/ItemSlices";
+import { renderItemStructure } from "../structure/ItemStructure";
 
-import { buildData, renderCommonItem } from './CommonMenuItem';
+import { buildData, renderCommonItem } from "./CommonMenuItem";
 
 const renderImgItem = (
   spec: Menu.ImageMenuItem,
@@ -18,61 +24,71 @@ const renderImgItem = (
   itemResponse: ItemResponse,
   providersBackstage: UiFactoryBackstageProviders
 ): ItemTypes.ItemSpec => {
-  const getApi = (component: AlloyComponent): Menu.ToggleMenuItemInstanceApi => ({
+  const getApi = (
+    component: AlloyComponent
+  ): Menu.ToggleMenuItemInstanceApi => ({
     setActive: (state) => {
       Toggling.set(component, state);
     },
     isActive: () => Toggling.isOn(component),
     isEnabled: () => !Disabling.isDisabled(component),
-    setEnabled: (state) => Disabling.set(component, !state)
+    setEnabled: (state) => Disabling.set(component, !state),
   });
 
-  const structure = renderItemStructure({
-    presets: 'img',
-    textContent: Optional.none(),
-    htmlContent: Optional.none(),
-    ariaLabel: spec.tooltip,
-    iconContent: Optional.some(spec.url),
-    labelContent: spec.label,
-    shortcutContent: Optional.none(),
-    checkMark: Optional.some(renderCheckmark(providersBackstage.icons)),
-    caret: Optional.none(),
-    value: spec.value
-  }, providersBackstage, true);
+  const structure = renderItemStructure(
+    {
+      presets: "img",
+      textContent: Optional.none(),
+      htmlContent: Optional.none(),
+      ariaLabel: spec.tooltip,
+      iconContent: Optional.some(spec.url),
+      labelContent: spec.label,
+      shortcutContent: Optional.none(),
+      checkMark: Optional.some(renderCheckmark(providersBackstage.icons)),
+      caret: Optional.none(),
+      value: spec.value,
+    },
+    providersBackstage,
+    true
+  );
 
-  const optTooltipping = spec.tooltip
-    .map((t) => Tooltipping.config(
+  const optTooltipping = spec.tooltip.map((t) =>
+    Tooltipping.config(
       providersBackstage.tooltips.getConfig({
-        tooltipText: providersBackstage.translate(t)
+        tooltipText: providersBackstage.translate(t),
       })
-    ));
+    )
+  );
 
   return Merger.deepMerge(
-    renderCommonItem({
-      context: spec.context,
-      data: buildData(spec),
-      enabled: spec.enabled,
-      getApi,
-      onAction: (api) => {
-        onItemValueHandler(spec.value);
-        api.setActive(true);
+    renderCommonItem(
+      {
+        context: spec.context,
+        data: buildData(spec),
+        enabled: spec.enabled,
+        getApi,
+        onAction: (api) => {
+          onItemValueHandler(spec.value);
+          api.setActive(true);
+        },
+        onSetup: (api) => {
+          api.setActive(isSelected);
+          return Fun.noop;
+        },
+        triggersSubmenu: false,
+        itemBehaviours: [...optTooltipping.toArray()],
       },
-      onSetup: (api) => {
-        api.setActive(isSelected);
-        return Fun.noop;
-      },
-      triggersSubmenu: false,
-      itemBehaviours: [
-        ...optTooltipping.toArray()
-      ]
-    }, structure, itemResponse, providersBackstage),
+      structure,
+      itemResponse,
+      providersBackstage
+    ),
     {
       toggling: {
         toggleClass: ItemClasses.tickedClass,
         toggleOnExecute: false,
         selected: spec.active,
-        exclusive: true
-      }
+        exclusive: true,
+      },
     }
   );
 };

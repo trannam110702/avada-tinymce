@@ -1,4 +1,4 @@
-import { Pipeline } from '@ephox/agar';
+import { Pipeline } from 'avada-ephox-agar';
 import { UnitTest } from '@ephox/bedrock-client';
 
 import { TinyApis } from 'ephox/mcagar/api/pipeline/TinyApis';

@@ -1,11 +1,18 @@
-import type { Optional } from '@ephox/katamari';
+import type { Optional } from "avada-ephox-katamari";
 
-import type { AlloyBehaviourRecord } from '../../api/behaviour/Behaviour';
-import type { AlloyComponent } from '../../api/component/ComponentApi';
-import type { SketchBehaviours } from '../../api/component/SketchBehaviours';
-import type { RawDomSchema, SimpleOrSketchSpec, SketchSpec } from '../../api/component/SpecTypes';
-import type { CompositeSketchDetail, CompositeSketchSpec } from '../../api/ui/Sketcher';
-import type { ConfiguredPart } from '../../parts/AlloyParts';
+import type { AlloyBehaviourRecord } from "../../api/behaviour/Behaviour";
+import type { AlloyComponent } from "../../api/component/ComponentApi";
+import type { SketchBehaviours } from "../../api/component/SketchBehaviours";
+import type {
+  RawDomSchema,
+  SimpleOrSketchSpec,
+  SketchSpec,
+} from "../../api/component/SpecTypes";
+import type {
+  CompositeSketchDetail,
+  CompositeSketchSpec,
+} from "../../api/ui/Sketcher";
+import type { ConfiguredPart } from "../../parts/AlloyParts";
 
 export interface FormDetail extends CompositeSketchDetail {
   uid: string;

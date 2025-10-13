@@ -1,10 +1,10 @@
-import { Fun, Optional, Type } from '@ephox/katamari';
+import { Fun, Optional, Type } from "avada-ephox-katamari";
 
-import type { BlobInfo } from '../api/file/BlobCache';
-import type { NotificationApi } from '../api/NotificationManager';
-import Tools from '../api/util/Tools';
+import type { BlobInfo } from "../api/file/BlobCache";
+import type { NotificationApi } from "../api/NotificationManager";
+import Tools from "../api/util/Tools";
 
-import type { UploadStatus } from './UploadStatus';
+import type { UploadStatus } from "./UploadStatus";
 
 /**
  * Upload blobs or blob infos to the specified URL or handler.
@@ -32,7 +32,10 @@ export interface UploadFailure {
 }
 
 type ProgressFn = (percent: number) => void;
-export type UploadHandler = (blobInfo: BlobInfo, progress: ProgressFn) => Promise<string>;
+export type UploadHandler = (
+  blobInfo: BlobInfo,
+  progress: ProgressFn
+) => Promise<string>;
 
 type ResolveFn<T> = (result: T | Promise<T>) => void;
 
@@ -51,15 +54,21 @@ export interface UploaderSettings {
 }
 
 export interface Uploader {
-  upload (blobInfos: BlobInfo[], openNotification?: () => NotificationApi): Promise<UploadResult[]>;
+  upload(
+    blobInfos: BlobInfo[],
+    openNotification?: () => NotificationApi
+  ): Promise<UploadResult[]>;
 }
 
-export const Uploader = (uploadStatus: UploadStatus, settings: UploaderSettings): Uploader => {
+export const Uploader = (
+  uploadStatus: UploadStatus,
+  settings: UploaderSettings
+): Uploader => {
   const pendingPromises: Record<string, ResolveFn<UploadResult>[]> = {};
 
   const pathJoin = (path1: string | undefined, path2: string) => {
     if (path1) {
-      return path1.replace(/\/$/, '') + '/' + path2.replace(/^\//, '');
+      return path1.replace(/\/$/, "") + "/" + path2.replace(/^\//, "");
     }
 
     return path2;
@@ -68,27 +77,30 @@ export const Uploader = (uploadStatus: UploadStatus, settings: UploaderSettings)
   const defaultHandler: UploadHandler = (blobInfo, progress) =>
     new Promise((success, failure) => {
       const xhr = new XMLHttpRequest();
-      xhr.open('POST', settings.url);
+      xhr.open("POST", settings.url);
       xhr.withCredentials = settings.credentials;
 
       xhr.upload.onprogress = (e) => {
-        progress(e.loaded / e.total * 100);
+        progress((e.loaded / e.total) * 100);
       };
 
       xhr.onerror = () => {
-        failure('Image upload failed due to a XHR Transport error. Code: ' + xhr.status);
+        failure(
+          "Image upload failed due to a XHR Transport error. Code: " +
+            xhr.status
+        );
       };
 
       xhr.onload = () => {
         if (xhr.status < 200 || xhr.status >= 300) {
-          failure('HTTP Error: ' + xhr.status);
+          failure("HTTP Error: " + xhr.status);
           return;
         }
 
         const json = JSON.parse(xhr.responseText);
 
         if (!json || !Type.isString(json.location)) {
-          failure('Invalid JSON: ' + xhr.responseText);
+          failure("Invalid JSON: " + xhr.responseText);
           return;
         }
 
@@ -96,12 +108,14 @@ export const Uploader = (uploadStatus: UploadStatus, settings: UploaderSettings)
       };
 
       const formData = new FormData();
-      formData.append('file', blobInfo.blob(), blobInfo.filename());
+      formData.append("file", blobInfo.blob(), blobInfo.filename());
 
       xhr.send(formData);
     });
 
-  const uploadHandler = Type.isFunction(settings.handler) ? settings.handler : defaultHandler;
+  const uploadHandler = Type.isFunction(settings.handler)
+    ? settings.handler
+    : defaultHandler;
 
   const noUpload = (): Promise<UploadResult[]> =>
     new Promise((resolve) => {
@@ -111,14 +125,17 @@ export const Uploader = (uploadStatus: UploadStatus, settings: UploaderSettings)
   const handlerSuccess = (blobInfo: BlobInfo, url: string): UploadResult => ({
     url,
     blobInfo,
-    status: true
+    status: true,
   });
 
-  const handlerFailure = (blobInfo: BlobInfo, error: UploadFailure): UploadResult => ({
-    url: '',
+  const handlerFailure = (
+    blobInfo: BlobInfo,
+    error: UploadFailure
+  ): UploadResult => ({
+    url: "",
     blobInfo,
     status: false,
-    error
+    error,
   });
 
   const resolvePending = (blobUri: string, result: UploadResult) => {
@@ -129,7 +146,11 @@ export const Uploader = (uploadStatus: UploadStatus, settings: UploaderSettings)
     delete pendingPromises[blobUri];
   };
 
-  const uploadBlobInfo = (blobInfo: BlobInfo, handler: UploadHandler, openNotification?: () => NotificationApi): Promise<UploadResult> => {
+  const uploadBlobInfo = (
+    blobInfo: BlobInfo,
+    handler: UploadHandler,
+    openNotification?: () => NotificationApi
+  ): Promise<UploadResult> => {
     uploadStatus.markPending(blobInfo.blobUri());
 
     return new Promise((resolve) => {
@@ -192,21 +213,33 @@ export const Uploader = (uploadStatus: UploadStatus, settings: UploaderSettings)
     });
   };
 
-  const uploadBlobs = (blobInfos: BlobInfo[], openNotification?: () => NotificationApi): Promise<UploadResult[]> => {
-    blobInfos = Tools.grep(blobInfos, (blobInfo) =>
-      !uploadStatus.isUploaded(blobInfo.blobUri())
+  const uploadBlobs = (
+    blobInfos: BlobInfo[],
+    openNotification?: () => NotificationApi
+  ): Promise<UploadResult[]> => {
+    blobInfos = Tools.grep(
+      blobInfos,
+      (blobInfo) => !uploadStatus.isUploaded(blobInfo.blobUri())
     );
 
-    return Promise.all(Tools.map(blobInfos, (blobInfo: BlobInfo) =>
-      uploadStatus.isPending(blobInfo.blobUri()) ?
-        pendingUploadBlobInfo(blobInfo) : uploadBlobInfo(blobInfo, uploadHandler, openNotification)
-    ));
+    return Promise.all(
+      Tools.map(blobInfos, (blobInfo: BlobInfo) =>
+        uploadStatus.isPending(blobInfo.blobUri())
+          ? pendingUploadBlobInfo(blobInfo)
+          : uploadBlobInfo(blobInfo, uploadHandler, openNotification)
+      )
+    );
   };
 
-  const upload = (blobInfos: BlobInfo[], openNotification?: () => NotificationApi) =>
-    (!settings.url && isDefaultHandler(uploadHandler)) ? noUpload() : uploadBlobs(blobInfos, openNotification);
+  const upload = (
+    blobInfos: BlobInfo[],
+    openNotification?: () => NotificationApi
+  ) =>
+    !settings.url && isDefaultHandler(uploadHandler)
+      ? noUpload()
+      : uploadBlobs(blobInfos, openNotification);
 
   return {
-    upload
+    upload,
   };
 };

@@ -1,17 +1,27 @@
 import {
-  type AlloyComponent, AlloyEvents, Behaviour, Composing,
-  Replacing, Sketcher, SlotContainer, type SlotContainerTypes, type UiSketcher
-} from '@ephox/alloy';
-import { FieldSchema, StructureSchema } from '@ephox/boulder';
-import { View as BridgeView } from '@ephox/bridge';
-import { Arr, Fun, Obj, type Optional } from '@ephox/katamari';
-import { Attribute, Css } from '@ephox/sugar';
+  type AlloyComponent,
+  AlloyEvents,
+  Behaviour,
+  Composing,
+  Replacing,
+  Sketcher,
+  SlotContainer,
+  type SlotContainerTypes,
+  type UiSketcher,
+} from "avada-ephox-alloy";
+import { FieldSchema, StructureSchema } from "@ephox/boulder";
+import { View as BridgeView } from "avada-ephox-bridge";
+import { Arr, Fun, Obj, type Optional } from "avada-ephox-katamari";
+import { Attribute, Css } from "@ephox/sugar";
 
-import type { UiFactoryBackstage, UiFactoryBackstageProviders } from '../../backstage/Backstage';
-import { SimpleBehaviours } from '../alien/SimpleBehaviours';
+import type {
+  UiFactoryBackstage,
+  UiFactoryBackstageProviders,
+} from "../../backstage/Backstage";
+import { SimpleBehaviours } from "../alien/SimpleBehaviours";
 
-import View from './View';
-import type { ViewConfig } from './ViewTypes';
+import View from "./View";
+import type { ViewConfig } from "./ViewTypes";
 
 interface SilverViewWrapperSpec extends Sketcher.SingleSketchSpec {
   readonly backstage: UiFactoryBackstage;
@@ -25,42 +35,64 @@ interface SilverViewWrapperDetail extends Sketcher.SingleSketchDetail {
 interface SilverViewWrapperApis {
   readonly setViews: (comp: AlloyComponent, viewConfigs: ViewConfig) => void;
   readonly whichView: (comp: AlloyComponent) => Optional<string>;
-  readonly toggleView: (comp: AlloyComponent, showMainView: () => void, hideMainView: () => void, name: string) => boolean;
+  readonly toggleView: (
+    comp: AlloyComponent,
+    showMainView: () => void,
+    hideMainView: () => void,
+    name: string
+  ) => boolean;
 }
 
-const makeViews = (parts: SlotContainerTypes.SlotContainerParts, viewConfigs: ViewConfig, providers: UiFactoryBackstageProviders) => {
+const makeViews = (
+  parts: SlotContainerTypes.SlotContainerParts,
+  viewConfigs: ViewConfig,
+  providers: UiFactoryBackstageProviders
+) => {
   return Obj.mapToArray(viewConfigs, (config, name) => {
-    const internalViewConfig: BridgeView.View = StructureSchema.getOrDie(BridgeView.createView(config));
+    const internalViewConfig: BridgeView.View = StructureSchema.getOrDie(
+      BridgeView.createView(config)
+    );
 
-    return parts.slot(name, View.sketch({
-      dom: {
-        tag: 'div',
-        classes: [ 'tox-view' ]
-      },
-      viewConfig: internalViewConfig,
-      components: [
-        ...internalViewConfig.buttons.length > 0 ? [
-          View.parts.header({
-            buttons: internalViewConfig.buttons,
-            providers
-          })
-        ] : [],
-        View.parts.pane({})
-      ]
-    }));
+    return parts.slot(
+      name,
+      View.sketch({
+        dom: {
+          tag: "div",
+          classes: ["tox-view"],
+        },
+        viewConfig: internalViewConfig,
+        components: [
+          ...(internalViewConfig.buttons.length > 0
+            ? [
+                View.parts.header({
+                  buttons: internalViewConfig.buttons,
+                  providers,
+                }),
+              ]
+            : []),
+          View.parts.pane({}),
+        ],
+      })
+    );
   });
 };
 
-const makeSlotContainer = (viewConfigs: ViewConfig, providers: UiFactoryBackstageProviders) => SlotContainer.sketch((parts) => ({
-  dom: {
-    tag: 'div',
-    classes: [ 'tox-view-wrap__slot-container' ]
-  },
-  components: makeViews(parts, viewConfigs, providers),
-  slotBehaviours: SimpleBehaviours.unnamedEvents([
-    AlloyEvents.runOnAttached((slotContainer) => SlotContainer.hideAllSlots(slotContainer))
-  ])
-}));
+const makeSlotContainer = (
+  viewConfigs: ViewConfig,
+  providers: UiFactoryBackstageProviders
+) =>
+  SlotContainer.sketch((parts) => ({
+    dom: {
+      tag: "div",
+      classes: ["tox-view-wrap__slot-container"],
+    },
+    components: makeViews(parts, viewConfigs, providers),
+    slotBehaviours: SimpleBehaviours.unnamedEvents([
+      AlloyEvents.runOnAttached((slotContainer) =>
+        SlotContainer.hideAllSlots(slotContainer)
+      ),
+    ]),
+  }));
 
 const getCurrentName = (slotContainer: AlloyComponent) => {
   return Arr.find(SlotContainer.getSlotNames(slotContainer), (name) =>
@@ -70,21 +102,27 @@ const getCurrentName = (slotContainer: AlloyComponent) => {
 
 const hideContainer = (comp: AlloyComponent) => {
   const element = comp.element;
-  Css.set(element, 'display', 'none');
-  Attribute.set(element, 'aria-hidden', 'true');
+  Css.set(element, "display", "none");
+  Attribute.set(element, "aria-hidden", "true");
 };
 
 const showContainer = (comp: AlloyComponent) => {
   const element = comp.element;
-  Css.remove(element, 'display');
-  Attribute.remove(element, 'aria-hidden');
+  Css.remove(element, "display");
+  Attribute.remove(element, "aria-hidden");
 };
 
-const makeViewInstanceApi = (slot: HTMLElement): BridgeView.ViewInstanceApi => ({
-  getContainer: Fun.constant(slot)
+const makeViewInstanceApi = (
+  slot: HTMLElement
+): BridgeView.ViewInstanceApi => ({
+  getContainer: Fun.constant(slot),
 });
 
-const runOnPaneWithInstanceApi = (slotContainer: AlloyComponent, name: string, get: (view: AlloyComponent) => (api: BridgeView.ViewInstanceApi) => void) => {
+const runOnPaneWithInstanceApi = (
+  slotContainer: AlloyComponent,
+  name: string,
+  get: (view: AlloyComponent) => (api: BridgeView.ViewInstanceApi) => void
+) => {
   SlotContainer.getSlot(slotContainer, name).each((view) => {
     View.getPane(view).each((pane) => {
       const onCallback = get(view);
@@ -93,22 +131,36 @@ const runOnPaneWithInstanceApi = (slotContainer: AlloyComponent, name: string, g
   });
 };
 
-const runOnShow = (slotContainer: AlloyComponent, name: string) => runOnPaneWithInstanceApi(slotContainer, name, View.getOnShow);
-const runOnHide = (slotContainer: AlloyComponent, name: string) => runOnPaneWithInstanceApi(slotContainer, name, View.getOnHide);
+const runOnShow = (slotContainer: AlloyComponent, name: string) =>
+  runOnPaneWithInstanceApi(slotContainer, name, View.getOnShow);
+const runOnHide = (slotContainer: AlloyComponent, name: string) =>
+  runOnPaneWithInstanceApi(slotContainer, name, View.getOnHide);
 
-const factory: UiSketcher.SingleSketchFactory<SilverViewWrapperDetail, SilverViewWrapperSpec> = (detail, spec) => {
+const factory: UiSketcher.SingleSketchFactory<
+  SilverViewWrapperDetail,
+  SilverViewWrapperSpec
+> = (detail, spec) => {
   const setViews = (comp: AlloyComponent, viewConfigs: ViewConfig) => {
-    Replacing.set(comp, [ makeSlotContainer(viewConfigs, spec.backstage.shared.providers) ]);
+    Replacing.set(comp, [
+      makeSlotContainer(viewConfigs, spec.backstage.shared.providers),
+    ]);
   };
 
   const whichView = (comp: AlloyComponent): Optional<string> => {
     return Composing.getCurrent(comp).bind(getCurrentName);
   };
 
-  const toggleView = (comp: AlloyComponent, showMainView: () => void, hideMainView: () => void, name: string): boolean => {
+  const toggleView = (
+    comp: AlloyComponent,
+    showMainView: () => void,
+    hideMainView: () => void,
+    name: string
+  ): boolean => {
     return Composing.getCurrent(comp).exists((slotContainer) => {
       const optCurrentSlotName = getCurrentName(slotContainer);
-      const isTogglingCurrentView = optCurrentSlotName.exists((current) => name === current);
+      const isTogglingCurrentView = optCurrentSlotName.exists(
+        (current) => name === current
+      );
       const exists = SlotContainer.getSlot(slotContainer, name).isSome();
 
       if (exists) {
@@ -124,7 +176,9 @@ const factory: UiSketcher.SingleSketchFactory<SilverViewWrapperDetail, SilverVie
           showMainView();
         }
 
-        optCurrentSlotName.each((prevName) => runOnHide(slotContainer, prevName));
+        optCurrentSlotName.each((prevName) =>
+          runOnHide(slotContainer, prevName)
+        );
       }
 
       return exists;
@@ -134,16 +188,16 @@ const factory: UiSketcher.SingleSketchFactory<SilverViewWrapperDetail, SilverVie
   const apis: SilverViewWrapperApis = {
     setViews,
     whichView,
-    toggleView
+    toggleView,
   };
 
   return {
     uid: detail.uid,
     dom: {
-      tag: 'div',
-      classes: [ 'tox-view-wrap' ],
-      attributes: { 'aria-hidden': 'true' },
-      styles: { display: 'none' }
+      tag: "div",
+      classes: ["tox-view-wrap"],
+      attributes: { "aria-hidden": "true" },
+      styles: { display: "none" },
     },
     components: [
       // this will be replaced on setViews
@@ -154,22 +208,25 @@ const factory: UiSketcher.SingleSketchFactory<SilverViewWrapperDetail, SilverVie
         find: (comp: AlloyComponent) => {
           const children = Replacing.contents(comp);
           return Arr.head(children);
-        }
-      })
+        },
+      }),
     ]),
-    apis
+    apis,
   };
 };
 
-export default Sketcher.single<SilverViewWrapperSpec, SilverViewWrapperDetail, SilverViewWrapperApis>({
+export default Sketcher.single<
+  SilverViewWrapperSpec,
+  SilverViewWrapperDetail,
+  SilverViewWrapperApis
+>({
   factory,
-  name: 'silver.ViewWrapper',
-  configFields: [
-    FieldSchema.required('backstage')
-  ],
+  name: "silver.ViewWrapper",
+  configFields: [FieldSchema.required("backstage")],
   apis: {
     setViews: (apis, comp, views) => apis.setViews(comp, views),
-    toggleView: (apis, comp, outerContainer, editorCont, name) => apis.toggleView(comp, outerContainer, editorCont, name),
-    whichView: (apis, comp) => apis.whichView(comp)
-  }
+    toggleView: (apis, comp, outerContainer, editorCont, name) =>
+      apis.toggleView(comp, outerContainer, editorCont, name),
+    whichView: (apis, comp) => apis.whichView(comp),
+  },
 });

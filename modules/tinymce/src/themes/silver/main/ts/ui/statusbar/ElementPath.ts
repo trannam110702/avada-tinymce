@@ -1,12 +1,26 @@
-import { AddEventsBehaviour, AlloyEvents, type AlloySpec, AriaDescribe, Behaviour, Button, Disabling, GuiFactory, Keying, Replacing, type SimpleSpec, Tabstopping, Tooltipping } from '@ephox/alloy';
-import { Arr } from '@ephox/katamari';
+import {
+  AddEventsBehaviour,
+  AlloyEvents,
+  type AlloySpec,
+  AriaDescribe,
+  Behaviour,
+  Button,
+  Disabling,
+  GuiFactory,
+  Keying,
+  Replacing,
+  type SimpleSpec,
+  Tabstopping,
+  Tooltipping,
+} from "avada-ephox-alloy";
+import { Arr } from "avada-ephox-katamari";
 
-import type Editor from 'tinymce/core/api/Editor';
+import type Editor from "tinymce/core/api/Editor";
 
-import * as Events from '../../api/Events';
-import type { UiFactoryBackstageProviders } from '../../backstage/Backstage';
-import * as UiState from '../../UiState';
-import { DisablingConfigs } from '../alien/DisablingConfigs';
+import * as Events from "../../api/Events";
+import type { UiFactoryBackstageProviders } from "../../backstage/Backstage";
+import * as UiState from "../../UiState";
+import { DisablingConfigs } from "../alien/DisablingConfigs";
 
 interface PathData {
   readonly name: string;
@@ -18,23 +32,31 @@ interface ElementPathSettings {
 }
 
 const isHidden = (elm: Element): boolean =>
-  elm.nodeName === 'BR' || !!elm.getAttribute('data-mce-bogus') || elm.getAttribute('data-mce-type') === 'bookmark';
+  elm.nodeName === "BR" ||
+  !!elm.getAttribute("data-mce-bogus") ||
+  elm.getAttribute("data-mce-type") === "bookmark";
 
-const renderElementPath = (editor: Editor, settings: ElementPathSettings, providersBackstage: UiFactoryBackstageProviders): SimpleSpec => {
-  const delimiter = settings.delimiter ?? '\u203A';
+const renderElementPath = (
+  editor: Editor,
+  settings: ElementPathSettings,
+  providersBackstage: UiFactoryBackstageProviders
+): SimpleSpec => {
+  const delimiter = settings.delimiter ?? "\u203A";
 
-  const renderElement = (name: string, element: Node, index: number): AlloySpec =>
+  const renderElement = (
+    name: string,
+    element: Node,
+    index: number
+  ): AlloySpec =>
     Button.sketch({
       dom: {
-        tag: 'div',
-        classes: [ 'tox-statusbar__path-item' ],
+        tag: "div",
+        classes: ["tox-statusbar__path-item"],
         attributes: {
-          'data-index': index,
-        }
+          "data-index": index,
+        },
       },
-      components: [
-        GuiFactory.text(name)
-      ],
+      components: [GuiFactory.text(name)],
       action: (_btn) => {
         editor.focus();
         editor.selection.select(element);
@@ -43,42 +65,49 @@ const renderElementPath = (editor: Editor, settings: ElementPathSettings, provid
       buttonBehaviours: Behaviour.derive([
         Tooltipping.config({
           ...providersBackstage.tooltips.getConfig({
-            tooltipText: providersBackstage.translate([ 'Select the {0} element', element.nodeName.toLowerCase() ]),
+            tooltipText: providersBackstage.translate([
+              "Select the {0} element",
+              element.nodeName.toLowerCase(),
+            ]),
             onShow: (comp, tooltip) => {
               AriaDescribe.describedBy(comp.element, tooltip.element);
             },
             onHide: (comp) => {
               AriaDescribe.remove(comp.element);
-            }
+            },
           }),
         }),
         DisablingConfigs.button(providersBackstage.isDisabled),
-        UiState.toggleOnReceive(() => providersBackstage.checkUiComponentContext('any'))
-      ])
+        UiState.toggleOnReceive(() =>
+          providersBackstage.checkUiComponentContext("any")
+        ),
+      ]),
     });
 
   const renderDivider = (): AlloySpec => ({
     dom: {
-      tag: 'div',
-      classes: [ 'tox-statusbar__path-divider' ],
+      tag: "div",
+      classes: ["tox-statusbar__path-divider"],
       attributes: {
-        'aria-hidden': true
-      }
+        "aria-hidden": true,
+      },
     },
-    components: [
-      GuiFactory.text(` ${delimiter} `)
-    ]
+    components: [GuiFactory.text(` ${delimiter} `)],
   });
 
   const renderPathData = (data: PathData[]): AlloySpec[] =>
-    Arr.foldl(data, (acc, path, index) => {
-      const element = renderElement(path.name, path.element, index);
-      if (index === 0) {
-        return acc.concat([ element ]);
-      } else {
-        return acc.concat([ renderDivider(), element ]);
-      }
-    }, [] as AlloySpec[]);
+    Arr.foldl(
+      data,
+      (acc, path, index) => {
+        const element = renderElement(path.name, path.element, index);
+        if (index === 0) {
+          return acc.concat([element]);
+        } else {
+          return acc.concat([renderDivider(), element]);
+        }
+      },
+      [] as AlloySpec[]
+    );
 
   const updatePath = (parents: Node[]) => {
     const newPath: PathData[] = [];
@@ -104,40 +133,43 @@ const renderElementPath = (editor: Editor, settings: ElementPathSettings, provid
 
   return {
     dom: {
-      tag: 'div',
-      classes: [ 'tox-statusbar__path' ],
+      tag: "div",
+      classes: ["tox-statusbar__path"],
       attributes: {
-        role: 'navigation'
-      }
+        role: "navigation",
+      },
     },
     behaviours: Behaviour.derive([
       Keying.config({
-        mode: 'flow',
-        selector: 'div[role=button]'
+        mode: "flow",
+        selector: "div[role=button]",
       }),
       Disabling.config({
-        disabled: providersBackstage.isDisabled
+        disabled: providersBackstage.isDisabled,
       }),
-      UiState.toggleOnReceive(() => providersBackstage.checkUiComponentContext('any')),
-      Tabstopping.config({ }),
-      Replacing.config({ }),
-      AddEventsBehaviour.config('elementPathEvents', [
+      UiState.toggleOnReceive(() =>
+        providersBackstage.checkUiComponentContext("any")
+      ),
+      Tabstopping.config({}),
+      Replacing.config({}),
+      AddEventsBehaviour.config("elementPathEvents", [
         AlloyEvents.runOnAttached((comp, _e) => {
           // NOTE: If statusbar ever gets re-rendered, we will need to free this.
-          editor.shortcuts.add('alt+F11', 'focus statusbar elementpath', () => Keying.focusIn(comp));
+          editor.shortcuts.add("alt+F11", "focus statusbar elementpath", () =>
+            Keying.focusIn(comp)
+          );
 
-          editor.on('NodeChange', (e) => {
+          editor.on("NodeChange", (e) => {
             const newPath = updatePath(e.parents);
-            const newChildren = newPath.length > 0 ? renderPathData(newPath) : [];
+            const newChildren =
+              newPath.length > 0 ? renderPathData(newPath) : [];
             Replacing.set(comp, newChildren);
           });
-        })
-      ])
+        }),
+      ]),
     ]),
-    components: []
+    components: [],
   };
 };
 
-export {
-  renderElementPath
-};
+export { renderElementPath };

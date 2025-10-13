@@ -1,13 +1,17 @@
-import { Fun } from '@ephox/katamari';
+import { Fun } from "avada-ephox-katamari";
 
-import AstNode from '../api/html/Node';
-import type Schema from '../api/html/Schema';
-import Tools from '../api/util/Tools';
+import AstNode from "../api/html/Node";
+import type Schema from "../api/html/Schema";
+import Tools from "../api/util/Tools";
 
-import * as AstNodeType from './AstNodeType';
-import { hasOnlyChild, isEmpty } from './ParserUtils';
+import * as AstNodeType from "./AstNodeType";
+import { hasOnlyChild, isEmpty } from "./ParserUtils";
 
-const removeOrUnwrapInvalidNode = (node: AstNode, schema: Schema, originalNodeParent: AstNode | null | undefined = node.parent) => {
+const removeOrUnwrapInvalidNode = (
+  node: AstNode,
+  schema: Schema,
+  originalNodeParent: AstNode | null | undefined = node.parent
+) => {
   if (schema.getSpecialElements()[node.name]) {
     node.empty().remove();
   } else {
@@ -15,7 +19,10 @@ const removeOrUnwrapInvalidNode = (node: AstNode, schema: Schema, originalNodePa
     // if not, remove or unwrap them too
     const children = node.children();
     for (const childNode of children) {
-      if (originalNodeParent && !schema.isValidChild(originalNodeParent.name, childNode.name)) {
+      if (
+        originalNodeParent &&
+        !schema.isValidChild(originalNodeParent.name, childNode.name)
+      ) {
         removeOrUnwrapInvalidNode(childNode, schema, originalNodeParent);
       }
     }
@@ -23,13 +30,21 @@ const removeOrUnwrapInvalidNode = (node: AstNode, schema: Schema, originalNodePa
   }
 };
 
-const cleanInvalidNodes = (nodes: AstNode[], schema: Schema, rootNode: AstNode, onCreate: (newNode: AstNode) => void = Fun.noop): void => {
+const cleanInvalidNodes = (
+  nodes: AstNode[],
+  schema: Schema,
+  rootNode: AstNode,
+  onCreate: (newNode: AstNode) => void = Fun.noop
+): void => {
   const textBlockElements = schema.getTextBlockElements();
   const nonEmptyElements = schema.getNonEmptyElements();
   const whitespaceElements = schema.getWhitespaceElements();
-  const nonSplittableElements = Tools.makeMap('tr,td,th,tbody,thead,tfoot,table,summary');
+  const nonSplittableElements = Tools.makeMap(
+    "tr,td,th,tbody,thead,tfoot,table,summary"
+  );
   const fixed = new Set<AstNode>();
-  const isSplittableElement = (node: AstNode) => node !== rootNode && !nonSplittableElements[node.name];
+  const isSplittableElement = (node: AstNode) =>
+    node !== rootNode && !nonSplittableElements[node.name];
 
   for (let ni = 0; ni < nodes.length; ni++) {
     const node = nodes[ni];
@@ -44,12 +59,12 @@ const cleanInvalidNodes = (nodes: AstNode[], schema: Schema, rootNode: AstNode, 
 
     // If the invalid element is a text block, and the text block is within a parent LI element
     // Then unwrap the first text block and convert other sibling text blocks to LI elements similar to Word/Open Office
-    if (textBlockElements[node.name] && node.parent.name === 'li') {
+    if (textBlockElements[node.name] && node.parent.name === "li") {
       // Move sibling text blocks after LI element
       let sibling = node.next;
       while (sibling) {
         if (textBlockElements[sibling.name]) {
-          sibling.name = 'li';
+          sibling.name = "li";
           fixed.add(sibling);
           node.parent.insert(sibling, node.parent);
         } else {
@@ -65,8 +80,14 @@ const cleanInvalidNodes = (nodes: AstNode[], schema: Schema, rootNode: AstNode, 
     }
 
     // Get list of all parent nodes until we find a valid parent to stick the child into
-    const parents = [ node ];
-    for (parent = node.parent; parent && !schema.isValidChild(parent.name, node.name) && isSplittableElement(parent); parent = parent.parent) {
+    const parents = [node];
+    for (
+      parent = node.parent;
+      parent &&
+      !schema.isValidChild(parent.name, node.name) &&
+      isSplittableElement(parent);
+      parent = parent.parent
+    ) {
       parents.push(parent);
     }
 
@@ -92,7 +113,11 @@ const cleanInvalidNodes = (nodes: AstNode[], schema: Schema, rootNode: AstNode, 
             tempNode = currentNode;
           }
 
-          for (let childNode = parents[i].firstChild; childNode && childNode !== parents[i + 1];) {
+          for (
+            let childNode = parents[i].firstChild;
+            childNode && childNode !== parents[i + 1];
+
+          ) {
             const nextNode = childNode.next;
             tempNode.append(childNode);
             childNode = nextNode;
@@ -110,7 +135,10 @@ const cleanInvalidNodes = (nodes: AstNode[], schema: Schema, rootNode: AstNode, 
 
         // Check if the element is empty by looking through its contents, with special treatment for <p><br /></p>
         parent = parents[0];
-        if (isEmpty(schema, nonEmptyElements, whitespaceElements, parent) || hasOnlyChild(parent, 'br')) {
+        if (
+          isEmpty(schema, nonEmptyElements, whitespaceElements, parent) ||
+          hasOnlyChild(parent, "br")
+        ) {
           parent.empty().remove();
         }
       } else {
@@ -118,28 +146,35 @@ const cleanInvalidNodes = (nodes: AstNode[], schema: Schema, rootNode: AstNode, 
       }
     } else if (node.parent) {
       // If it's an LI try to find a UL/OL for it or wrap it
-      if (node.name === 'li') {
+      if (node.name === "li") {
         let sibling = node.prev;
-        if (sibling && (sibling.name === 'ul' || sibling.name === 'ol')) {
+        if (sibling && (sibling.name === "ul" || sibling.name === "ol")) {
           sibling.append(node);
           continue;
         }
 
         sibling = node.next;
-        if (sibling && (sibling.name === 'ul' || sibling.name === 'ol') && sibling.firstChild) {
+        if (
+          sibling &&
+          (sibling.name === "ul" || sibling.name === "ol") &&
+          sibling.firstChild
+        ) {
           sibling.insert(node, sibling.firstChild, true);
           continue;
         }
 
-        const wrapper = new AstNode('ul', 1);
+        const wrapper = new AstNode("ul", 1);
         onCreate(wrapper);
         node.wrap(wrapper);
         continue;
       }
 
       // Try wrapping the element in a DIV
-      if (schema.isValidChild(node.parent.name, 'div') && schema.isValidChild('div', node.name)) {
-        const wrapper = new AstNode('div', 1);
+      if (
+        schema.isValidChild(node.parent.name, "div") &&
+        schema.isValidChild("div", node.name)
+      ) {
+        const wrapper = new AstNode("div", 1);
         onCreate(wrapper);
         node.wrap(wrapper);
       } else {
@@ -163,19 +198,26 @@ const hasClosest = (node: AstNode, parentName: string): boolean => {
 
 // The `parent` parameter of `isInvalid` function represents the closest valid parent
 // under which the `node` is intended to be moved.
-const isInvalid = (schema: Schema, node: AstNode, parent: AstNode | null | undefined = node.parent): boolean => {
+const isInvalid = (
+  schema: Schema,
+  node: AstNode,
+  parent: AstNode | null | undefined = node.parent
+): boolean => {
   if (!parent) {
     return false;
   }
 
   // Check if the node is a valid child of the parent node. If the child is
   // unknown we don't collect it since it's probably a custom element
-  if (schema.children[node.name] && !schema.isValidChild(parent.name, node.name)) {
+  if (
+    schema.children[node.name] &&
+    !schema.isValidChild(parent.name, node.name)
+  ) {
     return true;
   }
 
   // Anchors are a special case and cannot be nested
-  if (node.name === 'a' && hasClosest(parent, 'a')) {
+  if (node.name === "a" && hasClosest(parent, "a")) {
     return true;
   }
 

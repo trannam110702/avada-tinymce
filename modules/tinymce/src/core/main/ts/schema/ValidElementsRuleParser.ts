@@ -1,9 +1,14 @@
-import { Arr, Obj, Optional } from '@ephox/katamari';
+import { Arr, Obj, Optional } from "avada-ephox-katamari";
 
-import Tools from '../api/util/Tools';
+import Tools from "../api/util/Tools";
 
-import type { Attribute, AttributePattern, ElementRule, SchemaElement } from './SchemaTypes';
-import * as SchemaUtils from './SchemaUtils';
+import type {
+  Attribute,
+  AttributePattern,
+  ElementRule,
+  SchemaElement,
+} from "./SchemaTypes";
+import * as SchemaUtils from "./SchemaUtils";
 
 export interface SchemaElementPair {
   readonly name: string;
@@ -11,30 +16,34 @@ export interface SchemaElementPair {
   readonly aliasName?: string;
 }
 
-const parseValidElementsAttrDataIntoElement = (attrData: string, targetElement: ElementRule) => {
+const parseValidElementsAttrDataIntoElement = (
+  attrData: string,
+  targetElement: ElementRule
+) => {
   const attrRuleRegExp = /^([!\-])?(\w+[\\:]:\w+|[^=~<]+)?(?:([=~<])(.*))?$/;
   const hasPatternsRegExp = /[*?+]/;
   const { attributes, attributesOrder } = targetElement;
 
-  return Arr.each(SchemaUtils.split(attrData, '|'), (rule) => {
+  return Arr.each(SchemaUtils.split(attrData, "|"), (rule) => {
     const matches = attrRuleRegExp.exec(rule);
 
     if (matches) {
       const attr: Attribute = {};
       const attrType = matches[1];
-      const attrName = matches[2].replace(/[\\:]:/g, ':');
+      const attrName = matches[2].replace(/[\\:]:/g, ":");
       const attrPrefix = matches[3];
       const value = matches[4];
 
       // Required
-      if (attrType === '!') {
-        targetElement.attributesRequired = targetElement.attributesRequired || [];
+      if (attrType === "!") {
+        targetElement.attributesRequired =
+          targetElement.attributesRequired || [];
         targetElement.attributesRequired.push(attrName);
         attr.required = true;
       }
 
       // Denied from global
-      if (attrType === '-') {
+      if (attrType === "-") {
         delete attributes[attrName];
         attributesOrder.splice(Tools.inArray(attributesOrder, attrName), 1);
         return;
@@ -42,16 +51,20 @@ const parseValidElementsAttrDataIntoElement = (attrData: string, targetElement: 
 
       // Default value
       if (attrPrefix) {
-        if (attrPrefix === '=') { // Default value
-          targetElement.attributesDefault = targetElement.attributesDefault || [];
+        if (attrPrefix === "=") {
+          // Default value
+          targetElement.attributesDefault =
+            targetElement.attributesDefault || [];
           targetElement.attributesDefault.push({ name: attrName, value });
           attr.defaultValue = value;
-        } else if (attrPrefix === '~') {// Forced value
+        } else if (attrPrefix === "~") {
+          // Forced value
           targetElement.attributesForced = targetElement.attributesForced || [];
           targetElement.attributesForced.push({ name: attrName, value });
           attr.forcedValue = value;
-        } else if (attrPrefix === '<') { // Required values
-          attr.validValues = Tools.makeMap(value, '?');
+        } else if (attrPrefix === "<") {
+          // Required values
+          attr.validValues = Tools.makeMap(value, "?");
         }
       }
 
@@ -81,10 +94,14 @@ const cloneAttributesInto = (from: SchemaElement, to: SchemaElement) => {
   to.attributesOrder.push(...from.attributesOrder);
 };
 
-export const parseValidElementsRules = (globalElement: Optional<SchemaElement>, validElements: string): SchemaElementPair[] => {
-  const elementRuleRegExp = /^([#+\-])?([^\[!\/]+)(?:\/([^\[!]+))?(?:(!?)\[([^\]]+)])?$/;
+export const parseValidElementsRules = (
+  globalElement: Optional<SchemaElement>,
+  validElements: string
+): SchemaElementPair[] => {
+  const elementRuleRegExp =
+    /^([#+\-])?([^\[!\/]+)(?:\/([^\[!]+))?(?:(!?)\[([^\]]+)])?$/;
 
-  return Arr.bind(SchemaUtils.split(validElements, ','), (rule) => {
+  return Arr.bind(SchemaUtils.split(validElements, ","), (rule) => {
     const matches = elementRuleRegExp.exec(rule);
 
     if (matches) {
@@ -96,18 +113,18 @@ export const parseValidElementsRules = (globalElement: Optional<SchemaElement>, 
 
       const element: SchemaElement = {
         attributes: {},
-        attributesOrder: []
+        attributesOrder: [],
       };
 
       globalElement.each((el) => cloneAttributesInto(el, element));
 
-      if (prefix === '#') {
+      if (prefix === "#") {
         element.paddEmpty = true;
-      } else if (prefix === '-') {
+      } else if (prefix === "-") {
         element.removeEmpty = true;
       }
 
-      if (attrsPrefix === '!') {
+      if (attrsPrefix === "!") {
         element.removeEmptyAttrs = true;
       }
 
@@ -121,7 +138,7 @@ export const parseValidElementsRules = (globalElement: Optional<SchemaElement>, 
       }
 
       // Mutate the local globalElement option state if we find a global @ rule
-      if (elementName === '@') {
+      if (elementName === "@") {
         // We only care about the first one
         if (globalElement.isNone()) {
           globalElement = Optional.some(element);
@@ -130,10 +147,13 @@ export const parseValidElementsRules = (globalElement: Optional<SchemaElement>, 
         }
       }
 
-      return [ outputName ? { name: elementName, element, aliasName: outputName } : { name: elementName, element } ];
+      return [
+        outputName
+          ? { name: elementName, element, aliasName: outputName }
+          : { name: elementName, element },
+      ];
     } else {
       return [];
     }
   });
 };
-

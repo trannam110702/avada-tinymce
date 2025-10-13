@@ -1,12 +1,16 @@
-import { Num } from '@ephox/katamari';
+import { Num } from "avada-ephox-katamari";
 
-import * as NodeType from '../dom/NodeType';
+import * as NodeType from "../dom/NodeType";
 
 const getSelectedNode = (range: Range): Node | null => {
   const startContainer = range.startContainer,
     startOffset = range.startOffset;
 
-  if (startContainer === range.endContainer && startContainer.hasChildNodes() && range.endOffset === startOffset + 1) {
+  if (
+    startContainer === range.endContainer &&
+    startContainer.hasChildNodes() &&
+    range.endOffset === startOffset + 1
+  ) {
     return startContainer.childNodes[startOffset];
   }
 
@@ -26,15 +30,15 @@ const getNode = (container: Node, offset: number): Node => {
 /** @deprecated Use getNode instead */
 const getNodeUnsafe = (container: Node, offset: number): Node | undefined => {
   // If a negative offset is used on an element then `undefined` should be returned
-  if (offset < 0 && NodeType.isElement(container) && container.hasChildNodes()) {
+  if (
+    offset < 0 &&
+    NodeType.isElement(container) &&
+    container.hasChildNodes()
+  ) {
     return undefined;
   } else {
     return getNode(container, offset);
   }
 };
 
-export {
-  getSelectedNode,
-  getNode,
-  getNodeUnsafe
-};
+export { getSelectedNode, getNode, getNodeUnsafe };

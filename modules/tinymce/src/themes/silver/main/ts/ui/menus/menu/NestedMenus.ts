@@ -1,15 +1,15 @@
-import { type TieredData, TieredMenu } from '@ephox/alloy';
-import { Objects } from '@ephox/boulder';
-import { Id, Merger, Obj, Optional } from '@ephox/katamari';
+import { type TieredData, TieredMenu } from "avada-ephox-alloy";
+import { Objects } from "@ephox/boulder";
+import { Id, Merger, Obj, Optional } from "avada-ephox-katamari";
 
-import type { UiFactoryBackstage } from 'tinymce/themes/silver/backstage/Backstage';
+import type { UiFactoryBackstage } from "tinymce/themes/silver/backstage/Backstage";
 
-import type ItemResponse from '../item/ItemResponse';
+import type ItemResponse from "../item/ItemResponse";
 
-import { expand } from './MenuConversion';
-import type { MenuSearchMode } from './searchable/SearchableMenu';
-import { createPartialMenu } from './SingleMenu';
-import type { SingleMenuItemSpec } from './SingleMenuTypes';
+import { expand } from "./MenuConversion";
+import type { MenuSearchMode } from "./searchable/SearchableMenu";
+import { createPartialMenu } from "./SingleMenu";
+import type { SingleMenuItemSpec } from "./SingleMenuTypes";
 
 export interface NestedMenusSettings {
   readonly isHorizontalMenu: boolean;
@@ -18,25 +18,34 @@ export interface NestedMenusSettings {
   }>;
 }
 
-const getSearchModeForField = (settings: NestedMenusSettings): MenuSearchMode => {
+const getSearchModeForField = (
+  settings: NestedMenusSettings
+): MenuSearchMode => {
   return settings.search.fold<MenuSearchMode>(
-    () => ({ searchMode: 'no-search' }),
+    () => ({ searchMode: "no-search" }),
     (searchSettings) => ({
-      searchMode: 'search-with-field',
-      placeholder: searchSettings.placeholder
+      searchMode: "search-with-field",
+      placeholder: searchSettings.placeholder,
     })
   );
 };
 
-const getSearchModeForResults = (settings: NestedMenusSettings): MenuSearchMode => {
+const getSearchModeForResults = (
+  settings: NestedMenusSettings
+): MenuSearchMode => {
   return settings.search.fold<MenuSearchMode>(
-    () => ({ searchMode: 'no-search' }),
-    (_) => ({ searchMode: 'search-with-results' })
+    () => ({ searchMode: "no-search" }),
+    (_) => ({ searchMode: "search-with-results" })
   );
 };
 
-const build = (items: string | Array<string | SingleMenuItemSpec>, itemResponse: ItemResponse, backstage: UiFactoryBackstage, settings: NestedMenusSettings): Optional<TieredData> => {
-  const primary = Id.generate('primary-menu');
+const build = (
+  items: string | Array<string | SingleMenuItemSpec>,
+  itemResponse: ItemResponse,
+  backstage: UiFactoryBackstage,
+  settings: NestedMenusSettings
+): Optional<TieredData> => {
+  const primary = Id.generate("primary-menu");
 
   // The expand process identifies all the items, submenus, and triggering items
   // defined by the list of items. It substitutes the strings using the values registered
@@ -63,8 +72,8 @@ const build = (items: string | Array<string | SingleMenuItemSpec>, itemResponse:
   // connecting to the search field via aria-controls
   const submenuSearchMode: MenuSearchMode = getSearchModeForResults(settings);
 
-  const submenus = Obj.map(
-    data.menus, (menuItems, menuName) => createPartialMenu(
+  const submenus = Obj.map(data.menus, (menuItems, menuName) =>
+    createPartialMenu(
       menuName,
       menuItems,
       itemResponse,
@@ -78,6 +87,4 @@ const build = (items: string | Array<string | SingleMenuItemSpec>, itemResponse:
   return Optional.from(TieredMenu.tieredData(primary, menus, data.expansions));
 };
 
-export {
-  build
-};
+export { build };

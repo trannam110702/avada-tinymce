@@ -1,7 +1,7 @@
-import { Arr, Obj, Type } from '@ephox/katamari';
+import { Arr, Obj, Type } from "avada-ephox-katamari";
 
-import type { ParserArgs, ParserFilter } from '../api/html/DomParser';
-import type AstNode from '../api/html/Node';
+import type { ParserArgs, ParserFilter } from "../api/html/DomParser";
+import type AstNode from "../api/html/Node";
 
 interface FilterMatch {
   readonly filter: ParserFilter;
@@ -21,7 +21,12 @@ const traverse = (root: AstNode, fn: (node: AstNode) => void): void => {
 };
 
 // Test a single node against the current filters, and add it to any match lists if necessary
-const matchNode = (nodeFilters: ParserFilter[], attributeFilters: ParserFilter[], node: AstNode, matches: FilterMatches): void => {
+const matchNode = (
+  nodeFilters: ParserFilter[],
+  attributeFilters: ParserFilter[],
+  node: AstNode,
+  matches: FilterMatches
+): void => {
   const name = node.name;
   // Match node filters
   for (let ni = 0, nl = nodeFilters.length; ni < nl; ni++) {
@@ -32,7 +37,7 @@ const matchNode = (nodeFilters: ParserFilter[], attributeFilters: ParserFilter[]
       if (match) {
         match.nodes.push(node);
       } else {
-        matches.nodes[name] = { filter, nodes: [ node ] };
+        matches.nodes[name] = { filter, nodes: [node] };
       }
     }
   }
@@ -49,15 +54,19 @@ const matchNode = (nodeFilters: ParserFilter[], attributeFilters: ParserFilter[]
         if (match) {
           match.nodes.push(node);
         } else {
-          matches.attributes[attrName] = { filter, nodes: [ node ] };
+          matches.attributes[attrName] = { filter, nodes: [node] };
         }
       }
     }
   }
 };
 
-const findMatchingNodes = (nodeFilters: ParserFilter[], attributeFilters: ParserFilter[], node: AstNode): FilterMatches => {
-  const matches: FilterMatches = { nodes: {}, attributes: {}};
+const findMatchingNodes = (
+  nodeFilters: ParserFilter[],
+  attributeFilters: ParserFilter[],
+  node: AstNode
+): FilterMatches => {
+  const matches: FilterMatches = { nodes: {}, attributes: {} };
 
   if (node.firstChild) {
     traverse(node, (childNode) => {
@@ -70,7 +79,10 @@ const findMatchingNodes = (nodeFilters: ParserFilter[], attributeFilters: Parser
 
 // Run all necessary node filters and attribute filters, based on a match set
 const runFilters = (matches: FilterMatches, args: ParserArgs): void => {
-  const run = (matchRecord: Record<string, FilterMatch>, filteringAttributes: boolean) => {
+  const run = (
+    matchRecord: Record<string, FilterMatch>,
+    filteringAttributes: boolean
+  ) => {
     Obj.each(matchRecord, (match) => {
       // in theory we don't need to copy the array, it was created purely for this filtering, but the method is exported so we can't guarantee that
       const nodes = Arr.from(match.nodes);
@@ -81,7 +93,9 @@ const runFilters = (matches: FilterMatches, args: ParserArgs): void => {
           const node = nodes[i];
 
           // Remove already removed children, and nodes that no longer match the filter
-          const valueMatches = filteringAttributes ? node.attr(match.filter.name) !== undefined : node.name === match.filter.name;
+          const valueMatches = filteringAttributes
+            ? node.attr(match.filter.name) !== undefined
+            : node.name === match.filter.name;
           if (!valueMatches || Type.isNullable(node.parent)) {
             nodes.splice(i, 1);
           }
@@ -98,7 +112,12 @@ const runFilters = (matches: FilterMatches, args: ParserArgs): void => {
   run(matches.attributes, true);
 };
 
-const filter = (nodeFilters: ParserFilter[], attributeFilters: ParserFilter[], node: AstNode, args: ParserArgs = {}): void => {
+const filter = (
+  nodeFilters: ParserFilter[],
+  attributeFilters: ParserFilter[],
+  node: AstNode,
+  args: ParserArgs = {}
+): void => {
   const matches = findMatchingNodes(nodeFilters, attributeFilters, node);
   runFilters(matches, args);
 };
@@ -107,5 +126,5 @@ export {
   matchNode,
   runFilters,
   filter,
-  traverse // Exposed for testing.
+  traverse, // Exposed for testing.
 };

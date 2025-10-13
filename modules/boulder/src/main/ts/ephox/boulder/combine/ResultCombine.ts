@@ -1,30 +1,39 @@
-import { Arr, Fun, Merger } from '@ephox/katamari';
+import { Arr, Fun, Merger } from "avada-ephox-katamari";
 
-import { SimpleResult } from '../alien/SimpleResult';
+import { SimpleResult } from "../alien/SimpleResult";
 
-const mergeValues = <E, T>(values: T[], base: Record<string, T>): SimpleResult<E[], T> => {
+const mergeValues = <E, T>(
+  values: T[],
+  base: Record<string, T>
+): SimpleResult<E[], T> => {
   return SimpleResult.svalue(
-    Merger.deepMerge(
-      base,
-      Merger.merge.apply(undefined, values)
-    )
+    Merger.deepMerge(base, Merger.merge.apply(undefined, values))
   );
 };
 
 const mergeErrors = <E, T>(errors: E[][]): SimpleResult<E[], T> =>
   Fun.compose<any, any, any>(SimpleResult.serror, Arr.flatten)(errors);
 
-const consolidateObj = <E, T>(objects: Array<SimpleResult<E[], T>>, base: Record<string, T>): SimpleResult<E[], T> => {
+const consolidateObj = <E, T>(
+  objects: Array<SimpleResult<E[], T>>,
+  base: Record<string, T>
+): SimpleResult<E[], T> => {
   const partition = SimpleResult.partition(objects);
-  return partition.errors.length > 0 ? mergeErrors(partition.errors) : mergeValues(partition.values, base);
+  return partition.errors.length > 0
+    ? mergeErrors(partition.errors)
+    : mergeValues(partition.values, base);
 };
 
-const consolidateArr = <E, T>(objects: Array<SimpleResult<E[], T>>): SimpleResult<E[], T[]> => {
+const consolidateArr = <E, T>(
+  objects: Array<SimpleResult<E[], T>>
+): SimpleResult<E[], T[]> => {
   const partitions = SimpleResult.partition(objects);
-  return partitions.errors.length > 0 ? mergeErrors(partitions.errors) : SimpleResult.svalue(partitions.values);
+  return partitions.errors.length > 0
+    ? mergeErrors(partitions.errors)
+    : SimpleResult.svalue(partitions.values);
 };
 
 export const ResultCombine = {
   consolidateObj,
-  consolidateArr
+  consolidateArr,
 };

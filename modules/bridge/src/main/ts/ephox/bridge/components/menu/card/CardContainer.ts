@@ -1,18 +1,18 @@
-import { FieldSchema, StructureSchema } from '@ephox/boulder';
-import type { Result } from '@ephox/katamari';
+import { FieldSchema, StructureSchema } from "@ephox/boulder";
+import type { Result } from "avada-ephox-katamari";
 
-import * as ComponentSchema from '../../../core/ComponentSchema';
+import * as ComponentSchema from "../../../core/ComponentSchema";
 
-import { cardImageSchema } from './CardImage';
-import type { CardItem, CardItemSpec } from './CardItem';
-import { cardTextSchema } from './CardText';
+import { cardImageSchema } from "./CardImage";
+import type { CardItem, CardItemSpec } from "./CardItem";
+import { cardTextSchema } from "./CardText";
 
-type CardContainerDirection = 'vertical' | 'horizontal';
-type CardContainerAlign = 'left' | 'right';
-type CardContainerValign = 'top' | 'middle' | 'bottom';
+type CardContainerDirection = "vertical" | "horizontal";
+type CardContainerAlign = "left" | "right";
+type CardContainerValign = "top" | "middle" | "bottom";
 
 export interface CardContainerSpec {
-  type: 'cardcontainer';
+  type: "cardcontainer";
   items: CardItemSpec[];
   direction?: CardContainerDirection;
   align?: CardContainerAlign;
@@ -20,28 +20,34 @@ export interface CardContainerSpec {
 }
 
 export interface CardContainer {
-  type: 'cardcontainer';
+  type: "cardcontainer";
   items: CardItem[];
   direction: CardContainerDirection;
   align: CardContainerAlign;
   valign: CardContainerValign;
 }
 
-export const itemSchema = StructureSchema.valueThunkOf(
-  () => StructureSchema.chooseProcessor('type', {
+export const itemSchema = StructureSchema.valueThunkOf(() =>
+  StructureSchema.chooseProcessor("type", {
     cardimage: cardImageSchema,
     cardtext: cardTextSchema,
-    cardcontainer: cardContainerSchema
+    cardcontainer: cardContainerSchema,
   })
 );
 
 export const cardContainerSchema = StructureSchema.objOf([
   ComponentSchema.type,
-  FieldSchema.defaultedString('direction', 'horizontal'),
-  FieldSchema.defaultedString('align', 'left'),
-  FieldSchema.defaultedString('valign', 'middle'),
-  FieldSchema.requiredArrayOf('items', itemSchema)
+  FieldSchema.defaultedString("direction", "horizontal"),
+  FieldSchema.defaultedString("align", "left"),
+  FieldSchema.defaultedString("valign", "middle"),
+  FieldSchema.requiredArrayOf("items", itemSchema),
 ]);
 
-export const createCardContainer = (spec: CardContainerSpec): Result<CardContainer, StructureSchema.SchemaError<any>> =>
-  StructureSchema.asRaw<CardContainer>('cardcontainer', cardContainerSchema, spec);
+export const createCardContainer = (
+  spec: CardContainerSpec
+): Result<CardContainer, StructureSchema.SchemaError<any>> =>
+  StructureSchema.asRaw<CardContainer>(
+    "cardcontainer",
+    cardContainerSchema,
+    spec
+  );

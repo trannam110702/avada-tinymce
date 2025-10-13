@@ -1,25 +1,35 @@
-import { Adt, Fun, Optional, Thunk } from '@ephox/katamari';
+import { Adt, Fun, Optional, Thunk } from "avada-ephox-katamari";
 
-import { SugarElement } from '../../api/node/SugarElement';
-import type { SimSelection } from '../../api/selection/SimSelection';
+import { SugarElement } from "../../api/node/SugarElement";
+import type { SimSelection } from "../../api/selection/SimSelection";
 
-import * as NativeRange from './NativeRange';
+import * as NativeRange from "./NativeRange";
 
-type SelectionDirectionHandler<U> = (start: SugarElement<Node>, soffset: number, finish: SugarElement<Node>, foffset: number) => U;
+type SelectionDirectionHandler<U> = (
+  start: SugarElement<Node>,
+  soffset: number,
+  finish: SugarElement<Node>,
+  foffset: number
+) => U;
 
 export interface SelectionDirection {
-  readonly fold: <U> (
+  readonly fold: <U>(
     ltr: SelectionDirectionHandler<U>,
     rtl: SelectionDirectionHandler<U>
   ) => U;
-  readonly match: <U> (branches: {
+  readonly match: <U>(branches: {
     ltr: SelectionDirectionHandler<U>;
     rtl: SelectionDirectionHandler<U>;
   }) => U;
   readonly log: (label: string) => void;
 }
 
-type SelectionDirectionConstructor = (start: SugarElement<Node>, soffset: number, finish: SugarElement<Node>, foffset: number) => SelectionDirection;
+type SelectionDirectionConstructor = (
+  start: SugarElement<Node>,
+  soffset: number,
+  finish: SugarElement<Node>,
+  foffset: number
+) => SelectionDirection;
 
 interface LtrRtlRanges {
   readonly ltr: () => Range;
@@ -30,33 +40,60 @@ const adt: {
   readonly ltr: SelectionDirectionConstructor;
   readonly rtl: SelectionDirectionConstructor;
 } = Adt.generate([
-  { ltr: [ 'start', 'soffset', 'finish', 'foffset' ] },
-  { rtl: [ 'start', 'soffset', 'finish', 'foffset' ] }
+  { ltr: ["start", "soffset", "finish", "foffset"] },
+  { rtl: ["start", "soffset", "finish", "foffset"] },
 ]);
 
-const fromRange = (win: Window, type: SelectionDirectionConstructor, range: Range): SelectionDirection =>
-  type(SugarElement.fromDom(range.startContainer), range.startOffset, SugarElement.fromDom(range.endContainer), range.endOffset);
+const fromRange = (
+  win: Window,
+  type: SelectionDirectionConstructor,
+  range: Range
+): SelectionDirection =>
+  type(
+    SugarElement.fromDom(range.startContainer),
+    range.startOffset,
+    SugarElement.fromDom(range.endContainer),
+    range.endOffset
+  );
 
-const getRanges = (win: Window, selection: SimSelection): LtrRtlRanges => selection.match<LtrRtlRanges>({
-  domRange: (rng) => {
-    return {
-      ltr: Fun.constant(rng),
-      rtl: Optional.none
-    };
-  },
-  relative: (startSitu, finishSitu) => {
-    return {
-      ltr: Thunk.cached(() => NativeRange.relativeToNative(win, startSitu, finishSitu)),
-      rtl: Thunk.cached(() => Optional.some(NativeRange.relativeToNative(win, finishSitu, startSitu)))
-    };
-  },
-  exact: (start: SugarElement<Node>, soffset: number, finish: SugarElement<Node>, foffset: number) => {
-    return {
-      ltr: Thunk.cached(() => NativeRange.exactToNative(win, start, soffset, finish, foffset)),
-      rtl: Thunk.cached(() => Optional.some(NativeRange.exactToNative(win, finish, foffset, start, soffset)))
-    };
-  }
-});
+const getRanges = (win: Window, selection: SimSelection): LtrRtlRanges =>
+  selection.match<LtrRtlRanges>({
+    domRange: (rng) => {
+      return {
+        ltr: Fun.constant(rng),
+        rtl: Optional.none,
+      };
+    },
+    relative: (startSitu, finishSitu) => {
+      return {
+        ltr: Thunk.cached(() =>
+          NativeRange.relativeToNative(win, startSitu, finishSitu)
+        ),
+        rtl: Thunk.cached(() =>
+          Optional.some(
+            NativeRange.relativeToNative(win, finishSitu, startSitu)
+          )
+        ),
+      };
+    },
+    exact: (
+      start: SugarElement<Node>,
+      soffset: number,
+      finish: SugarElement<Node>,
+      foffset: number
+    ) => {
+      return {
+        ltr: Thunk.cached(() =>
+          NativeRange.exactToNative(win, start, soffset, finish, foffset)
+        ),
+        rtl: Thunk.cached(() =>
+          Optional.some(
+            NativeRange.exactToNative(win, finish, foffset, start, soffset)
+          )
+        ),
+      };
+    },
+  });
 
 const doDiagnose = (win: Window, ranges: LtrRtlRanges): SelectionDirection => {
   // If we cannot create a ranged selection from start > finish, it could be RTL
@@ -65,13 +102,17 @@ const doDiagnose = (win: Window, ranges: LtrRtlRanges): SelectionDirection => {
     // Let's check if it's RTL ... if it is, then reversing the direction will not be collapsed
     const reversed = ranges.rtl().filter((rev) => rev.collapsed === false);
 
-    return reversed.map((rev) =>
-      // We need to use "reversed" here, because the original only has one point (collapsed)
-      adt.rtl(
-        SugarElement.fromDom(rev.endContainer), rev.endOffset,
-        SugarElement.fromDom(rev.startContainer), rev.startOffset
+    return reversed
+      .map((rev) =>
+        // We need to use "reversed" here, because the original only has one point (collapsed)
+        adt.rtl(
+          SugarElement.fromDom(rev.endContainer),
+          rev.endOffset,
+          SugarElement.fromDom(rev.startContainer),
+          rev.startOffset
+        )
       )
-    ).getOrThunk(() => fromRange(win, adt.ltr, rng));
+      .getOrThunk(() => fromRange(win, adt.ltr, rng));
   } else {
     return fromRange(win, adt.ltr, rng);
   }
@@ -97,7 +138,7 @@ const asLtrRange = (win: Window, selection: SimSelection): Range => {
       rng.setStart(finish.dom, foffset);
       rng.setEnd(start.dom, soffset);
       return rng;
-    }
+    },
   });
 };
 

@@ -1,12 +1,16 @@
-import { Optional } from '@ephox/katamari';
-import { SugarElement } from '@ephox/sugar';
+import { Optional } from "avada-ephox-katamari";
+import { SugarElement } from "@ephox/sugar";
 
-import type { FocusManager } from './FocusManagers';
+import type { FocusManager } from "./FocusManagers";
 
-export type KeyRuleHandler<C> = (comp: SugarElement<HTMLElement>, se: Event, config: C) => Optional<boolean>;
+export type KeyRuleHandler<C> = (
+  comp: SugarElement<HTMLElement>,
+  se: Event,
+  config: C
+) => Optional<boolean>;
 
 export enum FocusInsideModes {
-  OnFocusMode = 'onFocus'
+  OnFocusMode = "onFocus",
 }
 
 export interface GeneralKeyingConfig {

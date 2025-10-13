@@ -1,4 +1,4 @@
-import { Arr } from '@ephox/katamari';
+import { Arr } from 'avada-ephox-katamari';
 import { Attribute, Class, OnNode, SelectorFilter, type SugarElement } from '@ephox/sugar';
 
 import type { Ephemera } from './Ephemera';

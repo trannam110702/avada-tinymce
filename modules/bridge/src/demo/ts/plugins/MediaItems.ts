@@ -1,17 +1,17 @@
-import { Fun } from '@ephox/katamari';
+import { Fun } from "avada-ephox-katamari";
 
-import { getDemoRegistry } from '../buttons/DemoRegistry';
+import { getDemoRegistry } from "../buttons/DemoRegistry";
 
 const editor = {
-  on: (_s: string, _f: Function) => { }
+  on: (_s: string, _f: Function) => {},
 };
 
 export const registerMediaItems = (): void => {
-  getDemoRegistry().addToggleButton('media', {
-    type: 'togglebutton',
+  getDemoRegistry().addToggleButton("media", {
+    type: "togglebutton",
     enabled: true,
     onSetup: (buttonApi) => {
-      editor.on('NodeChange', (e: any) => {
+      editor.on("NodeChange", (e: any) => {
         buttonApi.setActive(e);
         // sets active state based on selection
       });
@@ -19,6 +19,6 @@ export const registerMediaItems = (): void => {
     },
     onAction: (_buttonApi) => {
       // opens media dialog
-    }
+    },
   });
 };

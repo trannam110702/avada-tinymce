@@ -1,25 +1,31 @@
-import { FieldSchema, StructureSchema } from '@ephox/boulder';
-import type { Result } from '@ephox/katamari';
+import { FieldSchema, StructureSchema } from "@ephox/boulder";
+import type { Result } from "avada-ephox-katamari";
 
-import { type FormComponentWithLabel, type FormComponentWithLabelSpec, formComponentWithLabelFields } from './FormComponent';
+import {
+  type FormComponentWithLabel,
+  type FormComponentWithLabelSpec,
+  formComponentWithLabelFields,
+} from "./FormComponent";
 
 export interface DropZoneSpec extends FormComponentWithLabelSpec {
-  type: 'dropzone';
+  type: "dropzone";
   context?: string;
 }
 
 export interface DropZone extends FormComponentWithLabel {
-  type: 'dropzone';
+  type: "dropzone";
   context: string;
 }
 
 const dropZoneFields = formComponentWithLabelFields.concat([
-  FieldSchema.defaultedString('context', 'mode:design'),
+  FieldSchema.defaultedString("context", "mode:design"),
 ]);
 
 export const dropZoneSchema = StructureSchema.objOf(dropZoneFields);
 
 export const dropZoneDataProcessor = StructureSchema.arrOfVal();
 
-export const createDropZone = (spec: DropZoneSpec): Result<DropZone, StructureSchema.SchemaError<any>> =>
-  StructureSchema.asRaw<DropZone>('dropzone', dropZoneSchema, spec);
+export const createDropZone = (
+  spec: DropZoneSpec
+): Result<DropZone, StructureSchema.SchemaError<any>> =>
+  StructureSchema.asRaw<DropZone>("dropzone", dropZoneSchema, spec);

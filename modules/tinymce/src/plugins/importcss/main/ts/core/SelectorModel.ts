@@ -1,4 +1,4 @@
-import { Arr } from '@ephox/katamari';
+import { Arr } from "avada-ephox-katamari";
 
 export interface SelectorFormatItem {
   readonly title: string;
@@ -11,23 +11,26 @@ export interface SelectorMenuItem {
 }
 
 export interface SelectorModel {
-  readonly addItemToGroup: (groupTitle: string, itemInfo: SelectorFormatItem) => void;
+  readonly addItemToGroup: (
+    groupTitle: string,
+    itemInfo: SelectorFormatItem
+  ) => void;
   readonly addItem: (itemInfo: SelectorFormatItem) => void;
   readonly toFormats: () => Array<SelectorMenuItem | SelectorFormatItem>;
 }
 
 const generate = (): SelectorModel => {
-  const ungroupedOrder: SelectorFormatItem[] = [ ];
-  const groupOrder: string[] = [ ];
+  const ungroupedOrder: SelectorFormatItem[] = [];
+  const groupOrder: string[] = [];
 
-  const groups: Record<string, SelectorFormatItem[]> = { };
+  const groups: Record<string, SelectorFormatItem[]> = {};
 
   const addItemToGroup = (groupTitle: string, itemInfo: SelectorFormatItem) => {
     if (groups[groupTitle]) {
       groups[groupTitle].push(itemInfo);
     } else {
       groupOrder.push(groupTitle);
-      groups[groupTitle] = [ itemInfo ];
+      groups[groupTitle] = [itemInfo];
     }
   };
 
@@ -36,13 +39,20 @@ const generate = (): SelectorModel => {
   };
 
   const toFormats = (): Array<SelectorMenuItem | SelectorFormatItem> => {
-    const groupItems = Arr.bind(groupOrder, (g): Array<SelectorMenuItem | SelectorFormatItem> => {
-      const items = groups[g];
-      return items.length === 0 ? [ ] : [{
-        title: g,
-        items
-      }];
-    });
+    const groupItems = Arr.bind(
+      groupOrder,
+      (g): Array<SelectorMenuItem | SelectorFormatItem> => {
+        const items = groups[g];
+        return items.length === 0
+          ? []
+          : [
+              {
+                title: g,
+                items,
+              },
+            ];
+      }
+    );
 
     return groupItems.concat(ungroupedOrder);
   };
@@ -50,10 +60,8 @@ const generate = (): SelectorModel => {
   return {
     addItemToGroup,
     addItem,
-    toFormats
+    toFormats,
   };
 };
 
-export {
-  generate
-};
+export { generate };

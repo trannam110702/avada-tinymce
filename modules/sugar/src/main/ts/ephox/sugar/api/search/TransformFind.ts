@@ -1,10 +1,15 @@
-import { Fun, Optional, Type } from '@ephox/katamari';
+import { Fun, Optional, Type } from "avada-ephox-katamari";
 
-import { SugarElement } from '../node/SugarElement';
+import { SugarElement } from "../node/SugarElement";
 
-const ensureIsRoot = (isRoot?: (e: SugarElement<Node>) => boolean) => Type.isFunction(isRoot) ? isRoot : Fun.never;
+const ensureIsRoot = (isRoot?: (e: SugarElement<Node>) => boolean) =>
+  Type.isFunction(isRoot) ? isRoot : Fun.never;
 
-const ancestor = <A> (scope: SugarElement<Node>, transform: (e: SugarElement<Node>) => Optional<A>, isRoot?: (e: SugarElement<Node>) => boolean): Optional<A> => {
+const ancestor = <A>(
+  scope: SugarElement<Node>,
+  transform: (e: SugarElement<Node>) => Optional<A>,
+  isRoot?: (e: SugarElement<Node>) => boolean
+): Optional<A> => {
   let element = scope.dom;
   const stop = ensureIsRoot(isRoot);
 
@@ -22,10 +27,16 @@ const ancestor = <A> (scope: SugarElement<Node>, transform: (e: SugarElement<Nod
   return Optional.none<A>();
 };
 
-const closest = <A> (scope: SugarElement<Node>, transform: (e: SugarElement<Node>) => Optional<A>, isRoot?: (e: SugarElement<Node>) => boolean): Optional<A> => {
+const closest = <A>(
+  scope: SugarElement<Node>,
+  transform: (e: SugarElement<Node>) => Optional<A>,
+  isRoot?: (e: SugarElement<Node>) => boolean
+): Optional<A> => {
   const current = transform(scope);
   const stop = ensureIsRoot(isRoot);
-  return current.orThunk(() => stop(scope) ? Optional.none<A>() : ancestor(scope, transform, stop));
+  return current.orThunk(() =>
+    stop(scope) ? Optional.none<A>() : ancestor(scope, transform, stop)
+  );
 };
 
 export { ancestor, closest };

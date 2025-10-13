@@ -1,8 +1,8 @@
-import { Arr, Obj, Type } from '@ephox/katamari';
+import { Arr, Obj, Type } from "avada-ephox-katamari";
 
-import ScriptLoader from './dom/ScriptLoader';
-import type Editor from './Editor';
-import I18n from './util/I18n';
+import ScriptLoader from "./dom/ScriptLoader";
+import type Editor from "./Editor";
+import I18n from "./util/I18n";
 
 /**
  * TinyMCE theme pseudo class. Allows for a custom theme to be used with TinyMCE when registered using the ThemeManager.
@@ -96,7 +96,7 @@ export interface UrlObject {
   suffix: string;
 }
 
-type WaitState = 'added' | 'loaded';
+type WaitState = "added" | "loaded";
 
 export type AddOnConstructor<T> = (editor: Editor, url: string) => T;
 
@@ -117,10 +117,14 @@ const AddOnManager = <T>(): AddOnManager<T> => {
   const items: AddOnConstructor<T>[] = [];
   const urls: Record<string, string> = {};
   const lookup: Record<string, { instance: AddOnConstructor<T> }> = {};
-  const _listeners: { name: string; state: WaitState; resolve: () => void }[] = [];
+  const _listeners: { name: string; state: WaitState; resolve: () => void }[] =
+    [];
 
   const runListeners = (name: string, state: WaitState) => {
-    const matchedListeners = Arr.filter(_listeners, (listener) => listener.name === name && listener.state === state);
+    const matchedListeners = Arr.filter(
+      _listeners,
+      (listener) => listener.name === name && listener.state === state
+    );
     Arr.each(matchedListeners, (listener) => listener.resolve());
   };
 
@@ -137,14 +141,17 @@ const AddOnManager = <T>(): AddOnManager<T> => {
 
   const loadLanguagePack = (name: string, languages?: string): void => {
     const language = I18n.getCode();
-    const wrappedLanguages = ',' + (languages || '') + ',';
+    const wrappedLanguages = "," + (languages || "") + ",";
 
-    if (!language || languages && wrappedLanguages.indexOf(',' + language + ',') === -1) {
+    if (
+      !language ||
+      (languages && wrappedLanguages.indexOf("," + language + ",") === -1)
+    ) {
       return;
     }
 
     // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    ScriptLoader.ScriptLoader.add(urls[name] + '/langs/' + language + '.js');
+    ScriptLoader.ScriptLoader.add(urls[name] + "/langs/" + language + ".js");
   };
 
   const requireLangPack = (name: string, languages?: string) => {
@@ -153,7 +160,7 @@ const AddOnManager = <T>(): AddOnManager<T> => {
         loadLanguagePack(name, languages);
       } else {
         // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        waitFor(name, 'loaded').then(() => loadLanguagePack(name, languages));
+        waitFor(name, "loaded").then(() => loadLanguagePack(name, languages));
       }
     }
   };
@@ -162,7 +169,7 @@ const AddOnManager = <T>(): AddOnManager<T> => {
     items.push(addOn);
     lookup[id] = { instance: addOn };
 
-    runListeners(id, 'added');
+    runListeners(id, "added");
 
     return addOn;
   };
@@ -172,11 +179,14 @@ const AddOnManager = <T>(): AddOnManager<T> => {
     delete lookup[name];
   };
 
-  const createUrl = (baseUrl: string | UrlObject, dep: string | UrlObject): UrlObject => {
+  const createUrl = (
+    baseUrl: string | UrlObject,
+    dep: string | UrlObject
+  ): UrlObject => {
     if (Type.isString(dep)) {
-      return Type.isString(baseUrl) ?
-        { prefix: '', resource: dep, suffix: '' } :
-        { prefix: baseUrl.prefix, resource: dep, suffix: baseUrl.suffix };
+      return Type.isString(baseUrl)
+        ? { prefix: "", resource: dep, suffix: "" }
+        : { prefix: baseUrl.prefix, resource: dep, suffix: baseUrl.suffix };
     } else {
       return dep;
     }
@@ -187,16 +197,18 @@ const AddOnManager = <T>(): AddOnManager<T> => {
       return Promise.resolve();
     }
 
-    let urlString = Type.isString(addOnUrl) ? addOnUrl : addOnUrl.prefix + addOnUrl.resource + addOnUrl.suffix;
+    let urlString = Type.isString(addOnUrl)
+      ? addOnUrl
+      : addOnUrl.prefix + addOnUrl.resource + addOnUrl.suffix;
 
-    if (urlString.indexOf('/') !== 0 && urlString.indexOf('://') === -1) {
-      urlString = AddOnManager.baseURL + '/' + urlString;
+    if (urlString.indexOf("/") !== 0 && urlString.indexOf("://") === -1) {
+      urlString = AddOnManager.baseURL + "/" + urlString;
     }
 
-    urls[name] = urlString.substring(0, urlString.lastIndexOf('/'));
+    urls[name] = urlString.substring(0, urlString.lastIndexOf("/"));
 
     const done = () => {
-      runListeners(name, 'loaded');
+      runListeners(name, "loaded");
       return Promise.resolve();
     };
 
@@ -207,10 +219,13 @@ const AddOnManager = <T>(): AddOnManager<T> => {
     }
   };
 
-  const waitFor = (name: string, state: 'added' | 'loaded' = 'added'): Promise<void> => {
-    if (state === 'added' && isAdded(name)) {
+  const waitFor = (
+    name: string,
+    state: "added" | "loaded" = "added"
+  ): Promise<void> => {
+    if (state === "added" && isAdded(name)) {
       return Promise.resolve();
-    } else if (state === 'loaded' && isLoaded(name)) {
+    } else if (state === "loaded" && isLoaded(name)) {
       return Promise.resolve();
     } else {
       return new Promise((resolve) => {
@@ -290,13 +305,12 @@ const AddOnManager = <T>(): AddOnManager<T> => {
      */
     load,
 
-    waitFor
-
+    waitFor,
   };
 };
 
 AddOnManager.languageLoad = true;
-AddOnManager.baseURL = '';
+AddOnManager.baseURL = "";
 AddOnManager.PluginManager = AddOnManager<any>();
 AddOnManager.ThemeManager = AddOnManager<any>();
 AddOnManager.ModelManager = AddOnManager<any>();

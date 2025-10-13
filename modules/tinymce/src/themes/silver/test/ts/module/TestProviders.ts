@@ -1,11 +1,11 @@
-import type { TooltippingTypes } from '@ephox/alloy';
-import { Fun } from '@ephox/katamari';
+import type { TooltippingTypes } from "avada-ephox-alloy";
+import { Fun } from "avada-ephox-katamari";
 
-import I18n from 'tinymce/core/api/util/I18n';
-import type { UiFactoryBackstageProviders } from 'tinymce/themes/silver/backstage/Backstage';
+import I18n from "tinymce/core/api/util/I18n";
+import type { UiFactoryBackstageProviders } from "tinymce/themes/silver/backstage/Backstage";
 
 const defaultOptions: Record<string, any> = {
-  images_file_types: 'jpeg,jpg,jpe,jfi,jif,jfif,png,gif,bmp,webp'
+  images_file_types: "jpeg,jpg,jpe,jfi,jif,jfif,png,gif,bmp,webp",
 };
 
 export default {
@@ -14,18 +14,21 @@ export default {
   translate: I18n.translate,
   isDisabled: Fun.never,
   getOption: <T>(name: string): T | undefined => defaultOptions[name],
-  checkUiComponentContext: Fun.constant({ contextType: 'any', shouldDisable: false }),
+  checkUiComponentContext: Fun.constant({
+    contextType: "any",
+    shouldDisable: false,
+  }),
   tooltips: {
     getConfig: (): TooltippingTypes.TooltippingConfigSpec => {
       return {
         lazySink: {},
         tooltipDom: {
-          tag: 'div'
-        }
+          tag: "div",
+        },
       } as any;
     },
     getComponents: () => {
       return [] as any;
     },
-  }
+  },
 } as UiFactoryBackstageProviders;

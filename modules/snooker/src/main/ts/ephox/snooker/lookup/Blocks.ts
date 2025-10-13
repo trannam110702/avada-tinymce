@@ -1,8 +1,8 @@
-import { Arr, Fun, Optional } from '@ephox/katamari';
-import type { SugarElement } from '@ephox/sugar';
+import { Arr, Fun, Optional } from "avada-ephox-katamari";
+import type { SugarElement } from "@ephox/sugar";
 
-import type { DetailExt } from '../api/Structs';
-import { Warehouse } from '../api/Warehouse';
+import type { DetailExt } from "../api/Structs";
+import { Warehouse } from "../api/Warehouse";
 
 type ValidCellFn = (cell: SugarElement<HTMLTableCellElement>) => boolean;
 
@@ -12,7 +12,10 @@ type ValidCellFn = (cell: SugarElement<HTMLTableCellElement>) => boolean;
  * sizes that are only available through the difference of two
  * spanning columns.
  */
-const columns = (warehouse: Warehouse, isValidCell: ValidCellFn = Fun.always): Optional<SugarElement<HTMLTableCellElement>>[] => {
+const columns = (
+  warehouse: Warehouse,
+  isValidCell: ValidCellFn = Fun.always
+): Optional<SugarElement<HTMLTableCellElement>>[] => {
   const grid = warehouse.grid;
   const cols = Arr.range(grid.columns, Fun.identity);
   const rowsArr = Arr.range(grid.rows, Fun.identity);
@@ -25,7 +28,8 @@ const columns = (warehouse: Warehouse, isValidCell: ValidCellFn = Fun.always): O
           .toArray()
       );
 
-    const isValid = (detail: DetailExt) => detail.colspan === 1 && isValidCell(detail.element);
+    const isValid = (detail: DetailExt) =>
+      detail.colspan === 1 && isValidCell(detail.element);
     const getFallback = () => Warehouse.getAt(warehouse, 0, col);
     return decide(getBlock, isValid, getFallback);
   });
@@ -38,26 +42,31 @@ const decide = (
 ): Optional<SugarElement<HTMLTableCellElement>> => {
   const inBlock = getBlock();
   const validInBlock = Arr.find(inBlock, isValid);
-  const detailOption = validInBlock.orThunk(() => Optional.from(inBlock[0]).orThunk(getFallback));
+  const detailOption = validInBlock.orThunk(() =>
+    Optional.from(inBlock[0]).orThunk(getFallback)
+  );
   return detailOption.map((detail) => detail.element);
 };
 
-const rows = (warehouse: Warehouse): Optional<SugarElement<HTMLTableCellElement>>[] => {
+const rows = (
+  warehouse: Warehouse
+): Optional<SugarElement<HTMLTableCellElement>>[] => {
   const grid = warehouse.grid;
   const rowsArr = Arr.range(grid.rows, Fun.identity);
   const cols = Arr.range(grid.columns, Fun.identity);
 
   return Arr.map(rowsArr, (row) => {
-    const getBlock = () => Arr.bind(cols, (c) => Warehouse.getAt(warehouse, row, c)
-      .filter((detail) => detail.row === row)
-      .fold(Fun.constant([] as DetailExt[]), (detail) => [ detail ])
-    );
+    const getBlock = () =>
+      Arr.bind(cols, (c) =>
+        Warehouse.getAt(warehouse, row, c)
+          .filter((detail) => detail.row === row)
+          .fold(Fun.constant([] as DetailExt[]), (detail) => [detail])
+      );
 
     const isSingle = (detail: DetailExt) => detail.rowspan === 1;
     const getFallback = () => Warehouse.getAt(warehouse, row, 0);
     return decide(getBlock, isSingle, getFallback);
   });
-
 };
 
 export { columns, rows };

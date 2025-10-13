@@ -1,22 +1,26 @@
-import type { FieldProcessor } from '@ephox/boulder';
-import { Fun, Singleton } from '@ephox/katamari';
-import type { EventArgs } from '@ephox/sugar';
+import type { FieldProcessor } from "@ephox/boulder";
+import { Fun, Singleton } from "avada-ephox-katamari";
+import type { EventArgs } from "@ephox/sugar";
 
-import type { AlloyComponent } from '../../api/component/ComponentApi';
-import * as AlloyEvents from '../../api/events/AlloyEvents';
-import * as NativeEvents from '../../api/events/NativeEvents';
-import * as Fields from '../../data/Fields';
-import type { BlockerDragApi } from '../common/BlockerTypes';
-import * as BlockerUtils from '../common/BlockerUtils';
-import * as DraggingSchema from '../common/DraggingSchema';
-import type { DraggingState } from '../common/DraggingTypes';
-import * as DragUtils from '../common/DragUtils';
+import type { AlloyComponent } from "../../api/component/ComponentApi";
+import * as AlloyEvents from "../../api/events/AlloyEvents";
+import * as NativeEvents from "../../api/events/NativeEvents";
+import * as Fields from "../../data/Fields";
+import type { BlockerDragApi } from "../common/BlockerTypes";
+import * as BlockerUtils from "../common/BlockerUtils";
+import * as DraggingSchema from "../common/DraggingSchema";
+import type { DraggingState } from "../common/DraggingTypes";
+import * as DragUtils from "../common/DragUtils";
 
-import * as TouchBlockerEvents from './TouchBlockerEvents';
-import * as TouchData from './TouchData';
-import type { TouchDraggingConfig } from './TouchDraggingTypes';
+import * as TouchBlockerEvents from "./TouchBlockerEvents";
+import * as TouchData from "./TouchData";
+import type { TouchDraggingConfig } from "./TouchDraggingTypes";
 
-const events = <E>(dragConfig: TouchDraggingConfig<E>, dragState: DraggingState, updateStartState: (comp: AlloyComponent) => void): Array<AlloyEvents.AlloyEventKeyAndHandler<EventArgs<TouchEvent>>> => {
+const events = <E>(
+  dragConfig: TouchDraggingConfig<E>,
+  dragState: DraggingState,
+  updateStartState: (comp: AlloyComponent) => void
+): Array<AlloyEvents.AlloyEventKeyAndHandler<EventArgs<TouchEvent>>> => {
   const blockerSingleton = Singleton.value<AlloyComponent>();
 
   const stopBlocking = (component: AlloyComponent) => {
@@ -40,10 +44,14 @@ const events = <E>(dragConfig: TouchDraggingConfig<E>, dragState: DraggingState,
         forceDrop: stop,
         move: (event) => {
           DragUtils.move(component, dragConfig, dragState, TouchData, event);
-        }
+        },
       };
 
-      const blocker = BlockerUtils.createComponent(component, dragConfig.blockerClass, TouchBlockerEvents.init(dragApi));
+      const blocker = BlockerUtils.createComponent(
+        component,
+        dragConfig.blockerClass,
+        TouchBlockerEvents.init(dragApi)
+      );
       blockerSingleton.set(blocker);
 
       const start = () => {
@@ -53,26 +61,32 @@ const events = <E>(dragConfig: TouchDraggingConfig<E>, dragState: DraggingState,
 
       start();
     }),
-    AlloyEvents.run<EventArgs<TouchEvent>>(NativeEvents.touchmove(), (component, simulatedEvent) => {
-      simulatedEvent.stop();
-      DragUtils.move(component, dragConfig, dragState, TouchData, simulatedEvent.event);
-    }),
+    AlloyEvents.run<EventArgs<TouchEvent>>(
+      NativeEvents.touchmove(),
+      (component, simulatedEvent) => {
+        simulatedEvent.stop();
+        DragUtils.move(
+          component,
+          dragConfig,
+          dragState,
+          TouchData,
+          simulatedEvent.event
+        );
+      }
+    ),
     AlloyEvents.run(NativeEvents.touchend(), (component, simulatedEvent) => {
       simulatedEvent.stop();
       stopBlocking(component);
     }),
-    AlloyEvents.run(NativeEvents.touchcancel(), stopBlocking)
+    AlloyEvents.run(NativeEvents.touchcancel(), stopBlocking),
   ];
 };
 
 const schema: FieldProcessor[] = [
   ...DraggingSchema.schema,
-  Fields.output('dragger', {
-    handlers: DragUtils.handlers(events)
-  })
+  Fields.output("dragger", {
+    handlers: DragUtils.handlers(events),
+  }),
 ];
 
-export {
-  events,
-  schema
-};
+export { events, schema };

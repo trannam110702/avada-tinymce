@@ -1,14 +1,13 @@
-import type { Optional } from '@ephox/katamari';
+import type { Optional } from "avada-ephox-katamari";
 
-import { NodeValue } from '../../impl/NodeValue';
+import { NodeValue } from "../../impl/NodeValue";
 
-import type { SugarElement } from './SugarElement';
-import * as SugarNode from './SugarNode';
+import type { SugarElement } from "./SugarElement";
+import * as SugarNode from "./SugarNode";
 
-const api = NodeValue(SugarNode.isComment, 'comment');
+const api = NodeValue(SugarNode.isComment, "comment");
 
-const get = (element: SugarElement<Comment>): string =>
-  api.get(element);
+const get = (element: SugarElement<Comment>): string => api.get(element);
 
 const getOption = (element: SugarElement<Node>): Optional<string> =>
   api.getOption(element);
@@ -16,8 +15,4 @@ const getOption = (element: SugarElement<Node>): Optional<string> =>
 const set = (element: SugarElement<Comment>, value: string): void =>
   api.set(element, value);
 
-export {
-  get,
-  getOption,
-  set
-};
+export { get, getOption, set };

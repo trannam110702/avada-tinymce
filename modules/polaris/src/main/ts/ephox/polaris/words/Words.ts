@@ -1,14 +1,14 @@
-import { Arr } from '@ephox/katamari';
+import { Arr } from "avada-ephox-katamari";
 
-import { type CharacterMap, classify } from './StringMapper';
-import * as UnicodeData from './UnicodeData';
-import { isWordBoundary } from './WordBoundary';
+import { type CharacterMap, classify } from "./StringMapper";
+import * as UnicodeData from "./UnicodeData";
+import { isWordBoundary } from "./WordBoundary";
 
 const EMPTY_STRING = UnicodeData.EMPTY_STRING;
 const WHITESPACE = UnicodeData.WHITESPACE;
 const PUNCTUATION = UnicodeData.PUNCTUATION;
 
-const isProtocol = (str: string): boolean => str === 'http' || str === 'https';
+const isProtocol = (str: string): boolean => str === "http" || str === "https";
 
 const findWordEnd = (characters: string[], startIndex: number) => {
   let i: number;
@@ -22,8 +22,10 @@ const findWordEnd = (characters: string[], startIndex: number) => {
 
 const findUrlEnd = (characters: string[], startIndex: number): number => {
   const endIndex = findWordEnd(characters, startIndex + 1);
-  const peakedWord = characters.slice(startIndex + 1, endIndex).join(EMPTY_STRING);
-  return peakedWord.substr(0, 3) === '://' ? endIndex : startIndex;
+  const peakedWord = characters
+    .slice(startIndex + 1, endIndex)
+    .join(EMPTY_STRING);
+  return peakedWord.substr(0, 3) === "://" ? endIndex : startIndex;
 };
 
 export type Word<T> = T[];
@@ -38,7 +40,12 @@ export interface WordsWithIndices<T> {
   readonly indices: WordIndex[];
 }
 
-const findWordsWithIndices = <T>(chars: Word<T>, sChars: string[], characterMap: CharacterMap, options: WordOptions): WordsWithIndices<T> => {
+const findWordsWithIndices = <T>(
+  chars: Word<T>,
+  sChars: string[],
+  characterMap: CharacterMap,
+  options: WordOptions
+): WordsWithIndices<T> => {
   const words: Word<T>[] = [];
   const indices: WordIndex[] = [];
   let word: Word<T> = [];
@@ -46,7 +53,6 @@ const findWordsWithIndices = <T>(chars: Word<T>, sChars: string[], characterMap:
   // Loop through each character in the classification map and determine whether
   // it precedes a word boundary, building an array of distinct words as we go.
   for (let i = 0; i < characterMap.length; ++i) {
-
     // Append this character to the current word.
     word.push(chars[i]);
 
@@ -70,16 +76,16 @@ const findWordsWithIndices = <T>(chars: Word<T>, sChars: string[], characterMap:
         }
 
         // If the word is an abbreviation, include the next character if it's a period.
-        if (sChars[i + 1] === '.' && /^([a-zA-Z]\.)+$/.test(str + '.')) {
+        if (sChars[i + 1] === "." && /^([a-zA-Z]\.)+$/.test(str + ".")) {
           word.push(chars[i + 1]);
           indices.push({
             start: startOfWord,
-            end: endOfWord + 1
+            end: endOfWord + 1,
           });
         } else {
           indices.push({
             start: startOfWord,
-            end: endOfWord
+            end: endOfWord,
           });
         }
         words.push(word);
@@ -99,23 +105,27 @@ export interface WordOptions {
 
 const getDefaultOptions = (): WordOptions => ({
   includeWhitespace: false,
-  includePunctuation: false
+  includePunctuation: false,
 });
 
-const getWordsWithIndices = <T>(chars: Word<T>, extract: (char: T) => string, options?: WordOptions): WordsWithIndices<T> => {
+const getWordsWithIndices = <T>(
+  chars: Word<T>,
+  extract: (char: T) => string,
+  options?: WordOptions
+): WordsWithIndices<T> => {
   options = {
     ...getDefaultOptions(),
-    ...options
+    ...options,
   };
   const extractedChars: string[] = Arr.map(chars, extract);
   const characterMap: CharacterMap = classify(extractedChars);
   return findWordsWithIndices(chars, extractedChars, characterMap, options);
 };
 
-const getWords = <T>(chars: Word<T>, extract: (char: T) => string, options?: WordOptions): Word<T>[] =>
-  getWordsWithIndices(chars, extract, options).words;
+const getWords = <T>(
+  chars: Word<T>,
+  extract: (char: T) => string,
+  options?: WordOptions
+): Word<T>[] => getWordsWithIndices(chars, extract, options).words;
 
-export {
-  getWords,
-  getWordsWithIndices
-};
+export { getWords, getWordsWithIndices };

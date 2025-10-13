@@ -1,9 +1,9 @@
-import { Fun } from '@ephox/katamari';
+import { Fun } from "avada-ephox-katamari";
 
-import * as Bookmarks from '../../bookmark/Bookmarks';
-import type { Bookmark } from '../../bookmark/BookmarkTypes';
+import * as Bookmarks from "../../bookmark/Bookmarks";
+import type { Bookmark } from "../../bookmark/BookmarkTypes";
 
-import type EditorSelection from './Selection';
+import type EditorSelection from "./Selection";
 
 /**
  * This class handles selection bookmarks.
@@ -58,7 +58,7 @@ const BookmarkManager = (selection: EditorSelection): BookmarkManager => {
      * // Restore the selection bookmark
      * tinymce.activeEditor.selection.moveToBookmark(bm);
      */
-    moveToBookmark: Fun.curry(Bookmarks.moveToBookmark, selection)
+    moveToBookmark: Fun.curry(Bookmarks.moveToBookmark, selection),
   };
 };
 

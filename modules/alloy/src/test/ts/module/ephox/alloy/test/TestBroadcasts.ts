@@ -1,4 +1,4 @@
-import { GeneralSteps, Logger, Step, UiFinder } from '@ephox/agar';
+import { GeneralSteps, Logger, Step, UiFinder } from 'avada-ephox-agar';
 import type { SugarElement } from '@ephox/sugar';
 
 import type { GuiSystem } from 'ephox/alloy/api/system/Gui';

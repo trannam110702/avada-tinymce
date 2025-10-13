@@ -1,7 +1,7 @@
-import { Fun, Optional } from '@ephox/katamari';
-import { Pattern, Search } from '@ephox/polaris';
+import { Fun, Optional } from "avada-ephox-katamari";
+import { Pattern, Search } from "@ephox/polaris";
 
-const wordstart = new RegExp(Pattern.wordbreak() + '+', 'g');
+const wordstart = new RegExp(Pattern.wordbreak() + "+", "g");
 
 const zero = Fun.constant(0);
 
@@ -27,7 +27,10 @@ const firstWord = (text: string): Optional<string> => {
  * Returns the index position of a break when going left (i.e. last word break)
  */
 const leftBreak = (text: string): Optional<number> => {
-  const indices = Search.findall(text, Pattern.custom(Pattern.wordbreak(), zero, zero, Optional.none()));
+  const indices = Search.findall(
+    text,
+    Pattern.custom(Pattern.wordbreak(), zero, zero, Optional.none())
+  );
   return Optional.from(indices[indices.length - 1]).map((match) => {
     return match.start;
   });
@@ -46,10 +49,4 @@ const hasBreak = (text: string): boolean => {
   return rightBreak(text).isSome();
 };
 
-export {
-  firstWord,
-  lastWord,
-  leftBreak,
-  rightBreak,
-  hasBreak
-};
+export { firstWord, lastWord, leftBreak, rightBreak, hasBreak };

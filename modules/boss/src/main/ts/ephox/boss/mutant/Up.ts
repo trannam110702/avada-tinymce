@@ -1,17 +1,21 @@
-import { Fun, Optional } from '@ephox/katamari';
+import { Fun, Optional } from "avada-ephox-katamari";
 
-import type { Gene } from '../api/Gene';
+import type { Gene } from "../api/Gene";
 
-import * as Comparator from './Comparator';
+import * as Comparator from "./Comparator";
 
 const selector = (item: Gene, query: string): Optional<Gene> => {
   return item.parent.bind((parent) => {
-    return Comparator.is(parent, query) ? Optional.some(parent) : selector(parent, query);
+    return Comparator.is(parent, query)
+      ? Optional.some(parent)
+      : selector(parent, query);
   });
 };
 
 const closest = (scope: Gene, query: string): Optional<Gene> => {
-  return Comparator.is(scope, query) ? Optional.some(scope) : selector(scope, query);
+  return Comparator.is(scope, query)
+    ? Optional.some(scope)
+    : selector(scope, query);
 };
 
 const top = (item: Gene): Gene => {
@@ -28,14 +32,8 @@ const predicate = (item: Gene, f: (e: Gene) => boolean): Optional<Gene> => {
 
 const all = (item: Gene): Gene[] => {
   return item.parent.fold(Fun.constant([]), (parent) => {
-    return [ parent ].concat(all(parent));
+    return [parent].concat(all(parent));
   });
 };
 
-export {
-  selector,
-  closest,
-  predicate,
-  all,
-  top
-};
+export { selector, closest, predicate, all, top };

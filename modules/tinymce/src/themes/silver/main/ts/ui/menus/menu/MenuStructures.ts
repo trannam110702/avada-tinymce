@@ -1,112 +1,140 @@
-import { Menu as AlloyMenu, type AlloySpec, type ItemTypes, type RawDomSchema, type SimpleSpec } from '@ephox/alloy';
-import { Arr, Fun, Id, Obj } from '@ephox/katamari';
+import {
+  Menu as AlloyMenu,
+  type AlloySpec,
+  type ItemTypes,
+  type RawDomSchema,
+  type SimpleSpec,
+} from "avada-ephox-alloy";
+import { Arr, Fun, Id, Obj } from "avada-ephox-katamari";
 
-import I18n from 'tinymce/core/api/util/I18n';
+import I18n from "tinymce/core/api/util/I18n";
 
-import type { SearchMenuWithFieldMode } from './searchable/SearchableMenu';
-import { renderMenuSearcher } from './searchable/SearchableMenuField';
-import { augmentWithAria, searchResultsClass } from './searchable/SearchableMenus';
+import type { SearchMenuWithFieldMode } from "./searchable/SearchableMenu";
+import { renderMenuSearcher } from "./searchable/SearchableMenuField";
+import {
+  augmentWithAria,
+  searchResultsClass,
+} from "./searchable/SearchableMenus";
 
 export interface StructureSpec extends SimpleSpec {
   readonly dom: RawDomSchema;
   readonly components: AlloySpec[];
 }
 
-const widgetAriaLabel = 'Use arrow keys to navigate.';
+const widgetAriaLabel = "Use arrow keys to navigate.";
 
-const chunk = <I>(rowDom: RawDomSchema, numColumns: number) => (items: I[]): Array<{ dom: RawDomSchema; components: I[] }> => {
-  const chunks = Arr.chunk(items, numColumns);
-  return Arr.map(chunks, (c) => ({
-    dom: rowDom,
-    components: c
-  }));
-};
+const chunk =
+  <I>(rowDom: RawDomSchema, numColumns: number) =>
+  (items: I[]): Array<{ dom: RawDomSchema; components: I[] }> => {
+    const chunks = Arr.chunk(items, numColumns);
+    return Arr.map(chunks, (c) => ({
+      dom: rowDom,
+      components: c,
+    }));
+  };
 
-const forSwatch = (columns: number | 'auto'): StructureSpec => ({
+const forSwatch = (columns: number | "auto"): StructureSpec => ({
   dom: {
-    tag: 'div',
-    classes: [ 'tox-menu', 'tox-swatches-menu' ],
+    tag: "div",
+    classes: ["tox-menu", "tox-swatches-menu"],
     attributes: {
-      'aria-label': I18n.translate(widgetAriaLabel)
-    }
+      "aria-label": I18n.translate(widgetAriaLabel),
+    },
   },
   components: [
     {
       dom: {
-        tag: 'div',
-        classes: [ 'tox-swatches' ]
+        tag: "div",
+        classes: ["tox-swatches"],
       },
       components: [
         AlloyMenu.parts.items({
-          preprocess: columns !== 'auto' ? chunk(
-            {
-              tag: 'div',
-              classes: [ 'tox-swatches__row' ]
-            },
-            columns
-          ) : Fun.identity
-        })
-      ]
-    }
-  ]
+          preprocess:
+            columns !== "auto"
+              ? chunk(
+                  {
+                    tag: "div",
+                    classes: ["tox-swatches__row"],
+                  },
+                  columns
+                )
+              : Fun.identity,
+        }),
+      ],
+    },
+  ],
 });
 
-const forImageSelector = (columns: number | 'auto'): StructureSpec => ({
+const forImageSelector = (columns: number | "auto"): StructureSpec => ({
   dom: {
-    tag: 'div',
-    classes: [ 'tox-menu', 'tox-image-selector-menu' ]
+    tag: "div",
+    classes: ["tox-menu", "tox-image-selector-menu"],
   },
   components: [
     {
       dom: {
-        tag: 'div',
-        classes: [ 'tox-image-selector' ]
+        tag: "div",
+        classes: ["tox-image-selector"],
       },
       components: [
         AlloyMenu.parts.items({
-          preprocess: columns !== 'auto' ? chunk(
-            {
-              tag: 'div',
-              classes: [ 'tox-image-selector__row' ]
-            },
-            columns
-          ) : Fun.identity
-        })
-      ]
-    }
-  ]
+          preprocess:
+            columns !== "auto"
+              ? chunk(
+                  {
+                    tag: "div",
+                    classes: ["tox-image-selector__row"],
+                  },
+                  columns
+                )
+              : Fun.identity,
+        }),
+      ],
+    },
+  ],
 });
 
 const forToolbar = (columns: number): StructureSpec => ({
   dom: {
-    tag: 'div',
+    tag: "div",
     // TODO: Configurable lg setting?
-    classes: [ 'tox-menu', 'tox-collection', 'tox-collection--toolbar', 'tox-collection--toolbar-lg' ]
+    classes: [
+      "tox-menu",
+      "tox-collection",
+      "tox-collection--toolbar",
+      "tox-collection--toolbar-lg",
+    ],
   },
   components: [
     AlloyMenu.parts.items({
       preprocess: chunk(
         {
-          tag: 'div',
-          classes: [ 'tox-collection__group' ]
+          tag: "div",
+          classes: ["tox-collection__group"],
         },
         columns
-      )
-    })
-  ]
+      ),
+    }),
+  ],
 });
 
 // NOTE: That type signature isn't quite true.
-const preprocessCollection = (items: ItemTypes.ItemSpec[], isSeparator: (a: ItemTypes.ItemSpec, index: number) => boolean): AlloySpec[] => {
-  const allSplits: ItemTypes.ItemSpec[][] = [ ];
-  let currentSplit: ItemTypes.ItemSpec[] = [ ];
+const preprocessCollection = (
+  items: ItemTypes.ItemSpec[],
+  isSeparator: (a: ItemTypes.ItemSpec, index: number) => boolean
+): AlloySpec[] => {
+  const allSplits: ItemTypes.ItemSpec[][] = [];
+  let currentSplit: ItemTypes.ItemSpec[] = [];
   Arr.each(items, (item, i) => {
     if (isSeparator(item, i)) {
       if (currentSplit.length > 0) {
         allSplits.push(currentSplit);
       }
-      currentSplit = [ ];
-      if (Obj.has(item.dom, 'innerHtml') || item.components && item.components.length > 0) {
+      currentSplit = [];
+      if (
+        Obj.has(item.dom, "innerHtml") ||
+        (item.components && item.components.length > 0)
+      ) {
         currentSplit.push(item);
       }
     } else {
@@ -120,15 +148,15 @@ const preprocessCollection = (items: ItemTypes.ItemSpec[], isSeparator: (a: Item
 
   return Arr.map(allSplits, (s) => ({
     dom: {
-      tag: 'div',
-      classes: [ 'tox-collection__group' ]
+      tag: "div",
+      classes: ["tox-collection__group"],
     },
-    components: s
+    components: s,
   }));
 };
 
 const insertItemsPlaceholder = (
-  columns: number | 'auto',
+  columns: number | "auto",
   initItems: ItemTypes.ItemSpec[],
   onItem: (i: ItemTypes.ItemSpec) => ItemTypes.ItemSpec
 ) => {
@@ -138,77 +166,96 @@ const insertItemsPlaceholder = (
       // when the items are results in a searchable menu, we need them to have
       // an ID that can be referenced by aria-activedescendant
       const enrichedItems = Arr.map(rawItems, onItem);
-      if (columns !== 'auto' && columns > 1) {
-        return chunk<AlloySpec>({
-          tag: 'div',
-          classes: [ 'tox-collection__group' ]
-        }, columns)(enrichedItems);
+      if (columns !== "auto" && columns > 1) {
+        return chunk<AlloySpec>(
+          {
+            tag: "div",
+            classes: ["tox-collection__group"],
+          },
+          columns
+        )(enrichedItems);
       } else {
-        return preprocessCollection(enrichedItems, (_item, i) => initItems[i].type === 'separator');
+        return preprocessCollection(
+          enrichedItems,
+          (_item, i) => initItems[i].type === "separator"
+        );
       }
-    }
+    },
   });
 };
 
 export const hasWidget = (items: ItemTypes.ItemSpec[]): boolean =>
-  Arr.exists(items, (item) => item.type === 'widget');
+  Arr.exists(items, (item) => item.type === "widget");
 
-const forCollection = (columns: number | 'auto', initItems: ItemTypes.ItemSpec[], _hasIcons: boolean = true): StructureSpec => ({
+const forCollection = (
+  columns: number | "auto",
+  initItems: ItemTypes.ItemSpec[],
+  _hasIcons: boolean = true
+): StructureSpec => ({
   dom: {
-    tag: 'div',
-    classes: [ 'tox-menu', 'tox-collection' ].concat(
-      columns === 1 ? [ 'tox-collection--list' ] : [ 'tox-collection--grid' ]
+    tag: "div",
+    classes: ["tox-menu", "tox-collection"].concat(
+      columns === 1 ? ["tox-collection--list"] : ["tox-collection--grid"]
     ),
     attributes: {
       // widget item can be inserttable, colorswatch or imageselect - all of them are navigated with arrow keys
-      ...hasWidget(initItems) ? { 'aria-label': I18n.translate(widgetAriaLabel) } : {}
+      ...(hasWidget(initItems)
+        ? { "aria-label": I18n.translate(widgetAriaLabel) }
+        : {}),
     },
   },
   components: [
     // We don't need to add IDs for each item because there are no
     // aria relationships we need to maintain
-    insertItemsPlaceholder(columns, initItems, Fun.identity)
-  ]
+    insertItemsPlaceholder(columns, initItems, Fun.identity),
+  ],
 });
 
-const forCollectionWithSearchResults = (columns: number | 'auto', initItems: ItemTypes.ItemSpec[], _hasIcons: boolean = true): StructureSpec => {
+const forCollectionWithSearchResults = (
+  columns: number | "auto",
+  initItems: ItemTypes.ItemSpec[],
+  _hasIcons: boolean = true
+): StructureSpec => {
   // A collection with results is exactly like a collection, except it also has
   // an ID and class on its outer div to allow for aria-controls relationships, and ids
   // on its items.
 
   // This connects the search bar with the list box.
-  const ariaControlsSearchResults = Id.generate('aria-controls-search-results');
+  const ariaControlsSearchResults = Id.generate("aria-controls-search-results");
 
   return {
     dom: {
-      tag: 'div',
-      classes: [ 'tox-menu', 'tox-collection', searchResultsClass ].concat(
-        columns === 1 ? [ 'tox-collection--list' ] : [ 'tox-collection--grid' ]
+      tag: "div",
+      classes: ["tox-menu", "tox-collection", searchResultsClass].concat(
+        columns === 1 ? ["tox-collection--list"] : ["tox-collection--grid"]
       ),
       attributes: {
-        id: ariaControlsSearchResults
-      }
+        id: ariaControlsSearchResults,
+      },
     },
     components: [
       // For each item, it needs to have an ID, so that we can refer to it
       // by the aria-activedescendant attribute
-      insertItemsPlaceholder(columns, initItems, augmentWithAria)
-    ]
+      insertItemsPlaceholder(columns, initItems, augmentWithAria),
+    ],
   };
 };
 
 // Does a searchable menu *really* support columns !== 1 ?
-const forCollectionWithSearchField = (columns: number | 'auto', initItems: ItemTypes.ItemSpec[], searchField: SearchMenuWithFieldMode): StructureSpec => {
-
+const forCollectionWithSearchField = (
+  columns: number | "auto",
+  initItems: ItemTypes.ItemSpec[],
+  searchField: SearchMenuWithFieldMode
+): StructureSpec => {
   // This connects the search bar with the list box.
-  const ariaControlsSearchResults = Id.generate('aria-controls-search-results');
+  const ariaControlsSearchResults = Id.generate("aria-controls-search-results");
 
   return {
     dom: {
-      tag: 'div',
-      classes: [ 'tox-menu', 'tox-collection' ].concat(
-        columns === 1 ? [ 'tox-collection--list' ] : [ 'tox-collection--grid' ]
-      )
+      tag: "div",
+      classes: ["tox-menu", "tox-collection"].concat(
+        columns === 1 ? ["tox-collection--list"] : ["tox-collection--grid"]
+      ),
     },
     components: [
       // Importantly, the search bar is not in the "items" part, which means that it is
@@ -224,42 +271,51 @@ const forCollectionWithSearchField = (columns: number | 'auto', initItems: ItemT
       // way to solve the problem. For now, we'll just manually avoid adding the navClass
       renderMenuSearcher({
         i18n: I18n.translate,
-        placeholder: searchField.placeholder
+        placeholder: searchField.placeholder,
       }),
       {
         // We need a separate container for the items, because this is the container
         // that multiple tox-collection__groups might go into, and will be the container
         // that the search bar controls.
         dom: {
-          tag: 'div',
+          tag: "div",
           classes: [
-            ...(columns === 1 ? [ 'tox-collection--list' ] : [ 'tox-collection--grid' ]),
-            searchResultsClass
+            ...(columns === 1
+              ? ["tox-collection--list"]
+              : ["tox-collection--grid"]),
+            searchResultsClass,
           ],
           attributes: {
-            id: ariaControlsSearchResults
-          }
+            id: ariaControlsSearchResults,
+          },
         },
         components: [
           // For each item, it needs to have an ID, so that we can refer to it
           // by the aria-activedescendant attribute
-          insertItemsPlaceholder(columns, initItems, augmentWithAria)
-        ]
-      }
-    ]
+          insertItemsPlaceholder(columns, initItems, augmentWithAria),
+        ],
+      },
+    ],
   };
 };
 
-const forHorizontalCollection = (initItems: ItemTypes.ItemSpec[], _hasIcons: boolean = true): StructureSpec => ({
+const forHorizontalCollection = (
+  initItems: ItemTypes.ItemSpec[],
+  _hasIcons: boolean = true
+): StructureSpec => ({
   dom: {
-    tag: 'div',
-    classes: [ 'tox-collection', 'tox-collection--horizontal' ]
+    tag: "div",
+    classes: ["tox-collection", "tox-collection--horizontal"],
   },
   components: [
     AlloyMenu.parts.items({
-      preprocess: (items: ItemTypes.ItemSpec[]) => preprocessCollection(items, (_item, i) => initItems[i].type === 'separator')
-    })
-  ]
+      preprocess: (items: ItemTypes.ItemSpec[]) =>
+        preprocessCollection(
+          items,
+          (_item, i) => initItems[i].type === "separator"
+        ),
+    }),
+  ],
 });
 
 export {
@@ -270,5 +326,5 @@ export {
   forCollectionWithSearchResults,
   forCollectionWithSearchField,
   forHorizontalCollection,
-  forToolbar
+  forToolbar,
 };

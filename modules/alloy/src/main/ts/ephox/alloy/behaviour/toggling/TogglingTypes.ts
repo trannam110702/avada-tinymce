@@ -1,11 +1,14 @@
-import type { Optional } from '@ephox/katamari';
+import type { Optional } from "avada-ephox-katamari";
 
-import type * as Behaviour from '../../api/behaviour/Behaviour';
-import type { AlloyComponent } from '../../api/component/ComponentApi';
-import type { BehaviourCellState } from '../common/BehaviourCellState';
+import type * as Behaviour from "../../api/behaviour/Behaviour";
+import type { AlloyComponent } from "../../api/component/ComponentApi";
+import type { BehaviourCellState } from "../common/BehaviourCellState";
 
-export interface TogglingBehaviour extends Behaviour.AlloyBehaviour<TogglingConfigSpec, TogglingConfig> {
-  config: (config: TogglingConfigSpec) => Behaviour.NamedConfiguredBehaviour<TogglingConfigSpec, TogglingConfig>;
+export interface TogglingBehaviour
+  extends Behaviour.AlloyBehaviour<TogglingConfigSpec, TogglingConfig> {
+  config: (
+    config: TogglingConfigSpec
+  ) => Behaviour.NamedConfiguredBehaviour<TogglingConfigSpec, TogglingConfig>;
   onLoad: (component: AlloyComponent) => void;
   toggle: (component: AlloyComponent) => void;
   isOn: (component: AlloyComponent) => boolean;
@@ -15,7 +18,11 @@ export interface TogglingBehaviour extends Behaviour.AlloyBehaviour<TogglingConf
 }
 
 export interface AriaTogglingConfig {
-  update: (comp: AlloyComponent, ariaConfig: AriaTogglingConfig, state: boolean) => void;
+  update: (
+    comp: AlloyComponent,
+    ariaConfig: AriaTogglingConfig,
+    state: boolean
+  ) => void;
   syncWithExpanded: boolean;
 }
 
@@ -40,4 +47,10 @@ export interface TogglingConfigSpec extends Behaviour.BehaviourConfigSpec {
   onToggled?: (component: AlloyComponent, state: boolean) => void;
 }
 
-export type TogglingMode = 'expanded' | 'pressed' | 'checked' | 'toggled' | 'selected' | 'none';
+export type TogglingMode =
+  | "expanded"
+  | "pressed"
+  | "checked"
+  | "toggled"
+  | "selected"
+  | "none";

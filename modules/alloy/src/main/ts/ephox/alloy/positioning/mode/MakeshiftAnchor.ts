@@ -1,19 +1,28 @@
-import { FieldSchema } from '@ephox/boulder';
-import { Optional } from '@ephox/katamari';
+import { FieldSchema } from "@ephox/boulder";
+import { Optional } from "avada-ephox-katamari";
 
-import { bounds } from '../../alien/Boxes';
-import type { AlloyComponent } from '../../api/component/ComponentApi';
-import * as Fields from '../../data/Fields';
-import * as Bubble from '../layout/Bubble';
-import * as Layout from '../layout/Layout';
-import * as Origins from '../layout/Origins';
+import { bounds } from "../../alien/Boxes";
+import type { AlloyComponent } from "../../api/component/ComponentApi";
+import * as Fields from "../../data/Fields";
+import * as Bubble from "../layout/Bubble";
+import * as Layout from "../layout/Layout";
+import * as Origins from "../layout/Origins";
 
-import { type MakeshiftAnchor, nu as NuAnchoring } from './Anchoring';
-import * as AnchorLayouts from './AnchorLayouts';
+import { type MakeshiftAnchor, nu as NuAnchoring } from "./Anchoring";
+import * as AnchorLayouts from "./AnchorLayouts";
 
-const placement = (component: AlloyComponent, anchorInfo: MakeshiftAnchor, origin: Origins.OriginAdt) => {
+const placement = (
+  component: AlloyComponent,
+  anchorInfo: MakeshiftAnchor,
+  origin: Origins.OriginAdt
+) => {
   const pos = Origins.translate(origin, anchorInfo.x, anchorInfo.y);
-  const anchorBox = bounds(pos.left, pos.top, anchorInfo.width, anchorInfo.height);
+  const anchorBox = bounds(
+    pos.left,
+    pos.top,
+    anchorInfo.width,
+    anchorInfo.height
+  );
 
   const layouts = AnchorLayouts.get(
     component.element,
@@ -31,18 +40,18 @@ const placement = (component: AlloyComponent, anchorInfo: MakeshiftAnchor, origi
       anchorBox,
       bubble: anchorInfo.bubble,
       overrides: anchorInfo.overrides,
-      layouts
+      layouts,
     })
   );
 };
 
 export default [
-  FieldSchema.required('x'),
-  FieldSchema.required('y'),
-  FieldSchema.defaulted('height', 0),
-  FieldSchema.defaulted('width', 0),
-  FieldSchema.defaulted('bubble', Bubble.fallback()),
-  FieldSchema.defaulted('overrides', { }),
+  FieldSchema.required("x"),
+  FieldSchema.required("y"),
+  FieldSchema.defaulted("height", 0),
+  FieldSchema.defaulted("width", 0),
+  FieldSchema.defaulted("bubble", Bubble.fallback()),
+  FieldSchema.defaulted("overrides", {}),
   AnchorLayouts.schema(),
-  Fields.output('placement', placement)
+  Fields.output("placement", placement),
 ];

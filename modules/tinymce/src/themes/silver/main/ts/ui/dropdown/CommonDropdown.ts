@@ -1,31 +1,76 @@
 import {
-  AddEventsBehaviour, type AlloyComponent,
+  AddEventsBehaviour,
+  type AlloyComponent,
   Dropdown as AlloyDropdown,
-  AlloyEvents, AlloyTriggers, Behaviour, type CustomEvent,
-  Focusing, GuiFactory, Highlighting,
-  Keying, MaxHeight, Memento, NativeEvents, Replacing, Representing, type SimulatedEvent, type SketchSpec, SystemEvents, type TieredData, Tooltipping, Unselecting
-} from '@ephox/alloy';
-import type { Toolbar } from '@ephox/bridge';
-import { Arr, Cell, Fun, Future, Id, Merger, Optional, Optionals, Type } from '@ephox/katamari';
-import { Attribute, type EventArgs, type SugarElement } from '@ephox/sugar';
+  AlloyEvents,
+  AlloyTriggers,
+  Behaviour,
+  type CustomEvent,
+  Focusing,
+  GuiFactory,
+  Highlighting,
+  Keying,
+  MaxHeight,
+  Memento,
+  NativeEvents,
+  Replacing,
+  Representing,
+  type SimulatedEvent,
+  type SketchSpec,
+  SystemEvents,
+  type TieredData,
+  Tooltipping,
+  Unselecting,
+} from "avada-ephox-alloy";
+import type { Toolbar } from "avada-ephox-bridge";
+import {
+  Arr,
+  Cell,
+  Fun,
+  Future,
+  Id,
+  Merger,
+  Optional,
+  Optionals,
+  Type,
+} from "avada-ephox-katamari";
+import { Attribute, type EventArgs, type SugarElement } from "@ephox/sugar";
 
-import { toolbarButtonEventOrder } from 'tinymce/themes/silver/ui/toolbar/button/ButtonEvents';
+import { toolbarButtonEventOrder } from "tinymce/themes/silver/ui/toolbar/button/ButtonEvents";
 
-import type { UiFactoryBackstageShared } from '../../backstage/Backstage';
-import * as UiState from '../../UiState';
-import { DisablingConfigs } from '../alien/DisablingConfigs';
-import * as UiUtils from '../alien/UiUtils';
-import { renderLabel, renderReplaceableIconFromPack } from '../button/ButtonSlices';
-import { onControlAttached, onControlDetached, type OnDestroy } from '../controls/Controls';
-import * as Icons from '../icons/Icons';
-import { componentRenderPipeline } from '../menus/item/build/CommonMenuItem';
-import * as MenuParts from '../menus/menu/MenuParts';
-import { focusSearchField, handleRedirectToMenuItem, handleRefetchTrigger, updateAriaOnDehighlight, updateAriaOnHighlight } from '../menus/menu/searchable/SearchableMenu';
-import { type RedirectMenuItemInteractionEvent, redirectMenuItemInteractionEvent, type RefetchTriggerEvent, refetchTriggerEvent } from '../menus/menu/searchable/SearchableMenuEvents';
+import type { UiFactoryBackstageShared } from "../../backstage/Backstage";
+import * as UiState from "../../UiState";
+import { DisablingConfigs } from "../alien/DisablingConfigs";
+import * as UiUtils from "../alien/UiUtils";
+import {
+  renderLabel,
+  renderReplaceableIconFromPack,
+} from "../button/ButtonSlices";
+import {
+  onControlAttached,
+  onControlDetached,
+  type OnDestroy,
+} from "../controls/Controls";
+import * as Icons from "../icons/Icons";
+import { componentRenderPipeline } from "../menus/item/build/CommonMenuItem";
+import * as MenuParts from "../menus/menu/MenuParts";
+import {
+  focusSearchField,
+  handleRedirectToMenuItem,
+  handleRefetchTrigger,
+  updateAriaOnDehighlight,
+  updateAriaOnHighlight,
+} from "../menus/menu/searchable/SearchableMenu";
+import {
+  type RedirectMenuItemInteractionEvent,
+  redirectMenuItemInteractionEvent,
+  type RefetchTriggerEvent,
+  refetchTriggerEvent,
+} from "../menus/menu/searchable/SearchableMenuEvents";
 
-export const updateMenuText = Id.generate('update-menu-text');
-export const updateMenuIcon = Id.generate('update-menu-icon');
-export const updateTooltiptext = Id.generate('update-tooltip-text');
+export const updateMenuText = Id.generate("update-menu-text");
+export const updateMenuIcon = Id.generate("update-menu-icon");
+export const updateTooltiptext = Id.generate("update-tooltip-text");
 
 export interface UpdateMenuTextEvent extends CustomEvent {
   readonly text: string;
@@ -47,13 +92,20 @@ export interface CommonDropdownSpec<T> {
   readonly tooltip: Optional<string>;
   readonly role: Optional<string>;
   readonly listRole?: string;
-  readonly fetch: (comp: AlloyComponent, callback: (tdata: Optional<TieredData>) => void) => void;
+  readonly fetch: (
+    comp: AlloyComponent,
+    callback: (tdata: Optional<TieredData>) => void
+  ) => void;
   readonly onSetup: (itemApi: T) => OnDestroy<T>;
   readonly getApi: (comp: AlloyComponent) => T;
   readonly columns: Toolbar.ColumnTypes;
   readonly presets: Toolbar.PresetTypes;
   readonly classes: string[];
-  readonly dropdownBehaviours: Behaviour.NamedConfiguredBehaviour<any, any, any>[];
+  readonly dropdownBehaviours: Behaviour.NamedConfiguredBehaviour<
+    any,
+    any,
+    any
+  >[];
   readonly searchable?: boolean;
   readonly ariaLabel: Optional<string>;
   readonly context: string;
@@ -73,11 +125,13 @@ const renderCommonDropdown = <T>(
   // updateMenuText and updateMenuIcon respectively, their contents are changed
   // via Replacing. These events are generally emitted by dropdowns that want the
   // main text and icon to match the current selection (e.g. bespokes like font family)
-  const optMemDisplayText = spec.text.map(
-    (text) => Memento.record(renderLabel(text, prefix, sharedBackstage.providers))
+  const optMemDisplayText = spec.text.map((text) =>
+    Memento.record(renderLabel(text, prefix, sharedBackstage.providers))
   );
-  const optMemDisplayIcon = spec.icon.map(
-    (iconName) => Memento.record(renderReplaceableIconFromPack(iconName, sharedBackstage.providers.icons))
+  const optMemDisplayIcon = spec.icon.map((iconName) =>
+    Memento.record(
+      renderReplaceableIconFromPack(iconName, sharedBackstage.providers.icons)
+    )
   );
 
   /*
@@ -88,7 +142,10 @@ const renderCommonDropdown = <T>(
    *   expand it (without highlighting any items in the expanded menu).
    *   It also needs to close the previous menu
    */
-  const onLeftOrRightInMenu = (comp: AlloyComponent, se: SimulatedEvent<EventArgs>) => {
+  const onLeftOrRightInMenu = (
+    comp: AlloyComponent,
+    se: SimulatedEvent<EventArgs>
+  ) => {
     // The originating dropdown is stored on the sandbox itself. This is just an
     // implementation detail of alloy. We really need to make it a fully-fledged API.
     // TODO: TINY-9014 Make SandboxAPI have a function that just delegates to Representing
@@ -101,8 +158,8 @@ const renderCommonDropdown = <T>(
     // we help it by moving the focus to the button, so it can work out what the next menu to
     // the left or right is.
     Focusing.focus(dropdown);
-    AlloyTriggers.emitWith(dropdown, 'keydown', {
-      raw: se.event.raw
+    AlloyTriggers.emitWith(dropdown, "keydown", {
+      raw: se.event.raw,
     });
 
     // Because we have just navigated off this open menu, we want to close it.
@@ -115,45 +172,57 @@ const renderCommonDropdown = <T>(
     return Optional.some(true);
   };
 
-  const role = spec.role.fold(() => ({}), (role) => ({ role }));
-  const listRole = Optional.from(spec.listRole).map((listRole) => ({ listRole })).getOr({});
+  const role = spec.role.fold(
+    () => ({}),
+    (role) => ({ role })
+  );
+  const listRole = Optional.from(spec.listRole)
+    .map((listRole) => ({ listRole }))
+    .getOr({});
 
   const ariaLabelAttribute = spec.ariaLabel.fold(
     () => ({}),
     (ariaLabel) => {
-      const translatedAriaLabel = sharedBackstage.providers.translate(ariaLabel);
+      const translatedAriaLabel =
+        sharedBackstage.providers.translate(ariaLabel);
       return {
-        'aria-label': translatedAriaLabel
+        "aria-label": translatedAriaLabel,
       };
     }
   );
 
-  const iconSpec = Icons.render('chevron-down', {
-    tag: 'div',
-    classes: [ `${prefix}__select-chevron` ]
-  }, sharedBackstage.providers.icons);
+  const iconSpec = Icons.render(
+    "chevron-down",
+    {
+      tag: "div",
+      classes: [`${prefix}__select-chevron`],
+    },
+    sharedBackstage.providers.icons
+  );
 
-  const fixWidthBehaviourName = Id.generate('common-button-display-events');
+  const fixWidthBehaviourName = Id.generate("common-button-display-events");
   // Should we use Id.generate here?
-  const customEventsName = 'dropdown-events';
+  const customEventsName = "dropdown-events";
 
   const memDropdown = Memento.record(
     AlloyDropdown.sketch({
-      ...spec.uid ? { uid: spec.uid } : {},
+      ...(spec.uid ? { uid: spec.uid } : {}),
       ...role,
       ...listRole,
       dom: {
-        tag: 'button',
-        classes: [ prefix, `${prefix}--select` ].concat(Arr.map(spec.classes, (c) => `${prefix}--${c}`)),
+        tag: "button",
+        classes: [prefix, `${prefix}--select`].concat(
+          Arr.map(spec.classes, (c) => `${prefix}--${c}`)
+        ),
         attributes: {
           ...ariaLabelAttribute,
-          ...(Type.isNonNullable(btnName) ? { 'data-mce-name': btnName } : {})
-        }
+          ...(Type.isNonNullable(btnName) ? { "data-mce-name": btnName } : {}),
+        },
       },
       components: componentRenderPipeline([
         optMemDisplayIcon.map((mem) => mem.asSpec()),
         optMemDisplayText.map((mem) => mem.asSpec()),
-        Optional.some(iconSpec)
+        Optional.some(iconSpec),
       ]),
       matchWidth: true,
       useMinWidth: true,
@@ -168,91 +237,140 @@ const renderCommonDropdown = <T>(
 
       dropdownBehaviours: Behaviour.derive([
         ...spec.dropdownBehaviours,
-        DisablingConfigs.button(() => spec.disabled || sharedBackstage.providers.checkUiComponentContext(spec.context).shouldDisable),
-        UiState.toggleOnReceive(() => sharedBackstage.providers.checkUiComponentContext(spec.context)),
+        DisablingConfigs.button(
+          () =>
+            spec.disabled ||
+            sharedBackstage.providers.checkUiComponentContext(spec.context)
+              .shouldDisable
+        ),
+        UiState.toggleOnReceive(() =>
+          sharedBackstage.providers.checkUiComponentContext(spec.context)
+        ),
         // INVESTIGATE (TINY-9012): There was a old comment here about something not quite working, and that
         // we can still get the button focused. It was probably related to Unselecting.
         Unselecting.config({}),
         Replacing.config({}),
 
-        ...(spec.tooltip.map((t) => Tooltipping.config(
-          sharedBackstage.providers.tooltips.getConfig({
-            tooltipText: sharedBackstage.providers.translate(t),
-            onShow: (comp) => {
-              if (Optionals.lift2(tooltip.get(), spec.tooltip, (tooltipStr, tt) => tt !== tooltipStr).getOr(false)) {
-                const translatedTooltip = sharedBackstage.providers.translate(tooltip.get().getOr(''));
-                Tooltipping.setComponents(comp,
-                  sharedBackstage.providers.tooltips.getComponents({ tooltipText: translatedTooltip })
-                );
-              }
-            }
-          })
-        ))).toArray(),
+        ...spec.tooltip
+          .map((t) =>
+            Tooltipping.config(
+              sharedBackstage.providers.tooltips.getConfig({
+                tooltipText: sharedBackstage.providers.translate(t),
+                onShow: (comp) => {
+                  if (
+                    Optionals.lift2(
+                      tooltip.get(),
+                      spec.tooltip,
+                      (tooltipStr, tt) => tt !== tooltipStr
+                    ).getOr(false)
+                  ) {
+                    const translatedTooltip =
+                      sharedBackstage.providers.translate(
+                        tooltip.get().getOr("")
+                      );
+                    Tooltipping.setComponents(
+                      comp,
+                      sharedBackstage.providers.tooltips.getComponents({
+                        tooltipText: translatedTooltip,
+                      })
+                    );
+                  }
+                },
+              })
+            )
+          )
+          .toArray(),
 
         // This is the generic way to make onSetup and onDestroy call as the component is attached /
         // detached from the page/DOM.
         AddEventsBehaviour.config(customEventsName, [
           onControlAttached(spec, editorOffCell),
-          onControlDetached(spec, editorOffCell)
+          onControlDetached(spec, editorOffCell),
         ]),
         AddEventsBehaviour.config(fixWidthBehaviourName, [
           AlloyEvents.runOnAttached((comp, _se) => {
-            if (spec.listRole !== 'listbox') {
+            if (spec.listRole !== "listbox") {
               UiUtils.forceInitialSize(comp);
             }
           }),
         ]),
-        AddEventsBehaviour.config('update-dropdown-width-variable', [
-          AlloyEvents.run(SystemEvents.windowResize(), (comp, _se) => AlloyDropdown.close(comp)),
+        AddEventsBehaviour.config("update-dropdown-width-variable", [
+          AlloyEvents.run(SystemEvents.windowResize(), (comp, _se) =>
+            AlloyDropdown.close(comp)
+          ),
         ]),
-        AddEventsBehaviour.config('menubutton-update-display-text', [
+        AddEventsBehaviour.config("menubutton-update-display-text", [
           // These handlers are just using Replacing to replace either the menu
           // text or the icon.
           AlloyEvents.run<UpdateMenuTextEvent>(updateMenuText, (comp, se) => {
-            optMemDisplayText.bind((mem) => mem.getOpt(comp)).each((displayText) => {
-              Replacing.set(displayText, [ GuiFactory.text(sharedBackstage.providers.translate(se.event.text)) ]);
-            });
+            optMemDisplayText
+              .bind((mem) => mem.getOpt(comp))
+              .each((displayText) => {
+                Replacing.set(displayText, [
+                  GuiFactory.text(
+                    sharedBackstage.providers.translate(se.event.text)
+                  ),
+                ]);
+              });
           }),
           AlloyEvents.run<UpdateMenuIconEvent>(updateMenuIcon, (comp, se) => {
-            optMemDisplayIcon.bind((mem) => mem.getOpt(comp)).each((displayIcon) => {
-              Replacing.set(displayIcon, [
-                renderReplaceableIconFromPack(se.event.icon, sharedBackstage.providers.icons)
-              ]);
-            });
+            optMemDisplayIcon
+              .bind((mem) => mem.getOpt(comp))
+              .each((displayIcon) => {
+                Replacing.set(displayIcon, [
+                  renderReplaceableIconFromPack(
+                    se.event.icon,
+                    sharedBackstage.providers.icons
+                  ),
+                ]);
+              });
           }),
-          AlloyEvents.run<UpdateTooltipTextEvent>(updateTooltiptext, (comp, se) => {
-            const translatedTooltip = sharedBackstage.providers.translate(se.event.text);
-            Attribute.set(comp.element, 'aria-label', translatedTooltip);
-            tooltip.set(Optional.some(se.event.text));
-          })
-        ])
+          AlloyEvents.run<UpdateTooltipTextEvent>(
+            updateTooltiptext,
+            (comp, se) => {
+              const translatedTooltip = sharedBackstage.providers.translate(
+                se.event.text
+              );
+              Attribute.set(comp.element, "aria-label", translatedTooltip);
+              tooltip.set(Optional.some(se.event.text));
+            }
+          ),
+        ]),
       ]),
       eventOrder: Merger.deepMerge(toolbarButtonEventOrder, {
         // INVESTIGATE (TINY-9014): Explain why we need the events in this order.
         // Ideally, have a test that fails when they are in a different order if order
         // is important
-        [NativeEvents.mousedown()]: [ 'focusing', 'alloy.base.behaviour', 'item-type-events', 'normal-dropdown-events' ],
+        [NativeEvents.mousedown()]: [
+          "focusing",
+          "alloy.base.behaviour",
+          "item-type-events",
+          "normal-dropdown-events",
+        ],
         [SystemEvents.attachedToDom()]: [
-          'toolbar-button-events',
+          "toolbar-button-events",
           Tooltipping.name(),
           customEventsName,
           fixWidthBehaviourName,
-        ]
+        ],
       }),
 
       sandboxBehaviours: Behaviour.derive([
         Keying.config({
-          mode: 'special',
+          mode: "special",
           onLeft: onLeftOrRightInMenu,
-          onRight: onLeftOrRightInMenu
+          onRight: onLeftOrRightInMenu,
         }),
 
-        AddEventsBehaviour.config('dropdown-sandbox-events', [
-          AlloyEvents.run<RefetchTriggerEvent>(refetchTriggerEvent, (originalSandboxComp, se) => {
-            handleRefetchTrigger(originalSandboxComp);
-            // It's a custom event that no-one else should be listening to, so stop it.
-            se.stop();
-          }),
+        AddEventsBehaviour.config("dropdown-sandbox-events", [
+          AlloyEvents.run<RefetchTriggerEvent>(
+            refetchTriggerEvent,
+            (originalSandboxComp, se) => {
+              handleRefetchTrigger(originalSandboxComp);
+              // It's a custom event that no-one else should be listening to, so stop it.
+              se.stop();
+            }
+          ),
 
           AlloyEvents.run<RedirectMenuItemInteractionEvent>(
             redirectMenuItemInteractionEvent,
@@ -261,8 +379,8 @@ const renderCommonDropdown = <T>(
               // It's a custom event that no-one else should be listening to, so stop it.
               se.stop();
             }
-          )
-        ])
+          ),
+        ]),
       ]),
 
       lazySink: sharedBackstage.getSink,
@@ -276,36 +394,49 @@ const renderCommonDropdown = <T>(
           // focus stays in the search field
           fakeFocus: spec.searchable,
           // We don't want to update the  `aria-selected` on highlight or dehighlight for the `listbox` role because that is used to indicate the selected item
-          ...(spec.listRole === 'listbox' ? {} : {
-            onHighlightItem: updateAriaOnHighlight,
-            onCollapseMenu: (tmenuComp, itemCompCausingCollapse, nowActiveMenuComp) => {
-              // We want to update ARIA on collapsing as well, because it isn't changing
-              // the highlights. So what we need to do is get the right parameters to
-              // pass to updateAriaOnHighlight
-              Highlighting.getHighlighted(nowActiveMenuComp).each((itemComp) => {
-                updateAriaOnHighlight(tmenuComp, nowActiveMenuComp, itemComp);
-              });
-            },
-            onDehighlightItem: updateAriaOnDehighlight
-          })
-        }
+          ...(spec.listRole === "listbox"
+            ? {}
+            : {
+                onHighlightItem: updateAriaOnHighlight,
+                onCollapseMenu: (
+                  tmenuComp,
+                  itemCompCausingCollapse,
+                  nowActiveMenuComp
+                ) => {
+                  // We want to update ARIA on collapsing as well, because it isn't changing
+                  // the highlights. So what we need to do is get the right parameters to
+                  // pass to updateAriaOnHighlight
+                  Highlighting.getHighlighted(nowActiveMenuComp).each(
+                    (itemComp) => {
+                      updateAriaOnHighlight(
+                        tmenuComp,
+                        nowActiveMenuComp,
+                        itemComp
+                      );
+                    }
+                  );
+                },
+                onDehighlightItem: updateAriaOnDehighlight,
+              }),
+        },
       },
 
       getAnchorOverrides: () => {
         return {
-          maxHeightFunction: (element: SugarElement<HTMLElement>, available: number): void => {
+          maxHeightFunction: (
+            element: SugarElement<HTMLElement>,
+            available: number
+          ): void => {
             MaxHeight.anchored()(element, available - 10);
           },
         };
       },
 
-      fetch: (comp) => Future.nu(Fun.curry(spec.fetch, comp))
+      fetch: (comp) => Future.nu(Fun.curry(spec.fetch, comp)),
     })
   );
 
   return memDropdown.asSpec() as SketchSpec;
 };
 
-export {
-  renderCommonDropdown
-};
+export { renderCommonDropdown };

@@ -1,20 +1,28 @@
-import { type FieldProcessor, FieldSchema, StructureSchema } from '@ephox/boulder';
-import type { Result } from '@ephox/katamari';
+import {
+  type FieldProcessor,
+  FieldSchema,
+  StructureSchema,
+} from "@ephox/boulder";
+import type { Result } from "avada-ephox-katamari";
 
-import * as ComponentSchema from '../../core/ComponentSchema';
+import * as ComponentSchema from "../../core/ComponentSchema";
 
-import { type FormComponentWithLabel, type FormComponentWithLabelSpec, formComponentWithLabelFields } from './FormComponent';
+import {
+  type FormComponentWithLabel,
+  type FormComponentWithLabelSpec,
+  formComponentWithLabelFields,
+} from "./FormComponent";
 
 export interface CollectionSpec extends FormComponentWithLabelSpec {
-  type: 'collection';
+  type: "collection";
   // TODO TINY-3229 implement collection columns properly
   // columns?: number | 'auto';
   context?: string;
 }
 
 export interface Collection extends FormComponentWithLabel {
-  type: 'collection';
-  columns: number | 'auto';
+  type: "collection";
+  columns: number | "auto";
   context: string;
 }
 
@@ -25,8 +33,8 @@ export interface CollectionItem {
 }
 
 const collectionFields: FieldProcessor[] = formComponentWithLabelFields.concat([
-  ComponentSchema.defaultedColumns('auto'),
-  FieldSchema.defaultedString('context', 'mode:design')
+  ComponentSchema.defaultedColumns("auto"),
+  FieldSchema.defaultedString("context", "mode:design"),
 ]);
 
 export const collectionSchema = StructureSchema.objOf(collectionFields);
@@ -35,8 +43,10 @@ export const collectionSchema = StructureSchema.objOf(collectionFields);
 export const collectionDataProcessor = StructureSchema.arrOfObj([
   ComponentSchema.value,
   ComponentSchema.text,
-  ComponentSchema.icon
+  ComponentSchema.icon,
 ]);
 
-export const createCollection = (spec: CollectionSpec): Result<Collection, StructureSchema.SchemaError<any>> =>
-  StructureSchema.asRaw<Collection>('collection', collectionSchema, spec);
+export const createCollection = (
+  spec: CollectionSpec
+): Result<Collection, StructureSchema.SchemaError<any>> =>
+  StructureSchema.asRaw<Collection>("collection", collectionSchema, spec);

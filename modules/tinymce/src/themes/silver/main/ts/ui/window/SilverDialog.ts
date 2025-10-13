@@ -1,44 +1,73 @@
-import { type AlloyComponent, Composing, ModalDialog, Reflecting } from '@ephox/alloy';
-import type { Dialog, DialogManager } from '@ephox/bridge';
-import { Cell, Fun, Id, Optional, Optionals } from '@ephox/katamari';
+import {
+  type AlloyComponent,
+  Composing,
+  ModalDialog,
+  Reflecting,
+} from "avada-ephox-alloy";
+import type { Dialog, DialogManager } from "avada-ephox-bridge";
+import { Cell, Fun, Id, Optional, Optionals } from "avada-ephox-katamari";
 
-import type { UiFactoryBackstage } from '../../backstage/Backstage';
+import type { UiFactoryBackstage } from "../../backstage/Backstage";
 
-import { dialogChannel } from './DialogChannels';
-import { renderModalBody } from './SilverDialogBody';
-import * as SilverDialogCommon from './SilverDialogCommon';
-import * as SilverDialogEvents from './SilverDialogEvents';
-import { renderModalFooter } from './SilverDialogFooter';
-import * as SilverDialogInstanceApi from './SilverDialogInstanceApi';
+import { dialogChannel } from "./DialogChannels";
+import { renderModalBody } from "./SilverDialogBody";
+import * as SilverDialogCommon from "./SilverDialogCommon";
+import * as SilverDialogEvents from "./SilverDialogEvents";
+import { renderModalFooter } from "./SilverDialogFooter";
+import * as SilverDialogInstanceApi from "./SilverDialogInstanceApi";
 
 interface RenderedDialog<T extends Dialog.DialogData> {
   readonly dialog: AlloyComponent;
   readonly instanceApi: Dialog.DialogInstanceApi<T>;
 }
 
-const renderDialog = <T extends Dialog.DialogData>(dialogInit: DialogManager.DialogInit<T>, extra: SilverDialogCommon.WindowExtra<T>, backstage: UiFactoryBackstage): RenderedDialog<T> => {
-  const dialogId = Id.generate('dialog');
+const renderDialog = <T extends Dialog.DialogData>(
+  dialogInit: DialogManager.DialogInit<T>,
+  extra: SilverDialogCommon.WindowExtra<T>,
+  backstage: UiFactoryBackstage
+): RenderedDialog<T> => {
+  const dialogId = Id.generate("dialog");
   const internalDialog = dialogInit.internalDialog;
-  const header = SilverDialogCommon.getHeader(internalDialog.title, dialogId, backstage);
+  const header = SilverDialogCommon.getHeader(
+    internalDialog.title,
+    dialogId,
+    backstage
+  );
 
   const dialogSize = Cell<Dialog.DialogSize>(internalDialog.size);
 
-  const getCompByName = (name: string) => SilverDialogInstanceApi.getCompByName(modalAccess, name);
+  const getCompByName = (name: string) =>
+    SilverDialogInstanceApi.getCompByName(modalAccess, name);
 
-  const dialogSizeClasses = SilverDialogCommon.getDialogSizeClass(dialogSize.get()).toArray();
+  const dialogSizeClasses = SilverDialogCommon.getDialogSizeClass(
+    dialogSize.get()
+  ).toArray();
 
-  const updateState = (comp: AlloyComponent, incoming: DialogManager.DialogInit<T>) => {
+  const updateState = (
+    comp: AlloyComponent,
+    incoming: DialogManager.DialogInit<T>
+  ) => {
     dialogSize.set(incoming.internalDialog.size);
-    SilverDialogCommon.updateDialogSizeClass(incoming.internalDialog.size, comp);
+    SilverDialogCommon.updateDialogSizeClass(
+      incoming.internalDialog.size,
+      comp
+    );
     return Optional.some(incoming);
   };
 
-  const body = renderModalBody({
-    body: internalDialog.body,
-    initialData: internalDialog.initialData
-  }, dialogId, backstage, getCompByName);
+  const body = renderModalBody(
+    {
+      body: internalDialog.body,
+      initialData: internalDialog.initialData,
+    },
+    dialogId,
+    backstage,
+    getCompByName
+  );
 
-  const storedMenuButtons = SilverDialogCommon.mapMenuButtons(internalDialog.buttons);
+  const storedMenuButtons = SilverDialogCommon.mapMenuButtons(
+    internalDialog.buttons
+  );
 
   const objOfCells = SilverDialogCommon.extractCellsToObject(storedMenuButtons);
 
@@ -49,7 +78,11 @@ const renderDialog = <T extends Dialog.DialogData>(dialogInit: DialogManager.Dia
 
   const dialogEvents = SilverDialogEvents.initDialog<T>(
     () => instanceApi,
-    SilverDialogCommon.getEventExtras(() => dialog, backstage.shared.providers, extra),
+    SilverDialogCommon.getEventExtras(
+      () => dialog,
+      backstage.shared.providers,
+      extra
+    ),
     backstage.shared.getSink
   );
 
@@ -63,13 +96,17 @@ const renderDialog = <T extends Dialog.DialogData>(dialogInit: DialogManager.Dia
       Reflecting.config({
         channel: `${dialogChannel}-${dialogId}`,
         updateState,
-        initialData: dialogInit
+        initialData: dialogInit,
       }),
     ],
-    extraStyles: {}
+    extraStyles: {},
   };
 
-  const dialog: AlloyComponent = SilverDialogCommon.renderModalDialog(spec, dialogEvents, backstage);
+  const dialog: AlloyComponent = SilverDialogCommon.renderModalDialog(
+    spec,
+    dialogEvents,
+    backstage
+  );
 
   const modalAccess = ((): SilverDialogInstanceApi.DialogAccess => {
     const getForm = (): AlloyComponent => {
@@ -87,19 +124,21 @@ const renderDialog = <T extends Dialog.DialogData>(dialogInit: DialogManager.Dia
       getBody: () => ModalDialog.getBody(dialog),
       getFooter: () => ModalDialog.getFooter(dialog),
       getFormWrapper: getForm,
-      toggleFullscreen
+      toggleFullscreen,
     };
   })();
 
   // TODO: Get the validator from the dialog state.
-  const instanceApi = SilverDialogInstanceApi.getDialogApi<T>(modalAccess, extra.redial, objOfCells);
+  const instanceApi = SilverDialogInstanceApi.getDialogApi<T>(
+    modalAccess,
+    extra.redial,
+    objOfCells
+  );
 
   return {
     dialog,
-    instanceApi
+    instanceApi,
   };
 };
 
-export {
-  renderDialog
-};
+export { renderDialog };

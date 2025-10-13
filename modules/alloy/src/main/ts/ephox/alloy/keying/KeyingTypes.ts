@@ -1,15 +1,15 @@
-import { Optional } from '@ephox/katamari';
-import type { SugarElement } from '@ephox/sugar';
+import { Optional } from "avada-ephox-katamari";
+import type { SugarElement } from "@ephox/sugar";
 
-import * as EditableFields from '../alien/EditableFields';
-import * as Keys from '../alien/Keys';
-import type { AlloyComponent } from '../api/component/ComponentApi';
-import * as AlloyTriggers from '../api/events/AlloyTriggers';
-import * as SystemEvents from '../api/events/SystemEvents';
-import type { NativeSimulatedEvent } from '../events/SimulatedEvent';
-import * as KeyMatch from '../navigation/KeyMatch';
+import * as EditableFields from "../alien/EditableFields";
+import * as Keys from "../alien/Keys";
+import type { AlloyComponent } from "../api/component/ComponentApi";
+import * as AlloyTriggers from "../api/events/AlloyTriggers";
+import * as SystemEvents from "../api/events/SystemEvents";
+import type { NativeSimulatedEvent } from "../events/SimulatedEvent";
+import * as KeyMatch from "../navigation/KeyMatch";
 
-import type { GeneralKeyingConfig, KeyRuleHandler } from './KeyingModeTypes';
+import type { GeneralKeyingConfig, KeyRuleHandler } from "./KeyingModeTypes";
 
 const doDefaultExecute = (
   component: AlloyComponent,
@@ -27,8 +27,12 @@ const defaultExecute = (
   simulatedEvent: NativeSimulatedEvent<KeyboardEvent>,
   focused: SugarElement<HTMLElement>
 ): Optional<boolean> => {
-  const isComplex = EditableFields.inside(focused) && KeyMatch.inSet(Keys.SPACE)(simulatedEvent.event);
-  return isComplex ? Optional.none() : doDefaultExecute(component, simulatedEvent, focused);
+  const isComplex =
+    EditableFields.inside(focused) &&
+    KeyMatch.inSet(Keys.SPACE)(simulatedEvent.event);
+  return isComplex
+    ? Optional.none()
+    : doDefaultExecute(component, simulatedEvent, focused);
 };
 
 // On Firefox, pressing space fires a click event if the element maintains focus and fires a keyup. This
@@ -40,7 +44,4 @@ const stopEventForFirefox: KeyRuleHandler<GeneralKeyingConfig, any> = (
   _simulatedEvent: NativeSimulatedEvent<KeyboardEvent>
 ) => Optional.some<boolean>(true);
 
-export {
-  defaultExecute,
-  stopEventForFirefox
-};
+export { defaultExecute, stopEventForFirefox };

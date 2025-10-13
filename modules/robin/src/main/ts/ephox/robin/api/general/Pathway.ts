@@ -1,6 +1,6 @@
-import type { Universe } from '@ephox/boss';
+import type { Universe } from "avada-ephox-boss";
 
-import * as Simplify from '../../pathway/Simplify';
+import * as Simplify from "../../pathway/Simplify";
 
 type SimplifyFn = <E, D>(universe: Universe<E, D>, elements: E[]) => E[];
 
@@ -9,6 +9,4 @@ type SimplifyFn = <E, D>(universe: Universe<E, D>, elements: E[]) => E[];
  */
 const simplify: SimplifyFn = Simplify.simplify;
 
-export {
-  simplify
-};
+export { simplify };

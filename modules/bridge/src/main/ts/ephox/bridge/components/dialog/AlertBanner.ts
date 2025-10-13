@@ -1,19 +1,19 @@
-import { FieldSchema, StructureSchema } from '@ephox/boulder';
-import type { Result } from '@ephox/katamari';
+import { FieldSchema, StructureSchema } from "@ephox/boulder";
+import type { Result } from "avada-ephox-katamari";
 
-import * as ComponentSchema from '../../core/ComponentSchema';
+import * as ComponentSchema from "../../core/ComponentSchema";
 
 export interface AlertBannerSpec {
-  type: 'alertbanner';
-  level: 'info' | 'warn' | 'error' | 'success';
+  type: "alertbanner";
+  level: "info" | "warn" | "error" | "success";
   text: string;
   icon: string;
   url?: string;
 }
 
 export interface AlertBanner {
-  type: 'alertbanner';
-  level: 'info' | 'warn' | 'error' | 'success';
+  type: "alertbanner";
+  level: "info" | "warn" | "error" | "success";
   text: string;
   icon: string;
   url: string;
@@ -22,12 +22,14 @@ export interface AlertBanner {
 const alertBannerFields = [
   ComponentSchema.type,
   ComponentSchema.text,
-  FieldSchema.requiredStringEnum('level', [ 'info', 'warn', 'error', 'success' ]),
+  FieldSchema.requiredStringEnum("level", ["info", "warn", "error", "success"]),
   ComponentSchema.icon,
-  FieldSchema.defaulted('url', '')
+  FieldSchema.defaulted("url", ""),
 ];
 
 export const alertBannerSchema = StructureSchema.objOf(alertBannerFields);
 
-export const createAlertBanner = (spec: AlertBannerSpec): Result<AlertBanner, StructureSchema.SchemaError<any>> =>
-  StructureSchema.asRaw<AlertBanner>('alertbanner', alertBannerSchema, spec);
+export const createAlertBanner = (
+  spec: AlertBannerSpec
+): Result<AlertBanner, StructureSchema.SchemaError<any>> =>
+  StructureSchema.asRaw<AlertBanner>("alertbanner", alertBannerSchema, spec);

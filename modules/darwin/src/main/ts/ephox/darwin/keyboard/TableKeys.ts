@@ -1,4 +1,4 @@
-import { Optional } from '@ephox/katamari';
+import { Optional } from 'avada-ephox-katamari';
 import { Spot, type SpotPoint } from '@ephox/phoenix';
 import { PlatformDetection } from '@ephox/sand';
 import { Awareness, Compare, type SimRange, type SugarElement } from '@ephox/sugar';

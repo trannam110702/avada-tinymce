@@ -1,4 +1,4 @@
-import { Arr, Cell, Obj, Type, Unicode } from '@ephox/katamari';
+import { Arr, Cell, Obj, Type, Unicode } from "avada-ephox-katamari";
 
 /**
  * I18n class that handles translation of TinyMCE UI.
@@ -11,11 +11,21 @@ export interface RawString {
   raw: string;
 }
 
-type Primitive = string | number | boolean | Record<string | number, any> | Function;
+type Primitive =
+  | string
+  | number
+  | boolean
+  | Record<string | number, any>
+  | Function;
 
-export type TokenisedString = [ string, ...Primitive[] ];
+export type TokenisedString = [string, ...Primitive[]];
 
-export type Untranslated = Primitive | TokenisedString | RawString | null | undefined;
+export type Untranslated =
+  | Primitive
+  | TokenisedString
+  | RawString
+  | null
+  | undefined;
 
 export type TranslatedString = string;
 
@@ -24,16 +34,19 @@ const isDuplicated = (items: string[], item: string) => {
   return firstIndex !== -1 && items.indexOf(item, firstIndex + 1) > firstIndex;
 };
 
-const isRaw = (str: any): str is RawString => Type.isObject(str) && Obj.has(str, 'raw');
+const isRaw = (str: any): str is RawString =>
+  Type.isObject(str) && Obj.has(str, "raw");
 
-const isTokenised = (str: any): str is TokenisedString => Type.isArray(str) && str.length > 1;
+const isTokenised = (str: any): str is TokenisedString =>
+  Type.isArray(str) && str.length > 1;
 
 const data: Record<string, Record<string, string>> = {};
-const currentCode = Cell('en');
+const currentCode = Cell("en");
 
 const getLanguageData = () => Obj.get(data, currentCode.get());
 
-const getData = (): Record<string, Record<string, string>> => Obj.map(data, (value) => ({ ...value }));
+const getData = (): Record<string, Record<string, string>> =>
+  Obj.map(data, (value) => ({ ...value }));
 
 /**
  * Sets the current language code.
@@ -109,10 +122,11 @@ const translate = (text: Untranslated): TranslatedString => {
     if (Type.isFunction(obj)) {
       return Object.prototype.toString.call(obj);
     }
-    return !isEmpty(obj) ? '' + obj : '';
+    return !isEmpty(obj) ? "" + obj : "";
   };
 
-  const isEmpty = (text: Untranslated) => text === '' || text === null || text === undefined;
+  const isEmpty = (text: Untranslated) =>
+    text === "" || text === null || text === undefined;
 
   const getLangData = (text: Untranslated) => {
     // make sure we work on a string and return a string
@@ -122,12 +136,13 @@ const translate = (text: Untranslated): TranslatedString => {
       : Obj.get(langData, textStr.toLowerCase()).map(toString).getOr(textStr);
   };
 
-  const removeContext = (str: string) => str.replace(/{context:\w+}$/, '');
-  const replaceWithEllipsisChar = (text: string) => text.replaceAll('...', Unicode.ellipsis);
+  const removeContext = (str: string) => str.replace(/{context:\w+}$/, "");
+  const replaceWithEllipsisChar = (text: string) =>
+    text.replaceAll("...", Unicode.ellipsis);
 
   // empty strings
   if (isEmpty(text)) {
-    return '';
+    return "";
   }
 
   // Raw, already translated
@@ -138,7 +153,9 @@ const translate = (text: Untranslated): TranslatedString => {
   // Tokenised {translations}
   if (isTokenised(text)) {
     const values = text.slice(1);
-    const substitued = getLangData(text[0]).replace(/\{([0-9]+)\}/g, ($1, $2) => Obj.has(values, $2) ? toString(values[$2]) : $1);
+    const substitued = getLangData(text[0]).replace(/\{([0-9]+)\}/g, ($1, $2) =>
+      Obj.has(values, $2) ? toString(values[$2]) : $1
+    );
     return replaceWithEllipsisChar(removeContext(substitued));
   }
 
@@ -152,9 +169,10 @@ const translate = (text: Untranslated): TranslatedString => {
  * @method isRtl
  * @return {Boolean} True if the current language pack is rtl.
  */
-const isRtl = (): boolean => getLanguageData()
-  .bind((items) => Obj.get(items, '_dir'))
-  .exists((dir) => dir === 'rtl');
+const isRtl = (): boolean =>
+  getLanguageData()
+    .bind((items) => Obj.get(items, "_dir"))
+    .exists((dir) => dir === "rtl");
 
 /**
  * Returns true/false if specified language pack exists.
@@ -182,7 +200,7 @@ const I18n: I18n = {
   add,
   translate,
   isRtl,
-  hasCode
+  hasCode,
 };
 
 export default I18n;

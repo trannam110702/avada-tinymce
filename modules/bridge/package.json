@@ -1,5 +1,5 @@
 {
-  "name": "@ephox/bridge",
+  "name": "avada-ephox-bridge",
   "version": "5.0.0",
   "description": "Ui API for TinyMCE 5",
   "repository": {
@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "@ephox/boulder": "^8.0.0",
-    "@ephox/katamari": "^10.0.0"
+    "avada-ephox-katamari": "^10.0.0"
   },
   "author": "Ephox Corporation DBA Tiny Technologies, Inc",
   "license": "GPL-2.0-or-later",

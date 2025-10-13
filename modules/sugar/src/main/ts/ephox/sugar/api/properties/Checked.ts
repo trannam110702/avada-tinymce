@@ -1,9 +1,12 @@
-import type { Optional } from '@ephox/katamari';
+import type { Optional } from "avada-ephox-katamari";
 
-import type { SugarElement } from '../node/SugarElement';
-import * as SelectorFind from '../search/SelectorFind';
+import type { SugarElement } from "../node/SugarElement";
+import * as SelectorFind from "../search/SelectorFind";
 
-const set = (element: SugarElement<HTMLInputElement>, status: boolean): void => {
+const set = (
+  element: SugarElement<HTMLInputElement>,
+  status: boolean
+): void => {
   element.dom.checked = status;
 };
 
@@ -12,11 +15,9 @@ const get = (element: SugarElement<HTMLInputElement>): boolean =>
 
 // :checked selector requires IE9
 // http://www.quirksmode.org/css/selectors/#t60
-const find = (parent: SugarElement<Node>): Optional<SugarElement<HTMLInputElement>> =>
-  SelectorFind.descendant<HTMLInputElement>(parent, 'input:checked');
+const find = (
+  parent: SugarElement<Node>
+): Optional<SugarElement<HTMLInputElement>> =>
+  SelectorFind.descendant<HTMLInputElement>(parent, "input:checked");
 
-export {
-  get,
-  set,
-  find
-};
+export { get, set, find };

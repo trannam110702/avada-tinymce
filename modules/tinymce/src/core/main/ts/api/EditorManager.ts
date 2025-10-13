@@ -1,20 +1,22 @@
-import { Arr, Obj, Type, Id } from '@ephox/katamari';
+import { Arr, Obj, Type, Id } from "avada-ephox-katamari";
 
-import * as ErrorReporter from '../ErrorReporter';
-import * as FocusController from '../focus/FocusController';
-import LicenseKeyManagerLoader, { type LicenseKeyManagerAddon } from '../licensekey/LicenseKeyManager';
+import * as ErrorReporter from "../ErrorReporter";
+import * as FocusController from "../focus/FocusController";
+import LicenseKeyManagerLoader, {
+  type LicenseKeyManagerAddon,
+} from "../licensekey/LicenseKeyManager";
 
-import AddOnManager from './AddOnManager';
-import DOMUtils from './dom/DOMUtils';
-import type { EventUtilsEvent } from './dom/EventUtils';
-import Editor from './Editor';
-import Env from './Env';
-import type { EditorManagerEventMap } from './EventTypes';
-import type { RawEditorOptions } from './OptionTypes';
-import I18n, { type TranslatedString, type Untranslated } from './util/I18n';
-import Observable from './util/Observable';
-import Tools from './util/Tools';
-import URI from './util/URI';
+import AddOnManager from "./AddOnManager";
+import DOMUtils from "./dom/DOMUtils";
+import type { EventUtilsEvent } from "./dom/EventUtils";
+import Editor from "./Editor";
+import Env from "./Env";
+import type { EditorManagerEventMap } from "./EventTypes";
+import type { RawEditorOptions } from "./OptionTypes";
+import I18n, { type TranslatedString, type Untranslated } from "./util/I18n";
+import Observable from "./util/Observable";
+import Tools from "./util/Tools";
+import URI from "./util/URI";
 
 interface PreInit {
   suffix: string;
@@ -34,11 +36,11 @@ const globalEventDelegate = (e: EventUtilsEvent<UIEvent | Event>): void => {
   const type = e.type;
   each(EditorManager.get(), (editor) => {
     switch (type) {
-      case 'scroll':
-        editor.dispatch('ScrollWindow', e);
+      case "scroll":
+        editor.dispatch("ScrollWindow", e);
         break;
-      case 'resize':
-        editor.dispatch('ResizeWindow', e as EventUtilsEvent<UIEvent>);
+      case "resize":
+        editor.dispatch("ResizeWindow", e as EventUtilsEvent<UIEvent>);
         break;
     }
   });
@@ -48,11 +50,11 @@ const toggleGlobalEvents = (state: boolean) => {
   if (state !== boundGlobalEvents) {
     const DOM = DOMUtils.DOM;
     if (state) {
-      DOM.bind(window, 'resize', globalEventDelegate);
-      DOM.bind(window, 'scroll', globalEventDelegate);
+      DOM.bind(window, "resize", globalEventDelegate);
+      DOM.bind(window, "scroll", globalEventDelegate);
     } else {
-      DOM.unbind(window, 'resize', globalEventDelegate);
-      DOM.unbind(window, 'scroll', globalEventDelegate);
+      DOM.unbind(window, "resize", globalEventDelegate);
+      DOM.unbind(window, "scroll", globalEventDelegate);
     }
 
     boundGlobalEvents = state;
@@ -81,7 +83,11 @@ const removeEditorFromList = (targetEditor: Editor) => {
 
 const purgeDestroyedEditor = (editor: Editor | null): void => {
   // User has manually destroyed the editor lets clean up the mess
-  if (editor && editor.initialized && !(editor.getContainer() || editor.getBody()).parentNode) {
+  if (
+    editor &&
+    editor.initialized &&
+    !(editor.getContainer() || editor.getBody()).parentNode
+  ) {
     removeEditorFromList(editor);
     editor.unbindAllNativeEvents();
     editor.destroy(true);
@@ -103,27 +109,42 @@ interface EditorManager extends Observable<EditorManagerEventMap> {
   suffix: string;
   pageUid: string;
 
-  add (this: EditorManager, editor: Editor): Editor;
+  add(this: EditorManager, editor: Editor): Editor;
   addI18n: (code: string, item: Record<string, string>) => void;
-  createEditor (this: EditorManager, id: string, options: RawEditorOptions): Editor;
-  execCommand (this: EditorManager, cmd: string, ui: boolean, value: any): boolean;
-  get (this: EditorManager): Editor[];
-  get (this: EditorManager, id: number | string): Editor | null;
-  init (this: EditorManager, options: RawEditorOptions): Promise<Editor[]>;
-  overrideDefaults (this: EditorManager, defaultOptions: Partial<RawEditorOptions>): void;
-  remove (this: EditorManager): void;
+  createEditor(
+    this: EditorManager,
+    id: string,
+    options: RawEditorOptions
+  ): Editor;
+  execCommand(
+    this: EditorManager,
+    cmd: string,
+    ui: boolean,
+    value: any
+  ): boolean;
+  get(this: EditorManager): Editor[];
+  get(this: EditorManager, id: number | string): Editor | null;
+  init(this: EditorManager, options: RawEditorOptions): Promise<Editor[]>;
+  overrideDefaults(
+    this: EditorManager,
+    defaultOptions: Partial<RawEditorOptions>
+  ): void;
+  remove(this: EditorManager): void;
   // eslint-disable-next-line @typescript-eslint/unified-signatures
-  remove (this: EditorManager, selector: string): void;
-  remove (this: EditorManager, editor: Editor): Editor | null;
-  setActive (this: EditorManager, editor: Editor): void;
-  setup (this: EditorManager): void;
+  remove(this: EditorManager, selector: string): void;
+  remove(this: EditorManager, editor: Editor): Editor | null;
+  setActive(this: EditorManager, editor: Editor): void;
+  setup(this: EditorManager): void;
   translate: (text: Untranslated) => TranslatedString;
   triggerSave: () => void;
-  _setBaseUrl (this: EditorManager, baseUrl: string): void;
-  _addLicenseKeyManager (this: EditorManager, addOn: LicenseKeyManagerAddon): void;
+  _setBaseUrl(this: EditorManager, baseUrl: string): void;
+  _addLicenseKeyManager(
+    this: EditorManager,
+    addOn: LicenseKeyManagerAddon
+  ): void;
 }
 
-const isQuirksMode = document.compatMode !== 'CSS1Compat';
+const isQuirksMode = document.compatMode !== "CSS1Compat";
 
 const EditorManager: EditorManager = {
   ...Observable,
@@ -156,7 +177,7 @@ const EditorManager: EditorManager = {
    * @property majorVersion
    * @type String
    */
-  majorVersion: '@@majorVersion@@',
+  majorVersion: "@@majorVersion@@",
 
   /**
    * Minor version of TinyMCE build.
@@ -164,7 +185,7 @@ const EditorManager: EditorManager = {
    * @property minorVersion
    * @type String
    */
-  minorVersion: '@@minorVersion@@',
+  minorVersion: "@@minorVersion@@",
 
   /**
    * Release date of TinyMCE build.
@@ -172,7 +193,7 @@ const EditorManager: EditorManager = {
    * @property releaseDate
    * @type String
    */
-  releaseDate: '@@releaseDate@@',
+  releaseDate: "@@releaseDate@@",
 
   /**
    * Collection of language pack data.
@@ -196,8 +217,8 @@ const EditorManager: EditorManager = {
 
   setup() {
     const self = this;
-    let baseURL = '';
-    let suffix = '';
+    let baseURL = "";
+    let suffix = "";
 
     // Get base URL for the current document
     let documentBaseURL = URI.getDocumentBaseUrl(document.location);
@@ -205,10 +226,12 @@ const EditorManager: EditorManager = {
     // Check if the URL is a document based format like: http://site/dir/file and file:///
     // leave other formats like applewebdata://... intact
     if (/^[^:]+:\/\/\/?[^\/]+\//.test(documentBaseURL)) {
-      documentBaseURL = documentBaseURL.replace(/[\?#].*$/, '').replace(/[\/\\][^\/]+$/, '');
+      documentBaseURL = documentBaseURL
+        .replace(/[\?#].*$/, "")
+        .replace(/[\/\\][^\/]+$/, "");
 
       if (!/[\/\\]$/.test(documentBaseURL)) {
-        documentBaseURL += '/';
+        documentBaseURL += "/";
       }
     }
 
@@ -219,10 +242,10 @@ const EditorManager: EditorManager = {
       suffix = preInit.suffix;
     } else {
       // Get base where the tinymce script is located
-      const scripts = document.getElementsByTagName('script');
+      const scripts = document.getElementsByTagName("script");
       for (let i = 0; i < scripts.length; i++) {
-        const src = scripts[i].src || '';
-        if (src === '') {
+        const src = scripts[i].src || "";
+        if (src === "") {
           continue;
         }
 
@@ -230,13 +253,13 @@ const EditorManager: EditorManager = {
         // tinymce.js tinymce.min.js tinymce.dev.js
         // tinymce.jquery.js tinymce.jquery.min.js tinymce.jquery.dev.js
         // tinymce.full.js tinymce.full.min.js tinymce.full.dev.js
-        const srcScript = src.substring(src.lastIndexOf('/'));
+        const srcScript = src.substring(src.lastIndexOf("/"));
         if (/tinymce(\.full|\.jquery|)(\.min|\.dev|)\.js/.test(src)) {
-          if (srcScript.indexOf('.min') !== -1) {
-            suffix = '.min';
+          if (srcScript.indexOf(".min") !== -1) {
+            suffix = ".min";
           }
 
-          baseURL = src.substring(0, src.lastIndexOf('/'));
+          baseURL = src.substring(0, src.lastIndexOf("/"));
           break;
         }
       }
@@ -246,11 +269,11 @@ const EditorManager: EditorManager = {
       if (!baseURL && document.currentScript) {
         const src = (document.currentScript as HTMLScriptElement).src;
 
-        if (src.indexOf('.min') !== -1) {
-          suffix = '.min';
+        if (src.indexOf(".min") !== -1) {
+          suffix = ".min";
         }
 
-        baseURL = src.substring(0, src.lastIndexOf('/'));
+        baseURL = src.substring(0, src.lastIndexOf("/"));
       }
     }
 
@@ -290,7 +313,13 @@ const EditorManager: EditorManager = {
 
     // Lock certain properties to reduce misuse
     Arr.each(
-      [ 'majorVersion', 'minorVersion', 'releaseDate', 'pageUid', '_addLicenseKeyManager' ],
+      [
+        "majorVersion",
+        "minorVersion",
+        "releaseDate",
+        "pageUid",
+        "_addLicenseKeyManager",
+      ],
       (property) =>
         Object.defineProperty(self, property, {
           writable: false,
@@ -366,20 +395,24 @@ const EditorManager: EditorManager = {
     let result: Editor[] | undefined;
 
     const invalidInlineTargets = Tools.makeMap(
-      'area base basefont br col frame hr img input isindex link meta param embed source wbr track ' +
-      'colgroup option table tbody tfoot thead tr th td script noscript style textarea video audio iframe object menu',
-      ' '
+      "area base basefont br col frame hr img input isindex link meta param embed source wbr track " +
+        "colgroup option table tbody tfoot thead tr th td script noscript style textarea video audio iframe object menu",
+      " "
     );
 
-    const isInvalidInlineTarget = (options: RawEditorOptions, elm: HTMLElement) =>
-      options.inline && elm.tagName.toLowerCase() in invalidInlineTargets;
+    const isInvalidInlineTarget = (
+      options: RawEditorOptions,
+      elm: HTMLElement
+    ) => options.inline && elm.tagName.toLowerCase() in invalidInlineTargets;
 
     const createId = (elm: HTMLElement & { name?: string }): string => {
       let id = elm.id;
 
       if (!id) {
-        id = Obj.get(elm, 'name').filter((name) => !DOM.get(name)).getOrThunk(DOM.uniqueId);
-        elm.setAttribute('id', id);
+        id = Obj.get(elm, "name")
+          .filter((name) => !DOM.get(name))
+          .getOrThunk(DOM.uniqueId);
+        elm.setAttribute("id", id);
       }
       return id;
     };
@@ -397,20 +430,20 @@ const EditorManager: EditorManager = {
     const findTargets = (options: RawEditorOptions): HTMLElement[] => {
       if (Env.browser.isIE() || Env.browser.isEdge()) {
         ErrorReporter.initError(
-          'TinyMCE does not support the browser you are using. For a list of supported' +
-          ' browsers please see: https://www.tiny.cloud/docs/tinymce/8/support/#supportedwebbrowsers'
+          "TinyMCE does not support the browser you are using. For a list of supported" +
+            " browsers please see: https://www.tiny.cloud/docs/tinymce/8/support/#supportedwebbrowsers"
         );
         return [];
       } else if (isQuirksMode) {
         ErrorReporter.initError(
-          'Failed to initialize the editor as the document is not in standards mode. ' +
-          'TinyMCE requires standards mode.'
+          "Failed to initialize the editor as the document is not in standards mode. " +
+            "TinyMCE requires standards mode."
         );
         return [];
       } else if (Type.isString(options.selector)) {
         return DOM.select(options.selector);
       } else if (Type.isNonNullable(options.target)) {
-        return [ options.target ];
+        return [options.target];
       } else {
         return [];
       }
@@ -425,11 +458,15 @@ const EditorManager: EditorManager = {
       const editors: Editor[] = [];
       let targets: HTMLElement[];
 
-      const createEditor = (id: string, options: RawEditorOptions, targetElm: HTMLElement) => {
+      const createEditor = (
+        id: string,
+        options: RawEditorOptions,
+        targetElm: HTMLElement
+      ) => {
         const editor: Editor = new Editor(id, options, self);
         editors.push(editor);
 
-        editor.on('init', () => {
+        editor.on("init", () => {
           if (++initCount === targets.length) {
             provideResults(editors);
           }
@@ -439,8 +476,8 @@ const EditorManager: EditorManager = {
         editor.render();
       };
 
-      DOM.unbind(window, 'ready', initEditors);
-      execCallback('onpageload');
+      DOM.unbind(window, "ready", initEditors);
+      execCallback("onpageload");
 
       targets = Arr.unique(findTargets(options));
 
@@ -457,7 +494,10 @@ const EditorManager: EditorManager = {
       } else {
         each(targets, (elm) => {
           if (isInvalidInlineTarget(options, elm)) {
-            ErrorReporter.initError('Could not initialize inline editor on invalid inline target element', elm);
+            ErrorReporter.initError(
+              "Could not initialize inline editor on invalid inline target element",
+              elm
+            );
           } else {
             createEditor(createId(elm), options, elm);
           }
@@ -465,7 +505,7 @@ const EditorManager: EditorManager = {
       }
     };
 
-    DOM.bind(window, 'ready', initEditors);
+    DOM.bind(window, "ready", initEditors);
 
     return new Promise((resolve) => {
       if (result) {
@@ -541,11 +581,11 @@ const EditorManager: EditorManager = {
     // to fire a bunch of activate/deactivate calls while initializing
     self.activeEditor = editor;
 
-    self.dispatch('AddEditor', { editor });
+    self.dispatch("AddEditor", { editor });
 
     if (!beforeUnloadDelegate) {
       beforeUnloadDelegate = (e) => {
-        const event = self.dispatch('BeforeUnload');
+        const event = self.dispatch("BeforeUnload");
         if (event.returnValue) {
           // browsers are all a little bit special about this: https://developer.mozilla.org/en-US/docs/Web/API/BeforeUnloadEvent
           e.preventDefault();
@@ -554,7 +594,7 @@ const EditorManager: EditorManager = {
         }
       };
 
-      window.addEventListener('beforeunload', beforeUnloadDelegate);
+      window.addEventListener("beforeunload", beforeUnloadDelegate);
     }
 
     return editor;
@@ -627,11 +667,11 @@ const EditorManager: EditorManager = {
     }
 
     if (removeEditorFromList(editor)) {
-      self.dispatch('RemoveEditor', { editor });
+      self.dispatch("RemoveEditor", { editor });
     }
 
     if (editors.length === 0) {
-      window.removeEventListener('beforeunload', beforeUnloadDelegate);
+      window.removeEventListener("beforeunload", beforeUnloadDelegate);
     }
 
     editor.remove();
@@ -656,7 +696,7 @@ const EditorManager: EditorManager = {
 
     // Manager commands
     switch (cmd) {
-      case 'mceAddEditor': {
+      case "mceAddEditor": {
         if (!self.get(editorId)) {
           const editorOptions = value.options;
           new Editor(editorId, editorOptions, self).render();
@@ -665,7 +705,7 @@ const EditorManager: EditorManager = {
         return true;
       }
 
-      case 'mceRemoveEditor': {
+      case "mceRemoveEditor": {
         const editor = self.get(editorId);
         if (editor) {
           editor.remove();
@@ -674,10 +714,10 @@ const EditorManager: EditorManager = {
         return true;
       }
 
-      case 'mceToggleEditor': {
+      case "mceToggleEditor": {
         const editor = self.get(editorId);
         if (!editor) {
-          self.execCommand('mceAddEditor', false, value);
+          self.execCommand("mceAddEditor", false, value);
           return true;
         }
 
@@ -746,21 +786,24 @@ const EditorManager: EditorManager = {
 
     if (this.activeEditor !== editor) {
       if (activeEditor) {
-        activeEditor.dispatch('deactivate', { relatedTarget: editor });
+        activeEditor.dispatch("deactivate", { relatedTarget: editor });
       }
 
-      editor.dispatch('activate', { relatedTarget: activeEditor });
+      editor.dispatch("activate", { relatedTarget: activeEditor });
     }
 
     this.activeEditor = editor;
   },
 
   _setBaseUrl(baseUrl: string) {
-    this.baseURL = new URI(this.documentBaseURL).toAbsolute(baseUrl.replace(/\/+$/, ''));
+    this.baseURL = new URI(this.documentBaseURL).toAbsolute(
+      baseUrl.replace(/\/+$/, "")
+    );
     this.baseURI = new URI(this.baseURL);
   },
 
-  _addLicenseKeyManager: (addOn: LicenseKeyManagerAddon) => LicenseKeyManagerLoader.add(addOn),
+  _addLicenseKeyManager: (addOn: LicenseKeyManagerAddon) =>
+    LicenseKeyManagerLoader.add(addOn),
 };
 
 EditorManager.setup();

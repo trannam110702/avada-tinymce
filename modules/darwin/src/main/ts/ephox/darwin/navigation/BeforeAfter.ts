@@ -1,4 +1,4 @@
-import { Adt, type Optional } from '@ephox/katamari';
+import { Adt, type Optional } from 'avada-ephox-katamari';
 import { DomParent } from '@ephox/robin';
 import { Awareness, Compare, SelectorFind, type SugarElement } from '@ephox/sugar';
 

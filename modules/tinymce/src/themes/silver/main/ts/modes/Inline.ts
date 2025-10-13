@@ -1,40 +1,60 @@
-import { type AlloyComponent, Attachment, Boxes, Disabling, Docking } from '@ephox/alloy';
-import { Cell, Singleton, Throttler } from '@ephox/katamari';
-import { DomEvent, Scroll, SugarElement } from '@ephox/sugar';
+import {
+  type AlloyComponent,
+  Attachment,
+  Boxes,
+  Disabling,
+  Docking,
+} from "avada-ephox-alloy";
+import { Cell, Singleton, Throttler } from "avada-ephox-katamari";
+import { DomEvent, Scroll, SugarElement } from "@ephox/sugar";
 
-import type Editor from 'tinymce/core/api/Editor';
-import type { NodeChangeEvent } from 'tinymce/core/api/EventTypes';
-import type { EditorUiApi } from 'tinymce/core/api/ui/Ui';
+import type Editor from "tinymce/core/api/Editor";
+import type { NodeChangeEvent } from "tinymce/core/api/EventTypes";
+import type { EditorUiApi } from "tinymce/core/api/ui/Ui";
 
-import * as Events from '../api/Events';
-import * as Options from '../api/Options';
-import type { UiFactoryBackstage } from '../backstage/Backstage';
-import type { ModeRenderInfo, RenderArgs, RenderUiConfig } from '../Render';
-import OuterContainer from '../ui/general/OuterContainer';
-import { InlineHeader } from '../ui/header/InlineHeader';
-import { identifyMenus } from '../ui/menus/menubar/Integration';
-import { inline as loadInlineSkin } from '../ui/skin/Loader';
-import * as UiState from '../UiState';
+import * as Events from "../api/Events";
+import * as Options from "../api/Options";
+import type { UiFactoryBackstage } from "../backstage/Backstage";
+import type { ModeRenderInfo, RenderArgs, RenderUiConfig } from "../Render";
+import OuterContainer from "../ui/general/OuterContainer";
+import { InlineHeader } from "../ui/header/InlineHeader";
+import { identifyMenus } from "../ui/menus/menubar/Integration";
+import { inline as loadInlineSkin } from "../ui/skin/Loader";
+import * as UiState from "../UiState";
 
-import { setToolbar } from './Toolbars';
-import type { ReadyUiReferences } from './UiReferences';
+import { setToolbar } from "./Toolbars";
+import type { ReadyUiReferences } from "./UiReferences";
 
-const getTargetPosAndBounds = (targetElm: SugarElement, isToolbarTop: boolean) => {
+const getTargetPosAndBounds = (
+  targetElm: SugarElement,
+  isToolbarTop: boolean
+) => {
   const bounds = Boxes.box(targetElm);
   return {
     pos: isToolbarTop ? bounds.y : bounds.bottom,
-    bounds
+    bounds,
   };
 };
 
-const setupEvents = (editor: Editor, targetElm: SugarElement, ui: InlineHeader, toolbarPersist: boolean) => {
-  const prevPosAndBounds = Cell(getTargetPosAndBounds(targetElm, ui.isPositionedAtTop()));
+const setupEvents = (
+  editor: Editor,
+  targetElm: SugarElement,
+  ui: InlineHeader,
+  toolbarPersist: boolean
+) => {
+  const prevPosAndBounds = Cell(
+    getTargetPosAndBounds(targetElm, ui.isPositionedAtTop())
+  );
 
   const resizeContent = (e: NodeChangeEvent | KeyboardEvent | Event) => {
-    const { pos, bounds } = getTargetPosAndBounds(targetElm, ui.isPositionedAtTop());
+    const { pos, bounds } = getTargetPosAndBounds(
+      targetElm,
+      ui.isPositionedAtTop()
+    );
     const { pos: prevPos, bounds: prevBounds } = prevPosAndBounds.get();
 
-    const hasResized = bounds.height !== prevBounds.height || bounds.width !== prevBounds.width;
+    const hasResized =
+      bounds.height !== prevBounds.height || bounds.width !== prevBounds.width;
     prevPosAndBounds.set({ pos, bounds });
 
     if (hasResized) {
@@ -64,15 +84,15 @@ const setupEvents = (editor: Editor, targetElm: SugarElement, ui: InlineHeader, 
   };
 
   if (!toolbarPersist) {
-    editor.on('activate', ui.show);
-    editor.on('deactivate', ui.hide);
+    editor.on("activate", ui.show);
+    editor.on("deactivate", ui.hide);
   }
 
   // For both the initial load (SkinLoaded) and any resizes (ResizeWindow), we want to
   // update the positions of the Ui elements (and reset Docking / stickiness)
-  editor.on('SkinLoaded ResizeWindow', () => ui.update(Docking.reset));
+  editor.on("SkinLoaded ResizeWindow", () => ui.update(Docking.reset));
 
-  editor.on('NodeChange keydown', (e) => {
+  editor.on("NodeChange keydown", (e) => {
     requestAnimationFrame(() => resizeContent(e));
   });
 
@@ -80,7 +100,7 @@ const setupEvents = (editor: Editor, targetElm: SugarElement, ui: InlineHeader, 
   // want to reposition all the Ui elements if required.
   let lastScrollX = 0;
   const updateUi = Throttler.last(() => ui.update(Docking.refresh), 33);
-  editor.on('ScrollWindow', () => {
+  editor.on("ScrollWindow", () => {
     const newScrollX = Scroll.get().left;
     if (newScrollX !== lastScrollX) {
       lastScrollX = newScrollX;
@@ -91,7 +111,7 @@ const setupEvents = (editor: Editor, targetElm: SugarElement, ui: InlineHeader, 
   });
 
   if (Options.isSplitUiMode(editor)) {
-    editor.on('ElementScroll', (_args) => {
+    editor.on("ElementScroll", (_args) => {
       // When the scroller containing the editor scrolls, update the Ui positions
       ui.update(Docking.refresh);
     });
@@ -100,13 +120,23 @@ const setupEvents = (editor: Editor, targetElm: SugarElement, ui: InlineHeader, 
   // Bind to async load events and trigger a content resize event if the size has changed
   // This is handling resizing based on anything loading inside the content (e.g. img tags)
   const elementLoad = Singleton.unbindable();
-  elementLoad.set(DomEvent.capture(SugarElement.fromDom(editor.getBody()), 'load', (e) => resizeContent(e.raw)));
+  elementLoad.set(
+    DomEvent.capture(SugarElement.fromDom(editor.getBody()), "load", (e) =>
+      resizeContent(e.raw)
+    )
+  );
 
-  editor.on('remove', () => {
+  editor.on("remove", () => {
     elementLoad.clear();
   });
 };
-const render = (editor: Editor, uiRefs: ReadyUiReferences, rawUiConfig: RenderUiConfig, backstage: UiFactoryBackstage, args: RenderArgs): ModeRenderInfo => {
+const render = (
+  editor: Editor,
+  uiRefs: ReadyUiReferences,
+  rawUiConfig: RenderUiConfig,
+  backstage: UiFactoryBackstage,
+  args: RenderArgs
+): ModeRenderInfo => {
   const { mainUi } = uiRefs;
 
   // This is used to store the reference to the header part of OuterContainer, which is
@@ -139,7 +169,9 @@ const render = (editor: Editor, uiRefs: ReadyUiReferences, rawUiConfig: RenderUi
     // Set up the header part of OuterContainer. Once configured, the `InlineHeader` code
     // will use it when setting up and updating the Ui. This module uses it mainly just to
     // allow us to call `render` multiple times, but only have it execute the setup code once.
-    floatContainer.set(OuterContainer.getHeader(mainUi.outerContainer).getOrDie());
+    floatContainer.set(
+      OuterContainer.getHeader(mainUi.outerContainer).getOrDie()
+    );
 
     // `uiContainer` handles *where* the motherhips get added by default. Currently, uiContainer
     // will mostly be the <body> of the document (unless it's a ShadowRoot). When using ui_mode: split,
@@ -179,21 +211,21 @@ const render = (editor: Editor, uiRefs: ReadyUiReferences, rawUiConfig: RenderUi
       // TINY-10482: for `toolbar_persist: true` we need to wait for the skin to be loaded before showing the toolbar/menubar.
       // Without this, there's the occasional chance that the toolbar/menubar could be set/shown before the skin has finished
       // loading, which causes CSS issues.
-      editor.once('SkinLoaded', setup);
+      editor.once("SkinLoaded", setup);
     } else {
       setup();
     }
   };
 
-  editor.on('show', render);
-  editor.on('hide', ui.hide);
+  editor.on("show", render);
+  editor.on("hide", ui.hide);
 
   if (!toolbarPersist) {
-    editor.on('focus', render);
-    editor.on('blur', ui.hide);
+    editor.on("focus", render);
+    editor.on("blur", ui.hide);
   }
 
-  editor.on('init', () => {
+  editor.on("init", () => {
     if (editor.hasFocus() || toolbarPersist) {
       render();
     }
@@ -205,18 +237,16 @@ const render = (editor: Editor, uiRefs: ReadyUiReferences, rawUiConfig: RenderUi
     show: render,
     hide: ui.hide,
     setEnabled: (state) => {
-      const eventType = state ? 'setEnabled' : 'setDisabled';
+      const eventType = state ? "setEnabled" : "setDisabled";
       UiState.broadcastEvents(uiRefs, eventType);
     },
-    isEnabled: () => !Disabling.isDisabled(mainUi.outerContainer)
+    isEnabled: () => !Disabling.isDisabled(mainUi.outerContainer),
   };
 
   return {
     editorContainer: mainUi.outerContainer.element.dom,
-    api
+    api,
   };
 };
 
-export {
-  render
-};
+export { render };

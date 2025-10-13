@@ -1,10 +1,13 @@
-import { Arr } from '@ephox/katamari';
-import { DomEvent } from '@ephox/sugar';
+import { Arr } from "avada-ephox-katamari";
+import { DomEvent } from "@ephox/sugar";
 
-import type { AlloyComponent } from '../../api/component/ComponentApi';
-import * as AlloyEvents from '../../api/events/AlloyEvents';
+import type { AlloyComponent } from "../../api/component/ComponentApi";
+import * as AlloyEvents from "../../api/events/AlloyEvents";
 
-import type { AllowBubblingConfig, AllowBubblingState } from './AllowBubblingTypes';
+import type {
+  AllowBubblingConfig,
+  AllowBubblingState,
+} from "./AllowBubblingTypes";
 
 const unbind = (bubblingState: AllowBubblingState) => {
   Arr.each(bubblingState.get(), (unbinder) => {
@@ -12,19 +15,29 @@ const unbind = (bubblingState: AllowBubblingState) => {
   });
 };
 
-const bind = (comp: AlloyComponent, bubblingConfig: AllowBubblingConfig, bubblingState: AllowBubblingState) => {
-  const unbinders = Arr.map(bubblingConfig.events, (eventConfig) => DomEvent.bind(comp.element, eventConfig.native, (event) => {
-    comp.getSystem().triggerEvent(eventConfig.simulated, comp.element, event);
-  }));
+const bind = (
+  comp: AlloyComponent,
+  bubblingConfig: AllowBubblingConfig,
+  bubblingState: AllowBubblingState
+) => {
+  const unbinders = Arr.map(bubblingConfig.events, (eventConfig) =>
+    DomEvent.bind(comp.element, eventConfig.native, (event) => {
+      comp.getSystem().triggerEvent(eventConfig.simulated, comp.element, event);
+    })
+  );
 
   bubblingState.set(unbinders);
 };
 
-const events = (bubblingConfig: AllowBubblingConfig, bubblingState: AllowBubblingState): AlloyEvents.AlloyEventRecord => AlloyEvents.derive([
-  AlloyEvents.runOnAttached((comp) => bind(comp, bubblingConfig, bubblingState)),
-  AlloyEvents.runOnDetached(() => unbind(bubblingState))
-]);
+const events = (
+  bubblingConfig: AllowBubblingConfig,
+  bubblingState: AllowBubblingState
+): AlloyEvents.AlloyEventRecord =>
+  AlloyEvents.derive([
+    AlloyEvents.runOnAttached((comp) =>
+      bind(comp, bubblingConfig, bubblingState)
+    ),
+    AlloyEvents.runOnDetached(() => unbind(bubblingState)),
+  ]);
 
-export {
-  events
-};
+export { events };

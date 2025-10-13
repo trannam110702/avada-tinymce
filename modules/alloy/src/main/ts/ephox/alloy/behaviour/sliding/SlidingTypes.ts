@@ -1,12 +1,15 @@
-import type { Optional } from '@ephox/katamari';
-import type { SugarElement } from '@ephox/sugar';
+import type { Optional } from "avada-ephox-katamari";
+import type { SugarElement } from "@ephox/sugar";
 
-import type * as Behaviour from '../../api/behaviour/Behaviour';
-import type { AlloyComponent } from '../../api/component/ComponentApi';
-import type { BehaviourState } from '../common/BehaviourState';
+import type * as Behaviour from "../../api/behaviour/Behaviour";
+import type { AlloyComponent } from "../../api/component/ComponentApi";
+import type { BehaviourState } from "../common/BehaviourState";
 
-export interface SlidingBehaviour extends Behaviour.AlloyBehaviour<SlidingConfigSpec, SlidingConfig> {
-  config: (config: SlidingConfigSpec) => Behaviour.NamedConfiguredBehaviour<SlidingConfigSpec, SlidingConfig>;
+export interface SlidingBehaviour
+  extends Behaviour.AlloyBehaviour<SlidingConfigSpec, SlidingConfig> {
+  config: (
+    config: SlidingConfigSpec
+  ) => Behaviour.NamedConfiguredBehaviour<SlidingConfigSpec, SlidingConfig>;
   refresh: (component: AlloyComponent) => void;
   grow: (component: AlloyComponent) => void;
   shrink: (component: AlloyComponent) => void;
@@ -36,7 +39,6 @@ export interface SlidingConfig extends Behaviour.BehaviourConfigDetail {
   onStartGrow: (comp: AlloyComponent) => void;
   onStartShrink: (comp: AlloyComponent) => void;
   getAnimationRoot: Optional<(comp: AlloyComponent) => SugarElement<Element>>;
-
 }
 
 export interface SlidingState extends BehaviourState {

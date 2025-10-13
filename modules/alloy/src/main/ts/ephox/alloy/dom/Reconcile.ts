@@ -1,15 +1,25 @@
-import { Arr, Obj } from '@ephox/katamari';
-import { Attribute, Classes, Css, Html, type SugarElement, Value } from '@ephox/sugar';
+import { Arr, Obj } from "avada-ephox-katamari";
+import {
+  Attribute,
+  Classes,
+  Css,
+  Html,
+  type SugarElement,
+  Value,
+} from "@ephox/sugar";
 
-import type { DomDefinitionDetail } from './DomDefinition';
-import { patchDomChildren } from './Patching';
+import type { DomDefinitionDetail } from "./DomDefinition";
+import { patchDomChildren } from "./Patching";
 
 interface KeyValueDiff {
   readonly toSet: Record<string, string>;
   readonly toRemove: string[];
 }
 
-const diffKeyValueSet = (newObj: Record<string, string>, oldObj: Record<string, string>): KeyValueDiff => {
+const diffKeyValueSet = (
+  newObj: Record<string, string>,
+  oldObj: Record<string, string>
+): KeyValueDiff => {
   const newKeys = Obj.keys(newObj);
   const oldKeys = Obj.keys(oldObj);
   const toRemove = Arr.difference(oldKeys, newKeys);
@@ -20,9 +30,19 @@ const diffKeyValueSet = (newObj: Record<string, string>, oldObj: Record<string, 
   return { toRemove, toSet };
 };
 
-const reconcileToDom = (definition: DomDefinitionDetail, obsoleted: SugarElement<Element>): SugarElement<Element> => {
-  const { class: clazz, style, ...existingAttributes } = Attribute.clone(obsoleted);
-  const { toSet: attrsToSet, toRemove: attrsToRemove } = diffKeyValueSet(definition.attributes, existingAttributes);
+const reconcileToDom = (
+  definition: DomDefinitionDetail,
+  obsoleted: SugarElement<Element>
+): SugarElement<Element> => {
+  const {
+    class: clazz,
+    style,
+    ...existingAttributes
+  } = Attribute.clone(obsoleted);
+  const { toSet: attrsToSet, toRemove: attrsToRemove } = diffKeyValueSet(
+    definition.attributes,
+    existingAttributes
+  );
 
   const updateAttrs = () => {
     Arr.each(attrsToRemove, (a) => Attribute.remove(obsoleted, a));
@@ -30,7 +50,10 @@ const reconcileToDom = (definition: DomDefinitionDetail, obsoleted: SugarElement
   };
 
   const existingStyles = Css.getAllRaw(obsoleted);
-  const { toSet: stylesToSet, toRemove: stylesToRemove } = diffKeyValueSet(definition.styles, existingStyles);
+  const { toSet: stylesToSet, toRemove: stylesToRemove } = diffKeyValueSet(
+    definition.styles,
+    existingStyles
+  );
   const updateStyles = () => {
     Arr.each(stylesToRemove, (s) => Css.remove(obsoleted, s));
     Css.setAll(obsoleted, stylesToSet);
@@ -55,11 +78,13 @@ const reconcileToDom = (definition: DomDefinitionDetail, obsoleted: SugarElement
   };
 
   const updateValue = () => {
-    const valueElement = obsoleted as SugarElement<HTMLInputElement | HTMLTextAreaElement>;
+    const valueElement = obsoleted as SugarElement<
+      HTMLInputElement | HTMLTextAreaElement
+    >;
     const value = definition.value.getOrUndefined();
     if (value !== Value.get(valueElement)) {
       // TINY-8736: Value.set throws an error in case the value is undefined
-      Value.set(valueElement, value ?? '');
+      Value.set(valueElement, value ?? "");
     }
   };
 
@@ -73,6 +98,4 @@ const reconcileToDom = (definition: DomDefinitionDetail, obsoleted: SugarElement
   return obsoleted;
 };
 
-export {
-  reconcileToDom
-};
+export { reconcileToDom };

@@ -1,30 +1,34 @@
-import { Disabling } from '@ephox/alloy';
+import { Disabling } from "avada-ephox-alloy";
 
-type DisablingBehaviour = ReturnType<typeof Disabling['config']>;
+type DisablingBehaviour = ReturnType<(typeof Disabling)["config"]>;
 
-const item = (disabled: () => boolean): DisablingBehaviour => Disabling.config({
-  disabled,
-  disableClass: 'tox-collection__item--state-disabled'
-});
+const item = (disabled: () => boolean): DisablingBehaviour =>
+  Disabling.config({
+    disabled,
+    disableClass: "tox-collection__item--state-disabled",
+  });
 
-const button = (disabled: () => boolean): DisablingBehaviour => Disabling.config({
-  disabled
-});
+const button = (disabled: () => boolean): DisablingBehaviour =>
+  Disabling.config({
+    disabled,
+  });
 
-const splitButton = (disabled: () => boolean): DisablingBehaviour => Disabling.config({
-  disabled,
-  disableClass: 'tox-tbtn--disabled'
-});
+const splitButton = (disabled: () => boolean): DisablingBehaviour =>
+  Disabling.config({
+    disabled,
+    disableClass: "tox-tbtn--disabled",
+  });
 
-const toolbarButton = (disabled: () => boolean): DisablingBehaviour => Disabling.config({
-  disabled,
-  disableClass: 'tox-tbtn--disabled',
-  useNative: false
-});
+const toolbarButton = (disabled: () => boolean): DisablingBehaviour =>
+  Disabling.config({
+    disabled,
+    disableClass: "tox-tbtn--disabled",
+    useNative: false,
+  });
 
 export const DisablingConfigs = {
   item,
   button,
   splitButton,
-  toolbarButton
+  toolbarButton,
 };

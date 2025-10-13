@@ -1,18 +1,23 @@
-import { Arr } from '@ephox/katamari';
-import { Attribute, Insert, SugarElement, SugarText } from '@ephox/sugar';
+import { Arr } from "avada-ephox-katamari";
+import { Attribute, Insert, SugarElement, SugarText } from "@ephox/sugar";
 
-import type DOMUtils from 'tinymce/core/api/dom/DOMUtils';
-import type EditorSelection from 'tinymce/core/api/dom/Selection';
+import type DOMUtils from "tinymce/core/api/dom/DOMUtils";
+import type EditorSelection from "tinymce/core/api/dom/Selection";
 
-import * as TextCollect from './TextCollect';
-import * as TextPosition from './TextPosition';
-import type { Pattern, TextMatch, TextSection } from './Types';
+import * as TextCollect from "./TextCollect";
+import * as TextPosition from "./TextPosition";
+import type { Pattern, TextMatch, TextSection } from "./Types";
 
 const find = (pattern: Pattern, sections: TextSection[]): TextMatch[][] =>
   Arr.bind(sections, (section) => {
     const elements = section.elements;
-    const content = Arr.map(elements, SugarText.get).join('');
-    const positions = TextPosition.find(content, pattern, section.sOffset, content.length - section.fOffset);
+    const content = Arr.map(elements, SugarText.get).join("");
+    const positions = TextPosition.find(
+      content,
+      pattern,
+      section.sOffset,
+      content.length - section.fOffset
+    );
     return TextPosition.extract(elements, positions);
   });
 
@@ -21,8 +26,10 @@ const mark = (matches: TextMatch[][], replacementNode: HTMLElement): void => {
   // Note: We need to walk backwards so the position indexes don't change
   Arr.eachr(matches, (match, idx) => {
     Arr.eachr(match, (pos) => {
-      const wrapper = SugarElement.fromDom(replacementNode.cloneNode(false) as HTMLElement);
-      Attribute.set(wrapper, 'data-mce-index', idx);
+      const wrapper = SugarElement.fromDom(
+        replacementNode.cloneNode(false) as HTMLElement
+      );
+      Attribute.set(wrapper, "data-mce-index", idx);
       const textNode = pos.element.dom;
       if (textNode.length === pos.finish && pos.start === 0) {
         Insert.wrap(pos.element, wrapper);
@@ -37,20 +44,33 @@ const mark = (matches: TextMatch[][], replacementNode: HTMLElement): void => {
   });
 };
 
-const findAndMark = (dom: DOMUtils, pattern: Pattern, node: Node, replacementNode: HTMLElement): number => {
+const findAndMark = (
+  dom: DOMUtils,
+  pattern: Pattern,
+  node: Node,
+  replacementNode: HTMLElement
+): number => {
   const textSections = TextCollect.fromNode(dom, node);
   const matches = find(pattern, textSections);
   mark(matches, replacementNode);
   return matches.length;
 };
 
-const findAndMarkInSelection = (dom: DOMUtils, pattern: Pattern, selection: EditorSelection, replacementNode: HTMLElement): number => {
+const findAndMarkInSelection = (
+  dom: DOMUtils,
+  pattern: Pattern,
+  selection: EditorSelection,
+  replacementNode: HTMLElement
+): number => {
   const bookmark = selection.getBookmark();
 
   // Handle table cell selection as the table plugin enables
   // you to fake select table cells and perform actions on them
-  const nodes = dom.select('td[data-mce-selected],th[data-mce-selected]');
-  const textSections = nodes.length > 0 ? TextCollect.fromNodes(dom, nodes) : TextCollect.fromRng(dom, selection.getRng());
+  const nodes = dom.select("td[data-mce-selected],th[data-mce-selected]");
+  const textSections =
+    nodes.length > 0
+      ? TextCollect.fromNodes(dom, nodes)
+      : TextCollect.fromRng(dom, selection.getRng());
 
   // Find and mark matches
   const matches = find(pattern, textSections);
@@ -61,7 +81,4 @@ const findAndMarkInSelection = (dom: DOMUtils, pattern: Pattern, selection: Edit
   return matches.length;
 };
 
-export {
-  findAndMark,
-  findAndMarkInSelection
-};
+export { findAndMark, findAndMarkInSelection };

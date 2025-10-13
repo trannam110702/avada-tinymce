@@ -1,7 +1,5 @@
-import { Fun, Id } from '@ephox/katamari';
+import { Fun, Id } from "avada-ephox-katamari";
 
-const toolbarHeightChange = Fun.constant(Id.generate('toolbar-height-change'));
+const toolbarHeightChange = Fun.constant(Id.generate("toolbar-height-change"));
 
-export {
-  toolbarHeightChange
-};
+export { toolbarHeightChange };

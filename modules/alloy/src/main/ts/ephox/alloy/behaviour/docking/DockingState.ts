@@ -1,8 +1,13 @@
-import { Cell, Singleton } from '@ephox/katamari';
+import { Cell, Singleton } from "avada-ephox-katamari";
 
-import { nuState } from '../common/BehaviourState';
+import { nuState } from "../common/BehaviourState";
 
-import type { DockingConfig, DockingMode, DockingState, InitialDockingPosition } from './DockingTypes';
+import type {
+  DockingConfig,
+  DockingMode,
+  DockingState,
+  InitialDockingPosition,
+} from "./DockingTypes";
 
 const init = (spec: DockingConfig): DockingState => {
   const docked = Cell(false);
@@ -10,7 +15,10 @@ const init = (spec: DockingConfig): DockingState => {
   const initialBounds = Singleton.value<InitialDockingPosition>();
   const modes = Cell<DockingMode[]>(spec.modes);
 
-  const readState = () => `docked:  ${docked.get()}, visible: ${visible.get()}, modes: ${modes.get().join(',')}`;
+  const readState = () =>
+    `docked:  ${docked.get()}, visible: ${visible.get()}, modes: ${modes
+      .get()
+      .join(",")}`;
 
   return nuState({
     isDocked: docked.get,
@@ -22,10 +30,8 @@ const init = (spec: DockingConfig): DockingState => {
     setVisible: visible.set,
     getModes: modes.get,
     setModes: modes.set,
-    readState
+    readState,
   });
 };
 
-export {
-  init
-};
+export { init };

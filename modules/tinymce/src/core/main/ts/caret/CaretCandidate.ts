@@ -1,8 +1,8 @@
-import { Arr } from '@ephox/katamari';
+import { Arr } from "avada-ephox-katamari";
 
-import * as NodeType from '../dom/NodeType';
+import * as NodeType from "../dom/NodeType";
 
-import * as CaretContainer from './CaretContainer';
+import * as CaretContainer from "./CaretContainer";
 
 /**
  * This module contains logic for handling caret candidates. A caret candidate is
@@ -16,12 +16,28 @@ const isContentEditableTrue = NodeType.isContentEditableTrue;
 const isContentEditableFalse = NodeType.isContentEditableFalse;
 const isBr = NodeType.isBr;
 const isText = NodeType.isText;
-const isInvalidTextElement = NodeType.matchNodeNames([ 'script', 'style', 'textarea' ]);
-const isAtomicInline = NodeType.matchNodeNames([ 'img', 'input', 'textarea', 'hr', 'iframe', 'video', 'audio', 'object', 'embed' ]);
-const isTable = NodeType.matchNodeNames([ 'table' ]);
+const isInvalidTextElement = NodeType.matchNodeNames([
+  "script",
+  "style",
+  "textarea",
+]);
+const isAtomicInline = NodeType.matchNodeNames([
+  "img",
+  "input",
+  "textarea",
+  "hr",
+  "iframe",
+  "video",
+  "audio",
+  "object",
+  "embed",
+]);
+const isTable = NodeType.matchNodeNames(["table"]);
 const isCaretContainer = CaretContainer.isCaretContainer;
 
-const isCaretCandidate = (node: Node | null | undefined): node is Text | Element => {
+const isCaretCandidate = (
+  node: Node | null | undefined
+): node is Text | Element => {
   if (isCaretContainer(node)) {
     return false;
   }
@@ -30,18 +46,28 @@ const isCaretCandidate = (node: Node | null | undefined): node is Text | Element
     return !isInvalidTextElement(node.parentNode);
   }
 
-  return isAtomicInline(node) || isBr(node) || isTable(node) || isNonUiContentEditableFalse(node);
+  return (
+    isAtomicInline(node) ||
+    isBr(node) ||
+    isTable(node) ||
+    isNonUiContentEditableFalse(node)
+  );
 };
 
 // UI components on IE is marked with contenteditable=false and unselectable=true so lets not handle those as real content editables
 const isUnselectable = (node: Node | null | undefined): boolean =>
-  NodeType.isElement(node) && node.getAttribute('unselectable') === 'true';
+  NodeType.isElement(node) && node.getAttribute("unselectable") === "true";
 
-const isNonUiContentEditableFalse = (node: Node | null | undefined): node is HTMLElement =>
-  !isUnselectable(node) && isContentEditableFalse(node);
+const isNonUiContentEditableFalse = (
+  node: Node | null | undefined
+): node is HTMLElement => !isUnselectable(node) && isContentEditableFalse(node);
 
 const isInEditable = (node: Node, root?: Node): boolean => {
-  for (let tempNode = node.parentNode; tempNode && tempNode !== root; tempNode = tempNode.parentNode) {
+  for (
+    let tempNode = node.parentNode;
+    tempNode && tempNode !== root;
+    tempNode = tempNode.parentNode
+  ) {
     if (isNonUiContentEditableFalse(tempNode)) {
       return false;
     }
@@ -59,20 +85,22 @@ const isAtomicContentEditableFalse = (node: Node): boolean => {
     return false;
   }
 
-  return !Arr.foldl(Arr.from(node.getElementsByTagName('*')), (result, elm) => {
-    return result || isContentEditableTrue(elm);
-  }, false);
+  return !Arr.foldl(
+    Arr.from(node.getElementsByTagName("*")),
+    (result, elm) => {
+      return result || isContentEditableTrue(elm);
+    },
+    false
+  );
 };
 
 const isAtomic = (node: Node): boolean =>
   isAtomicInline(node) || isAtomicContentEditableFalse(node);
 
-const isEditableCaretCandidate = (node: Node | null, root?: Node): node is NonNullable<Node> =>
+const isEditableCaretCandidate = (
+  node: Node | null,
+  root?: Node
+): node is NonNullable<Node> =>
   isCaretCandidate(node) && isInEditable(node, root);
 
-export {
-  isCaretCandidate,
-  isInEditable,
-  isAtomic,
-  isEditableCaretCandidate
-};
+export { isCaretCandidate, isInEditable, isAtomic, isEditableCaretCandidate };

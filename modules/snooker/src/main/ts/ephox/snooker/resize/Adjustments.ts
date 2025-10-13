@@ -1,21 +1,24 @@
-import { Arr } from '@ephox/katamari';
-import type { SugarElement } from '@ephox/sugar';
+import { Arr } from "avada-ephox-katamari";
+import type { SugarElement } from "@ephox/sugar";
 
-import type { ResizeBehaviour } from '../api/ResizeBehaviour';
-import type { Detail, RowDetail } from '../api/Structs';
-import type { TableSize } from '../api/TableSize';
-import { Warehouse } from '../api/Warehouse';
-import * as Deltas from '../calc/Deltas';
-import * as CellUtils from '../util/CellUtils';
-import type { CellElement } from '../util/TableTypes';
+import type { ResizeBehaviour } from "../api/ResizeBehaviour";
+import type { Detail, RowDetail } from "../api/Structs";
+import type { TableSize } from "../api/TableSize";
+import { Warehouse } from "../api/Warehouse";
+import * as Deltas from "../calc/Deltas";
+import * as CellUtils from "../util/CellUtils";
+import type { CellElement } from "../util/TableTypes";
 
-import * as ColumnSizes from './ColumnSizes';
-import * as Recalculations from './Recalculations';
-import * as Sizes from './Sizes';
+import * as ColumnSizes from "./ColumnSizes";
+import * as Recalculations from "./Recalculations";
+import * as Sizes from "./Sizes";
 
 const sumUp = (newSize: number[]) => Arr.foldr(newSize, (b, a) => b + a, 0);
 
-const recalculate = (warehouse: Warehouse, widths: number[]): Recalculations.CellWidthSpan<CellElement>[] => {
+const recalculate = (
+  warehouse: Warehouse,
+  widths: number[]
+): Recalculations.CellWidthSpan<CellElement>[] => {
   if (Warehouse.hasColumns(warehouse)) {
     return Recalculations.recalculateWidthForColumns(warehouse, widths);
   } else {
@@ -23,7 +26,11 @@ const recalculate = (warehouse: Warehouse, widths: number[]): Recalculations.Cel
   }
 };
 
-const recalculateAndApply = (warehouse: Warehouse, widths: number[], tableSize: TableSize): void => {
+const recalculateAndApply = (
+  warehouse: Warehouse,
+  widths: number[],
+  tableSize: TableSize
+): void => {
   // Set the width of each cell based on the column widths
   const newSizes = recalculate(warehouse, widths);
 
@@ -32,26 +39,50 @@ const recalculateAndApply = (warehouse: Warehouse, widths: number[], tableSize: 
   });
 };
 
-const adjustWidth = (table: SugarElement<HTMLTableElement>, delta: number, index: number, resizing: ResizeBehaviour, tableSize: TableSize): void => {
+const adjustWidth = (
+  table: SugarElement<HTMLTableElement>,
+  delta: number,
+  index: number,
+  resizing: ResizeBehaviour,
+  tableSize: TableSize
+): void => {
   const warehouse = Warehouse.fromTable(table);
   const step = tableSize.getCellDelta(delta);
   const widths = tableSize.getWidths(warehouse, tableSize);
   const isLastColumn = index === warehouse.grid.columns - 1;
-  const clampedStep = resizing.clampTableDelta(widths, index, step, tableSize.minCellWidth(), isLastColumn);
+  const clampedStep = resizing.clampTableDelta(
+    widths,
+    index,
+    step,
+    tableSize.minCellWidth(),
+    isLastColumn
+  );
 
   // Calculate all of the new widths for columns
-  const deltas = Deltas.determine(widths, index, clampedStep, tableSize, resizing);
+  const deltas = Deltas.determine(
+    widths,
+    index,
+    clampedStep,
+    tableSize,
+    resizing
+  );
   const newWidths = Arr.map(deltas, (dx, i) => dx + widths[i]);
 
   recalculateAndApply(warehouse, newWidths, tableSize);
   resizing.resizeTable(tableSize.adjustTableWidth, clampedStep, isLastColumn);
 };
 
-const adjustHeight = (table: SugarElement<HTMLTableElement>, delta: number, index: number): void => {
+const adjustHeight = (
+  table: SugarElement<HTMLTableElement>,
+  delta: number,
+  index: number
+): void => {
   const warehouse = Warehouse.fromTable(table);
   const heights = ColumnSizes.getPixelHeights(warehouse, table);
 
-  const newHeights = Arr.map(heights, (dy, i) => index === i ? Math.max(delta + dy, CellUtils.minHeight()) : dy);
+  const newHeights = Arr.map(heights, (dy, i) =>
+    index === i ? Math.max(delta + dy, CellUtils.minHeight()) : dy
+  );
 
   const newRowSizes = Recalculations.matchRowHeight(warehouse, newHeights);
 
@@ -68,22 +99,43 @@ const adjustHeight = (table: SugarElement<HTMLTableElement>, delta: number, inde
 };
 
 // Using the width of the added/removed columns gathered on extraction (pixelDelta), get and apply the new column sizes and overall table width delta
-const adjustAndRedistributeWidths = <T extends Detail> (_table: SugarElement<HTMLTableElement>, list: RowDetail<T>[], details: { pixelDelta: number }, tableSize: TableSize, resizeBehaviour: ResizeBehaviour): void => {
+const adjustAndRedistributeWidths = <T extends Detail>(
+  _table: SugarElement<HTMLTableElement>,
+  list: RowDetail<T>[],
+  details: { pixelDelta: number },
+  tableSize: TableSize,
+  resizeBehaviour: ResizeBehaviour
+): void => {
   const warehouse = Warehouse.generate(list);
   const sizes = tableSize.getWidths(warehouse, tableSize);
   const tablePixelWidth = tableSize.pixelWidth();
 
-  const { newSizes, delta } = resizeBehaviour.calcRedestributedWidths(sizes, tablePixelWidth, details.pixelDelta, tableSize.isRelative);
+  const { newSizes, delta } = resizeBehaviour.calcRedestributedWidths(
+    sizes,
+    tablePixelWidth,
+    details.pixelDelta,
+    tableSize.isRelative
+  );
   recalculateAndApply(warehouse, newSizes, tableSize);
   tableSize.adjustTableWidth(delta);
 };
 
 // Ensure that the width of table cells match the passed in table information.
-const adjustWidthTo = <T extends Detail> (_table: SugarElement<HTMLTableElement>, list: RowDetail<T>[], _info: { }, tableSize: TableSize): void => {
+const adjustWidthTo = <T extends Detail>(
+  _table: SugarElement<HTMLTableElement>,
+  list: RowDetail<T>[],
+  _info: {},
+  tableSize: TableSize
+): void => {
   const warehouse = Warehouse.generate(list);
   const widths = tableSize.getWidths(warehouse, tableSize);
 
   recalculateAndApply(warehouse, widths, tableSize);
 };
 
-export { adjustWidth, adjustHeight, adjustWidthTo, adjustAndRedistributeWidths };
+export {
+  adjustWidth,
+  adjustHeight,
+  adjustWidthTo,
+  adjustAndRedistributeWidths,
+};

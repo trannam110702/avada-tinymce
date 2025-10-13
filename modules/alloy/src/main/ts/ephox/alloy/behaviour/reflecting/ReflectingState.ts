@@ -1,22 +1,20 @@
-import { Cell, Optional } from '@ephox/katamari';
+import { Cell, Optional } from "avada-ephox-katamari";
 
-import type { ReflectingState } from './ReflectingTypes';
+import type { ReflectingState } from "./ReflectingTypes";
 
 const init = <S>(): ReflectingState<S> => {
   const cell = Cell(Optional.none<S>());
 
   const clear = () => cell.set(Optional.none<S>());
 
-  const readState = (): any => cell.get().getOr('none');
+  const readState = (): any => cell.get().getOr("none");
 
   return {
     readState,
     get: cell.get,
     set: cell.set,
-    clear
+    clear,
   };
 };
 
-export {
-  init
-};
+export { init };

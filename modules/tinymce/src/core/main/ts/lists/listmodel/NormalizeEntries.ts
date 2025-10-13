@@ -1,6 +1,6 @@
-import { Arr, Obj, type Optional } from '@ephox/katamari';
+import { Arr, Obj, type Optional } from "avada-ephox-katamari";
 
-import { type Entry, type EntryList, isEntryList } from './Entry';
+import { type Entry, type EntryList, isEntryList } from "./Entry";
 
 const cloneListProperties = (target: Entry, source: Entry): void => {
   if (isEntryList(target) && isEntryList(source)) {
@@ -11,11 +11,17 @@ const cloneListProperties = (target: Entry, source: Entry): void => {
 
 const cleanListProperties = (entry: EntryList): void => {
   // Remove the start attribute if generating a new list
-  entry.listAttributes = Obj.filter(entry.listAttributes, (_value, key) => key !== 'start');
+  entry.listAttributes = Obj.filter(
+    entry.listAttributes,
+    (_value, key) => key !== "start"
+  );
 };
 
 // Closest entry above/below in the same list
-const closestSiblingEntry = (entries: Entry[], start: number): Optional<Entry> => {
+const closestSiblingEntry = (
+  entries: Entry[],
+  start: number
+): Optional<Entry> => {
   const depth = entries[start].depth;
   // Ignore dirty items as they've been moved and won't have the right list data yet
   const matches = (entry: Entry) => entry.depth === depth && !entry.dirty;
@@ -23,8 +29,11 @@ const closestSiblingEntry = (entries: Entry[], start: number): Optional<Entry> =
 
   // Check in reverse to see if there's an entry as the same depth before the current entry
   // but if not, then try to walk forwards as well
-  return Arr.findUntil(Arr.reverse(entries.slice(0, start)), matches, until)
-    .orThunk(() => Arr.findUntil(entries.slice(start + 1), matches, until));
+  return Arr.findUntil(
+    Arr.reverse(entries.slice(0, start)),
+    matches,
+    until
+  ).orThunk(() => Arr.findUntil(entries.slice(start + 1), matches, until));
 };
 
 const normalizeEntries = (entries: Entry[]): Entry[] => {
@@ -41,6 +50,4 @@ const normalizeEntries = (entries: Entry[]): Entry[] => {
   return entries;
 };
 
-export {
-  normalizeEntries
-};
+export { normalizeEntries };

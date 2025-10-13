@@ -1,58 +1,80 @@
-import { Arr, Optional } from '@ephox/katamari';
+import { Arr, Optional } from "avada-ephox-katamari";
 
-import * as AlloyParts from '../../parts/AlloyParts';
-import * as CustomListSchema from '../../ui/schema/CustomListSchema';
-import type { CustomListApis, CustomListDetail, CustomListSketcher, CustomListSpec } from '../../ui/types/CustomListTypes';
-import type { NamedConfiguredBehaviour } from '../behaviour/Behaviour';
-import { Replacing } from '../behaviour/Replacing';
-import type { AlloyComponent } from '../component/ComponentApi';
-import * as SketchBehaviours from '../component/SketchBehaviours';
-import type { AlloySpec } from '../component/SpecTypes';
+import * as AlloyParts from "../../parts/AlloyParts";
+import * as CustomListSchema from "../../ui/schema/CustomListSchema";
+import type {
+  CustomListApis,
+  CustomListDetail,
+  CustomListSketcher,
+  CustomListSpec,
+} from "../../ui/types/CustomListTypes";
+import type { NamedConfiguredBehaviour } from "../behaviour/Behaviour";
+import { Replacing } from "../behaviour/Replacing";
+import type { AlloyComponent } from "../component/ComponentApi";
+import * as SketchBehaviours from "../component/SketchBehaviours";
+import type { AlloySpec } from "../component/SpecTypes";
 
-import * as Sketcher from './Sketcher';
-import type { CompositeSketchFactory } from './UiSketcher';
+import * as Sketcher from "./Sketcher";
+import type { CompositeSketchFactory } from "./UiSketcher";
 
-const factory: CompositeSketchFactory<CustomListDetail, CustomListSpec> = (detail, components, _spec, _external) => {
-
+const factory: CompositeSketchFactory<CustomListDetail, CustomListSpec> = (
+  detail,
+  components,
+  _spec,
+  _external
+) => {
   const setItems = (list: AlloyComponent, items: AlloySpec[]) => {
-    getListContainer(list).fold(() => {
-      // check that the group container existed. It may not have if the components
-      // did not list anything, and shell was false.
-      // eslint-disable-next-line no-console
-      console.error('Custom List was defined to not be a shell, but no item container was specified in components');
-      throw new Error('Custom List was defined to not be a shell, but no item container was specified in components');
-    }, (container) => {
+    getListContainer(list).fold(
+      () => {
+        // check that the group container existed. It may not have if the components
+        // did not list anything, and shell was false.
+        // eslint-disable-next-line no-console
+        console.error(
+          "Custom List was defined to not be a shell, but no item container was specified in components"
+        );
+        throw new Error(
+          "Custom List was defined to not be a shell, but no item container was specified in components"
+        );
+      },
+      (container) => {
+        // Get all the children of container, because they will be items.
+        // And then use the item setGroup api
+        const itemComps = Replacing.contents(container);
 
-      // Get all the children of container, because they will be items.
-      // And then use the item setGroup api
-      const itemComps = Replacing.contents(container);
+        const numListsRequired = items.length;
 
-      const numListsRequired = items.length;
+        const numListsToAdd = numListsRequired - itemComps.length;
+        const itemsToAdd =
+          numListsToAdd > 0
+            ? Arr.range(numListsToAdd, () => detail.makeItem())
+            : [];
 
-      const numListsToAdd = numListsRequired - itemComps.length;
-      const itemsToAdd = numListsToAdd > 0 ?
-        Arr.range(numListsToAdd, () => detail.makeItem()) : [ ];
+        const itemsToRemove = itemComps.slice(numListsRequired);
 
-      const itemsToRemove = itemComps.slice(numListsRequired);
+        Arr.each(itemsToRemove, (item) => Replacing.remove(container, item));
+        Arr.each(itemsToAdd, (item) => Replacing.append(container, item));
 
-      Arr.each(itemsToRemove, (item) => Replacing.remove(container, item));
-      Arr.each(itemsToAdd, (item) => Replacing.append(container, item));
+        const builtLists = Replacing.contents(container);
 
-      const builtLists = Replacing.contents(container);
-
-      Arr.each(builtLists, (item, i) => {
-        detail.setupItem(list, item, items[i], i);
-      });
-    });
+        Arr.each(builtLists, (item, i) => {
+          detail.setupItem(list, item, items[i], i);
+        });
+      }
+    );
   };
 
   // In shell mode, the group overrides need to be added to the main container, and there can be no children
   const extra: {
     behaviours: Array<NamedConfiguredBehaviour<any, any>>;
     components: AlloySpec[];
-  } = detail.shell ? { behaviours: [ Replacing.config({ }) ], components: [ ] } : { behaviours: [ ], components };
+  } = detail.shell
+    ? { behaviours: [Replacing.config({})], components: [] }
+    : { behaviours: [], components };
 
-  const getListContainer = (component: AlloyComponent) => detail.shell ? Optional.some(component) : AlloyParts.getPart(component, detail, 'items');
+  const getListContainer = (component: AlloyComponent) =>
+    detail.shell
+      ? Optional.some(component)
+      : AlloyParts.getPart(component, detail, "items");
 
   return {
     uid: detail.uid,
@@ -64,12 +86,16 @@ const factory: CompositeSketchFactory<CustomListDetail, CustomListSpec> = (detai
     ),
 
     apis: {
-      setItems
-    }
+      setItems,
+    },
   };
 };
 
-const CustomList: CustomListSketcher = Sketcher.composite<CustomListSpec, CustomListDetail, CustomListApis>({
+const CustomList: CustomListSketcher = Sketcher.composite<
+  CustomListSpec,
+  CustomListDetail,
+  CustomListApis
+>({
   name: CustomListSchema.name(),
   configFields: CustomListSchema.schema(),
   partFields: CustomListSchema.parts(),
@@ -77,10 +103,8 @@ const CustomList: CustomListSketcher = Sketcher.composite<CustomListSpec, Custom
   apis: {
     setItems: (apis, list, items) => {
       apis.setItems(list, items);
-    }
-  }
+    },
+  },
 });
 
-export {
-  CustomList
-};
+export { CustomList };

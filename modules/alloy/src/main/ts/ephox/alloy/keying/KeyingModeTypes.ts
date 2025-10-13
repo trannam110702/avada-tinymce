@@ -1,21 +1,39 @@
-import type { Optional } from '@ephox/katamari';
-import type { EventArgs, SugarElement } from '@ephox/sugar';
+import type { Optional } from "avada-ephox-katamari";
+import type { EventArgs, SugarElement } from "@ephox/sugar";
 
-import type { AlloyComponent } from '../api/component/ComponentApi';
-import type * as AlloyEvents from '../api/events/AlloyEvents';
-import type { FocusManager } from '../api/focus/FocusManagers';
-import type { BehaviourState, Stateless } from '../behaviour/common/BehaviourState';
-import type { NativeSimulatedEvent, SimulatedEvent } from '../events/SimulatedEvent';
+import type { AlloyComponent } from "../api/component/ComponentApi";
+import type * as AlloyEvents from "../api/events/AlloyEvents";
+import type { FocusManager } from "../api/focus/FocusManagers";
+import type {
+  BehaviourState,
+  Stateless,
+} from "../behaviour/common/BehaviourState";
+import type {
+  NativeSimulatedEvent,
+  SimulatedEvent,
+} from "../events/SimulatedEvent";
 
-export type KeyHandlerApi = (comp: AlloyComponent, se: NativeSimulatedEvent<KeyboardEvent>) => Optional<boolean>;
+export type KeyHandlerApi = (
+  comp: AlloyComponent,
+  se: NativeSimulatedEvent<KeyboardEvent>
+) => Optional<boolean>;
 
-export type KeyRuleHandler<C, S> = (comp: AlloyComponent, se: NativeSimulatedEvent<KeyboardEvent>, config: C, state: S) => Optional<boolean>;
-export type KeyRuleStatelessHandler<C> = (comp: AlloyComponent, se: NativeSimulatedEvent<KeyboardEvent>, config: C) => Optional<boolean>;
+export type KeyRuleHandler<C, S> = (
+  comp: AlloyComponent,
+  se: NativeSimulatedEvent<KeyboardEvent>,
+  config: C,
+  state: S
+) => Optional<boolean>;
+export type KeyRuleStatelessHandler<C> = (
+  comp: AlloyComponent,
+  se: NativeSimulatedEvent<KeyboardEvent>,
+  config: C
+) => Optional<boolean>;
 
 export enum FocusInsideModes {
-  OnFocusMode = 'onFocus',
-  OnEnterOrSpaceMode = 'onEnterOrSpace',
-  OnApiMode = 'onApi'
+  OnFocusMode = "onFocus",
+  OnEnterOrSpaceMode = "onEnterOrSpace",
+  OnApiMode = "onApi",
 }
 
 export interface GeneralKeyingConfigSpec {
@@ -25,10 +43,22 @@ export interface GeneralKeyingConfigSpec {
 
 export interface GeneralKeyingConfig {
   focusManager: FocusManager;
-  sendFocusIn: <C extends GeneralKeyingConfig, S>(conf: C) => Optional<(comp: AlloyComponent, config: C, state: S, evt?: SimulatedEvent<EventArgs>) => void>;
+  sendFocusIn: <C extends GeneralKeyingConfig, S>(
+    conf: C
+  ) => Optional<
+    (
+      comp: AlloyComponent,
+      config: C,
+      state: S,
+      evt?: SimulatedEvent<EventArgs>
+    ) => void
+  >;
   focusInside: FocusInsideModes;
   handler: {
-    toEvents: <C extends GeneralKeyingConfig, S>(keyingConfig: C, keyingState: S) => AlloyEvents.AlloyEventRecord;
+    toEvents: <C extends GeneralKeyingConfig, S>(
+      keyingConfig: C,
+      keyingState: S
+    ) => AlloyEvents.AlloyEventRecord;
   };
   state: <C extends GeneralKeyingConfig>(spec: C) => Stateless | FlatgridState;
 }
@@ -53,11 +83,11 @@ export interface TabbingConfig extends GeneralKeyingConfig {
 }
 
 export interface AcylicConfigSpec extends TabbingConfigSpec {
-  mode: 'acyclic';
+  mode: "acyclic";
 }
 
 export interface CyclicConfigSpec extends TabbingConfigSpec {
-  mode: 'cyclic';
+  mode: "cyclic";
 }
 
 export interface AcyclicConfig extends TabbingConfig {
@@ -70,7 +100,7 @@ export interface CyclicConfig extends TabbingConfig {
 
 // Escaping Type
 export interface EscapingConfigSpec extends GeneralKeyingConfigSpec {
-  mode: 'escaping';
+  mode: "escaping";
   onEscape: KeyHandlerApi;
 }
 
@@ -80,9 +110,13 @@ export interface EscapingConfig extends GeneralKeyingConfig {
 
 // Execution Type
 export interface ExecutingConfigSpec extends GeneralKeyingConfigSpec {
-  mode: 'execution';
+  mode: "execution";
   // NOTE: inconsistent.
-  execute?: (comp: AlloyComponent, se: NativeSimulatedEvent, focused: SugarElement<HTMLElement>) => Optional<boolean>;
+  execute?: (
+    comp: AlloyComponent,
+    se: NativeSimulatedEvent,
+    focused: SugarElement<HTMLElement>
+  ) => Optional<boolean>;
   useSpace?: boolean;
   useEnter?: boolean;
   useControlEnter?: boolean;
@@ -90,7 +124,11 @@ export interface ExecutingConfigSpec extends GeneralKeyingConfigSpec {
 }
 
 export interface ExecutingConfig extends GeneralKeyingConfig {
-  execute: (comp: AlloyComponent, se: NativeSimulatedEvent, focused: SugarElement<HTMLElement>) => Optional<boolean>;
+  execute: (
+    comp: AlloyComponent,
+    se: NativeSimulatedEvent,
+    focused: SugarElement<HTMLElement>
+  ) => Optional<boolean>;
   useSpace: boolean;
   useEnter: boolean;
   useControlEnter: boolean;
@@ -99,9 +137,13 @@ export interface ExecutingConfig extends GeneralKeyingConfig {
 
 // Flatgrid type
 export interface FlatgridConfigSpec extends GeneralKeyingConfigSpec {
-  mode: 'flatgrid';
+  mode: "flatgrid";
   selector: string;
-  execute?: (comp: AlloyComponent, se: NativeSimulatedEvent, focused: SugarElement<HTMLElement>) => Optional<boolean>;
+  execute?: (
+    comp: AlloyComponent,
+    se: NativeSimulatedEvent,
+    focused: SugarElement<HTMLElement>
+  ) => Optional<boolean>;
   onEscape?: KeyHandlerApi;
   captureTab?: boolean;
   initSize: {
@@ -112,7 +154,11 @@ export interface FlatgridConfigSpec extends GeneralKeyingConfigSpec {
 
 export interface FlatgridConfig extends GeneralKeyingConfig {
   selector: string;
-  execute: (comp: AlloyComponent, se: NativeSimulatedEvent, focused: SugarElement<HTMLElement>) => Optional<boolean>;
+  execute: (
+    comp: AlloyComponent,
+    se: NativeSimulatedEvent,
+    focused: SugarElement<HTMLElement>
+  ) => Optional<boolean>;
   onEscape: KeyHandlerApi;
   captureTab: boolean;
   initSize: {
@@ -129,11 +175,15 @@ export interface FlatgridState extends BehaviourState {
 
 // Flow type
 export interface FlowConfigSpec extends GeneralKeyingConfigSpec {
-  mode: 'flow';
+  mode: "flow";
   selector: string;
   getInitial?: (comp: AlloyComponent) => Optional<SugarElement<HTMLElement>>;
   onEscape?: KeyHandlerApi;
-  execute?: (comp: AlloyComponent, se: NativeSimulatedEvent, focused: SugarElement<HTMLElement>) => Optional<boolean>;
+  execute?: (
+    comp: AlloyComponent,
+    se: NativeSimulatedEvent,
+    focused: SugarElement<HTMLElement>
+  ) => Optional<boolean>;
   executeOnMove?: boolean;
   allowVertical?: boolean;
   allowHorizontal?: boolean;
@@ -144,7 +194,11 @@ export interface FlowConfig extends GeneralKeyingConfig {
   selector: string;
   getInitial: (comp: AlloyComponent) => Optional<SugarElement<HTMLElement>>;
   onEscape: KeyHandlerApi;
-  execute: (comp: AlloyComponent, se: NativeSimulatedEvent, focused: SugarElement<HTMLElement>) => Optional<boolean>;
+  execute: (
+    comp: AlloyComponent,
+    se: NativeSimulatedEvent,
+    focused: SugarElement<HTMLElement>
+  ) => Optional<boolean>;
   executeOnMove: boolean;
   allowVertical: boolean;
   allowHorizontal: boolean;
@@ -153,14 +207,20 @@ export interface FlowConfig extends GeneralKeyingConfig {
 
 // Matrix type
 export interface MatrixConfigSpec extends GeneralKeyingConfigSpec {
-  mode: 'matrix';
+  mode: "matrix";
   selectors: {
     row: string;
     cell: string;
   };
   cycles?: boolean;
-  previousSelector?: (comp: AlloyComponent) => Optional<SugarElement<HTMLElement>>;
-  execute?: (comp: AlloyComponent, se: NativeSimulatedEvent, focused: SugarElement<HTMLElement>) => Optional<boolean>;
+  previousSelector?: (
+    comp: AlloyComponent
+  ) => Optional<SugarElement<HTMLElement>>;
+  execute?: (
+    comp: AlloyComponent,
+    se: NativeSimulatedEvent,
+    focused: SugarElement<HTMLElement>
+  ) => Optional<boolean>;
 }
 
 export interface MatrixConfig extends GeneralKeyingConfig {
@@ -169,26 +229,40 @@ export interface MatrixConfig extends GeneralKeyingConfig {
     cell: string;
   };
   cycles: boolean;
-  previousSelector: (comp: AlloyComponent) => Optional<SugarElement<HTMLElement>>;
-  execute: (comp: AlloyComponent, se: NativeSimulatedEvent, focused: SugarElement<HTMLElement>) => Optional<boolean>;
+  previousSelector: (
+    comp: AlloyComponent
+  ) => Optional<SugarElement<HTMLElement>>;
+  execute: (
+    comp: AlloyComponent,
+    se: NativeSimulatedEvent,
+    focused: SugarElement<HTMLElement>
+  ) => Optional<boolean>;
 }
 
 // Menu type
 export interface MenuConfigSpec extends GeneralKeyingConfigSpec {
-  mode: 'menu';
+  mode: "menu";
   selector: string;
-  execute?: (comp: AlloyComponent, se: NativeSimulatedEvent, focused: SugarElement<HTMLElement>) => Optional<boolean>;
+  execute?: (
+    comp: AlloyComponent,
+    se: NativeSimulatedEvent,
+    focused: SugarElement<HTMLElement>
+  ) => Optional<boolean>;
   moveOnTab?: boolean;
 }
 
 export interface MenuConfig extends GeneralKeyingConfig {
   selector: string;
-  execute: (comp: AlloyComponent, se: NativeSimulatedEvent, focused: SugarElement<HTMLElement>) => Optional<boolean>;
+  execute: (
+    comp: AlloyComponent,
+    se: NativeSimulatedEvent,
+    focused: SugarElement<HTMLElement>
+  ) => Optional<boolean>;
   moveOnTab: boolean;
 }
 
 export interface SpecialConfigSpec extends GeneralKeyingConfigSpec {
-  mode: 'special';
+  mode: "special";
   onSpace?: KeyHandlerApi;
   onEnter?: KeyHandlerApi;
   onShiftEnter?: KeyHandlerApi;
@@ -200,7 +274,11 @@ export interface SpecialConfigSpec extends GeneralKeyingConfigSpec {
   onDown?: KeyHandlerApi;
   onEscape?: KeyHandlerApi;
   stopSpaceKeyup?: boolean;
-  focusIn?: (comp: AlloyComponent, info: SpecialConfig, state: Stateless) => void;
+  focusIn?: (
+    comp: AlloyComponent,
+    info: SpecialConfig,
+    state: Stateless
+  ) => void;
 }
 
 export interface SpecialConfig extends GeneralKeyingConfig {
@@ -215,5 +293,7 @@ export interface SpecialConfig extends GeneralKeyingConfig {
   onDown: KeyHandlerApi;
   onEscape: KeyHandlerApi;
   stopSpaceKeyup: boolean;
-  focusIn: Optional<(comp: AlloyComponent, info: SpecialConfig, state: Stateless) => void>;
+  focusIn: Optional<
+    (comp: AlloyComponent, info: SpecialConfig, state: Stateless) => void
+  >;
 }

@@ -1,4 +1,11 @@
-import type { Menu } from '@ephox/bridge';
+import type { Menu } from "avada-ephox-bridge";
 
-export type SingleMenuItemSpec = Menu.MenuItemSpec | Menu.NestedMenuItemSpec | Menu.ToggleMenuItemSpec | Menu.SeparatorMenuItemSpec |
-Menu.ChoiceMenuItemSpec | Menu.FancyMenuItemSpec | Menu.ImageMenuItemSpec | Menu.ResetImageItemSpec;
+export type SingleMenuItemSpec =
+  | Menu.MenuItemSpec
+  | Menu.NestedMenuItemSpec
+  | Menu.ToggleMenuItemSpec
+  | Menu.SeparatorMenuItemSpec
+  | Menu.ChoiceMenuItemSpec
+  | Menu.FancyMenuItemSpec
+  | Menu.ImageMenuItemSpec
+  | Menu.ResetImageItemSpec;

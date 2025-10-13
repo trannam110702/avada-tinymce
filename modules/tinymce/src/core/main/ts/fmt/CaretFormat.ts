@@ -1,21 +1,42 @@
-import { Arr, Fun, Obj, Optional, Strings, Type, Unicode } from '@ephox/katamari';
-import { Attribute, Insert, PredicateFind, Remove, SugarElement, SugarNode, SugarText, Traverse } from '@ephox/sugar';
+import {
+  Arr,
+  Fun,
+  Obj,
+  Optional,
+  Strings,
+  Type,
+  Unicode,
+} from "avada-ephox-katamari";
+import {
+  Attribute,
+  Insert,
+  PredicateFind,
+  Remove,
+  SugarElement,
+  SugarNode,
+  SugarText,
+  Traverse,
+} from "@ephox/sugar";
 
-import DomTreeWalker from '../api/dom/TreeWalker';
-import type Editor from '../api/Editor';
-import CaretPosition from '../caret/CaretPosition';
-import * as DeleteElement from '../delete/DeleteElement';
-import * as NodeType from '../dom/NodeType';
-import * as PaddingBr from '../dom/PaddingBr';
-import * as SplitRange from '../selection/SplitRange';
-import { isWhiteSpace } from '../text/CharType';
-import * as Zwsp from '../text/Zwsp';
+import DomTreeWalker from "../api/dom/TreeWalker";
+import type Editor from "../api/Editor";
+import CaretPosition from "../caret/CaretPosition";
+import * as DeleteElement from "../delete/DeleteElement";
+import * as NodeType from "../dom/NodeType";
+import * as PaddingBr from "../dom/PaddingBr";
+import * as SplitRange from "../selection/SplitRange";
+import { isWhiteSpace } from "../text/CharType";
+import * as Zwsp from "../text/Zwsp";
 
-import * as ExpandRange from './ExpandRange';
-import { CARET_ID, getParentCaretContainer, isCaretNode } from './FormatContainer';
-import type { FormatVars } from './FormatTypes';
-import * as FormatUtils from './FormatUtils';
-import * as MatchFormat from './MatchFormat';
+import * as ExpandRange from "./ExpandRange";
+import {
+  CARET_ID,
+  getParentCaretContainer,
+  isCaretNode,
+} from "./FormatContainer";
+import type { FormatVars } from "./FormatTypes";
+import * as FormatUtils from "./FormatUtils";
+import * as MatchFormat from "./MatchFormat";
 
 const ZWSP = Zwsp.ZWSP;
 
@@ -38,13 +59,13 @@ const findFirstTextNode = (node: Node | null): Text | null => {
 };
 
 const createCaretContainer = (fill: boolean) => {
-  const caretContainer = SugarElement.fromTag('span');
+  const caretContainer = SugarElement.fromTag("span");
 
   Attribute.setAll(caretContainer, {
     // style: 'color:red',
-    'id': CARET_ID,
-    'data-mce-bogus': '1',
-    'data-mce-type': 'format-caret'
+    id: CARET_ID,
+    "data-mce-bogus": "1",
+    "data-mce-type": "format-caret",
   });
 
   if (fill) {
@@ -62,11 +83,22 @@ const trimZwspFromCaretContainer = (caretContainerNode: Node) => {
 
   return textNode;
 };
-const removeCaretContainerNode = (editor: Editor, node: Node, moveCaret: boolean) => {
-  const dom = editor.dom, selection = editor.selection;
+const removeCaretContainerNode = (
+  editor: Editor,
+  node: Node,
+  moveCaret: boolean
+) => {
+  const dom = editor.dom,
+    selection = editor.selection;
 
   if (FormatUtils.isCaretContainerEmpty(node)) {
-    DeleteElement.deleteElement(editor, false, SugarElement.fromDom(node), moveCaret, true);
+    DeleteElement.deleteElement(
+      editor,
+      false,
+      SugarElement.fromDom(node),
+      moveCaret,
+      true
+    );
   } else {
     const rng = selection.getRng();
     const block = dom.getParent(node, dom.isBlock);
@@ -98,8 +130,13 @@ const removeCaretContainerNode = (editor: Editor, node: Node, moveCaret: boolean
 };
 
 // Removes the caret container for the specified node or all on the current document
-const removeCaretContainer = (editor: Editor, node: Node | null, moveCaret: boolean) => {
-  const dom = editor.dom, selection = editor.selection;
+const removeCaretContainer = (
+  editor: Editor,
+  node: Node | null,
+  moveCaret: boolean
+) => {
+  const dom = editor.dom,
+    selection = editor.selection;
   if (!node) {
     node = getParentCaretContainer(editor.getBody(), selection.getStart());
 
@@ -113,9 +150,16 @@ const removeCaretContainer = (editor: Editor, node: Node | null, moveCaret: bool
   }
 };
 
-const insertCaretContainerNode = (editor: Editor, caretContainer: Node, formatNode: Node) => {
+const insertCaretContainerNode = (
+  editor: Editor,
+  caretContainer: Node,
+  formatNode: Node
+) => {
   const dom = editor.dom;
-  const block = dom.getParent(formatNode, Fun.curry(FormatUtils.isTextBlock, editor.schema));
+  const block = dom.getParent(
+    formatNode,
+    Fun.curry(FormatUtils.isTextBlock, editor.schema)
+  );
 
   if (block && dom.isEmpty(block)) {
     // Replace formatNode with caretContainer when removing format from empty block like <p><b>|</b></p>
@@ -135,24 +179,49 @@ const appendNode = (parentNode: Node, node: Node) => {
   return node;
 };
 
-const insertFormatNodesIntoCaretContainer = (formatNodes: Node[], caretContainer: Node) => {
-  const innerMostFormatNode = Arr.foldr(formatNodes, (parentNode, formatNode) => {
-    return appendNode(parentNode, formatNode.cloneNode(false));
-  }, caretContainer);
+const insertFormatNodesIntoCaretContainer = (
+  formatNodes: Node[],
+  caretContainer: Node
+) => {
+  const innerMostFormatNode = Arr.foldr(
+    formatNodes,
+    (parentNode, formatNode) => {
+      return appendNode(parentNode, formatNode.cloneNode(false));
+    },
+    caretContainer
+  );
 
   const doc = innerMostFormatNode.ownerDocument ?? document;
   return appendNode(innerMostFormatNode, doc.createTextNode(ZWSP));
 };
 
-const cleanFormatNode = (editor: Editor, caretContainer: Node, formatNode: Element, name: string, vars?: FormatVars, similar?: boolean): Optional<Node> => {
+const cleanFormatNode = (
+  editor: Editor,
+  caretContainer: Node,
+  formatNode: Element,
+  name: string,
+  vars?: FormatVars,
+  similar?: boolean
+): Optional<Node> => {
   const formatter = editor.formatter;
   const dom = editor.dom;
 
   // Find all formats present on the format node
-  const validFormats = Arr.filter(Obj.keys(formatter.get()), (formatName) => formatName !== name && !Strings.contains(formatName, 'removeformat'));
-  const matchedFormats = MatchFormat.matchAllOnNode(editor, formatNode, validFormats);
+  const validFormats = Arr.filter(
+    Obj.keys(formatter.get()),
+    (formatName) =>
+      formatName !== name && !Strings.contains(formatName, "removeformat")
+  );
+  const matchedFormats = MatchFormat.matchAllOnNode(
+    editor,
+    formatNode,
+    validFormats
+  );
   // Filter out any matched formats that are 'visually' equivalent to the 'name' format since they are not unique formats on the node
-  const uniqueFormats = Arr.filter(matchedFormats, (fmtName) => !FormatUtils.areSimilarFormats(editor, fmtName, name));
+  const uniqueFormats = Arr.filter(
+    matchedFormats,
+    (fmtName) => !FormatUtils.areSimilarFormats(editor, fmtName, name)
+  );
 
   // If more than one format is present, then there's additional formats that should be retained. So clone the node,
   // remove the format and then return cleaned format node
@@ -167,30 +236,38 @@ const cleanFormatNode = (editor: Editor, caretContainer: Node, formatNode: Eleme
   }
 };
 
-const normalizeNbsps = (node: SugarElement<Text>) => SugarText.set(node, SugarText.get(node).replace(new RegExp(`${Unicode.nbsp}$`), ' '));
+const normalizeNbsps = (node: SugarElement<Text>) =>
+  SugarText.set(
+    node,
+    SugarText.get(node).replace(new RegExp(`${Unicode.nbsp}$`), " ")
+  );
 
 const normalizeNbspsBetween = (editor: Editor, caretContainer: Node | null) => {
   const handler = () => {
     if (caretContainer !== null && !editor.dom.isEmpty(caretContainer)) {
-      Traverse.prevSibling(SugarElement.fromDom(caretContainer)).each((node) => {
-        if (SugarNode.isText(node)) {
-          normalizeNbsps(node);
-        } else {
-          PredicateFind.descendant(node, (e) => SugarNode.isText(e)).each((textNode) => {
-            if (SugarNode.isText(textNode)) {
-              normalizeNbsps(textNode);
-            }
-          });
+      Traverse.prevSibling(SugarElement.fromDom(caretContainer)).each(
+        (node) => {
+          if (SugarNode.isText(node)) {
+            normalizeNbsps(node);
+          } else {
+            PredicateFind.descendant(node, (e) => SugarNode.isText(e)).each(
+              (textNode) => {
+                if (SugarNode.isText(textNode)) {
+                  normalizeNbsps(textNode);
+                }
+              }
+            );
+          }
         }
-      });
+      );
     }
   };
-  editor.once('input', (e) => {
+  editor.once("input", (e) => {
     if (e.data && !isWhiteSpace(e.data)) {
       if (!e.isComposing) {
         handler();
       } else {
-        editor.once('compositionend', () => {
+        editor.once("compositionend", () => {
           handler();
         });
       }
@@ -198,7 +275,11 @@ const normalizeNbspsBetween = (editor: Editor, caretContainer: Node | null) => {
   });
 };
 
-const applyCaretFormat = (editor: Editor, name: string, vars?: FormatVars): void => {
+const applyCaretFormat = (
+  editor: Editor,
+  name: string,
+  vars?: FormatVars
+): void => {
   let caretContainer: Node | null;
   const selection = editor.selection;
 
@@ -212,12 +293,20 @@ const applyCaretFormat = (editor: Editor, name: string, vars?: FormatVars): void
   const container = selectionRng.startContainer;
   const text = container.nodeValue;
 
-  caretContainer = getParentCaretContainer(editor.getBody(), selection.getStart());
+  caretContainer = getParentCaretContainer(
+    editor.getBody(),
+    selection.getStart()
+  );
 
   // Expand to word if caret is in the middle of a text node and the char before/after is a alpha numeric character
   const wordcharRegex = /[^\s\u00a0\u00ad\u200b\ufeff]/;
-  if (text && offset > 0 && offset < text.length &&
-    wordcharRegex.test(text.charAt(offset)) && wordcharRegex.test(text.charAt(offset - 1))) {
+  if (
+    text &&
+    offset > 0 &&
+    offset < text.length &&
+    wordcharRegex.test(text.charAt(offset)) &&
+    wordcharRegex.test(text.charAt(offset - 1))
+  ) {
     // Get bookmark of caret position
     const bookmark = selection.getBookmark();
 
@@ -238,7 +327,10 @@ const applyCaretFormat = (editor: Editor, name: string, vars?: FormatVars): void
 
     if (!caretContainer || textNode?.data !== ZWSP) {
       // Need to import the node into the document on IE or we get a lovely WrongDocument exception
-      caretContainer = importNode(editor.getDoc(), createCaretContainer(true).dom);
+      caretContainer = importNode(
+        editor.getDoc(),
+        createCaretContainer(true).dom
+      );
       textNode = caretContainer.firstChild as Text;
 
       selectionRng.insertNode(caretContainer);
@@ -256,7 +348,12 @@ const applyCaretFormat = (editor: Editor, name: string, vars?: FormatVars): void
   }
 };
 
-const removeCaretFormat = (editor: Editor, name: string, vars?: FormatVars, similar?: boolean): void => {
+const removeCaretFormat = (
+  editor: Editor,
+  name: string,
+  vars?: FormatVars,
+  similar?: boolean
+): void => {
   const dom = editor.dom;
   const selection = editor.selection;
   let hasContentAfter = false;
@@ -308,7 +405,9 @@ const removeCaretFormat = (editor: Editor, name: string, vars?: FormatVars, simi
     rng.collapse(true);
 
     // Expand the range to the closest word and split it at those points
-    let expandedRng = ExpandRange.expandRng(dom, rng, formatList, { includeTrailingSpace: true });
+    let expandedRng = ExpandRange.expandRng(dom, rng, formatList, {
+      includeTrailingSpace: true,
+    });
     expandedRng = SplitRange.split(expandedRng);
 
     // TODO: Figure out how on earth this works, as it shouldn't since remove format
@@ -316,19 +415,39 @@ const removeCaretFormat = (editor: Editor, name: string, vars?: FormatVars, simi
     editor.formatter.remove(name, vars, expandedRng as Range, similar);
     selection.moveToBookmark(bookmark);
   } else {
-    const caretContainer = getParentCaretContainer(editor.getBody(), formatNode);
-    const parentsAfter = Type.isNonNullable(caretContainer) ? dom.getParents(formatNode.parentNode, Fun.always, caretContainer) : [];
+    const caretContainer = getParentCaretContainer(
+      editor.getBody(),
+      formatNode
+    );
+    const parentsAfter = Type.isNonNullable(caretContainer)
+      ? dom.getParents(formatNode.parentNode, Fun.always, caretContainer)
+      : [];
     const newCaretContainer = createCaretContainer(false).dom;
 
-    insertCaretContainerNode(editor, newCaretContainer, caretContainer ?? formatNode);
+    insertCaretContainerNode(
+      editor,
+      newCaretContainer,
+      caretContainer ?? formatNode
+    );
 
-    const cleanedFormatNode = cleanFormatNode(editor, newCaretContainer, formatNode, name, vars, similar);
-    const caretTextNode = insertFormatNodesIntoCaretContainer([
-      ...parents,
-      ...cleanedFormatNode.toArray(),
-      ...parentsAfter ], newCaretContainer);
+    const cleanedFormatNode = cleanFormatNode(
+      editor,
+      newCaretContainer,
+      formatNode,
+      name,
+      vars,
+      similar
+    );
+    const caretTextNode = insertFormatNodesIntoCaretContainer(
+      [...parents, ...cleanedFormatNode.toArray(), ...parentsAfter],
+      newCaretContainer
+    );
     if (caretContainer) {
-      removeCaretContainerNode(editor, caretContainer, Type.isNonNullable(caretContainer));
+      removeCaretContainerNode(
+        editor,
+        caretContainer,
+        Type.isNonNullable(caretContainer)
+      );
     }
     selection.setCursorLocation(caretTextNode, 1);
 
@@ -340,40 +459,70 @@ const removeCaretFormat = (editor: Editor, name: string, vars?: FormatVars, simi
   }
 };
 
-const disableCaretContainer = (editor: Editor, keyCode: number, moveCaret: boolean) => {
-  const selection = editor.selection, body = editor.getBody();
+const disableCaretContainer = (
+  editor: Editor,
+  keyCode: number,
+  moveCaret: boolean
+) => {
+  const selection = editor.selection,
+    body = editor.getBody();
 
   removeCaretContainer(editor, null, moveCaret);
 
   // Remove caret container if it's empty
-  if ((keyCode === 8 || keyCode === 46) && selection.isCollapsed() && selection.getStart().innerHTML === ZWSP) {
-    removeCaretContainer(editor, getParentCaretContainer(body, selection.getStart()), true);
+  if (
+    (keyCode === 8 || keyCode === 46) &&
+    selection.isCollapsed() &&
+    selection.getStart().innerHTML === ZWSP
+  ) {
+    removeCaretContainer(
+      editor,
+      getParentCaretContainer(body, selection.getStart()),
+      true
+    );
   }
 
   // Remove caret container on keydown and it's left/right arrow keys
   if (keyCode === 37 || keyCode === 39) {
-    removeCaretContainer(editor, getParentCaretContainer(body, selection.getStart()), true);
+    removeCaretContainer(
+      editor,
+      getParentCaretContainer(body, selection.getStart()),
+      true
+    );
   }
 };
 
-const endsWithNbsp = (element: Node) => NodeType.isText(element) && Strings.endsWith(element.data, Unicode.nbsp);
+const endsWithNbsp = (element: Node) =>
+  NodeType.isText(element) && Strings.endsWith(element.data, Unicode.nbsp);
 
 const setup = (editor: Editor): void => {
-  editor.on('mouseup keydown', (e) => {
-    disableCaretContainer(editor, e.keyCode, endsWithNbsp(editor.selection.getRng().endContainer));
+  editor.on("mouseup keydown", (e) => {
+    disableCaretContainer(
+      editor,
+      e.keyCode,
+      endsWithNbsp(editor.selection.getRng().endContainer)
+    );
   });
 };
 
-const createCaretFormat = (formatNodes: Node[]): {
+const createCaretFormat = (
+  formatNodes: Node[]
+): {
   caretContainer: SugarElement<HTMLSpanElement>;
   caretPosition: CaretPosition;
 } => {
   const caretContainer = createCaretContainer(false);
-  const innerMost = insertFormatNodesIntoCaretContainer(formatNodes, caretContainer.dom);
+  const innerMost = insertFormatNodesIntoCaretContainer(
+    formatNodes,
+    caretContainer.dom
+  );
   return { caretContainer, caretPosition: CaretPosition(innerMost, 0) };
 };
 
-const replaceWithCaretFormat = (targetNode: Node, formatNodes: Node[]): CaretPosition => {
+const replaceWithCaretFormat = (
+  targetNode: Node,
+  formatNodes: Node[]
+): CaretPosition => {
   const { caretContainer, caretPosition } = createCaretFormat(formatNodes);
   Insert.before(SugarElement.fromDom(targetNode), caretContainer);
   Remove.remove(SugarElement.fromDom(targetNode));
@@ -381,24 +530,39 @@ const replaceWithCaretFormat = (targetNode: Node, formatNodes: Node[]): CaretPos
   return caretPosition;
 };
 
-const createCaretFormatAtStart = (rng: Range, formatNodes: Node[]): CaretPosition => {
+const createCaretFormatAtStart = (
+  rng: Range,
+  formatNodes: Node[]
+): CaretPosition => {
   const { caretContainer, caretPosition } = createCaretFormat(formatNodes);
   rng.insertNode(caretContainer.dom);
 
   return caretPosition;
 };
 
-const isFormatElement = (editor: Editor, element: SugarElement<Node>): boolean => {
+const isFormatElement = (
+  editor: Editor,
+  element: SugarElement<Node>
+): boolean => {
   if (isCaretNode(element.dom)) {
     return false;
   }
   const inlineElements = editor.schema.getTextInlineElements();
-  return Obj.has(inlineElements, SugarNode.name(element)) && !isCaretNode(element.dom) && !NodeType.isBogus(element.dom);
+  return (
+    Obj.has(inlineElements, SugarNode.name(element)) &&
+    !isCaretNode(element.dom) &&
+    !NodeType.isBogus(element.dom)
+  );
 };
 
-const isFormatCaret = (editor: Editor, element: SugarElement<Node>): boolean => {
+const isFormatCaret = (
+  editor: Editor,
+  element: SugarElement<Node>
+): boolean => {
   const inlineElements = editor.schema.getTextInlineElements();
-  return Obj.has(inlineElements, SugarNode.name(element)) && isCaretNode(element.dom);
+  return (
+    Obj.has(inlineElements, SugarNode.name(element)) && isCaretNode(element.dom)
+  );
 };
 
 export {
@@ -408,5 +572,5 @@ export {
   replaceWithCaretFormat,
   createCaretFormatAtStart,
   isFormatElement,
-  isFormatCaret
+  isFormatCaret,
 };

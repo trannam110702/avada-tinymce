@@ -1,12 +1,19 @@
-import type { Cell, Optional } from '@ephox/katamari';
-import type { SugarPosition } from '@ephox/sugar';
+import type { Cell, Optional } from "avada-ephox-katamari";
+import type { SugarPosition } from "@ephox/sugar";
 
-import type { AlloyBehaviourRecord } from '../../api/behaviour/Behaviour';
-import type { AlloyComponent } from '../../api/component/ComponentApi';
-import type { SketchBehaviours } from '../../api/component/SketchBehaviours';
-import type { AlloySpec, RawDomSchema } from '../../api/component/SpecTypes';
-import type { CompositeSketch, CompositeSketchDetail, CompositeSketchSpec } from '../../api/ui/Sketcher';
-import type { CustomEvent, NativeSimulatedEvent } from '../../events/SimulatedEvent';
+import type { AlloyBehaviourRecord } from "../../api/behaviour/Behaviour";
+import type { AlloyComponent } from "../../api/component/ComponentApi";
+import type { SketchBehaviours } from "../../api/component/SketchBehaviours";
+import type { AlloySpec, RawDomSchema } from "../../api/component/SpecTypes";
+import type {
+  CompositeSketch,
+  CompositeSketchDetail,
+  CompositeSketchSpec,
+} from "../../api/ui/Sketcher";
+import type {
+  CustomEvent,
+  NativeSimulatedEvent,
+} from "../../events/SimulatedEvent";
 
 export type SliderValueX = number;
 
@@ -33,26 +40,55 @@ export interface SliderModelDetailParts {
 }
 
 export interface EdgeActions {
-  'top-left': Optional<(edge: AlloyComponent, detail: SliderDetail) => void>;
-  'top': Optional<(edge: AlloyComponent, detail: SliderDetail) => void>;
-  'top-right': Optional<(edge: AlloyComponent, detail: SliderDetail) => void>;
-  'right': Optional<(edge: AlloyComponent, detail: SliderDetail) => void>;
-  'bottom-right': Optional<(edge: AlloyComponent, detail: SliderDetail) => void>;
-  'bottom': Optional<(edge: AlloyComponent, detail: SliderDetail) => void>;
-  'bottom-left': Optional<(edge: AlloyComponent, detail: SliderDetail) => void>;
-  'left': Optional<(edge: AlloyComponent, detail: SliderDetail) => void>;
+  "top-left": Optional<(edge: AlloyComponent, detail: SliderDetail) => void>;
+  top: Optional<(edge: AlloyComponent, detail: SliderDetail) => void>;
+  "top-right": Optional<(edge: AlloyComponent, detail: SliderDetail) => void>;
+  right: Optional<(edge: AlloyComponent, detail: SliderDetail) => void>;
+  "bottom-right": Optional<
+    (edge: AlloyComponent, detail: SliderDetail) => void
+  >;
+  bottom: Optional<(edge: AlloyComponent, detail: SliderDetail) => void>;
+  "bottom-left": Optional<(edge: AlloyComponent, detail: SliderDetail) => void>;
+  left: Optional<(edge: AlloyComponent, detail: SliderDetail) => void>;
 }
 
 export interface Manager {
-  setValueFrom: (spectrum: AlloyComponent, detail: SliderDetail, value: number | SugarPosition) => void;
+  setValueFrom: (
+    spectrum: AlloyComponent,
+    detail: SliderDetail,
+    value: number | SugarPosition
+  ) => void;
   setToMin: (spectrum: AlloyComponent, detail: SliderDetail) => void;
   setToMax: (spectrum: AlloyComponent, detail: SliderDetail) => void;
-  getValueFromEvent: (simulatedEvent: NativeSimulatedEvent<MouseEvent | TouchEvent>) => Optional<number | SugarPosition>;
-  setPositionFromValue: (slider: AlloyComponent, thumb: AlloyComponent, detail: SliderDetail, parts: SliderModelDetailParts) => void;
-  onLeft: (spectrum: AlloyComponent, detail: SliderDetail, useMultiplier?: boolean) => Optional<boolean>;
-  onRight: (spectrum: AlloyComponent, detail: SliderDetail, useMultiplier?: boolean) => Optional<boolean>;
-  onUp: (spectrum: AlloyComponent, detail: SliderDetail, useMultiplier?: boolean) => Optional<boolean>;
-  onDown: (spectrum: AlloyComponent, detail: SliderDetail, useMultiplier?: boolean) => Optional<boolean>;
+  getValueFromEvent: (
+    simulatedEvent: NativeSimulatedEvent<MouseEvent | TouchEvent>
+  ) => Optional<number | SugarPosition>;
+  setPositionFromValue: (
+    slider: AlloyComponent,
+    thumb: AlloyComponent,
+    detail: SliderDetail,
+    parts: SliderModelDetailParts
+  ) => void;
+  onLeft: (
+    spectrum: AlloyComponent,
+    detail: SliderDetail,
+    useMultiplier?: boolean
+  ) => Optional<boolean>;
+  onRight: (
+    spectrum: AlloyComponent,
+    detail: SliderDetail,
+    useMultiplier?: boolean
+  ) => Optional<boolean>;
+  onUp: (
+    spectrum: AlloyComponent,
+    detail: SliderDetail,
+    useMultiplier?: boolean
+  ) => Optional<boolean>;
+  onDown: (
+    spectrum: AlloyComponent,
+    detail: SliderDetail,
+    useMultiplier?: boolean
+  ) => Optional<boolean>;
   edgeActions: EdgeActions;
 }
 
@@ -96,12 +132,25 @@ export interface SliderDetail extends CompositeSketchDetail {
   snapToGrid: boolean;
   snapStart: Optional<number>;
 
-  onChange: (component: AlloyComponent, thumb: AlloyComponent, value: number | SliderValue) => void;
-  onChoose: (component: AlloyComponent, thumb: AlloyComponent, value: number | SliderValue) => void;
+  onChange: (
+    component: AlloyComponent,
+    thumb: AlloyComponent,
+    value: number | SliderValue
+  ) => void;
+  onChoose: (
+    component: AlloyComponent,
+    thumb: AlloyComponent,
+    value: number | SliderValue
+  ) => void;
   onDragStart: (component: AlloyComponent, thumb: AlloyComponent) => void;
   onDragEnd: (component: AlloyComponent, thumb: AlloyComponent) => void;
 
-  onInit: (component: AlloyComponent, thumb: AlloyComponent, spectrum: AlloyComponent, value: number | SliderValue) => void;
+  onInit: (
+    component: AlloyComponent,
+    thumb: AlloyComponent,
+    spectrum: AlloyComponent,
+    value: number | SliderValue
+  ) => void;
 
   mouseIsDown: Cell<boolean>;
 }
@@ -119,21 +168,21 @@ export interface TwoDSliderDetail extends SliderDetail {
 }
 
 export interface HorizontalSliderSpecMode {
-  mode: 'x';
+  mode: "x";
   minX?: number;
   maxX?: number;
   getInitialValue: () => SliderValueX;
 }
 
 export interface VerticalSliderSpecMode {
-  mode: 'y';
+  mode: "y";
   minY?: number;
   maxY?: number;
   getInitialValue: () => SliderValueY;
 }
 
 export interface TwoDSliderSpecMode {
-  mode: 'xy';
+  mode: "xy";
   minX?: number;
   maxX?: number;
   minY?: number;
@@ -153,12 +202,25 @@ export interface SliderSpec extends CompositeSketchSpec {
   snapStart?: number;
   rounded?: boolean;
 
-  onChange?: (component: AlloyComponent, thumb: AlloyComponent, value: SliderValue) => void;
-  onChoose?: (component: AlloyComponent, thumb: AlloyComponent, value: SliderValue) => void;
+  onChange?: (
+    component: AlloyComponent,
+    thumb: AlloyComponent,
+    value: SliderValue
+  ) => void;
+  onChoose?: (
+    component: AlloyComponent,
+    thumb: AlloyComponent,
+    value: SliderValue
+  ) => void;
   onDragStart?: (component: AlloyComponent, thumb: AlloyComponent) => void;
   onDragEnd?: (component: AlloyComponent, thumb: AlloyComponent) => void;
 
-  onInit?: (component: AlloyComponent, thumb: AlloyComponent, spectrum: AlloyComponent, value: SliderValue) => void;
+  onInit?: (
+    component: AlloyComponent,
+    thumb: AlloyComponent,
+    spectrum: AlloyComponent,
+    value: SliderValue
+  ) => void;
 }
 
 export interface SliderApis {
@@ -168,4 +230,6 @@ export interface SliderApis {
   refresh: (slider: AlloyComponent) => void;
 }
 
-export interface SliderSketcher extends CompositeSketch<SliderSpec>, SliderApis { }
+export interface SliderSketcher
+  extends CompositeSketch<SliderSpec>,
+    SliderApis {}

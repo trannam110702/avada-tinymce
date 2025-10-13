@@ -1,12 +1,15 @@
-import type { Optional } from '@ephox/katamari';
+import type { Optional } from "avada-ephox-katamari";
 
-import type { Bounds } from '../../alien/Boxes';
-import type * as Behaviour from '../../api/behaviour/Behaviour';
-import type { AlloyComponent } from '../../api/component/ComponentApi';
-import type { PlacerResult } from '../../positioning/layout/LayoutTypes';
-import type { AnchorDetail, AnchorSpec } from '../../positioning/mode/Anchoring';
-import type { TransitionMode } from '../../positioning/view/Transitions';
-import type { BehaviourState } from '../common/BehaviourState';
+import type { Bounds } from "../../alien/Boxes";
+import type * as Behaviour from "../../api/behaviour/Behaviour";
+import type { AlloyComponent } from "../../api/component/ComponentApi";
+import type { PlacerResult } from "../../positioning/layout/LayoutTypes";
+import type {
+  AnchorDetail,
+  AnchorSpec,
+} from "../../positioning/mode/Anchoring";
+import type { TransitionMode } from "../../positioning/view/Transitions";
+import type { BehaviourState } from "../common/BehaviourState";
 
 interface TransitionSpec {
   readonly classes: string[];
@@ -28,10 +31,25 @@ export interface PlacementDetail {
   readonly transition: Optional<TransitionDetail>;
 }
 
-export interface PositioningBehaviour extends Behaviour.AlloyBehaviour<PositioningConfigSpec, PositioningConfig> {
-  readonly config: (config: PositioningConfigSpec) => Behaviour.NamedConfiguredBehaviour<PositioningConfigSpec, PositioningConfig>;
-  readonly position: (component: AlloyComponent, placee: AlloyComponent, spec: PlacementSpec) => void;
-  readonly positionWithinBounds: (component: AlloyComponent, placee: AlloyComponent, spec: PlacementSpec, optWithinBounds: Optional<Bounds>) => void;
+export interface PositioningBehaviour
+  extends Behaviour.AlloyBehaviour<PositioningConfigSpec, PositioningConfig> {
+  readonly config: (
+    config: PositioningConfigSpec
+  ) => Behaviour.NamedConfiguredBehaviour<
+    PositioningConfigSpec,
+    PositioningConfig
+  >;
+  readonly position: (
+    component: AlloyComponent,
+    placee: AlloyComponent,
+    spec: PlacementSpec
+  ) => void;
+  readonly positionWithinBounds: (
+    component: AlloyComponent,
+    placee: AlloyComponent,
+    spec: PlacementSpec,
+    optWithinBounds: Optional<Bounds>
+  ) => void;
   readonly getMode: (component: AlloyComponent) => string;
   readonly reset: (component: AlloyComponent, placee: AlloyComponent) => void;
 }
@@ -51,4 +69,3 @@ export interface PositioningState extends BehaviourState {
   readonly get: (id: string) => Optional<PlacerResult>;
   readonly set: (id: string, state: PlacerResult) => void;
 }
-

@@ -1,17 +1,29 @@
-import { Arr, Cell, Obj, Optional, Optionals, Singleton, Throttler } from '@ephox/katamari';
-import { Attribute } from '@ephox/sugar';
+import {
+  Arr,
+  Cell,
+  Obj,
+  Optional,
+  Optionals,
+  Singleton,
+  Throttler,
+} from "avada-ephox-katamari";
+import { Attribute } from "@ephox/sugar";
 
-import type Editor from '../api/Editor';
+import type Editor from "../api/Editor";
 
-import type { AnnotationsRegistry } from './AnnotationsRegistry';
-import * as Identification from './Identification';
-import * as Markings from './Markings';
+import type { AnnotationsRegistry } from "./AnnotationsRegistry";
+import * as Identification from "./Identification";
+import * as Markings from "./Markings";
 
 export interface AnnotationChanges {
   readonly addListener: (name: string, f: AnnotationListener) => void;
 }
 
-export type AnnotationListener = (state: boolean, name: string, data?: { uid: string; nodes: any[] }) => void;
+export type AnnotationListener = (
+  state: boolean,
+  name: string,
+  data?: { uid: string; nodes: any[] }
+) => void;
 
 export interface AnnotationListenerData {
   readonly listeners: AnnotationListener[];
@@ -20,22 +32,31 @@ export interface AnnotationListenerData {
 
 export type AnnotationListenerMap = Record<string, AnnotationListenerData>;
 
-const setup = (editor: Editor, registry: AnnotationsRegistry): AnnotationChanges => {
-  const changeCallbacks = Cell<AnnotationListenerMap>({ });
+const setup = (
+  editor: Editor,
+  registry: AnnotationsRegistry
+): AnnotationChanges => {
+  const changeCallbacks = Cell<AnnotationListenerMap>({});
 
   const initData = (): AnnotationListenerData => ({
-    listeners: [ ],
-    previous: Singleton.value()
+    listeners: [],
+    previous: Singleton.value(),
   });
 
-  const withCallbacks = (name: string, f: (listeners: AnnotationListenerData) => void) => {
+  const withCallbacks = (
+    name: string,
+    f: (listeners: AnnotationListenerData) => void
+  ) => {
     updateCallbacks(name, (data) => {
       f(data);
       return data;
     });
   };
 
-  const updateCallbacks = (name: string, f: (inputData: AnnotationListenerData) => AnnotationListenerData) => {
+  const updateCallbacks = (
+    name: string,
+    f: (inputData: AnnotationListenerData) => AnnotationListenerData
+  ) => {
     const callbackMap = changeCallbacks.get();
     const data = Obj.get(callbackMap, name).getOrThunk(initData);
     const outputData = f(data);
@@ -45,10 +66,12 @@ const setup = (editor: Editor, registry: AnnotationsRegistry): AnnotationChanges
 
   const fireCallbacks = (name: string, uid: string, elements: any[]): void => {
     withCallbacks(name, (data) => {
-      Arr.each(data.listeners, (f) => f(true, name, {
-        uid,
-        nodes: Arr.map(elements, (elem) => elem.dom)
-      }));
+      Arr.each(data.listeners, (f) =>
+        f(true, name, {
+          uid,
+          nodes: Arr.map(elements, (elem) => elem.dom),
+        })
+      );
     });
   };
 
@@ -61,7 +84,7 @@ const setup = (editor: Editor, registry: AnnotationsRegistry): AnnotationChanges
   const toggleActiveAttr = (uid: string, state: boolean) => {
     Arr.each(Identification.findMarkers(editor, uid), (elem) => {
       if (state) {
-        Attribute.set(elem, Markings.dataAnnotationActive(), 'true');
+        Attribute.set(elem, Markings.dataAnnotationActive(), "true");
       } else {
         Attribute.remove(elem, Markings.dataAnnotationActive());
       }
@@ -96,32 +119,30 @@ const setup = (editor: Editor, registry: AnnotationsRegistry): AnnotationChanges
 
         return {
           previous: data.previous,
-          listeners: data.listeners
+          listeners: data.listeners,
         };
       });
     });
   }, 30);
 
-  editor.on('remove', () => {
+  editor.on("remove", () => {
     onNodeChange.cancel();
   });
 
-  editor.on('NodeChange', () => {
+  editor.on("NodeChange", () => {
     onNodeChange.throttle();
   });
 
   const addListener = (name: string, f: AnnotationListener): void => {
     updateCallbacks(name, (data) => ({
       previous: data.previous,
-      listeners: data.listeners.concat([ f ])
+      listeners: data.listeners.concat([f]),
     }));
   };
 
   return {
-    addListener
+    addListener,
   };
 };
 
-export {
-  setup
-};
+export { setup };

@@ -1,5 +1,5 @@
-import { Keyboard } from '@ephox/agar';
-import { Arr, Fun, Optional } from '@ephox/katamari';
+import { Keyboard } from 'avada-ephox-agar';
+import { Arr, Fun, Optional } from 'avada-ephox-katamari';
 import { SugarElement, SugarNode, Traverse } from '@ephox/sugar';
 
 const isText = (node: Node): node is Text => SugarNode.isText(SugarElement.fromDom(node));

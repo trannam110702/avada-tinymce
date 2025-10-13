@@ -1,7 +1,7 @@
-import { Contracts, type Optional } from '@ephox/katamari';
-import type { EventArgs, SugarElement, SugarPosition } from '@ephox/sugar';
+import { Contracts, type Optional } from "avada-ephox-katamari";
+import type { EventArgs, SugarElement, SugarPosition } from "@ephox/sugar";
 
-import type { BlockerOptions } from '../detect/Blocker';
+import type { BlockerOptions } from "../detect/Blocker";
 
 export interface DragMutation {
   mutate: (x: number, y: number) => void;
@@ -28,25 +28,21 @@ export interface DragApi<T> {
   delayDrop: (evt?: EventArgs<T>) => void;
 }
 
-export const DragMode: <T>(value: DragMode<T>) => DragMode<T> = Contracts.exactly([
-  'compare',
-  'extract',
-  'mutate',
-  'sink'
-]);
+export const DragMode: <T>(value: DragMode<T>) => DragMode<T> =
+  Contracts.exactly(["compare", "extract", "mutate", "sink"]);
 
 export const DragSink: (value: DragSink) => DragSink = Contracts.exactly([
-  'element',
-  'start',
-  'stop',
-  'destroy'
+  "element",
+  "start",
+  "stop",
+  "destroy",
 ]);
 
 export const DragApi: <T>(value: DragApi<T>) => DragApi<T> = Contracts.exactly([
-  'forceDrop',
-  'drop',
-  'move',
-  'delayDrop'
+  "forceDrop",
+  "drop",
+  "move",
+  "delayDrop",
 ]);
 
 // API for backwards compatibility
@@ -54,8 +50,4 @@ const mode = DragMode;
 const sink = DragSink;
 const api = DragApi;
 
-export {
-  mode,
-  sink,
-  api
-};
+export { mode, sink, api };

@@ -1,10 +1,22 @@
-import type { Optional } from '@ephox/katamari';
+import type { Optional } from "avada-ephox-katamari";
 
 export interface Universe<E, D> {
   up: () => {
-    selector: (scope: E, selector: string, isRoot?: (e: E) => boolean) => Optional<E>;
-    closest: (scope: E, selector: string, isRoot?: (e: E) => boolean) => Optional<E>;
-    predicate: (scope: E, predicate: (e: E) => boolean, isRoot?: (e: E) => boolean) => Optional<E>;
+    selector: (
+      scope: E,
+      selector: string,
+      isRoot?: (e: E) => boolean
+    ) => Optional<E>;
+    closest: (
+      scope: E,
+      selector: string,
+      isRoot?: (e: E) => boolean
+    ) => Optional<E>;
+    predicate: (
+      scope: E,
+      predicate: (e: E) => boolean,
+      isRoot?: (e: E) => boolean
+    ) => Optional<E>;
     all: (element: E, isRoot?: (e: E) => boolean) => E[];
   };
   down: () => {

@@ -1,10 +1,10 @@
-import { Type } from '@ephox/katamari';
+import { Type } from "avada-ephox-katamari";
 
-import * as Font from '../../commands/Font';
-import * as LineHeight from '../../commands/LineHeight';
-import type { FormatVars } from '../../fmt/FormatTypes';
-import type Editor from '../Editor';
-import type { ContentLanguage } from '../OptionTypes';
+import * as Font from "../../commands/Font";
+import * as LineHeight from "../../commands/LineHeight";
+import type { FormatVars } from "../../fmt/FormatTypes";
+import type Editor from "../Editor";
+import type { ContentLanguage } from "../OptionTypes";
 
 const registerExecCommands = (editor: Editor): void => {
   const toggleFormat = (name: string, value?: FormatVars) => {
@@ -13,63 +13,76 @@ const registerExecCommands = (editor: Editor): void => {
   };
 
   editor.editorCommands.addCommands({
-    'Bold,Italic,Underline,Strikethrough,Superscript,Subscript': (command) => {
+    "Bold,Italic,Underline,Strikethrough,Superscript,Subscript": (command) => {
       toggleFormat(command);
     },
 
-    'ForeColor,HiliteColor': (command, _ui, value) => {
+    "ForeColor,HiliteColor": (command, _ui, value) => {
       toggleFormat(command, { value });
     },
 
-    'BackColor': (_command, _ui, value) => {
-      toggleFormat('hilitecolor', { value });
+    BackColor: (_command, _ui, value) => {
+      toggleFormat("hilitecolor", { value });
     },
 
-    'FontName': (_command, _ui, value) => {
+    FontName: (_command, _ui, value) => {
       Font.fontNameAction(editor, value);
     },
 
-    'FontSize': (_command, _ui, value) => {
+    FontSize: (_command, _ui, value) => {
       Font.fontSizeAction(editor, value);
     },
 
-    'LineHeight': (_command, _ui, value) => {
+    LineHeight: (_command, _ui, value) => {
       LineHeight.lineHeightAction(editor, value);
     },
 
-    'Lang': (command, _ui, lang: ContentLanguage) => {
-      toggleFormat(command, { value: lang.code, customValue: lang.customCode ?? null });
+    Lang: (command, _ui, lang: ContentLanguage) => {
+      toggleFormat(command, {
+        value: lang.code,
+        customValue: lang.customCode ?? null,
+      });
     },
 
-    'RemoveFormat': (command) => {
+    RemoveFormat: (command) => {
       editor.formatter.remove(command);
     },
 
-    'mceBlockQuote': () => {
-      toggleFormat('blockquote');
+    mceBlockQuote: () => {
+      toggleFormat("blockquote");
     },
 
-    'FormatBlock': (_command, _ui, value) => {
-      toggleFormat(Type.isString(value) ? value : 'p');
+    FormatBlock: (_command, _ui, value) => {
+      toggleFormat(Type.isString(value) ? value : "p");
     },
 
-    'mceToggleFormat': (_command, _ui, value) => {
+    mceToggleFormat: (_command, _ui, value) => {
       toggleFormat(value);
-    }
+    },
   });
 };
 
 const registerQueryValueCommands = (editor: Editor): void => {
   const isFormatMatch = (name: string) => editor.formatter.match(name);
 
-  editor.editorCommands.addCommands({
-    'Bold,Italic,Underline,Strikethrough,Superscript,Subscript': (command) => isFormatMatch(command),
-    'mceBlockQuote': () => isFormatMatch('blockquote')
-  }, 'state');
+  editor.editorCommands.addCommands(
+    {
+      "Bold,Italic,Underline,Strikethrough,Superscript,Subscript": (command) =>
+        isFormatMatch(command),
+      mceBlockQuote: () => isFormatMatch("blockquote"),
+    },
+    "state"
+  );
 
-  editor.editorCommands.addQueryValueHandler('FontName', () => Font.fontNameQuery(editor));
-  editor.editorCommands.addQueryValueHandler('FontSize', () => Font.fontSizeQuery(editor));
-  editor.editorCommands.addQueryValueHandler('LineHeight', () => LineHeight.lineHeightQuery(editor));
+  editor.editorCommands.addQueryValueHandler("FontName", () =>
+    Font.fontNameQuery(editor)
+  );
+  editor.editorCommands.addQueryValueHandler("FontSize", () =>
+    Font.fontSizeQuery(editor)
+  );
+  editor.editorCommands.addQueryValueHandler("LineHeight", () =>
+    LineHeight.lineHeightQuery(editor)
+  );
 };
 
 export const registerCommands = (editor: Editor): void => {

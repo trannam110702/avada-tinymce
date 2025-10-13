@@ -1,21 +1,28 @@
-import { Arr } from '@ephox/katamari';
-import { SugarElement, SugarNode, TextContent } from '@ephox/sugar';
+import { Arr } from "avada-ephox-katamari";
+import { SugarElement, SugarNode, TextContent } from "@ephox/sugar";
 
-import * as Structs from 'ephox/snooker/api/Structs';
+import * as Structs from "ephox/snooker/api/Structs";
 
 // Creates an elementNew (or returns from elements array if it already exists)
-const getElementNew = (elements: Structs.ElementNew[], tagName: 'td' | 'th' | 'col', text: string, isNew: boolean, isLocked: boolean): Structs.ElementNew => {
+const getElementNew = (
+  elements: Structs.ElementNew[],
+  tagName: "td" | "th" | "col",
+  text: string,
+  isNew: boolean,
+  isLocked: boolean
+): Structs.ElementNew => {
   const createAndAppendElement = () => {
     const elm = SugarElement.fromTag(tagName);
     TextContent.set(elm, text);
     return Structs.elementnew(elm, isNew, isLocked);
   };
 
-  return Arr.find(elements,
-    (elementNew) => SugarNode.name(elementNew.element) === tagName && TextContent.get(elementNew.element) === text
+  return Arr.find(
+    elements,
+    (elementNew) =>
+      SugarNode.name(elementNew.element) === tagName &&
+      TextContent.get(elementNew.element) === text
   ).getOrThunk(createAndAppendElement);
 };
 
-export {
-  getElementNew
-};
+export { getElementNew };

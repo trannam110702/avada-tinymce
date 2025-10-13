@@ -1,7 +1,5 @@
-import { Fun } from '@ephox/katamari';
+import { Fun } from "avada-ephox-katamari";
 
-const focus = Fun.constant('alloy.menu-focus');
+const focus = Fun.constant("alloy.menu-focus");
 
-export {
-  focus
-};
+export { focus };

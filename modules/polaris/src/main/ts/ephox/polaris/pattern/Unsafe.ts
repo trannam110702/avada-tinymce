@@ -1,8 +1,8 @@
-import { Fun, Optional } from '@ephox/katamari';
+import { Fun, Optional } from "avada-ephox-katamari";
 
-import * as Chars from './Chars';
-import { Custom } from './Custom';
-import type { PRegExp } from './Types';
+import * as Chars from "./Chars";
+import { Custom } from "./Custom";
+import type { PRegExp } from "./Types";
 
 /**
  * Tokens have no prefix or suffix
@@ -17,7 +17,14 @@ const token = (input: string): PRegExp => {
  * These are consumed by the regex and then excluded by prefix/suffix lengths.
  */
 const word = (input: string): PRegExp => {
-  const regex = `((?:^'?)|(?:` + Chars.wordbreak() + `+'?))` + input + `((?:'?$)|(?:'?` + Chars.wordbreak() + '+))';
+  const regex =
+    `((?:^'?)|(?:` +
+    Chars.wordbreak() +
+    `+'?))` +
+    input +
+    `((?:'?$)|(?:'?` +
+    Chars.wordbreak() +
+    "+))";
 
   // ASSUMPTION: There are no groups in their input
   const prefix = (match: RegExpExecArray) => {
@@ -31,7 +38,4 @@ const word = (input: string): PRegExp => {
   return Custom(regex, prefix, suffix, Optional.none());
 };
 
-export {
-  token,
-  word
-};
+export { token, word };

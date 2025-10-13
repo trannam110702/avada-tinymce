@@ -1,11 +1,18 @@
-import { Arr, Obj, Optional, Optionals, Strings, Type } from '@ephox/katamari';
+import {
+  Arr,
+  Obj,
+  Optional,
+  Optionals,
+  Strings,
+  Type,
+} from "avada-ephox-katamari";
 
-import * as Style from '../../impl/Style';
-import * as SugarBody from '../node/SugarBody';
-import { SugarElement } from '../node/SugarElement';
-import * as SugarNode from '../node/SugarNode';
+import * as Style from "../../impl/Style";
+import * as SugarBody from "../node/SugarBody";
+import { SugarElement } from "../node/SugarElement";
+import * as SugarNode from "../node/SugarNode";
 
-import * as Attribute from './Attribute';
+import * as Attribute from "./Attribute";
 
 const internalSet = (dom: Node, property: string, value: string): void => {
   // This is going to hurt. Apologies.
@@ -13,8 +20,15 @@ const internalSet = (dom: Node, property: string, value: string): void => {
   // we're going to be explicit; strings only.
   if (!Type.isString(value)) {
     // eslint-disable-next-line no-console
-    console.error('Invalid call to CSS.set. Property ', property, ':: Value ', value, ':: Element ', dom);
-    throw new Error('CSS value must be a string: ' + value);
+    console.error(
+      "Invalid call to CSS.set. Property ",
+      property,
+      ":: Value ",
+      value,
+      ":: Element ",
+      dom
+    );
+    throw new Error("CSS value must be a string: " + value);
   }
 
   // removed: support for dom().style[property] where prop is camel case instead of normal property name
@@ -35,12 +49,19 @@ const internalRemove = (dom: Node, property: string): void => {
   }
 };
 
-const set = (element: SugarElement<Node>, property: string, value: string): void => {
+const set = (
+  element: SugarElement<Node>,
+  property: string,
+  value: string
+): void => {
   const dom = element.dom;
   internalSet(dom, property, value);
 };
 
-const setAll = (element: SugarElement<Node>, css: Record<string, string>): void => {
+const setAll = (
+  element: SugarElement<Node>,
+  css: Record<string, string>
+): void => {
   const dom = element.dom;
 
   Obj.each(css, (v, k) => {
@@ -48,15 +69,21 @@ const setAll = (element: SugarElement<Node>, css: Record<string, string>): void 
   });
 };
 
-const setOptions = (element: SugarElement<Node>, css: Record<string, Optional<string>>): void => {
+const setOptions = (
+  element: SugarElement<Node>,
+  css: Record<string, Optional<string>>
+): void => {
   const dom = element.dom;
 
   Obj.each(css, (v, k) => {
-    v.fold(() => {
-      internalRemove(dom, k);
-    }, (value) => {
-      internalSet(dom, k, value);
-    });
+    v.fold(
+      () => {
+        internalRemove(dom, k);
+      },
+      (value) => {
+        internalSet(dom, k, value);
+      }
+    );
   });
 };
 
@@ -82,13 +109,15 @@ const get = (element: SugarElement<Element>, property: string): string => {
 
   // jquery-ism: If r is an empty string, check that the element is not in a document. If it isn't, return the raw value.
   // Turns out we do this a lot.
-  return (r === '' && !SugarBody.inBody(element)) ? getUnsafeProperty(dom, property) : r;
+  return r === "" && !SugarBody.inBody(element)
+    ? getUnsafeProperty(dom, property)
+    : r;
 };
 
 // removed: support for dom().style[property] where prop is camel case instead of normal property name
 // empty string is what the browsers (IE11 and Chrome) return when the propertyValue doesn't exists.
 const getUnsafeProperty = (dom: Node, property: string): string =>
-  Style.isSupported(dom) ? dom.style.getPropertyValue(property) : '';
+  Style.isSupported(dom) ? dom.style.getPropertyValue(property) : "";
 
 /*
  * Gets the raw value from the style attribute. Useful for retrieving "used values" from the DOM:
@@ -96,7 +125,10 @@ const getUnsafeProperty = (dom: Node, property: string): string =>
  *
  * Returns NONE if the property isn't set, or the value is an empty string.
  */
-const getRaw = (element: SugarElement<Node>, property: string): Optional<string> => {
+const getRaw = (
+  element: SugarElement<Node>,
+  property: string
+): Optional<string> => {
   const dom = element.dom;
   const raw = getUnsafeProperty(dom, property);
 
@@ -116,7 +148,11 @@ const getAllRaw = (element: SugarElement<Node>): Record<string, string> => {
   return css;
 };
 
-const isValidValue = (tag: string, property: string, value: string): boolean => {
+const isValidValue = (
+  tag: string,
+  property: string,
+  value: string
+): boolean => {
   const element = SugarElement.fromTag(tag);
   set(element, property, value);
   const style = getRaw(element, property);
@@ -128,24 +164,37 @@ const remove = (element: SugarElement<Node>, property: string): void => {
 
   internalRemove(dom, property);
 
-  if (Optionals.is(Attribute.getOpt(element as SugarElement<Element>, 'style').map(Strings.trim), '')) {
+  if (
+    Optionals.is(
+      Attribute.getOpt(element as SugarElement<Element>, "style").map(
+        Strings.trim
+      ),
+      ""
+    )
+  ) {
     // No more styles left, remove the style attribute as well
-    Attribute.remove(element as SugarElement<Element>, 'style');
+    Attribute.remove(element as SugarElement<Element>, "style");
   }
 };
 
-const preserve = <E extends Element, T> (element: SugarElement<E>, f: (e: SugarElement<E>) => T): T => {
-  const oldStyles = Attribute.get(element, 'style');
+const preserve = <E extends Element, T>(
+  element: SugarElement<E>,
+  f: (e: SugarElement<E>) => T
+): T => {
+  const oldStyles = Attribute.get(element, "style");
   const result = f(element);
   if (oldStyles === undefined) {
-    Attribute.remove(element, 'style');
+    Attribute.remove(element, "style");
   } else {
-    Attribute.set(element, 'style', oldStyles);
+    Attribute.set(element, "style", oldStyles);
   }
   return result;
 };
 
-const copy = (source: SugarElement<Node>, target: SugarElement<HTMLElement>): void => {
+const copy = (
+  source: SugarElement<Node>,
+  target: SugarElement<HTMLElement>
+): void => {
   const sourceDom = source.dom;
   const targetDom = target.dom;
   if (Style.isSupported(sourceDom) && Style.isSupported(targetDom)) {
@@ -160,7 +209,11 @@ Be sure to not use the return value, and that it is not removed by a minifier.
 const reflow = (e: SugarElement<HTMLElement>): void =>
   e.dom.offsetWidth as unknown as void;
 
-const transferOne = (source: SugarElement<Node>, destination: SugarElement<Node>, style: string): void => {
+const transferOne = (
+  source: SugarElement<Node>,
+  destination: SugarElement<Node>,
+  style: string
+): void => {
   getRaw(source, style).each((value) => {
     // NOTE: We don't want to clobber any existing inline styles.
     if (getRaw(destination, style).isNone()) {
@@ -169,7 +222,11 @@ const transferOne = (source: SugarElement<Node>, destination: SugarElement<Node>
   });
 };
 
-const transfer = (source: SugarElement<Node>, destination: SugarElement<Node>, styles: string[]): void => {
+const transfer = (
+  source: SugarElement<Node>,
+  destination: SugarElement<Node>,
+  styles: string[]
+): void => {
   if (!SugarNode.isElement(source) || !SugarNode.isElement(destination)) {
     return;
   }
@@ -178,4 +235,17 @@ const transfer = (source: SugarElement<Node>, destination: SugarElement<Node>, s
   });
 };
 
-export { copy, set, preserve, setAll, setOptions, remove, get, getRaw, getAllRaw, isValidValue, reflow, transfer };
+export {
+  copy,
+  set,
+  preserve,
+  setAll,
+  setOptions,
+  remove,
+  get,
+  getRaw,
+  getAllRaw,
+  isValidValue,
+  reflow,
+  transfer,
+};

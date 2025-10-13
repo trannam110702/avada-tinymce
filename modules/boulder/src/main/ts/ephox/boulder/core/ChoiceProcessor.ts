@@ -1,19 +1,27 @@
-import { Obj } from '@ephox/katamari';
+import { Obj } from "avada-ephox-katamari";
 
-import { missingBranch, missingKey } from './SchemaError';
-import type { StructureProcessor } from './StructureProcessor';
+import { missingBranch, missingKey } from "./SchemaError";
+import type { StructureProcessor } from "./StructureProcessor";
 
-const chooseFrom = (path: string[], input: Record<string, any>, branches: Record<string, StructureProcessor>, ch: string) => {
+const chooseFrom = (
+  path: string[],
+  input: Record<string, any>,
+  branches: Record<string, StructureProcessor>,
+  ch: string
+) => {
   const fields = Obj.get(branches, ch);
   return fields.fold(
     () => missingBranch(path, branches, ch),
-    (vp) => vp.extract(path.concat([ 'branch: ' + ch ]), input)
+    (vp) => vp.extract(path.concat(["branch: " + ch]), input)
   );
 };
 
 // The purpose of choose is to have a key which picks which of the schemas to follow.
 // The key will index into the object of schemas: branches
-const choose = (key: string, branches: Record<string, StructureProcessor>): StructureProcessor => {
+const choose = (
+  key: string,
+  branches: Record<string, StructureProcessor>
+): StructureProcessor => {
   const extract = (path: string[], input: Record<string, any>) => {
     const choice = Obj.get(input, key);
     return choice.fold(
@@ -22,14 +30,13 @@ const choose = (key: string, branches: Record<string, StructureProcessor>): Stru
     );
   };
 
-  const toString = () => 'chooseOn(' + key + '). Possible values: ' + Obj.keys(branches);
+  const toString = () =>
+    "chooseOn(" + key + "). Possible values: " + Obj.keys(branches);
 
   return {
     extract,
-    toString
+    toString,
   };
 };
 
-export {
-  choose
-};
+export { choose };

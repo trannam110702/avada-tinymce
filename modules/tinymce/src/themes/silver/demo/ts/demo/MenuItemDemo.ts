@@ -1,8 +1,8 @@
-import { Fun } from '@ephox/katamari';
+import { Fun } from "avada-ephox-katamari";
 
-import type { TinyMCE } from 'tinymce/core/api/PublicApi';
+import type { TinyMCE } from "tinymce/core/api/PublicApi";
 
-import * as MockDemo from './MockDemo';
+import * as MockDemo from "./MockDemo";
 
 declare let tinymce: TinyMCE;
 
@@ -13,9 +13,9 @@ export default (): void => {
   const DemoState2 = MockDemo.mockFeatureState();
 
   tinymce.init({
-    selector: 'textarea.tiny-text',
-    license_key: 'gpl',
-    theme: 'silver',
+    selector: "textarea.tiny-text",
+    license_key: "gpl",
+    theme: "silver",
     // toolbar: [ 'basic-button-1', 'basic-button-2', 'menu-button-1', 'panel-button-1', 'dialog-button', 'MagicButton' ],
     plugins: [
       // 'lists', // Required for list functionality (commands),
@@ -24,38 +24,38 @@ export default (): void => {
     ],
 
     menus: {
-      File: [ 'x1', 'x2', 'x3', '|', 't1', '|', 'd1' ]
+      File: ["x1", "x2", "x3", "|", "t1", "|", "d1"],
     },
 
     setup: (ed) => {
-      ed.ui.registry.addMenuItem('x1', {
-        icon: 'drop',
-        text: 'Text with icon',
+      ed.ui.registry.addMenuItem("x1", {
+        icon: "drop",
+        text: "Text with icon",
         onAction: () => {
-          console.log('Just Text click');
-        }
+          console.log("Just Text click");
+        },
       });
 
-      ed.ui.registry.addMenuItem('x2', {
+      ed.ui.registry.addMenuItem("x2", {
         // icon: Icons.getOr('bold', () => 'oh no'),
-        text: 'Just Text',
+        text: "Just Text",
         onAction: () => {
-          console.log('Just Text click');
-        }
+          console.log("Just Text click");
+        },
       });
 
-      ed.ui.registry.addMenuItem('x3', {
+      ed.ui.registry.addMenuItem("x3", {
         // icon: Icons.getOr('bold', () => 'oh no'),
-        text: 'Just Text with shortcut',
-        shortcut: 'Ctrl+Alt+Delete',
+        text: "Just Text with shortcut",
+        shortcut: "Ctrl+Alt+Delete",
         onAction: () => {
-          console.log('Just Text click');
-        }
+          console.log("Just Text click");
+        },
       });
 
-      ed.ui.registry.addToggleMenuItem('t1', {
-        text: 'button with Toggle',
-        shortcut: '⌘+C',
+      ed.ui.registry.addToggleMenuItem("t1", {
+        text: "button with Toggle",
+        shortcut: "⌘+C",
         onSetup: (api) => {
           // debugger;
           // TODO: TS narrowing, when config toggling = true
@@ -68,40 +68,42 @@ export default (): void => {
         onAction: (api) => {
           DemoState.toggle();
           api.setActive(DemoState.get());
-          console.log('button with Toggle click - current state is: ' + DemoState.get());
-        }
+          console.log(
+            "button with Toggle click - current state is: " + DemoState.get()
+          );
+        },
       });
 
-      ed.ui.registry.addNestedMenuItem('d1', {
+      ed.ui.registry.addNestedMenuItem("d1", {
         // icon: Icons.getOr('drop', () => 'oh no'),
-        text: 'nested',
+        text: "nested",
         getSubmenuItems: () => [
           {
-            type: 'menuitem',
-            text: 'Nested 1',
+            type: "menuitem",
+            text: "Nested 1",
             onAction: () => {
-              console.log('clicked nested 1');
-            }
+              console.log("clicked nested 1");
+            },
           },
           {
-            type: 'menuitem',
-            text: 'Nested 2',
-            icon: 'drop',
+            type: "menuitem",
+            text: "Nested 2",
+            icon: "drop",
             onAction: () => {
-              console.log('clicked nested 1');
-            }
+              console.log("clicked nested 1");
+            },
           },
           {
-            type: 'menuitem',
-            text: 'Nested 3',
-            shortcut: 'X',
+            type: "menuitem",
+            text: "Nested 3",
+            shortcut: "X",
             onAction: () => {
-              console.log('clicked nested 1');
-            }
+              console.log("clicked nested 1");
+            },
           },
           {
-            type: 'togglemenuitem',
-            text: 'nested Toggle',
+            type: "togglemenuitem",
+            text: "nested Toggle",
             onSetup: (api) => {
               // debugger;
               // TODO: TS narrowing, when config toggling = true
@@ -114,23 +116,26 @@ export default (): void => {
             onAction: (api) => {
               DemoState2.toggle();
               api.setActive(DemoState2.get());
-              console.log('button with Toggle click - current state is: ' + DemoState2.get());
-            }
+              console.log(
+                "button with Toggle click - current state is: " +
+                  DemoState2.get()
+              );
+            },
           },
           {
-            type: 'menuitem',
-            text: 'Double nested',
-            onAction: () => console.log('double nest go!'),
+            type: "menuitem",
+            text: "Double nested",
+            onAction: () => console.log("double nest go!"),
             getSubmenuItems: () => [
               {
-                type: 'menuitem',
-                text: 'wow',
-                onAction: () => console.log('so deep')
-              }
-            ]
-          }
-        ]
+                type: "menuitem",
+                text: "wow",
+                onAction: () => console.log("so deep"),
+              },
+            ],
+          },
+        ],
       });
-    }
+    },
   });
 };

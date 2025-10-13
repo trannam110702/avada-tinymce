@@ -1,13 +1,13 @@
-import { Arr, Obj, Optional } from '@ephox/katamari';
+import { Arr, Obj, Optional } from "avada-ephox-katamari";
 
-import type { Gene } from '../api/Gene';
-import TagBoundaries from '../common/TagBoundaries';
+import type { Gene } from "../api/Gene";
+import TagBoundaries from "../common/TagBoundaries";
 
 // Warning: not exhaustive
 export const enum GeneTypes {
-  Text = 'TEXT_GENE',
-  Comment = 'COMMENT_GENE',
-  Special = 'SPECIAL_GENE'
+  Text = "TEXT_GENE",
+  Comment = "COMMENT_GENE",
+  Special = "SPECIAL_GENE",
 }
 
 const children = (item: Gene): Gene[] => {
@@ -38,7 +38,11 @@ const isComment = (item: Gene): boolean => {
 
 const isElement = (item: Gene): boolean => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-enum-comparison
-  return item.name !== undefined && item.name !== GeneTypes.Text && item.name !== GeneTypes.Comment;
+  return (
+    item.name !== undefined &&
+    item.name !== GeneTypes.Text &&
+    item.name !== GeneTypes.Comment
+  );
 };
 
 const isSpecial = (item: Gene): boolean => {
@@ -47,10 +51,10 @@ const isSpecial = (item: Gene): boolean => {
 };
 
 const getLanguage = (item: Gene): Optional<string> =>
-  Obj.get(item.attrs, 'lang');
+  Obj.get(item.attrs, "lang");
 
 const getText = (item: Gene): string => {
-  return Optional.from(item.text).getOrDie('Text not available on this node');
+  return Optional.from(item.text).getOrDie("Text not available on this node");
 };
 
 const setText = (item: Gene, value: string | undefined): void => {
@@ -58,7 +62,7 @@ const setText = (item: Gene, value: string | undefined): void => {
 };
 
 const isEmptyTag = (item: Gene): boolean => {
-  return Arr.contains([ 'br', 'img', 'hr' ], item.name);
+  return Arr.contains(["br", "img", "hr"], item.name);
 };
 
 const isBoundary = (item: Gene): boolean => {
@@ -66,7 +70,7 @@ const isBoundary = (item: Gene): boolean => {
 };
 
 const isNonEditable = (item: Gene): boolean => {
-  return isElement(item) && item.attrs.contenteditable === 'false';
+  return isElement(item) && item.attrs.contenteditable === "false";
 };
 
 export {
@@ -83,5 +87,5 @@ export {
   setText,
   isEmptyTag,
   isBoundary,
-  isNonEditable
+  isNonEditable,
 };

@@ -1,15 +1,15 @@
-import { Cell, Fun } from '@ephox/katamari';
+import { Cell, Fun } from "avada-ephox-katamari";
 
-import * as CaretFormat from '../fmt/CaretFormat';
-import * as FormatChanged from '../fmt/FormatChanged';
-import { FormatRegistry } from '../fmt/FormatRegistry';
-import type { ApplyFormat, Format, FormatVars } from '../fmt/FormatTypes';
-import * as Preview from '../fmt/Preview';
-import * as FormatShortcuts from '../keyboard/FormatShortcuts';
-import * as Rtc from '../Rtc';
-import type { RangeLikeObject } from '../selection/RangeTypes';
+import * as CaretFormat from "../fmt/CaretFormat";
+import * as FormatChanged from "../fmt/FormatChanged";
+import { FormatRegistry } from "../fmt/FormatRegistry";
+import type { ApplyFormat, Format, FormatVars } from "../fmt/FormatTypes";
+import * as Preview from "../fmt/Preview";
+import * as FormatShortcuts from "../keyboard/FormatShortcuts";
+import * as Rtc from "../Rtc";
+import type { RangeLikeObject } from "../selection/RangeTypes";
 
-import type Editor from './Editor';
+import type Editor from "./Editor";
 
 /**
  * @summary
@@ -28,15 +28,39 @@ import type Editor from './Editor';
  */
 
 interface Formatter extends FormatRegistry {
-  apply: (name: string, vars?: FormatVars, node?: Node | RangeLikeObject | null) => void;
-  remove: (name: string, vars?: FormatVars, node?: Node | Range, similar?: boolean) => void;
+  apply: (
+    name: string,
+    vars?: FormatVars,
+    node?: Node | RangeLikeObject | null
+  ) => void;
+  remove: (
+    name: string,
+    vars?: FormatVars,
+    node?: Node | Range,
+    similar?: boolean
+  ) => void;
   toggle: (name: string, vars?: FormatVars, node?: Node) => void;
-  match: (name: string, vars?: FormatVars, node?: Node, similar?: boolean) => boolean;
+  match: (
+    name: string,
+    vars?: FormatVars,
+    node?: Node,
+    similar?: boolean
+  ) => boolean;
   closest: (names: string[]) => string | null;
   matchAll: (names: string[], vars?: FormatVars) => string[];
-  matchNode: (node: Node | null, name: string, vars?: FormatVars, similar?: boolean) => Format | undefined;
+  matchNode: (
+    node: Node | null,
+    name: string,
+    vars?: FormatVars,
+    similar?: boolean
+  ) => Format | undefined;
   canApply: (name: string) => boolean;
-  formatChanged: (names: string, callback: FormatChanged.FormatChangeCallback, similar?: boolean, vars?: FormatVars) => { unbind: () => void };
+  formatChanged: (
+    names: string,
+    callback: FormatChanged.FormatChangeCallback,
+    similar?: boolean,
+    vars?: FormatVars
+  ) => { unbind: () => void };
   getCssText: (format: string | ApplyFormat) => string;
 }
 
@@ -134,7 +158,8 @@ const Formatter = (editor: Editor): Formatter => {
      * @param {Boolean} similar Optional argument to specify that similar formats should be checked instead of only exact formats.
      * @return {Boolean} true/false if the specified selection/node matches the format.
      */
-    match: (name, vars?, node?, similar?) => Rtc.matchFormat(editor, name, vars, node, similar),
+    match: (name, vars?, node?, similar?) =>
+      Rtc.matchFormat(editor, name, vars, node, similar),
 
     /**
      * Finds the closest matching format from a set of formats for the current selection.
@@ -165,7 +190,8 @@ const Formatter = (editor: Editor): Formatter => {
      * @param {Boolean} similar Match format that has similar properties.
      * @return {Object} Returns the format object it matches or undefined if it doesn't match.
      */
-    matchNode: (node, name, vars?, similar?) => Rtc.matchNodeFormat(editor, node, name, vars, similar),
+    matchNode: (node, name, vars?, similar?) =>
+      Rtc.matchNodeFormat(editor, node, name, vars, similar),
 
     /**
      * Returns true/false if the specified format can be applied to the current selection or not. It
@@ -186,8 +212,20 @@ const Formatter = (editor: Editor): Formatter => {
      * @param {Boolean} similar True/false state if the match should handle similar or exact formats.
      * @param {Object} vars Restrict the format being watched to only match if the variables applied are equal to vars.
      */
-    formatChanged: (formats: string, callback: FormatChanged.FormatChangeCallback, similar?: boolean, vars?: FormatVars) =>
-      Rtc.formatChanged(editor, formatChangeState, formats, callback, similar, vars),
+    formatChanged: (
+      formats: string,
+      callback: FormatChanged.FormatChangeCallback,
+      similar?: boolean,
+      vars?: FormatVars
+    ) =>
+      Rtc.formatChanged(
+        editor,
+        formatChangeState,
+        formats,
+        callback,
+        similar,
+        vars
+      ),
 
     /**
      * Returns a preview css text for the specified format.
@@ -199,7 +237,7 @@ const Formatter = (editor: Editor): Formatter => {
      * const cssText1 = editor.formatter.getCssText('bold');
      * const cssText2 = editor.formatter.getCssText({ inline: 'b' });
      */
-    getCssText: Fun.curry(Preview.getCssText, editor)
+    getCssText: Fun.curry(Preview.getCssText, editor),
   };
 };
 

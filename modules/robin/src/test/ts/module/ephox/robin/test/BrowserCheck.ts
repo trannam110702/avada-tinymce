@@ -1,15 +1,27 @@
-import type { Optional } from '@ephox/katamari';
-import { Insert, Remove, SelectorFind, SugarElement, Traverse } from '@ephox/sugar';
+import type { Optional } from "avada-ephox-katamari";
+import {
+  Insert,
+  Remove,
+  SelectorFind,
+  SugarElement,
+  Traverse,
+} from "@ephox/sugar";
 
 const getNode = (container: SugarElement): SugarElement<Node> => {
-  return SelectorFind.descendant(container, '.me').orThunk(() => {
-    return SelectorFind.descendant(container, '.child').bind(Traverse.firstChild) as Optional<SugarElement<any>>;
-  }).getOrDie('Could not find the descendant ".me" or the first child of the descendant ".child"');
+  return SelectorFind.descendant(container, ".me")
+    .orThunk(() => {
+      return SelectorFind.descendant(container, ".child").bind(
+        Traverse.firstChild
+      ) as Optional<SugarElement<any>>;
+    })
+    .getOrDie(
+      'Could not find the descendant ".me" or the first child of the descendant ".child"'
+    );
 };
 
 const run = (input: string, f: (e: SugarElement) => void): void => {
-  const body = SelectorFind.first('body').getOrDie();
-  const container = SugarElement.fromTag('div');
+  const body = SelectorFind.first("body").getOrDie();
+  const container = SugarElement.fromTag("div");
   Insert.append(body, container);
   container.dom.innerHTML = input;
   const node = getNode(container);
@@ -17,6 +29,4 @@ const run = (input: string, f: (e: SugarElement) => void): void => {
   Remove.remove(container);
 };
 
-export {
-  run
-};
+export { run };

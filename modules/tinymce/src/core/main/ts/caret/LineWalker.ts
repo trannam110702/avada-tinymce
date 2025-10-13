@@ -1,13 +1,13 @@
-import { Fun } from '@ephox/katamari';
+import { Fun } from "avada-ephox-katamari";
 
-import * as Dimensions from '../dom/Dimensions';
-import * as ClientRect from '../geom/ClientRect';
-import * as ArrUtils from '../util/ArrUtils';
+import * as Dimensions from "../dom/Dimensions";
+import * as ClientRect from "../geom/ClientRect";
+import * as ArrUtils from "../util/ArrUtils";
 
-import * as CaretCandidate from './CaretCandidate';
-import CaretPosition from './CaretPosition';
-import * as CaretUtils from './CaretUtils';
-import { CaretWalker } from './CaretWalker';
+import * as CaretCandidate from "./CaretCandidate";
+import CaretPosition from "./CaretPosition";
+import * as CaretUtils from "./CaretUtils";
+import { CaretWalker } from "./CaretWalker";
 
 type GeomClientRect = ClientRect.ClientRect;
 
@@ -19,32 +19,52 @@ export interface LinePosClientRect extends LineClientRect {
   position: CaretPosition;
 }
 
-export interface LineNodeClientRect extends Dimensions.NodeClientRect, LineClientRect { }
+export interface LineNodeClientRect
+  extends Dimensions.NodeClientRect,
+    LineClientRect {}
 
 export enum VDirection {
   Up = -1,
-  Down = 1
+  Down = 1,
 }
 
 type PosPredicate = (rect1: GeomClientRect, rect2: GeomClientRect) => boolean;
 type RectPredicate<T extends GeomClientRect> = (rect: T) => boolean;
 
-const findUntil = (direction: VDirection, root: Node, predicateFn: (node: Node) => boolean, node: Node): void => {
+const findUntil = (
+  direction: VDirection,
+  root: Node,
+  predicateFn: (node: Node) => boolean,
+  node: Node
+): void => {
   let currentNode: Node | null = node;
-  while ((currentNode = CaretUtils.findNode(currentNode, direction, CaretCandidate.isEditableCaretCandidate, root))) {
+  while (
+    (currentNode = CaretUtils.findNode(
+      currentNode,
+      direction,
+      CaretCandidate.isEditableCaretCandidate,
+      root
+    ))
+  ) {
     if (predicateFn(currentNode)) {
       return;
     }
   }
 };
 
-const walkUntil = (direction: VDirection, isAboveFn: PosPredicate, isBeflowFn: PosPredicate, root: Node, predicateFn: RectPredicate<LineNodeClientRect>, caretPosition: CaretPosition): LineNodeClientRect[] => {
+const walkUntil = (
+  direction: VDirection,
+  isAboveFn: PosPredicate,
+  isBeflowFn: PosPredicate,
+  root: Node,
+  predicateFn: RectPredicate<LineNodeClientRect>,
+  caretPosition: CaretPosition
+): LineNodeClientRect[] => {
   let line = 0;
   const result: LineNodeClientRect[] = [];
 
   const add = (node: Node): boolean => {
-
-    let clientRects = Dimensions.getClientRects([ node ]);
+    let clientRects = Dimensions.getClientRects([node]);
     if (direction === VDirection.Up) {
       clientRects = clientRects.reverse();
     }
@@ -55,7 +75,10 @@ const walkUntil = (direction: VDirection, isAboveFn: PosPredicate, isBeflowFn: P
         continue;
       }
 
-      if (result.length > 0 && isAboveFn(clientRect, ArrUtils.last(result) as LineClientRect)) {
+      if (
+        result.length > 0 &&
+        isAboveFn(clientRect, ArrUtils.last(result) as LineClientRect)
+      ) {
         line++;
       }
 
@@ -85,24 +108,49 @@ const walkUntil = (direction: VDirection, isAboveFn: PosPredicate, isBeflowFn: P
   return result;
 };
 
-const aboveLineNumber = <T extends LineClientRect>(lineNumber: number, clientRect: T): boolean =>
-  clientRect.line > lineNumber;
+const aboveLineNumber = <T extends LineClientRect>(
+  lineNumber: number,
+  clientRect: T
+): boolean => clientRect.line > lineNumber;
 
-const isLineNumber = <T extends LineClientRect>(lineNumber: number, clientRect: T): boolean =>
-  clientRect.line === lineNumber;
+const isLineNumber = <T extends LineClientRect>(
+  lineNumber: number,
+  clientRect: T
+): boolean => clientRect.line === lineNumber;
 
-const upUntil: (root: Node, predicateFn: RectPredicate<LineNodeClientRect>, caretPosition: CaretPosition) => LineNodeClientRect[] =
-  Fun.curry(walkUntil, VDirection.Up, ClientRect.isAbove, ClientRect.isBelow);
+const upUntil: (
+  root: Node,
+  predicateFn: RectPredicate<LineNodeClientRect>,
+  caretPosition: CaretPosition
+) => LineNodeClientRect[] = Fun.curry(
+  walkUntil,
+  VDirection.Up,
+  ClientRect.isAbove,
+  ClientRect.isBelow
+);
 
-const downUntil: (root: Node, predicateFn: RectPredicate<LineNodeClientRect>, caretPosition: CaretPosition) => LineNodeClientRect[] =
-  Fun.curry(walkUntil, VDirection.Down, ClientRect.isBelow, ClientRect.isAbove);
+const downUntil: (
+  root: Node,
+  predicateFn: RectPredicate<LineNodeClientRect>,
+  caretPosition: CaretPosition
+) => LineNodeClientRect[] = Fun.curry(
+  walkUntil,
+  VDirection.Down,
+  ClientRect.isBelow,
+  ClientRect.isAbove
+);
 
 const getLastClientRect = (caretPosition: CaretPosition): ClientRect => {
   // ASSUMPTION: There should always be at least one client rect here
   return ArrUtils.last(caretPosition.getClientRects()) as ClientRect;
 };
 
-const positionsUntil = (direction: VDirection, root: Node, predicateFn: RectPredicate<LinePosClientRect>, node: Node): LinePosClientRect[] => {
+const positionsUntil = (
+  direction: VDirection,
+  root: Node,
+  predicateFn: RectPredicate<LinePosClientRect>,
+  node: Node
+): LinePosClientRect[] => {
   const caretWalker = CaretWalker(root);
   let walkFn: (caretPosition: CaretPosition | null) => CaretPosition | null;
   let isBelowFn: PosPredicate;
@@ -136,7 +184,10 @@ const positionsUntil = (direction: VDirection, root: Node, predicateFn: RectPred
       continue;
     }
 
-    if (result.length > 0 && isBelowFn(rect, ArrUtils.last(result) as LineClientRect)) {
+    if (
+      result.length > 0 &&
+      isBelowFn(rect, ArrUtils.last(result) as LineClientRect)
+    ) {
       line++;
     }
 
@@ -154,13 +205,13 @@ const positionsUntil = (direction: VDirection, root: Node, predicateFn: RectPred
   return result;
 };
 
-const isAboveLine = (lineNumber: number) => <T extends LineClientRect>(clientRect: T): boolean => aboveLineNumber(lineNumber, clientRect);
-const isLine = (lineNumber: number) => <T extends LineClientRect>(clientRect: T): boolean => isLineNumber(lineNumber, clientRect);
+const isAboveLine =
+  (lineNumber: number) =>
+  <T extends LineClientRect>(clientRect: T): boolean =>
+    aboveLineNumber(lineNumber, clientRect);
+const isLine =
+  (lineNumber: number) =>
+  <T extends LineClientRect>(clientRect: T): boolean =>
+    isLineNumber(lineNumber, clientRect);
 
-export {
-  upUntil,
-  downUntil,
-  positionsUntil,
-  isAboveLine,
-  isLine
-};
+export { upUntil, downUntil, positionsUntil, isAboveLine, isLine };

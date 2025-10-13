@@ -1,10 +1,12 @@
-import { Arr, Fun, Obj } from '@ephox/katamari';
+import { Arr, Fun, Obj } from "avada-ephox-katamari";
 
-import * as EventUtils from '../../events/EventUtils';
+import * as EventUtils from "../../events/EventUtils";
 
-import Tools from './Tools';
+import Tools from "./Tools";
 
-export type MappedEvent<T extends {}, K extends string> = K extends keyof T ? T[K] : any;
+export type MappedEvent<T extends {}, K extends string> = K extends keyof T
+  ? T[K]
+  : any;
 
 export interface NativeEventMap {
   beforepaste: Event;
@@ -78,11 +80,11 @@ export interface EventDispatcherConstructor<T extends {}> {
  */
 
 const nativeEvents = Tools.makeMap(
-  'focus blur focusin focusout click dblclick mousedown mouseup mousemove mouseover beforepaste paste cut copy selectionchange ' +
-  'mouseout mouseenter mouseleave wheel keydown keypress keyup input beforeinput contextmenu dragstart dragend dragover ' +
-  'draggesture dragdrop drop drag submit ' +
-  'compositionstart compositionend compositionupdate touchstart touchmove touchend touchcancel',
-  ' '
+  "focus blur focusin focusout click dblclick mousedown mouseup mousemove mouseover beforepaste paste cut copy selectionchange " +
+    "mouseout mouseenter mouseleave wheel keydown keypress keyup input beforeinput contextmenu dragstart dragend dragover " +
+    "draggesture dragdrop drop drag submit " +
+    "compositionstart compositionend compositionupdate touchstart touchmove touchend touchcancel",
+  " "
 );
 
 interface Binding<T extends {}, K extends string> {
@@ -132,7 +134,10 @@ class EventDispatcher<T extends {}> {
    * @example
    * instance.fire('event', {...});
    */
-  public fire <K extends string, U extends MappedEvent<T, K>>(name: K, args?: U): EditorEvent<U> {
+  public fire<K extends string, U extends MappedEvent<T, K>>(
+    name: K,
+    args?: U
+  ): EditorEvent<U> {
     return this.dispatch(name, args);
   }
 
@@ -146,9 +151,16 @@ class EventDispatcher<T extends {}> {
    * @example
    * instance.dispatch('event', {...});
    */
-  public dispatch <K extends string, U extends MappedEvent<T, K>>(name: K, args?: U): EditorEvent<U> {
+  public dispatch<K extends string, U extends MappedEvent<T, K>>(
+    name: K,
+    args?: U
+  ): EditorEvent<U> {
     const lcName = name.toLowerCase();
-    const event = EventUtils.normalize(lcName, args ?? {}, this.scope) as EventUtils.NormalizedEvent<U>;
+    const event = EventUtils.normalize(
+      lcName,
+      args ?? {},
+      this.scope
+    ) as EventUtils.NormalizedEvent<U>;
 
     if (this.settings.beforeFire) {
       this.settings.beforeFire(event);
@@ -202,22 +214,31 @@ class EventDispatcher<T extends {}> {
    *   // Callback logic
    * });
    */
-  public on <K extends string>(name: K, callback: false | ((event: EditorEvent<MappedEvent<T, K>>) => void | boolean), prepend?: boolean, extra?: {}): this {
+  public on<K extends string>(
+    name: K,
+    callback:
+      | false
+      | ((event: EditorEvent<MappedEvent<T, K>>) => void | boolean),
+    prepend?: boolean,
+    extra?: {}
+  ): this {
     if (callback === false) {
       callback = Fun.never;
     }
 
     if (callback) {
       const wrappedCallback: Binding<T, string> = {
-        func: callback as (event: EditorEvent<MappedEvent<T, string>>) => void | boolean,
-        removed: false
+        func: callback as (
+          event: EditorEvent<MappedEvent<T, string>>
+        ) => void | boolean,
+        removed: false,
       };
 
       if (extra) {
         Tools.extend(wrappedCallback, extra);
       }
 
-      const names = name.toLowerCase().split(' ');
+      const names = name.toLowerCase().split(" ");
       let i = names.length;
       while (i--) {
         const currentName = names[i];
@@ -228,9 +249,9 @@ class EventDispatcher<T extends {}> {
         }
 
         if (prepend) {
-          handlers = [ wrappedCallback, ...handlers ];
+          handlers = [wrappedCallback, ...handlers];
         } else {
-          handlers = [ ...handlers, wrappedCallback ];
+          handlers = [...handlers, wrappedCallback];
         }
 
         this.bindings[currentName] = handlers;
@@ -257,9 +278,12 @@ class EventDispatcher<T extends {}> {
    * // Unbind all events
    * instance.off();
    */
-  public off <K extends string>(name?: K, callback?: (event: EditorEvent<MappedEvent<T, K>>) => void): this {
+  public off<K extends string>(
+    name?: K,
+    callback?: (event: EditorEvent<MappedEvent<T, K>>) => void
+  ): this {
     if (name) {
-      const names = name.toLowerCase().split(' ');
+      const names = name.toLowerCase().split(" ");
       let i = names.length;
       while (i--) {
         const currentName = names[i];
@@ -281,7 +305,10 @@ class EventDispatcher<T extends {}> {
             handlers.length = 0;
           } else {
             // Unbind specific handlers
-            const filteredHandlers = Arr.partition(handlers, (handler) => handler.func === callback);
+            const filteredHandlers = Arr.partition(
+              handlers,
+              (handler) => handler.func === callback
+            );
             handlers = filteredHandlers.fail;
             this.bindings[currentName] = handlers;
             // Mark the removed handlers in case this event is already being processed in `fire`
@@ -321,7 +348,11 @@ class EventDispatcher<T extends {}> {
    *   // Callback logic
    * });
    */
-  public once <K extends string>(name: K, callback: (event: EditorEvent<MappedEvent<T, K>>) => void, prepend?: boolean): this {
+  public once<K extends string>(
+    name: K,
+    callback: (event: EditorEvent<MappedEvent<T, K>>) => void,
+    prepend?: boolean
+  ): this {
     return this.on(name, callback, prepend, { once: true });
   }
 

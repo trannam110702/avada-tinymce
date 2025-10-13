@@ -1,24 +1,33 @@
-import { Arr, Fun } from '@ephox/katamari';
-import { type EventArgs, Focus, SelectorFind, Selectors } from '@ephox/sugar';
+import { Arr, Fun } from "avada-ephox-katamari";
+import { type EventArgs, Focus, SelectorFind, Selectors } from "@ephox/sugar";
 
-import * as Behaviour from '../../api/behaviour/Behaviour';
+import * as Behaviour from "../../api/behaviour/Behaviour";
 // Not ideal coupling here.
-import { Positioning } from '../../api/behaviour/Positioning';
-import { Replacing } from '../../api/behaviour/Replacing';
-import type { AlloyComponent } from '../../api/component/ComponentApi';
-import * as AlloyEvents from '../../api/events/AlloyEvents';
-import * as AlloyTriggers from '../../api/events/AlloyTriggers';
-import * as NativeEvents from '../../api/events/NativeEvents';
-import * as SystemEvents from '../../api/events/SystemEvents';
-import * as Channels from '../../api/messages/Channels';
-import * as Attachment from '../../api/system/Attachment';
-import type { ReceivingInternalEvent } from '../../events/SimulatedEvent';
+import { Positioning } from "../../api/behaviour/Positioning";
+import { Replacing } from "../../api/behaviour/Replacing";
+import type { AlloyComponent } from "../../api/component/ComponentApi";
+import * as AlloyEvents from "../../api/events/AlloyEvents";
+import * as AlloyTriggers from "../../api/events/AlloyTriggers";
+import * as NativeEvents from "../../api/events/NativeEvents";
+import * as SystemEvents from "../../api/events/SystemEvents";
+import * as Channels from "../../api/messages/Channels";
+import * as Attachment from "../../api/system/Attachment";
+import type { ReceivingInternalEvent } from "../../events/SimulatedEvent";
 
-import * as TooltippingApis from './TooltippingApis';
-import { ExclusivityChannel, HideTooltipEvent, ImmediateHideTooltipEvent, ImmediateShowTooltipEvent, ShowTooltipEvent } from './TooltippingCommunication';
-import type { TooltippingConfig, TooltippingState } from './TooltippingTypes';
+import * as TooltippingApis from "./TooltippingApis";
+import {
+  ExclusivityChannel,
+  HideTooltipEvent,
+  ImmediateHideTooltipEvent,
+  ImmediateShowTooltipEvent,
+  ShowTooltipEvent,
+} from "./TooltippingCommunication";
+import type { TooltippingConfig, TooltippingState } from "./TooltippingTypes";
 
-const events = (tooltipConfig: TooltippingConfig, state: TooltippingState): AlloyEvents.AlloyEventRecord => {
+const events = (
+  tooltipConfig: TooltippingConfig,
+  state: TooltippingState
+): AlloyEvents.AlloyEventRecord => {
   const hide = (comp: AlloyComponent) => {
     state.getTooltip().each((p) => {
       if (p.getSystem().isConnected()) {
@@ -38,21 +47,19 @@ const events = (tooltipConfig: TooltippingConfig, state: TooltippingState): Allo
         dom: tooltipConfig.tooltipDom,
         components: tooltipConfig.tooltipComponents,
         events: AlloyEvents.derive(
-          tooltipConfig.mode === 'normal'
+          tooltipConfig.mode === "normal"
             ? [
-              AlloyEvents.run(NativeEvents.mouseover(), (_) => {
-                AlloyTriggers.emit(comp, ShowTooltipEvent);
-              }),
-              AlloyEvents.run(NativeEvents.mouseout(), (_) => {
-                AlloyTriggers.emit(comp, HideTooltipEvent);
-              })
-            ]
+                AlloyEvents.run(NativeEvents.mouseover(), (_) => {
+                  AlloyTriggers.emit(comp, ShowTooltipEvent);
+                }),
+                AlloyEvents.run(NativeEvents.mouseout(), (_) => {
+                  AlloyTriggers.emit(comp, HideTooltipEvent);
+                }),
+              ]
             : []
         ),
 
-        behaviours: Behaviour.derive([
-          Replacing.config({})
-        ])
+        behaviours: Behaviour.derive([Replacing.config({})]),
       });
 
       state.setTooltip(popup);
@@ -65,13 +72,15 @@ const events = (tooltipConfig: TooltippingConfig, state: TooltippingState): Allo
   const reposition = (comp: AlloyComponent) => {
     state.getTooltip().each((tooltip) => {
       const sink = tooltipConfig.lazySink(comp).getOrDie();
-      Positioning.position(sink, tooltip, { anchor: tooltipConfig.anchor(comp) });
+      Positioning.position(sink, tooltip, {
+        anchor: tooltipConfig.anchor(comp),
+      });
     });
   };
 
   const getEvents = () => {
     switch (tooltipConfig.mode) {
-      case 'normal':
+      case "normal":
         return [
           AlloyEvents.run(NativeEvents.focusin(), (comp) => {
             AlloyTriggers.emit(comp, ImmediateShowTooltipEvent);
@@ -84,31 +93,33 @@ const events = (tooltipConfig: TooltippingConfig, state: TooltippingState): Allo
           }),
           AlloyEvents.run(NativeEvents.mouseout(), (comp) => {
             AlloyTriggers.emit(comp, HideTooltipEvent);
-          })
+          }),
         ];
-      case 'follow-highlight':
+      case "follow-highlight":
         return [
           AlloyEvents.run(SystemEvents.highlight(), (comp, _se) => {
             AlloyTriggers.emit(comp, ShowTooltipEvent);
           }),
           AlloyEvents.run(SystemEvents.dehighlight(), (comp) => {
             AlloyTriggers.emit(comp, HideTooltipEvent);
-          })
+          }),
         ];
-      case 'children-normal':
+      case "children-normal":
         return [
           AlloyEvents.run(NativeEvents.focusin(), (comp, se) => {
             Focus.search(comp.element).each((_) => {
-              if (Selectors.is(se.event.target, '[data-mce-tooltip]')) {
-                state.getTooltip().fold(() => {
-                  AlloyTriggers.emit(comp, ImmediateShowTooltipEvent);
-                },
-                (tooltip) => {
-                  if (state.isShowing()) {
-                    tooltipConfig.onShow(comp, tooltip);
-                    reposition(comp);
+              if (Selectors.is(se.event.target, "[data-mce-tooltip]")) {
+                state.getTooltip().fold(
+                  () => {
+                    AlloyTriggers.emit(comp, ImmediateShowTooltipEvent);
+                  },
+                  (tooltip) => {
+                    if (state.isShowing()) {
+                      tooltipConfig.onShow(comp, tooltip);
+                      reposition(comp);
+                    }
                   }
-                });
+                );
               }
             });
           }),
@@ -118,19 +129,28 @@ const events = (tooltipConfig: TooltippingConfig, state: TooltippingState): Allo
             }, Fun.noop);
           }),
           AlloyEvents.run<EventArgs>(NativeEvents.mouseover(), (comp) => {
-            SelectorFind.descendant(comp.element, '[data-mce-tooltip]:hover').each((_) => {
-              state.getTooltip().fold(() => {
-                AlloyTriggers.emit(comp, ShowTooltipEvent);
-              }, (tooltip) => {
-                if (state.isShowing()) {
-                  tooltipConfig.onShow(comp, tooltip);
-                  reposition(comp);
+            SelectorFind.descendant(
+              comp.element,
+              "[data-mce-tooltip]:hover"
+            ).each((_) => {
+              state.getTooltip().fold(
+                () => {
+                  AlloyTriggers.emit(comp, ShowTooltipEvent);
+                },
+                (tooltip) => {
+                  if (state.isShowing()) {
+                    tooltipConfig.onShow(comp, tooltip);
+                    reposition(comp);
+                  }
                 }
-              });
+              );
             });
           }),
           AlloyEvents.run(NativeEvents.mouseout(), (comp) => {
-            SelectorFind.descendant(comp.element, '[data-mce-tooltip]:hover').fold(() => {
+            SelectorFind.descendant(
+              comp.element,
+              "[data-mce-tooltip]:hover"
+            ).fold(() => {
               AlloyTriggers.emit(comp, HideTooltipEvent);
             }, Fun.noop);
           }),
@@ -139,16 +159,18 @@ const events = (tooltipConfig: TooltippingConfig, state: TooltippingState): Allo
         return [
           AlloyEvents.run(NativeEvents.focusin(), (comp, se) => {
             Focus.search(comp.element).each((_) => {
-              if (Selectors.is(se.event.target, '[data-mce-tooltip]')) {
-                state.getTooltip().fold(() => {
-                  AlloyTriggers.emit(comp, ImmediateShowTooltipEvent);
-                },
-                (tooltip) => {
-                  if (state.isShowing()) {
-                    tooltipConfig.onShow(comp, tooltip);
-                    reposition(comp);
+              if (Selectors.is(se.event.target, "[data-mce-tooltip]")) {
+                state.getTooltip().fold(
+                  () => {
+                    AlloyTriggers.emit(comp, ImmediateShowTooltipEvent);
+                  },
+                  (tooltip) => {
+                    if (state.isShowing()) {
+                      tooltipConfig.onShow(comp, tooltip);
+                      reposition(comp);
+                    }
                   }
-                });
+                );
               }
             });
           }),
@@ -161,54 +183,56 @@ const events = (tooltipConfig: TooltippingConfig, state: TooltippingState): Allo
     }
   };
 
-  return AlloyEvents.derive(Arr.flatten([
-    [
-      AlloyEvents.runOnInit((component) => {
-        tooltipConfig.onSetup(component);
-      }),
-      AlloyEvents.run(ShowTooltipEvent, (comp) => {
-        state.resetTimer(() => {
-          show(comp);
-        }, tooltipConfig.delayForShow());
-      }),
-      AlloyEvents.run(HideTooltipEvent, (comp) => {
-        state.resetTimer(() => {
-          hide(comp);
-        }, tooltipConfig.delayForHide());
-      }),
-      AlloyEvents.run(ImmediateShowTooltipEvent, (comp) => {
-        state.resetTimer(() => {
-          show(comp);
-        }, 0);
-      }),
-      AlloyEvents.run(ImmediateHideTooltipEvent, (comp) => {
-        state.resetTimer(() => {
-          hide(comp);
-        }, 0);
-      }),
-      AlloyEvents.run(SystemEvents.receive(), (comp, message) => {
-        // TODO: Think about the types for this, or find a better way for this
-        // to rely on receiving.
-        const receivingData = message as unknown as ReceivingInternalEvent;
-        if (!receivingData.universal) {
-          if (Arr.contains(receivingData.channels, ExclusivityChannel) || Arr.contains(receivingData.channels, Channels.closeTooltips())) {
-            if (receivingData.data.closedTooltip && state.isShowing()) {
-              receivingData.data.closedTooltip();
-            }
-
+  return AlloyEvents.derive(
+    Arr.flatten([
+      [
+        AlloyEvents.runOnInit((component) => {
+          tooltipConfig.onSetup(component);
+        }),
+        AlloyEvents.run(ShowTooltipEvent, (comp) => {
+          state.resetTimer(() => {
+            show(comp);
+          }, tooltipConfig.delayForShow());
+        }),
+        AlloyEvents.run(HideTooltipEvent, (comp) => {
+          state.resetTimer(() => {
             hide(comp);
-          }
-        }
-      }),
-      AlloyEvents.runOnDetached((comp) => {
-        hide(comp);
-      })
-    ],
-    (
-      getEvents()
-    )
-  ]));
+          }, tooltipConfig.delayForHide());
+        }),
+        AlloyEvents.run(ImmediateShowTooltipEvent, (comp) => {
+          state.resetTimer(() => {
+            show(comp);
+          }, 0);
+        }),
+        AlloyEvents.run(ImmediateHideTooltipEvent, (comp) => {
+          state.resetTimer(() => {
+            hide(comp);
+          }, 0);
+        }),
+        AlloyEvents.run(SystemEvents.receive(), (comp, message) => {
+          // TODO: Think about the types for this, or find a better way for this
+          // to rely on receiving.
+          const receivingData = message as unknown as ReceivingInternalEvent;
+          if (!receivingData.universal) {
+            if (
+              Arr.contains(receivingData.channels, ExclusivityChannel) ||
+              Arr.contains(receivingData.channels, Channels.closeTooltips())
+            ) {
+              if (receivingData.data.closedTooltip && state.isShowing()) {
+                receivingData.data.closedTooltip();
+              }
 
+              hide(comp);
+            }
+          }
+        }),
+        AlloyEvents.runOnDetached((comp) => {
+          hide(comp);
+        }),
+      ],
+      getEvents(),
+    ])
+  );
 };
 
 export { events };

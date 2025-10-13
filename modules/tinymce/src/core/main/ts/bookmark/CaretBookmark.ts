@@ -1,9 +1,9 @@
-import { Fun } from '@ephox/katamari';
+import { Fun } from "avada-ephox-katamari";
 
-import DOMUtils from '../api/dom/DOMUtils';
-import CaretPosition from '../caret/CaretPosition';
-import * as NodeType from '../dom/NodeType';
-import * as ArrUtils from '../util/ArrUtils';
+import DOMUtils from "../api/dom/DOMUtils";
+import CaretPosition from "../caret/CaretPosition";
+import * as NodeType from "../dom/NodeType";
+import * as ArrUtils from "../util/ArrUtils";
 
 /**
  * This module creates or resolves xpath like string representation of a CaretPositions.
@@ -43,15 +43,19 @@ const getChildNodes = (node: Node | null): Node[] => {
     return [];
   }
 
-  return ArrUtils.reduce(node.childNodes, (result, node) => {
-    if (isBogus(node) && node.nodeName !== 'BR') {
-      result = result.concat(getChildNodes(node));
-    } else {
-      result.push(node);
-    }
+  return ArrUtils.reduce(
+    node.childNodes,
+    (result, node) => {
+      if (isBogus(node) && node.nodeName !== "BR") {
+        result = result.concat(getChildNodes(node));
+      } else {
+        result.push(node);
+      }
 
-    return result;
-  }, [] as Node[]);
+      return result;
+    },
+    [] as Node[]
+  );
 };
 
 const normalizedTextOffset = (node: Node, offset: number): number => {
@@ -67,7 +71,10 @@ const normalizedTextOffset = (node: Node, offset: number): number => {
   return offset;
 };
 
-const equal = <T>(a: T) => (b: T) => a === b;
+const equal =
+  <T>(a: T) =>
+  (b: T) =>
+    a === b;
 
 const normalizedNodeIndex = (node: Node): number => {
   let nodes: Node[], index: number;
@@ -75,29 +82,41 @@ const normalizedNodeIndex = (node: Node): number => {
   nodes = getChildNodes(normalizedParent(node));
   index = ArrUtils.findIndex(nodes, equal(node), node);
   nodes = nodes.slice(0, index + 1);
-  const numTextFragments = ArrUtils.reduce(nodes, (result, node, i) => {
-    if (isText(node) && isText(nodes[i - 1])) {
-      result++;
-    }
+  const numTextFragments = ArrUtils.reduce(
+    nodes,
+    (result, node, i) => {
+      if (isText(node) && isText(nodes[i - 1])) {
+        result++;
+      }
 
-    return result;
-  }, 0);
+      return result;
+    },
+    0
+  );
 
-  nodes = ArrUtils.filter(nodes, NodeType.matchNodeNames([ node.nodeName ]));
+  nodes = ArrUtils.filter(nodes, NodeType.matchNodeNames([node.nodeName]));
   index = ArrUtils.findIndex(nodes, equal(node), node);
 
   return index - numTextFragments;
 };
 
 const createPathItem = (node: Node) => {
-  const name = isText(node) ? 'text()' : node.nodeName.toLowerCase();
-  return name + '[' + normalizedNodeIndex(node) + ']';
+  const name = isText(node) ? "text()" : node.nodeName.toLowerCase();
+  return name + "[" + normalizedNodeIndex(node) + "]";
 };
 
-const parentsUntil = (root: Node, node: Node, predicate?: (node: Node) => boolean): Node[] => {
+const parentsUntil = (
+  root: Node,
+  node: Node,
+  predicate?: (node: Node) => boolean
+): Node[] => {
   const parents: Node[] = [];
 
-  for (let tempNode = node.parentNode; tempNode && tempNode !== root; tempNode = tempNode.parentNode) {
+  for (
+    let tempNode = node.parentNode;
+    tempNode && tempNode !== root;
+    tempNode = tempNode.parentNode
+  ) {
     if (predicate && predicate(tempNode)) {
       break;
     }
@@ -113,16 +132,16 @@ const create = (root: Node, caretPosition: CaretPosition): string => {
   let container = caretPosition.container();
   let offset = caretPosition.offset();
 
-  let outputOffset: number | 'before' | 'after';
+  let outputOffset: number | "before" | "after";
   if (isText(container)) {
     outputOffset = normalizedTextOffset(container, offset);
   } else {
     const childNodes = container.childNodes;
     if (offset >= childNodes.length) {
-      outputOffset = 'after';
+      outputOffset = "after";
       offset = childNodes.length - 1;
     } else {
-      outputOffset = 'before';
+      outputOffset = "before";
     }
 
     container = childNodes[offset];
@@ -131,21 +150,27 @@ const create = (root: Node, caretPosition: CaretPosition): string => {
   path.push(createPathItem(container));
   let parents = parentsUntil(root, container);
   parents = ArrUtils.filter(parents, Fun.not(NodeType.isBogus));
-  path = path.concat(ArrUtils.map(parents, (node) => {
-    return createPathItem(node);
-  }));
+  path = path.concat(
+    ArrUtils.map(parents, (node) => {
+      return createPathItem(node);
+    })
+  );
 
-  return path.reverse().join('/') + ',' + outputOffset;
+  return path.reverse().join("/") + "," + outputOffset;
 };
 
-const resolvePathItem = (node: Node | null, name: string, index: number): Node => {
+const resolvePathItem = (
+  node: Node | null,
+  name: string,
+  index: number
+): Node => {
   let nodes = getChildNodes(node);
 
   nodes = ArrUtils.filter(nodes, (node, index) => {
     return !isText(node) || !isText(nodes[index - 1]);
   });
 
-  nodes = ArrUtils.filter(nodes, NodeType.matchNodeNames([ name ]));
+  nodes = ArrUtils.filter(nodes, NodeType.matchNodeNames([name]));
   return nodes[index];
 };
 
@@ -179,27 +204,34 @@ const findTextPosition = (container: Node, offset: number): CaretPosition => {
   return CaretPosition(container, offset);
 };
 
-const resolve = (root: Node, path: string | null | undefined): CaretPosition | null => {
+const resolve = (
+  root: Node,
+  path: string | null | undefined
+): CaretPosition | null => {
   if (!path) {
     return null;
   }
 
-  const parts = path.split(',');
-  const paths = parts[0].split('/');
-  const offset = parts.length > 1 ? parts[1] : 'before';
+  const parts = path.split(",");
+  const paths = parts[0].split("/");
+  const offset = parts.length > 1 ? parts[1] : "before";
 
-  const container = ArrUtils.reduce<string, Node | null>(paths, (result, value) => {
-    const match = /([\w\-\(\)]+)\[([0-9]+)\]/.exec(value);
-    if (!match) {
-      return null;
-    }
+  const container = ArrUtils.reduce<string, Node | null>(
+    paths,
+    (result, value) => {
+      const match = /([\w\-\(\)]+)\[([0-9]+)\]/.exec(value);
+      if (!match) {
+        return null;
+      }
 
-    if (match[1] === 'text()') {
-      match[1] = '#text';
-    }
+      if (match[1] === "text()") {
+        match[1] = "#text";
+      }
 
-    return resolvePathItem(result, match[1], parseInt(match[2], 10));
-  }, root);
+      return resolvePathItem(result, match[1], parseInt(match[2], 10));
+    },
+    root
+  );
 
   if (!container) {
     return null;
@@ -207,7 +239,7 @@ const resolve = (root: Node, path: string | null | undefined): CaretPosition | n
 
   if (!isText(container) && container.parentNode) {
     let nodeOffset: number;
-    if (offset === 'after') {
+    if (offset === "after") {
       nodeOffset = nodeIndex(container) + 1;
     } else {
       nodeOffset = nodeIndex(container);
@@ -238,5 +270,5 @@ export {
    * @param {String} bookmark Bookmark string to resolve.
    * @return {tinymce.caret.CaretPosition} Caret position resolved from xpath like bookmark.
    */
-  resolve
+  resolve,
 };

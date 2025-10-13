@@ -1,7 +1,7 @@
-import { after, afterEach, before } from '@ephox/bedrock-client';
-import { Fun } from '@ephox/katamari';
+import { after, afterEach, before } from "@ephox/bedrock-client";
+import { Fun } from "avada-ephox-katamari";
 
-import DOMUtils from 'tinymce/core/api/dom/DOMUtils';
+import DOMUtils from "tinymce/core/api/dom/DOMUtils";
 
 interface ViewBlock {
   readonly attach: (preventDuplicates?: boolean) => void;
@@ -11,8 +11,8 @@ interface ViewBlock {
 }
 
 const ViewBlock = (): ViewBlock => {
-  const domElm = DOMUtils.DOM.create('div', {
-    style: 'position: absolute; right: 10px; top: 10px;'
+  const domElm = DOMUtils.DOM.create("div", {
+    style: "position: absolute; right: 10px; top: 10px;",
   });
 
   const attach = (preventDuplicates?: boolean) => {
@@ -36,7 +36,7 @@ const ViewBlock = (): ViewBlock => {
     attach,
     update,
     detach,
-    get
+    get,
   };
 };
 

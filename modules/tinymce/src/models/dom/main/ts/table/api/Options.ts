@@ -1,4 +1,4 @@
-import { Arr, Optional, Type } from '@ephox/katamari';
+import { Arr, Optional, Type } from 'avada-ephox-katamari';
 import { SelectorFind, SugarBody, SugarElement, Width } from '@ephox/sugar';
 
 import type Editor from 'tinymce/core/api/Editor';

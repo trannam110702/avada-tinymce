@@ -1,13 +1,18 @@
-import { Arr, Type } from '@ephox/katamari';
+import { Arr, Type } from "avada-ephox-katamari";
 
-import { createDataTransferItemFromFile, createDataTransferItemFromString } from './DataTransferItem';
-import { isInReadWriteMode } from './Mode';
+import {
+  createDataTransferItemFromFile,
+  createDataTransferItemFromString,
+} from "./DataTransferItem";
+import { isInReadWriteMode } from "./Mode";
 
 const throwInvalidState = (): void => {
-  throw new Error('Invalid state dataTransfer is not in read/write mode');
+  throw new Error("Invalid state dataTransfer is not in read/write mode");
 };
 
-const createDataTransferItemList = (dataTransfer: DataTransfer): DataTransferItemList => {
+const createDataTransferItemList = (
+  dataTransfer: DataTransfer
+): DataTransferItemList => {
   const items: DataTransferItem[] = [];
 
   const createIndexes = (list: any, items: DataTransferItem[]) => {
@@ -31,9 +36,13 @@ const createDataTransferItemList = (dataTransfer: DataTransfer): DataTransferIte
 
       if (Type.isString(data)) {
         if (Type.isUndefined(type)) {
-          throw new Error(`Failed to execute 'add' on 'DataTransferItemList': A type must be defined when adding string data.`);
+          throw new Error(
+            `Failed to execute 'add' on 'DataTransferItemList': A type must be defined when adding string data.`
+          );
         } else if (Arr.exists(items, (item) => item.type === type)) {
-          throw new Error(`Failed to execute 'add' on 'DataTransferItemList': An item already exists for type '${type}'.`);
+          throw new Error(
+            `Failed to execute 'add' on 'DataTransferItemList': An item already exists for type '${type}'.`
+          );
         }
 
         items.push(createDataTransferItemFromString(dataTransfer, type, data));
@@ -60,13 +69,11 @@ const createDataTransferItemList = (dataTransfer: DataTransfer): DataTransferIte
 
       items.splice(0, items.length);
       createIndexes(list, items);
-    }
+    },
   };
 
   // Needed to coerce since the add method has overloads
   return list as unknown as DataTransferItemList;
 };
 
-export {
-  createDataTransferItemList
-};
+export { createDataTransferItemList };

@@ -1,4 +1,4 @@
-import { ApproxStructure, Assertions, Step, Waiter } from '@ephox/agar';
+import { ApproxStructure, Assertions, Step, Waiter } from 'avada-ephox-agar';
 import { UnitTest } from '@ephox/bedrock-client';
 import { Css } from '@ephox/sugar';
 

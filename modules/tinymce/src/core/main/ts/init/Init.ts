@@ -1,33 +1,39 @@
-import { Arr, Fun, Obj, Optional, Type } from '@ephox/katamari';
+import { Arr, Fun, Obj, Optional, Type } from "avada-ephox-katamari";
 
-import type { AddOnConstructor } from '../api/AddOnManager';
-import DOMUtils from '../api/dom/DOMUtils';
-import type Editor from '../api/Editor';
-import * as Events from '../api/Events';
-import IconManager from '../api/IconManager';
-import ModelManager, { type Model } from '../api/ModelManager';
-import * as Options from '../api/Options';
-import type { ThemeInitFunc } from '../api/OptionTypes';
-import PluginManager from '../api/PluginManager';
-import ThemeManager, { type Theme } from '../api/ThemeManager';
-import type { EditorUiApi } from '../api/ui/Ui';
-import type { EditorEvent } from '../api/util/EventDispatcher';
-import Tools from '../api/util/Tools';
-import VK from '../api/util/VK';
-import * as ErrorReporter from '../ErrorReporter';
-import LicenseKeyManagerLoader from '../licensekey/LicenseKeyManager';
-import * as Disabled from '../mode/Disabled';
+import type { AddOnConstructor } from "../api/AddOnManager";
+import DOMUtils from "../api/dom/DOMUtils";
+import type Editor from "../api/Editor";
+import * as Events from "../api/Events";
+import IconManager from "../api/IconManager";
+import ModelManager, { type Model } from "../api/ModelManager";
+import * as Options from "../api/Options";
+import type { ThemeInitFunc } from "../api/OptionTypes";
+import PluginManager from "../api/PluginManager";
+import ThemeManager, { type Theme } from "../api/ThemeManager";
+import type { EditorUiApi } from "../api/ui/Ui";
+import type { EditorEvent } from "../api/util/EventDispatcher";
+import Tools from "../api/util/Tools";
+import VK from "../api/util/VK";
+import * as ErrorReporter from "../ErrorReporter";
+import LicenseKeyManagerLoader from "../licensekey/LicenseKeyManager";
+import * as Disabled from "../mode/Disabled";
 
-import { appendContentCssFromSettings } from './ContentCss';
-import * as InitContentBody from './InitContentBody';
-import * as InitIframe from './InitIframe';
+import { appendContentCssFromSettings } from "./ContentCss";
+import * as InitContentBody from "./InitContentBody";
+import * as InitIframe from "./InitIframe";
 
 const DOM = DOMUtils.DOM;
 
-const initPlugin = (editor: Editor, initializedPlugins: string[], plugin: string) => {
+const initPlugin = (
+  editor: Editor,
+  initializedPlugins: string[],
+  plugin: string
+) => {
   const Plugin = PluginManager.get(plugin);
 
-  const pluginUrl = PluginManager.urls[plugin] || editor.editorManager.documentBaseURL.replace(/\/$/, '');
+  const pluginUrl =
+    PluginManager.urls[plugin] ||
+    editor.editorManager.documentBaseURL.replace(/\/$/, "");
   plugin = Tools.trim(plugin);
   if (Plugin && Tools.inArray(initializedPlugins, plugin) === -1) {
     if (editor.plugins[plugin]) {
@@ -50,7 +56,9 @@ const initPlugin = (editor: Editor, initializedPlugins: string[], plugin: string
 };
 
 const initTooltipClosing = (editor: Editor) => {
-  const closeTooltipsListener = (event: KeyboardEvent | EditorEvent<KeyboardEvent>) => {
+  const closeTooltipsListener = (
+    event: KeyboardEvent | EditorEvent<KeyboardEvent>
+  ) => {
     if (event.keyCode === VK.ESC && !event.defaultPrevented) {
       if (Events.fireCloseTooltips(editor).isDefaultPrevented()) {
         event.preventDefault();
@@ -58,22 +66,22 @@ const initTooltipClosing = (editor: Editor) => {
     }
   };
 
-  document.addEventListener('keyup', closeTooltipsListener);
+  document.addEventListener("keyup", closeTooltipsListener);
   if (!editor.inline) {
-    editor.on('keyup', closeTooltipsListener);
+    editor.on("keyup", closeTooltipsListener);
   }
 
-  editor.on('remove', () => {
-    document.removeEventListener('keyup', closeTooltipsListener);
+  editor.on("remove", () => {
+    document.removeEventListener("keyup", closeTooltipsListener);
     if (!editor.inline) {
-      editor.off('keyup', closeTooltipsListener);
+      editor.off("keyup", closeTooltipsListener);
     }
   });
 };
 
 const trimLegacyPrefix = (name: string) => {
   // Themes and plugins can be prefixed with - to prevent them from being lazy loaded
-  return name.replace(/^\-/, '');
+  return name.replace(/^\-/, "");
 };
 
 const initPlugins = (editor: Editor) => {
@@ -89,8 +97,8 @@ const initIcons = (editor: Editor) => {
   const currentIcons = editor.ui.registry.getAll().icons;
 
   const loadIcons = {
-    ...IconManager.get('default').icons,
-    ...IconManager.get(iconPackName).icons
+    ...IconManager.get("default").icons,
+    ...IconManager.get(iconPackName).icons,
   };
 
   Obj.each(loadIcons, (svgData, icon) => {
@@ -109,7 +117,11 @@ const initTheme = (editor: Editor) => {
     editor.theme = Theme(editor, ThemeManager.urls[theme]) || {};
 
     if (Type.isFunction(editor.theme.init)) {
-      editor.theme.init(editor, ThemeManager.urls[theme] || editor.editorManager.documentBaseURL.replace(/\/$/, ''));
+      editor.theme.init(
+        editor,
+        ThemeManager.urls[theme] ||
+          editor.editorManager.documentBaseURL.replace(/\/$/, "")
+      );
     }
   } else {
     // Theme set to false or null doesn't produce a theme api
@@ -139,11 +151,12 @@ const renderFromThemeFunc = (editor: Editor) => {
   const info = theme(editor, elm);
 
   if (info.editorContainer.nodeType) {
-    info.editorContainer.id = info.editorContainer.id || editor.id + '_parent';
+    info.editorContainer.id = info.editorContainer.id || editor.id + "_parent";
   }
 
   if (info.iframeContainer && info.iframeContainer.nodeType) {
-    info.iframeContainer.id = info.iframeContainer.id || editor.id + '_iframecontainer';
+    info.iframeContainer.id =
+      info.iframeContainer.id || editor.id + "_iframecontainer";
   }
 
   info.height = info.iframeHeight ? info.iframeHeight : elm.offsetHeight;
@@ -151,16 +164,19 @@ const renderFromThemeFunc = (editor: Editor) => {
   return info;
 };
 
-const createThemeFalseResult = (element: HTMLElement | null, iframe?: HTMLElement) => {
+const createThemeFalseResult = (
+  element: HTMLElement | null,
+  iframe?: HTMLElement
+) => {
   return {
     editorContainer: element,
     iframeContainer: iframe,
-    api: {}
+    api: {},
   };
 };
 
 const renderThemeFalseIframe = (targetElement: Element) => {
-  const iframeContainer = DOM.create('div');
+  const iframeContainer = DOM.create("div");
 
   DOM.insertAfter(iframeContainer, targetElement);
 
@@ -169,7 +185,9 @@ const renderThemeFalseIframe = (targetElement: Element) => {
 
 const renderThemeFalse = (editor: Editor) => {
   const targetElement = editor.getElement();
-  return editor.inline ? createThemeFalseResult(null) : renderThemeFalseIframe(targetElement);
+  return editor.inline
+    ? createThemeFalseResult(null)
+    : renderThemeFalseIframe(targetElement);
 };
 
 const renderThemeUi = (editor: Editor) => {
@@ -192,17 +210,19 @@ const augmentEditorUiApi = (editor: Editor, api: Partial<EditorUiApi>) => {
     hide: Optional.from(api.hide).getOr(Fun.noop),
     isEnabled: Optional.from(api.isEnabled).getOr(Fun.always),
     setEnabled: (state) => {
-      const shouldSkip = state && (editor.mode.get() === 'readonly' || Disabled.isDisabled(editor));
+      const shouldSkip =
+        state &&
+        (editor.mode.get() === "readonly" || Disabled.isDisabled(editor));
       if (!shouldSkip) {
         Optional.from(api.setEnabled).each((f) => f(state));
       }
-    }
+    },
   };
   editor.ui = { ...editor.ui, ...uiApiFacade };
 };
 
 const init = async (editor: Editor): Promise<void> => {
-  editor.dispatch('ScriptsLoaded');
+  editor.dispatch("ScriptsLoaded");
 
   initIcons(editor);
   initTooltipClosing(editor);
@@ -220,11 +240,9 @@ const init = async (editor: Editor): Promise<void> => {
   } else {
     InitIframe.init(editor, {
       editorContainer: renderInfo.editorContainer,
-      iframeContainer: renderInfo.iframeContainer as HTMLElement
+      iframeContainer: renderInfo.iframeContainer as HTMLElement,
     });
   }
 };
 
-export {
-  init
-};
+export { init };

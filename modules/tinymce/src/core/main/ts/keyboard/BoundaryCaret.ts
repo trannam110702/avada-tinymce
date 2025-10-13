@@ -1,13 +1,13 @@
-import { type Cell, Optional } from '@ephox/katamari';
+import { type Cell, Optional } from "avada-ephox-katamari";
 
-import * as CaretContainer from '../caret/CaretContainer';
-import * as CaretContainerInline from '../caret/CaretContainerInline';
-import * as CaretContainerRemove from '../caret/CaretContainerRemove';
-import * as CaretFinder from '../caret/CaretFinder';
-import CaretPosition from '../caret/CaretPosition';
-import * as NodeType from '../dom/NodeType';
+import * as CaretContainer from "../caret/CaretContainer";
+import * as CaretContainerInline from "../caret/CaretContainerInline";
+import * as CaretContainerRemove from "../caret/CaretContainerRemove";
+import * as CaretFinder from "../caret/CaretFinder";
+import CaretPosition from "../caret/CaretPosition";
+import * as NodeType from "../dom/NodeType";
 
-import type { LocationAdt } from './BoundaryLocation';
+import type { LocationAdt } from "./BoundaryLocation";
 
 const insertInlinePos = (pos: CaretPosition, before: boolean) => {
   if (NodeType.isText(pos.container())) {
@@ -20,18 +20,28 @@ const insertInlinePos = (pos: CaretPosition, before: boolean) => {
 
 const isPosCaretContainer = (pos: CaretPosition, caret: Cell<Text | null>) => {
   const caretNode = caret.get();
-  return caretNode && pos.container() === caretNode && CaretContainer.isCaretContainerInline(caretNode);
+  return (
+    caretNode &&
+    pos.container() === caretNode &&
+    CaretContainer.isCaretContainerInline(caretNode)
+  );
 };
 
-const renderCaret = (caret: Cell<Text | null>, location: LocationAdt): Optional<CaretPosition> =>
+const renderCaret = (
+  caret: Cell<Text | null>,
+  location: LocationAdt
+): Optional<CaretPosition> =>
   location.fold(
-    (element) => { // Before
+    (element) => {
+      // Before
       CaretContainerRemove.remove(caret.get());
       const text = CaretContainerInline.insertInlineBefore(element);
       caret.set(text);
       return Optional.some(CaretPosition(text, text.length - 1));
     },
-    (element) => // Start
+    (
+      element // Start
+    ) =>
       CaretFinder.firstPositionIn(element).map((pos) => {
         if (!isPosCaretContainer(pos, caret)) {
           CaretContainerRemove.remove(caret.get());
@@ -43,7 +53,9 @@ const renderCaret = (caret: Cell<Text | null>, location: LocationAdt): Optional<
           return CaretPosition(node, 1);
         }
       }),
-    (element) => // End
+    (
+      element // End
+    ) =>
       CaretFinder.lastPositionIn(element).map((pos) => {
         if (!isPosCaretContainer(pos, caret)) {
           CaretContainerRemove.remove(caret.get());
@@ -55,7 +67,8 @@ const renderCaret = (caret: Cell<Text | null>, location: LocationAdt): Optional<
           return CaretPosition(node, node.length - 1);
         }
       }),
-    (element) => { // After
+    (element) => {
+      // After
       CaretContainerRemove.remove(caret.get());
       const text = CaretContainerInline.insertInlineAfter(element);
       caret.set(text);
@@ -63,6 +76,4 @@ const renderCaret = (caret: Cell<Text | null>, location: LocationAdt): Optional<
     }
   );
 
-export {
-  renderCaret
-};
+export { renderCaret };

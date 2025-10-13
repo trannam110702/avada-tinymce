@@ -1,21 +1,43 @@
-import { type AlloySpec, Behaviour, FormField as AlloyFormField, GuiFactory, type RawDomSchema, type SketchSpec } from '@ephox/alloy';
-import type { Optional } from '@ephox/katamari';
+import {
+  type AlloySpec,
+  Behaviour,
+  FormField as AlloyFormField,
+  GuiFactory,
+  type RawDomSchema,
+  type SketchSpec,
+} from "avada-ephox-alloy";
+import type { Optional } from "avada-ephox-katamari";
 
-import type { UiFactoryBackstageProviders } from '../../backstage/Backstage';
+import type { UiFactoryBackstageProviders } from "../../backstage/Backstage";
 
-type FormFieldSpec = Parameters<typeof AlloyFormField['sketch']>[0];
+type FormFieldSpec = Parameters<(typeof AlloyFormField)["sketch"]>[0];
 
-const renderFormFieldWith = (pLabel: Optional<AlloySpec>, pField: AlloySpec, extraClasses: string[], extraBehaviours: Behaviour.NamedConfiguredBehaviour<any, any>[]): SketchSpec => {
-  const spec = renderFormFieldSpecWith(pLabel, pField, extraClasses, extraBehaviours);
+const renderFormFieldWith = (
+  pLabel: Optional<AlloySpec>,
+  pField: AlloySpec,
+  extraClasses: string[],
+  extraBehaviours: Behaviour.NamedConfiguredBehaviour<any, any>[]
+): SketchSpec => {
+  const spec = renderFormFieldSpecWith(
+    pLabel,
+    pField,
+    extraClasses,
+    extraBehaviours
+  );
   return AlloyFormField.sketch(spec);
 };
 
-const renderFormField = (pLabel: Optional<AlloySpec>, pField: AlloySpec): SketchSpec =>
-  renderFormFieldWith(pLabel, pField, [ ], [ ]);
+const renderFormField = (
+  pLabel: Optional<AlloySpec>,
+  pField: AlloySpec
+): SketchSpec => renderFormFieldWith(pLabel, pField, [], []);
 
-const renderFormFieldSpec = (pLabel: Optional<AlloySpec>, pField: AlloySpec): FormFieldSpec => ({
+const renderFormFieldSpec = (
+  pLabel: Optional<AlloySpec>,
+  pField: AlloySpec
+): FormFieldSpec => ({
   dom: renderFormFieldDom(),
-  components: pLabel.toArray().concat([ pField ])
+  components: pLabel.toArray().concat([pField]),
 });
 
 const renderFormFieldSpecWith = (
@@ -25,26 +47,27 @@ const renderFormFieldSpecWith = (
   extraBehaviours: Behaviour.NamedConfiguredBehaviour<any, any>[]
 ): FormFieldSpec => ({
   dom: renderFormFieldDomWith(extraClasses),
-  components: pLabel.toArray().concat([ pField ]),
-  fieldBehaviours: Behaviour.derive(extraBehaviours)
+  components: pLabel.toArray().concat([pField]),
+  fieldBehaviours: Behaviour.derive(extraBehaviours),
 });
 
-const renderFormFieldDom = (): RawDomSchema => renderFormFieldDomWith([ ]);
+const renderFormFieldDom = (): RawDomSchema => renderFormFieldDomWith([]);
 
 const renderFormFieldDomWith = (extraClasses: string[]): RawDomSchema => ({
-  tag: 'div',
-  classes: [ 'tox-form__group' ].concat(extraClasses)
+  tag: "div",
+  classes: ["tox-form__group"].concat(extraClasses),
 });
 
-const renderLabel = (label: string, providersBackstage: UiFactoryBackstageProviders): AlloySpec =>
+const renderLabel = (
+  label: string,
+  providersBackstage: UiFactoryBackstageProviders
+): AlloySpec =>
   AlloyFormField.parts.label({
     dom: {
-      tag: 'label',
-      classes: [ 'tox-label' ]
+      tag: "label",
+      classes: ["tox-label"],
     },
-    components: [
-      GuiFactory.text(providersBackstage.translate(label))
-    ]
+    components: [GuiFactory.text(providersBackstage.translate(label))],
   });
 
 export {
@@ -52,5 +75,5 @@ export {
   renderFormFieldWith,
   renderFormFieldSpec,
   renderFormFieldDom,
-  renderLabel
+  renderLabel,
 };

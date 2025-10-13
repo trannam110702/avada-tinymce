@@ -1,11 +1,25 @@
-import { Cell, type Optional, Singleton, Throttler, Thunk, Type } from '@ephox/katamari';
+import {
+  Cell,
+  type Optional,
+  Singleton,
+  Throttler,
+  Thunk,
+  Type,
+} from "avada-ephox-katamari";
 
-import type Editor from '../api/Editor';
-import * as Events from '../api/Events';
-import { type AutocompleteContext, getContext } from '../autocomplete/AutocompleteContext';
-import { type AutocompleteLookupInfo, lookup, lookupWithContext } from '../autocomplete/AutocompleteLookup';
-import * as Autocompleters from '../autocomplete/Autocompleters';
-import type { AutocompleterReloadArgs } from '../autocomplete/AutocompleteTypes';
+import type Editor from "../api/Editor";
+import * as Events from "../api/Events";
+import {
+  type AutocompleteContext,
+  getContext,
+} from "../autocomplete/AutocompleteContext";
+import {
+  type AutocompleteLookupInfo,
+  lookup,
+  lookupWithContext,
+} from "../autocomplete/AutocompleteLookup";
+import * as Autocompleters from "../autocomplete/Autocompleters";
+import type { AutocompleterReloadArgs } from "../autocomplete/AutocompleteTypes";
 
 interface ActiveAutocompleter {
   readonly trigger: string;
@@ -20,33 +34,37 @@ interface AutocompleterApi {
 const setupEditorInput = (editor: Editor, api: AutocompleterApi) => {
   const update = Throttler.last(api.load, 50);
 
-  editor.on('input', (e) => {
+  editor.on("input", (e) => {
     // TINY-10715: Firefox on Android using Korean Gboard will produce stray composition events when you move the caret by tapping inside the composed text
-    if (e.inputType === 'insertCompositionText' && !editor.composing) {
+    if (e.inputType === "insertCompositionText" && !editor.composing) {
       return;
     }
 
     update.throttle();
   });
 
-  editor.on('keydown', (e) => {
-    const keyCode = e.which;
+  editor.on(
+    "keydown",
+    (e) => {
+      const keyCode = e.which;
 
-    // Pressing <backspace> updates the autocompleter
-    if (keyCode === 8) {
-      update.throttle();
-    // Pressing <esc> closes the autocompleter
-    } else if (keyCode === 27) {
-      update.cancel(); // We need to cancel here since Esc cancels the IME composition and triggers an input event
-      api.cancelIfNecessary();
-    } else if (keyCode === 38 || keyCode === 40) {
-      // Arrow up and down keys needs to cancel the update since while composing arrow up or down will end the compose and issue a input event
-      // that causes the list to update and then the focus moves up to the first item in the auto completer list.
-      update.cancel();
-    }
-  }, true); // Need to add this to the top so that it exectued before the silver keyboard event
+      // Pressing <backspace> updates the autocompleter
+      if (keyCode === 8) {
+        update.throttle();
+        // Pressing <esc> closes the autocompleter
+      } else if (keyCode === 27) {
+        update.cancel(); // We need to cancel here since Esc cancels the IME composition and triggers an input event
+        api.cancelIfNecessary();
+      } else if (keyCode === 38 || keyCode === 40) {
+        // Arrow up and down keys needs to cancel the update since while composing arrow up or down will end the compose and issue a input event
+        // that causes the list to update and then the focus moves up to the first item in the auto completer list.
+        update.cancel();
+      }
+    },
+    true
+  ); // Need to add this to the top so that it exectued before the silver keyboard event
 
-  editor.on('remove', update.cancel);
+  editor.on("remove", update.cancel);
 };
 
 export const setup = (editor: Editor): void => {
@@ -68,7 +86,7 @@ export const setup = (editor: Editor): void => {
       // store the element/context
       activeAutocompleter.set({
         trigger: context.trigger,
-        matchLength: context.text.length
+        matchLength: context.text.length,
       });
     }
   };
@@ -77,55 +95,74 @@ export const setup = (editor: Editor): void => {
   // before `init` or other keydown / keypress listeners will fire first. Therefore,
   // this is a thunk so that its value is calculated just once when it is used for the
   // first time, and after that it's value is stored.
-  const getAutocompleters: () => Autocompleters.AutocompleterDatabase = Thunk.cached(() => Autocompleters.register(editor));
+  const getAutocompleters: () => Autocompleters.AutocompleterDatabase =
+    Thunk.cached(() => Autocompleters.register(editor));
 
-  const doLookup = (fetchOptions: Record<string, any> | undefined): Optional<AutocompleteLookupInfo> =>
-    activeAutocompleter.get().map(
-      (ac) => getContext(editor.dom, editor.selection.getRng(), ac.trigger, true)
-        .bind((newContext) => lookupWithContext(editor, getAutocompleters, newContext, fetchOptions))
-    ).getOrThunk(() => lookup(editor, getAutocompleters));
+  const doLookup = (
+    fetchOptions: Record<string, any> | undefined
+  ): Optional<AutocompleteLookupInfo> =>
+    activeAutocompleter
+      .get()
+      .map((ac) =>
+        getContext(
+          editor.dom,
+          editor.selection.getRng(),
+          ac.trigger,
+          true
+        ).bind((newContext) =>
+          lookupWithContext(editor, getAutocompleters, newContext, fetchOptions)
+        )
+      )
+      .getOrThunk(() => lookup(editor, getAutocompleters));
 
   const load = (fetchOptions: Record<string, any> | undefined) => {
-    doLookup(fetchOptions).fold(
-      cancelIfNecessary,
-      (lookupInfo) => {
-        commenceIfNecessary(lookupInfo.context);
+    doLookup(fetchOptions).fold(cancelIfNecessary, (lookupInfo) => {
+      commenceIfNecessary(lookupInfo.context);
 
-        // Wait for the results to return and then display the menu
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        lookupInfo.lookupData.then((lookupData) => {
-          // Lookup the active autocompleter to make sure it's still active, if it isn't then do nothing
-          activeAutocompleter.get().map((ac) => {
-            const context = lookupInfo.context;
+      // Wait for the results to return and then display the menu
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
+      lookupInfo.lookupData.then((lookupData) => {
+        // Lookup the active autocompleter to make sure it's still active, if it isn't then do nothing
+        activeAutocompleter.get().map((ac) => {
+          const context = lookupInfo.context;
 
-            // Ensure the active autocompleter trigger matches, as the old one may have closed
-            // and a new one may have opened. If it doesn't match, then do nothing.
-            if (ac.trigger !== context.trigger) {
-              return;
-            }
+          // Ensure the active autocompleter trigger matches, as the old one may have closed
+          // and a new one may have opened. If it doesn't match, then do nothing.
+          if (ac.trigger !== context.trigger) {
+            return;
+          }
 
-            activeAutocompleter.set({
-              ...ac,
-              matchLength: context.text.length
-            });
-
-            if (uiActive.get()) {
-              Events.fireAutocompleterUpdateActiveRange(editor, { range: context.range });
-              Events.fireAutocompleterUpdate(editor, { lookupData });
-            } else {
-              uiActive.set(true);
-              Events.fireAutocompleterUpdateActiveRange(editor, { range: context.range });
-              Events.fireAutocompleterStart(editor, { lookupData });
-            }
+          activeAutocompleter.set({
+            ...ac,
+            matchLength: context.text.length,
           });
+
+          if (uiActive.get()) {
+            Events.fireAutocompleterUpdateActiveRange(editor, {
+              range: context.range,
+            });
+            Events.fireAutocompleterUpdate(editor, { lookupData });
+          } else {
+            uiActive.set(true);
+            Events.fireAutocompleterUpdateActiveRange(editor, {
+              range: context.range,
+            });
+            Events.fireAutocompleterStart(editor, { lookupData });
+          }
         });
-      }
-    );
+      });
+    });
   };
 
   const isRangeInsideOrEqual = (innerRange: Range, outerRange: Range) => {
-    const startComparison = innerRange.compareBoundaryPoints(window.Range.START_TO_START, outerRange);
-    const endComparison = innerRange.compareBoundaryPoints(window.Range.END_TO_END, outerRange);
+    const startComparison = innerRange.compareBoundaryPoints(
+      window.Range.START_TO_START,
+      outerRange
+    );
+    const endComparison = innerRange.compareBoundaryPoints(
+      window.Range.END_TO_END,
+      outerRange
+    );
 
     return startComparison >= 0 && endComparison <= 0;
   };
@@ -139,23 +176,28 @@ export const setup = (editor: Editor): void => {
     });
   };
 
-  editor.addCommand('mceAutocompleterReload', (_ui, value: AutocompleterReloadArgs) => {
-    const fetchOptions = Type.isObject(value) ? value.fetchOptions : {};
-    load(fetchOptions);
-  });
+  editor.addCommand(
+    "mceAutocompleterReload",
+    (_ui, value: AutocompleterReloadArgs) => {
+      const fetchOptions = Type.isObject(value) ? value.fetchOptions : {};
+      load(fetchOptions);
+    }
+  );
 
-  editor.addCommand('mceAutocompleterClose', cancelIfNecessary);
+  editor.addCommand("mceAutocompleterClose", cancelIfNecessary);
 
-  editor.addCommand('mceAutocompleterRefreshActiveRange', () => {
+  editor.addCommand("mceAutocompleterRefreshActiveRange", () => {
     readActiveRange().each((range) => {
       Events.fireAutocompleterUpdateActiveRange(editor, { range });
     });
   });
 
-  editor.editorCommands.addQueryStateHandler('mceAutoCompleterInRange', () => readActiveRange().isSome());
+  editor.editorCommands.addQueryStateHandler("mceAutoCompleterInRange", () =>
+    readActiveRange().isSome()
+  );
 
   setupEditorInput(editor, {
     cancelIfNecessary,
-    load
+    load,
   });
 };

@@ -1,12 +1,16 @@
-import { Fun, type Optional } from '@ephox/katamari';
-import type { SimRange, SugarElement } from '@ephox/sugar';
+import { Fun, type Optional } from "avada-ephox-katamari";
+import type { SimRange, SugarElement } from "@ephox/sugar";
 
-import type { Bounds } from '../../alien/Boxes';
-import type { AlloyComponent } from '../../api/component/ComponentApi';
-import type { Bubble } from '../layout/Bubble';
-import type { AnchorBox, AnchorLayout, PlacerResult } from '../layout/LayoutTypes';
-import type { OriginAdt } from '../layout/Origins';
-import type { Transition } from '../view/Transitions';
+import type { Bounds } from "../../alien/Boxes";
+import type { AlloyComponent } from "../../api/component/ComponentApi";
+import type { Bubble } from "../layout/Bubble";
+import type {
+  AnchorBox,
+  AnchorLayout,
+  PlacerResult,
+} from "../layout/LayoutTypes";
+import type { OriginAdt } from "../layout/Origins";
+import type { Transition } from "../view/Transitions";
 
 // doPlace(component, origin, anchoring, placeeState, posConfig, placee, lastPlacement, transition);
 export type AnchorPlacement = (
@@ -23,14 +27,29 @@ export interface CommonAnchorSpec {
   type: string;
 }
 
-export type AnchorSpec = SelectionAnchorSpec | HotspotAnchorSpec | SubmenuAnchorSpec | MakeshiftAnchorSpec | NodeAnchorSpec;
+export type AnchorSpec =
+  | SelectionAnchorSpec
+  | HotspotAnchorSpec
+  | SubmenuAnchorSpec
+  | MakeshiftAnchorSpec
+  | NodeAnchorSpec;
 
 export interface AnchorDetail<D> {
-  placement: (comp: AlloyComponent, anchor: D, origin: OriginAdt) => Optional<Anchoring>;
+  placement: (
+    comp: AlloyComponent,
+    anchor: D,
+    origin: OriginAdt
+  ) => Optional<Anchoring>;
 }
 
-export type MaxHeightFunction = (elem: SugarElement<HTMLElement>, available: number) => void;
-export type MaxWidthFunction = (elem: SugarElement<HTMLElement>, available: number) => void;
+export type MaxHeightFunction = (
+  elem: SugarElement<HTMLElement>,
+  available: number
+) => void;
+export type MaxWidthFunction = (
+  elem: SugarElement<HTMLElement>,
+  available: number
+) => void;
 export interface AnchorOverrides {
   maxHeightFunction?: MaxHeightFunction;
   maxWidthFunction?: MaxWidthFunction;
@@ -63,8 +82,10 @@ export interface SelectionTableCellRange {
   lastCell: SugarElement<HTMLTableCellElement>;
 }
 
-export interface SelectionAnchorSpec extends CommonAnchorSpec, HasLayoutAnchorSpec {
-  type: 'selection';
+export interface SelectionAnchorSpec
+  extends CommonAnchorSpec,
+    HasLayoutAnchorSpec {
+  type: "selection";
   getSelection?: () => Optional<SimRange | SelectionTableCellRange>;
   root: SugarElement<Node>;
   bubble?: Bubble;
@@ -72,7 +93,9 @@ export interface SelectionAnchorSpec extends CommonAnchorSpec, HasLayoutAnchorSp
   showAbove?: boolean;
 }
 
-export interface SelectionAnchor extends AnchorDetail<SelectionAnchor>, HasLayoutAnchor {
+export interface SelectionAnchor
+  extends AnchorDetail<SelectionAnchor>,
+    HasLayoutAnchor {
   getSelection: Optional<() => Optional<SimRange | SelectionTableCellRange>>;
   root: SugarElement<Node>;
   bubble: Optional<Bubble>;
@@ -81,7 +104,7 @@ export interface SelectionAnchor extends AnchorDetail<SelectionAnchor>, HasLayou
 }
 
 export interface NodeAnchorSpec extends CommonAnchorSpec, HasLayoutAnchorSpec {
-  type: 'node';
+  type: "node";
   node: Optional<SugarElement<Element>>;
   root: SugarElement<Node>;
   bubble?: Bubble;
@@ -97,32 +120,42 @@ export interface NodeAnchor extends AnchorDetail<NodeAnchor>, HasLayoutAnchor {
   showAbove: boolean;
 }
 
-export interface HotspotAnchorSpec extends CommonAnchorSpec, HasLayoutAnchorSpec {
-  type: 'hotspot';
+export interface HotspotAnchorSpec
+  extends CommonAnchorSpec,
+    HasLayoutAnchorSpec {
+  type: "hotspot";
   hotspot: AlloyComponent;
   bubble?: Bubble;
   overrides?: AnchorOverrides;
 }
 
-export interface HotspotAnchor extends AnchorDetail<HotspotAnchor>, HasLayoutAnchor {
+export interface HotspotAnchor
+  extends AnchorDetail<HotspotAnchor>,
+    HasLayoutAnchor {
   hotspot: AlloyComponent;
   bubble: Optional<Bubble>;
   overrides: AnchorOverrides;
 }
 
-export interface SubmenuAnchorSpec extends CommonAnchorSpec, HasLayoutAnchorSpec {
-  type: 'submenu';
+export interface SubmenuAnchorSpec
+  extends CommonAnchorSpec,
+    HasLayoutAnchorSpec {
+  type: "submenu";
   overrides?: AnchorOverrides;
   item: AlloyComponent;
 }
 
-export interface SubmenuAnchor extends AnchorDetail<SubmenuAnchor>, HasLayoutAnchor {
+export interface SubmenuAnchor
+  extends AnchorDetail<SubmenuAnchor>,
+    HasLayoutAnchor {
   item: AlloyComponent;
   overrides: AnchorOverrides;
 }
 
-export interface MakeshiftAnchorSpec extends CommonAnchorSpec, HasLayoutAnchorSpec {
-  type: 'makeshift';
+export interface MakeshiftAnchorSpec
+  extends CommonAnchorSpec,
+    HasLayoutAnchorSpec {
+  type: "makeshift";
   x: number;
   y: number;
   height?: number;
@@ -131,7 +164,9 @@ export interface MakeshiftAnchorSpec extends CommonAnchorSpec, HasLayoutAnchorSp
   overrides?: AnchorOverrides;
 }
 
-export interface MakeshiftAnchor extends AnchorDetail<MakeshiftAnchor>, HasLayoutAnchor {
+export interface MakeshiftAnchor
+  extends AnchorDetail<MakeshiftAnchor>,
+    HasLayoutAnchor {
   x: number;
   y: number;
   height: number;
@@ -149,6 +184,4 @@ export interface Anchoring {
 
 const nu: (spec: Anchoring) => Anchoring = Fun.identity;
 
-export {
-  nu
-};
+export { nu };

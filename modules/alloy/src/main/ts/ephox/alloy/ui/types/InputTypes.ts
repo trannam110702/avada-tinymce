@@ -1,10 +1,14 @@
-import type { Optional } from '@ephox/katamari';
+import type { Optional } from "avada-ephox-katamari";
 
-import type { AlloyBehaviourRecord } from '../../api/behaviour/Behaviour';
-import type { AlloyComponent } from '../../api/component/ComponentApi';
-import type { SketchBehaviours } from '../../api/component/SketchBehaviours';
-import type { RawDomSchema } from '../../api/component/SpecTypes';
-import type { SingleSketch, SingleSketchDetail, SingleSketchSpec } from '../../api/ui/Sketcher';
+import type { AlloyBehaviourRecord } from "../../api/behaviour/Behaviour";
+import type { AlloyComponent } from "../../api/component/ComponentApi";
+import type { SketchBehaviours } from "../../api/component/SketchBehaviours";
+import type { RawDomSchema } from "../../api/component/SpecTypes";
+import type {
+  SingleSketch,
+  SingleSketchDetail,
+  SingleSketchSpec,
+} from "../../api/ui/Sketcher";
 
 // The V is because this is shared with Typeahead.
 export interface InputDetail extends SingleSketchDetail {
@@ -12,9 +16,9 @@ export interface InputDetail extends SingleSketchDetail {
   uid: string;
   dom: RawDomSchema;
   inputBehaviours: SketchBehaviours;
-  inputStyles: { };
+  inputStyles: {};
   inputClasses: string[];
-  inputAttributes: { };
+  inputAttributes: {};
   tag: string;
   data: Optional<string>;
   onSetValue: (comp: AlloyComponent, data: string) => void;
@@ -29,8 +33,8 @@ export interface InputSpec extends SingleSketchSpec {
   uid?: string;
   tag?: string;
   inputClasses?: string[];
-  inputAttributes?: { };
-  inputStyles?: { };
+  inputAttributes?: {};
+  inputStyles?: {};
   inputBehaviours?: AlloyBehaviourRecord;
   data?: string;
 
@@ -41,4 +45,4 @@ export interface InputSpec extends SingleSketchSpec {
   fromInputValue?: (value: string) => any;
 }
 
-export interface InputSketcher extends SingleSketch<InputSpec> { }
+export interface InputSketcher extends SingleSketch<InputSpec> {}

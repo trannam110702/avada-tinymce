@@ -1,4 +1,4 @@
-import { FocusTools, GeneralSteps, Keyboard, Keys, Log, Step } from '@ephox/agar';
+import { FocusTools, GeneralSteps, Keyboard, Keys, Log, Step } from 'avada-ephox-agar';
 import { UnitTest } from '@ephox/bedrock-client';
 import { Focus, SelectorFind, SugarBody, type SugarElement } from '@ephox/sugar';
 

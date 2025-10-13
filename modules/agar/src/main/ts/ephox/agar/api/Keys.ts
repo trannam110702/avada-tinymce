@@ -1,4 +1,4 @@
-import { Fun } from '@ephox/katamari';
+import { Fun } from "avada-ephox-katamari";
 
 export const Keys = {
   tab: Fun.constant(9),
@@ -14,5 +14,5 @@ export const Keys = {
   home: Fun.constant(36),
   end: Fun.constant(35),
   pageUp: Fun.constant(33),
-  pageDown: Fun.constant(34)
+  pageDown: Fun.constant(34),
 };

@@ -1,11 +1,11 @@
-import { Arr, Type } from '@ephox/katamari';
-import { SugarElement } from '@ephox/sugar';
+import { Arr, Type } from "avada-ephox-katamari";
+import { SugarElement } from "@ephox/sugar";
 
-import type Editor from '../api/Editor';
-import * as ModeUtils from '../util/ModeUtils';
+import type Editor from "../api/Editor";
+import * as ModeUtils from "../util/ModeUtils";
 
 const setContentEditable = (elm: SugarElement<HTMLElement>, state: boolean) => {
-  elm.dom.contentEditable = state ? 'true' : 'false';
+  elm.dom.contentEditable = state ? "true" : "false";
 };
 
 const toggleReadOnly = (editor: Editor, state: boolean): void => {
@@ -34,8 +34,10 @@ const rollbackChange = (editor: Editor): void => {
 };
 
 const hasContentMutations = (mutations: MutationRecord[]): boolean =>
-  Arr.exists(mutations, (mutation) =>
-    mutation.type === 'characterData' || mutation.type === 'childList'
+  Arr.exists(
+    mutations,
+    (mutation) =>
+      mutation.type === "characterData" || mutation.type === "childList"
   );
 
 const registerReadOnlyInputBlockers = (editor: Editor): void => {
@@ -48,29 +50,32 @@ const registerReadOnlyInputBlockers = (editor: Editor): void => {
   // Set up mutation observer to detect and revert unintended changes
   const observer = new MutationObserver(handleMutations);
 
-  editor.on('beforeinput paste cut dragend dragover draggesture dragdrop drop drag', (e) => {
-    if (isReadOnly(editor)) {
+  editor.on(
+    "beforeinput paste cut dragend dragover draggesture dragdrop drop drag",
+    (e) => {
+      if (isReadOnly(editor)) {
+        e.preventDefault();
+      }
+    }
+  );
+
+  editor.on("BeforeExecCommand", (e) => {
+    if ((e.command === "Undo" || e.command === "Redo") && isReadOnly(editor)) {
       e.preventDefault();
     }
   });
 
-  editor.on('BeforeExecCommand', (e) => {
-    if ((e.command === 'Undo' || e.command === 'Redo') && isReadOnly(editor)) {
-      e.preventDefault();
-    }
-  });
-
-  editor.on('compositionstart', () => {
+  editor.on("compositionstart", () => {
     if (isReadOnly(editor)) {
       observer.observe(editor.getBody(), {
         characterData: true,
         childList: true,
-        subtree: true
+        subtree: true,
       });
     }
   });
 
-  editor.on('compositionend', () => {
+  editor.on("compositionend", () => {
     if (isReadOnly(editor)) {
       const records = observer.takeRecords();
       handleMutations(records);
@@ -79,8 +84,4 @@ const registerReadOnlyInputBlockers = (editor: Editor): void => {
   });
 };
 
-export {
-  isReadOnly,
-  toggleReadOnly,
-  registerReadOnlyInputBlockers
-};
+export { isReadOnly, toggleReadOnly, registerReadOnlyInputBlockers };

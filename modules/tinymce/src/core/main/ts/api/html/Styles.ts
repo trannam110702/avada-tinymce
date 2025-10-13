@@ -16,12 +16,12 @@
  * console.log(tinymce.html.Styles().serialize(styles));
  */
 
-import { RgbaColour, Transformations } from '@ephox/acid';
-import { Obj, Unicode } from '@ephox/katamari';
+import { RgbaColour, Transformations } from "avada-ephox-acid";
+import { Obj, Unicode } from "avada-ephox-katamari";
 
-import type { URLConverter } from '../OptionTypes';
+import type { URLConverter } from "../OptionTypes";
 
-import type { SchemaMap, default as Schema } from './Schema';
+import type { SchemaMap, default as Schema } from "./Schema";
 
 export type StyleMap = Record<string, string | number>;
 
@@ -40,7 +40,8 @@ interface Styles {
 const Styles = (settings: StylesSettings = {}, schema?: Schema): Styles => {
   /* jshint maxlen:255 */
   /* eslint max-len:0 */
-  const urlOrStrRegExp = /(?:url(?:(?:\(\s*\"([^\"]+)\"\s*\))|(?:\(\s*\'([^\']+)\'\s*\))|(?:\(\s*([^)\s]+)\s*\))))|(?:\'([^\']+)\')|(?:\"([^\"]+)\")/gi;
+  const urlOrStrRegExp =
+    /(?:url(?:(?:\(\s*\"([^\"]+)\"\s*\))|(?:\(\s*\'([^\']+)\'\s*\))|(?:\(\s*([^)\s]+)\s*\))))|(?:\'([^\']+)\')|(?:\"([^\"]+)\")/gi;
   const styleRegExp = /\s*([^:]+):\s*([^;]+);?/g;
   const trimRightRegExp = /\s+$/;
   const encodingLookup: Record<string, string> = {};
@@ -53,7 +54,7 @@ const Styles = (settings: StylesSettings = {}, schema?: Schema): Styles => {
     invalidStyles = schema.getInvalidStyles();
   }
 
-  const encodingItems = (`\\" \\' \\; \\: ; : ` + invisibleChar).split(' ');
+  const encodingItems = (`\\" \\' \\; \\: ; : ` + invisibleChar).split(" ");
   for (let i = 0; i < encodingItems.length; i++) {
     encodingLookup[encodingItems[i]] = invisibleChar + i;
     encodingLookup[invisibleChar + i] = encodingItems[i];
@@ -77,27 +78,27 @@ const Styles = (settings: StylesSettings = {}, schema?: Schema): Styles => {
       const urlConverterScope = settings.url_converter_scope || self;
 
       const compress = (prefix: string, suffix: string, noJoin?: boolean) => {
-        const top = styles[prefix + '-top' + suffix];
+        const top = styles[prefix + "-top" + suffix];
         if (!top) {
           return;
         }
 
-        const right = styles[prefix + '-right' + suffix];
+        const right = styles[prefix + "-right" + suffix];
         if (!right) {
           return;
         }
 
-        const bottom = styles[prefix + '-bottom' + suffix];
+        const bottom = styles[prefix + "-bottom" + suffix];
         if (!bottom) {
           return;
         }
 
-        const left = styles[prefix + '-left' + suffix];
+        const left = styles[prefix + "-left" + suffix];
         if (!left) {
           return;
         }
 
-        const box = [ top, right, bottom, left ];
+        const box = [top, right, bottom, left];
         let i = box.length - 1;
         while (i--) {
           if (box[i] !== box[i + 1]) {
@@ -109,11 +110,11 @@ const Styles = (settings: StylesSettings = {}, schema?: Schema): Styles => {
           return;
         }
 
-        styles[prefix + suffix] = i === -1 ? box[0] : box.join(' ');
-        delete styles[prefix + '-top' + suffix];
-        delete styles[prefix + '-right' + suffix];
-        delete styles[prefix + '-bottom' + suffix];
-        delete styles[prefix + '-left' + suffix];
+        styles[prefix + suffix] = i === -1 ? box[0] : box.join(" ");
+        delete styles[prefix + "-top" + suffix];
+        delete styles[prefix + "-right" + suffix];
+        delete styles[prefix + "-bottom" + suffix];
+        delete styles[prefix + "-left" + suffix];
       };
 
       /**
@@ -127,7 +128,7 @@ const Styles = (settings: StylesSettings = {}, schema?: Schema): Styles => {
         }
 
         // Make sure not to split values like 'rgb(100, 50, 100);
-        const values = value.indexOf(',') > -1 ? [ value ] : value.split(' ');
+        const values = value.indexOf(",") > -1 ? [value] : value.split(" ");
         let i = values.length;
         while (i--) {
           if (values[i] !== values[0]) {
@@ -157,7 +158,7 @@ const Styles = (settings: StylesSettings = {}, schema?: Schema): Styles => {
         }
 
         // Compress
-        styles[target] = styles[a] + ' ' + styles[b] + ' ' + styles[c];
+        styles[target] = styles[a] + " " + styles[b] + " " + styles[c];
         delete styles[a];
         delete styles[b];
         delete styles[c];
@@ -180,7 +181,7 @@ const Styles = (settings: StylesSettings = {}, schema?: Schema): Styles => {
         }
 
         if (!keepSlashes) {
-          str = str.replace(/\\([\'\";:])/g, '$1');
+          str = str.replace(/\\([\'\";:])/g, "$1");
         }
 
         return str;
@@ -194,7 +195,14 @@ const Styles = (settings: StylesSettings = {}, schema?: Schema): Styles => {
         return value.replace(/\\[0-9a-f]+/gi, decodeSingleHexSequence);
       };
 
-      const processUrl = (match: string, url?: string, url2?: string, url3?: string, str?: string, str2?: string) => {
+      const processUrl = (
+        match: string,
+        url?: string,
+        url2?: string,
+        url3?: string,
+        str?: string,
+        str2?: string
+      ) => {
         str = str || str2;
 
         if (str) {
@@ -204,23 +212,26 @@ const Styles = (settings: StylesSettings = {}, schema?: Schema): Styles => {
           return `'` + str.replace(/\'/g, `\\'`) + `'`;
         }
 
-        url = decode(url || url2 || url3 || '');
+        url = decode(url || url2 || url3 || "");
 
         if (!settings.allow_script_urls) {
-          const scriptUrl = url.replace(/[\s\r\n]+/g, '');
+          const scriptUrl = url.replace(/[\s\r\n]+/g, "");
 
           if (/(java|vb)script:/i.test(scriptUrl)) {
-            return '';
+            return "";
           }
 
-          if (!settings.allow_svg_data_urls && /^data:image\/svg/i.test(scriptUrl)) {
-            return '';
+          if (
+            !settings.allow_svg_data_urls &&
+            /^data:image\/svg/i.test(scriptUrl)
+          ) {
+            return "";
           }
         }
 
         // Convert the URL to relative/absolute depending on config
         if (urlConverter) {
-          url = urlConverter.call(urlConverterScope, url, 'style');
+          url = urlConverter.call(urlConverterScope, url, "style");
         }
 
         // Output new URL format
@@ -228,19 +239,21 @@ const Styles = (settings: StylesSettings = {}, schema?: Schema): Styles => {
       };
 
       if (css) {
-        css = css.replace(/[\u0000-\u001F]/g, '');
+        css = css.replace(/[\u0000-\u001F]/g, "");
 
         // Encode \" \' % and ; and : inside strings so they don't interfere with the style parsing
-        css = css.replace(/\\[\"\';:\uFEFF]/g, encode).replace(/\"[^\"]+\"|\'[^\']+\'/g, (str) => {
-          return str.replace(/[;:]/g, encode);
-        });
+        css = css
+          .replace(/\\[\"\';:\uFEFF]/g, encode)
+          .replace(/\"[^\"]+\"|\'[^\']+\'/g, (str) => {
+            return str.replace(/[;:]/g, encode);
+          });
 
         // Parse styles
         let matches: RegExpExecArray | null;
         while ((matches = styleRegExp.exec(css))) {
           styleRegExp.lastIndex = matches.index + matches[0].length;
-          let name = matches[1].replace(trimRightRegExp, '').toLowerCase();
-          let value = matches[2].replace(trimRightRegExp, '');
+          let name = matches[1].replace(trimRightRegExp, "").toLowerCase();
+          let value = matches[2].replace(trimRightRegExp, "");
 
           if (name && value) {
             // Decode escaped sequences like \65 -> e
@@ -250,26 +263,35 @@ const Styles = (settings: StylesSettings = {}, schema?: Schema): Styles => {
             // Skip properties with double quotes and sequences like \" \' in their names
             // See 'mXSS Attacks: Attacking well-secured Web-Applications by using innerHTML Mutations'
             // https://cure53.de/fp170.pdf
-            if (name.indexOf(invisibleChar) !== -1 || name.indexOf('"') !== -1) {
+            if (
+              name.indexOf(invisibleChar) !== -1 ||
+              name.indexOf('"') !== -1
+            ) {
               continue;
             }
 
             // Don't allow behavior name or expression/comments within the values
-            if (!settings.allow_script_urls && (name === 'behavior' || /expression\s*\(|\/\*|\*\//.test(value))) {
+            if (
+              !settings.allow_script_urls &&
+              (name === "behavior" || /expression\s*\(|\/\*|\*\//.test(value))
+            ) {
               continue;
             }
 
             // Opera will produce 700 instead of bold in their style values
-            if (name === 'font-weight' && value === '700') {
-              value = 'bold';
-            } else if (name === 'color' || name === 'background-color') { // Lowercase colors like RED
+            if (name === "font-weight" && value === "700") {
+              value = "bold";
+            } else if (name === "color" || name === "background-color") {
+              // Lowercase colors like RED
               value = value.toLowerCase();
             }
 
             // Convert RGB colors to HEX
-            if (RgbaColour.getColorFormat(value) === 'rgb') {
+            if (RgbaColour.getColorFormat(value) === "rgb") {
               RgbaColour.fromString(value).each((rgba) => {
-                value = Transformations.rgbaToHexString(RgbaColour.toString(rgba)).toLowerCase();
+                value = Transformations.rgbaToHexString(
+                  RgbaColour.toString(rgba)
+                ).toLowerCase();
               });
             }
 
@@ -279,23 +301,23 @@ const Styles = (settings: StylesSettings = {}, schema?: Schema): Styles => {
           }
         }
         // Compress the styles to reduce it's size for example IE will expand styles
-        compress('border', '', true);
-        compress('border', '-width');
-        compress('border', '-color');
-        compress('border', '-style');
-        compress('padding', '');
-        compress('margin', '');
-        compress2('border', 'border-width', 'border-style', 'border-color');
+        compress("border", "", true);
+        compress("border", "-width");
+        compress("border", "-color");
+        compress("border", "-style");
+        compress("padding", "");
+        compress("margin", "");
+        compress2("border", "border-width", "border-style", "border-color");
 
         // Remove pointless border, IE produces these
-        if (styles.border === 'medium none') {
+        if (styles.border === "medium none") {
           delete styles.border;
         }
 
         // IE 11 will produce a border-image: none when getting the style attribute from <p style="border: 1px solid red"></p>
         // So let us assume it shouldn't be there
-        if (styles['border-image'] === 'none') {
-          delete styles['border-image'];
+        if (styles["border-image"] === "none") {
+          delete styles["border-image"];
         }
       }
 
@@ -311,9 +333,12 @@ const Styles = (settings: StylesSettings = {}, schema?: Schema): Styles => {
      * @return {String} String representation of the style object. For example: `border: 1px solid red`
      */
     serialize: (styles: StyleMap, elementName?: string): string => {
-      let css = '';
+      let css = "";
 
-      const serializeStyles = (elemName: string, validStyleList: Record<string, string[]>) => {
+      const serializeStyles = (
+        elemName: string,
+        validStyleList: Record<string, string[]>
+      ) => {
         const styleList = validStyleList[elemName];
         if (styleList) {
           for (let i = 0, l = styleList.length; i < l; i++) {
@@ -321,7 +346,7 @@ const Styles = (settings: StylesSettings = {}, schema?: Schema): Styles => {
             const value = styles[name];
 
             if (value) {
-              css += (css.length > 0 ? ' ' : '') + name + ': ' + value + ';';
+              css += (css.length > 0 ? " " : "") + name + ": " + value + ";";
             }
           }
         }
@@ -332,7 +357,7 @@ const Styles = (settings: StylesSettings = {}, schema?: Schema): Styles => {
           return true;
         }
 
-        let styleMap = invalidStyles['*'];
+        let styleMap = invalidStyles["*"];
         if (styleMap && styleMap[name]) {
           return false;
         }
@@ -344,19 +369,19 @@ const Styles = (settings: StylesSettings = {}, schema?: Schema): Styles => {
       // Serialize styles according to schema
       if (elementName && validStyles) {
         // Serialize global styles and element specific styles
-        serializeStyles('*', validStyles);
+        serializeStyles("*", validStyles);
         serializeStyles(elementName, validStyles);
       } else {
         // Output the styles in the order they are inside the object
         Obj.each(styles, (value, name) => {
           if (value && isValid(name, elementName)) {
-            css += (css.length > 0 ? ' ' : '') + name + ': ' + value + ';';
+            css += (css.length > 0 ? " " : "") + name + ": " + value + ";";
           }
         });
       }
 
       return css;
-    }
+    },
   };
 
   return self;

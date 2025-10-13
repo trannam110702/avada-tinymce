@@ -1,16 +1,16 @@
-import { Fun, Optional, Optionals, Type } from '@ephox/katamari';
-import { SugarElement, SugarNode, Traverse } from '@ephox/sugar';
+import { Fun, Optional, Optionals, Type } from "avada-ephox-katamari";
+import { SugarElement, SugarNode, Traverse } from "@ephox/sugar";
 
-import type Editor from '../api/Editor';
-import Env from '../api/Env';
-import * as Options from '../api/Options';
-import Delay from '../api/util/Delay';
-import type { EditorEvent } from '../api/util/EventDispatcher';
-import Tools from '../api/util/Tools';
-import VK from '../api/util/VK';
-import * as CaretContainer from '../caret/CaretContainer';
-import * as Empty from '../dom/Empty';
-import * as Rtc from '../Rtc';
+import type Editor from "../api/Editor";
+import Env from "../api/Env";
+import * as Options from "../api/Options";
+import Delay from "../api/util/Delay";
+import type { EditorEvent } from "../api/util/EventDispatcher";
+import Tools from "../api/util/Tools";
+import VK from "../api/util/VK";
+import * as CaretContainer from "../caret/CaretContainer";
+import * as Empty from "../dom/Empty";
+import * as Rtc from "../Rtc";
 
 /**
  * This file includes fixes for various browser quirks it's made to make it easy to add/remove browser specific fixes.
@@ -26,7 +26,11 @@ interface Quirks {
 
 const Quirks = (editor: Editor): Quirks => {
   const each = Tools.each;
-  const BACKSPACE = VK.BACKSPACE, DELETE = VK.DELETE, dom = editor.dom, selection = editor.selection, parser = editor.parser;
+  const BACKSPACE = VK.BACKSPACE,
+    DELETE = VK.DELETE,
+    dom = editor.dom,
+    selection = editor.selection,
+    parser = editor.parser;
   const browser = Env.browser;
   const isGecko = browser.isFirefox();
   const isWebKit = browser.isChromium() || browser.isSafari();
@@ -69,10 +73,10 @@ const Quirks = (editor: Editor): Quirks => {
    */
   const emptyEditorWhenDeleting = () => {
     const serializeRng = (rng: Range) => {
-      const body = dom.create('body');
+      const body = dom.create("body");
       const contents = rng.cloneContents();
       body.appendChild(contents);
-      return selection.serializer.serialize(body, { format: 'html' });
+      return selection.serializer.serialize(body, { format: "html" });
     };
 
     const allContentsSelected = (rng: Range) => {
@@ -85,11 +89,15 @@ const Quirks = (editor: Editor): Quirks => {
       return selection === allSelection;
     };
 
-    editor.on('keydown', (e) => {
+    editor.on("keydown", (e) => {
       const keyCode = e.keyCode;
 
       // Empty the editor if it's needed for example backspace at <p><b>|</b></p>
-      if (!isDefaultPrevented(e) && (keyCode === DELETE || keyCode === BACKSPACE) && editor.selection.isEditable()) {
+      if (
+        !isDefaultPrevented(e) &&
+        (keyCode === DELETE || keyCode === BACKSPACE) &&
+        editor.selection.isEditable()
+      ) {
         const isCollapsed = editor.selection.isCollapsed();
         const body = editor.getBody();
 
@@ -105,7 +113,7 @@ const Quirks = (editor: Editor): Quirks => {
 
         // Manually empty the editor
         e.preventDefault();
-        editor.setContent('');
+        editor.setContent("");
 
         if (body.firstChild && dom.isBlock(body.firstChild)) {
           editor.selection.setCursorLocation(body.firstChild, 0);
@@ -124,7 +132,7 @@ const Quirks = (editor: Editor): Quirks => {
    * This selects the whole body so that backspace/delete logic will delete everything
    */
   const selectAll = () => {
-    editor.shortcuts.add('meta+a', null, 'SelectAll');
+    editor.shortcuts.add("meta+a", null, "SelectAll");
   };
 
   /**
@@ -143,7 +151,7 @@ const Quirks = (editor: Editor): Quirks => {
   const documentElementEditingFocus = () => {
     if (!editor.inline) {
       // Needs to be both down/up due to weird rendering bug on Chrome Windows
-      dom.bind(editor.getDoc(), 'mousedown mouseup', (e) => {
+      dom.bind(editor.getDoc(), "mousedown mouseup", (e) => {
         let rng;
 
         if (e.target === editor.getDoc().documentElement) {
@@ -154,7 +162,7 @@ const Quirks = (editor: Editor): Quirks => {
             editor.getBody().focus();
           }
 
-          if (e.type === 'mousedown') {
+          if (e.type === "mousedown") {
             if (CaretContainer.isCaretContainer(rng.startContainer)) {
               return;
             }
@@ -179,10 +187,10 @@ const Quirks = (editor: Editor): Quirks => {
    * It also fixes a bug on Firefox where it's impossible to delete HR elements.
    */
   const removeHrOnBackspace = () => {
-    editor.on('keydown', (e) => {
+    editor.on("keydown", (e) => {
       if (!isDefaultPrevented(e) && e.keyCode === BACKSPACE) {
         // Check if there is any HR elements this is faster since getRng on IE 7 & 8 is slow
-        if (!editor.getBody().getElementsByTagName('hr').length) {
+        if (!editor.getBody().getElementsByTagName("hr").length) {
           return;
         }
 
@@ -190,13 +198,17 @@ const Quirks = (editor: Editor): Quirks => {
           const node = selection.getNode();
           const previousSibling = node.previousSibling;
 
-          if (node.nodeName === 'HR') {
+          if (node.nodeName === "HR") {
             dom.remove(node);
             e.preventDefault();
             return;
           }
 
-          if (previousSibling && previousSibling.nodeName && previousSibling.nodeName.toLowerCase() === 'hr') {
+          if (
+            previousSibling &&
+            previousSibling.nodeName &&
+            previousSibling.nodeName.toLowerCase() === "hr"
+          ) {
             dom.remove(previousSibling);
             e.preventDefault();
           }
@@ -212,9 +224,10 @@ const Quirks = (editor: Editor): Quirks => {
   const focusBody = () => {
     // Fix for a focus bug in FF 3.x where the body element
     // wouldn't get proper focus if the user clicked on the HTML element
-    if (!Range.prototype.getClientRects) { // Detect getClientRects got introduced in FF 4
-      editor.on('mousedown', (e) => {
-        if (!isDefaultPrevented(e) && e.target.nodeName === 'HTML') {
+    if (!Range.prototype.getClientRects) {
+      // Detect getClientRects got introduced in FF 4
+      editor.on("mousedown", (e) => {
+        if (!isDefaultPrevented(e) && e.target.nodeName === "HTML") {
           const body = editor.getBody();
 
           // Blur the body it's focused but not correctly focused
@@ -235,7 +248,7 @@ const Quirks = (editor: Editor): Quirks => {
    */
   const selectControlElements = () => {
     const visualAidsAnchorClass = Options.getVisualAidsAnchorClass(editor);
-    editor.on('click', (e) => {
+    editor.on("click", (e) => {
       const target = e.target;
 
       // Workaround for bug, http://bugs.webkit.org/show_bug.cgi?id=12250
@@ -247,7 +260,12 @@ const Quirks = (editor: Editor): Quirks => {
         editor.nodeChanged();
       }
 
-      if (target.nodeName === 'A' && dom.hasClass(target, visualAidsAnchorClass) && target.childNodes.length === 0 && dom.isEditable(target.parentNode)) {
+      if (
+        target.nodeName === "A" &&
+        dom.hasClass(target, visualAidsAnchorClass) &&
+        target.childNodes.length === 0 &&
+        dom.isEditable(target.parentNode)
+      ) {
         e.preventDefault();
         selection.select(target);
       }
@@ -259,29 +277,39 @@ const Quirks = (editor: Editor): Quirks => {
    * more details here: https://bugzilla.mozilla.org/show_bug.cgi?id=1959606
    */
   const fixFirefoxImageSelection = () => {
-    const isEditableImage = (node: Node): node is HTMLImageElement => node.nodeName === 'IMG' && editor.dom.isEditable(node);
+    const isEditableImage = (node: Node): node is HTMLImageElement =>
+      node.nodeName === "IMG" && editor.dom.isEditable(node);
 
-    editor.on('mousedown', (e) => {
-      Optionals.lift2(Optional.from(e.clientX), Optional.from(e.clientY), (clientX, clientY) => {
-        const caretPos = editor.getDoc().caretPositionFromPoint(clientX, clientY);
-        const img = caretPos?.offsetNode?.childNodes[caretPos.offset - (caretPos.offset > 0 ? 1 : 0)] || caretPos?.offsetNode;
+    editor.on("mousedown", (e) => {
+      Optionals.lift2(
+        Optional.from(e.clientX),
+        Optional.from(e.clientY),
+        (clientX, clientY) => {
+          const caretPos = editor
+            .getDoc()
+            .caretPositionFromPoint(clientX, clientY);
+          const img =
+            caretPos?.offsetNode?.childNodes[
+              caretPos.offset - (caretPos.offset > 0 ? 1 : 0)
+            ] || caretPos?.offsetNode;
 
-        if (Type.isNonNullable(img) && isEditableImage(img)) {
-          const rect = img.getBoundingClientRect();
-          e.preventDefault();
+          if (Type.isNonNullable(img) && isEditableImage(img)) {
+            const rect = img.getBoundingClientRect();
+            e.preventDefault();
 
-          if (!editor.hasFocus()) {
-            editor.focus();
-          }
+            if (!editor.hasFocus()) {
+              editor.focus();
+            }
 
-          editor.selection.select(img);
-          if (e.clientX < rect.left || e.clientY < rect.top) {
-            editor.selection.collapse(true);
-          } else if (e.clientX > rect.right || e.clientY > rect.bottom) {
-            editor.selection.collapse(false);
+            editor.selection.select(img);
+            if (e.clientX < rect.left || e.clientY < rect.top) {
+              editor.selection.collapse(true);
+            } else if (e.clientX > rect.right || e.clientY > rect.bottom) {
+              editor.selection.collapse(false);
+            }
           }
         }
-      });
+      );
     });
   };
 
@@ -299,13 +327,15 @@ const Quirks = (editor: Editor): Quirks => {
    */
   const removeStylesWhenDeletingAcrossBlockElements = () => {
     const getAttributeApplyFunction = () => {
-      const template = dom.getAttribs(selection.getStart().cloneNode(false) as Element);
+      const template = dom.getAttribs(
+        selection.getStart().cloneNode(false) as Element
+      );
 
       return () => {
         const target = selection.getStart();
 
         if (target !== editor.getBody()) {
-          dom.setAttrib(target, 'style', null);
+          dom.setAttrib(target, "style", null);
 
           each(template, (attr: Attr) => {
             target.setAttributeNode(attr.cloneNode(true) as Attr);
@@ -315,16 +345,23 @@ const Quirks = (editor: Editor): Quirks => {
     };
 
     const isSelectionAcrossElements = () => {
-      return !selection.isCollapsed() &&
-        dom.getParent(selection.getStart(), dom.isBlock) !== dom.getParent(selection.getEnd(), dom.isBlock);
+      return (
+        !selection.isCollapsed() &&
+        dom.getParent(selection.getStart(), dom.isBlock) !==
+          dom.getParent(selection.getEnd(), dom.isBlock)
+      );
     };
 
-    editor.on('keypress', (e) => {
+    editor.on("keypress", (e) => {
       let applyAttributes;
 
-      if (!isDefaultPrevented(e) && (e.keyCode === 8 || e.keyCode === 46) && isSelectionAcrossElements()) {
+      if (
+        !isDefaultPrevented(e) &&
+        (e.keyCode === 8 || e.keyCode === 46) &&
+        isSelectionAcrossElements()
+      ) {
         applyAttributes = getAttributeApplyFunction();
-        editor.getDoc().execCommand('delete', false);
+        editor.getDoc().execCommand("delete", false);
         applyAttributes();
         e.preventDefault();
         return false;
@@ -333,7 +370,7 @@ const Quirks = (editor: Editor): Quirks => {
       }
     });
 
-    dom.bind(editor.getDoc(), 'cut', (e) => {
+    dom.bind(editor.getDoc(), "cut", (e) => {
       if (!isDefaultPrevented(e) && isSelectionAcrossElements()) {
         const applyAttributes = getAttributeApplyFunction();
 
@@ -349,11 +386,15 @@ const Quirks = (editor: Editor): Quirks => {
    * Therefore, disable Backspace when cursor immediately follows a table.
    */
   const disableBackspaceIntoATable = () => {
-    editor.on('keydown', (e) => {
+    editor.on("keydown", (e) => {
       if (!isDefaultPrevented(e) && e.keyCode === BACKSPACE) {
         if (selection.isCollapsed() && selection.getRng().startOffset === 0) {
           const previousSibling = selection.getNode().previousSibling;
-          if (previousSibling && previousSibling.nodeName && previousSibling.nodeName.toLowerCase() === 'table') {
+          if (
+            previousSibling &&
+            previousSibling.nodeName &&
+            previousSibling.nodeName.toLowerCase() === "table"
+          ) {
             e.preventDefault();
             return false;
           }
@@ -374,7 +415,7 @@ const Quirks = (editor: Editor): Quirks => {
    */
   const removeBlockQuoteOnBackSpace = () => {
     // Add block quote deletion handler
-    editor.on('keydown', (e) => {
+    editor.on("keydown", (e) => {
       if (isDefaultPrevented(e) || e.keyCode !== VK.BACKSPACE) {
         return;
       }
@@ -389,14 +430,18 @@ const Quirks = (editor: Editor): Quirks => {
         return;
       }
 
-      while (parent.parentNode && parent.parentNode.firstChild === parent && parent.parentNode !== root) {
+      while (
+        parent.parentNode &&
+        parent.parentNode.firstChild === parent &&
+        parent.parentNode !== root
+      ) {
         parent = parent.parentNode;
       }
 
       // Is the cursor at the beginning of a blockquote?
-      if (parent.nodeName === 'BLOCKQUOTE') {
+      if (parent.nodeName === "BLOCKQUOTE") {
         // Remove the blockquote
-        editor.formatter.toggle('blockquote', undefined, parent);
+        editor.formatter.toggle("blockquote", undefined, parent);
 
         // Move the caret to the beginning of container
         rng = dom.createRng();
@@ -411,26 +456,34 @@ const Quirks = (editor: Editor): Quirks => {
    * Firefox-specific fix for arrow key navigation. In Firefox, users can't move the caret out of a
    * `<figcaption>` element using the left and right arrow keys. This function handles those keystrokes
    * to allow navigation to the previous/next sibling of the figure element.
-  */
+   */
   const arrowInFigcaption = () => {
-    const isFigcaption = SugarNode.isTag('figcaption');
-    editor.on('keydown', (e) => {
+    const isFigcaption = SugarNode.isTag("figcaption");
+    editor.on("keydown", (e) => {
       if (e.keyCode === VK.LEFT || e.keyCode === VK.RIGHT) {
         const currentNode = SugarElement.fromDom(editor.selection.getNode());
         if (isFigcaption(currentNode) && editor.selection.isCollapsed()) {
-          Traverse.parent(currentNode).bind((parent) => {
-            if (editor.selection.getRng().startOffset === 0 && e.keyCode === VK.LEFT) {
-              return Traverse.prevSibling(parent);
-            } else if (editor.selection.getRng().endOffset === currentNode.dom.textContent?.length && e.keyCode === VK.RIGHT) {
-              return Traverse.nextSibling(parent);
-            } else {
-              return Optional.none();
-            }
-          }).each((targetSibling) => {
-            editor.selection.setCursorLocation(targetSibling.dom, 0);
-          });
+          Traverse.parent(currentNode)
+            .bind((parent) => {
+              if (
+                editor.selection.getRng().startOffset === 0 &&
+                e.keyCode === VK.LEFT
+              ) {
+                return Traverse.prevSibling(parent);
+              } else if (
+                editor.selection.getRng().endOffset ===
+                  currentNode.dom.textContent?.length &&
+                e.keyCode === VK.RIGHT
+              ) {
+                return Traverse.nextSibling(parent);
+              } else {
+                return Optional.none();
+              }
+            })
+            .each((targetSibling) => {
+              editor.selection.setCursorLocation(targetSibling.dom, 0);
+            });
         }
-
       }
     });
   };
@@ -442,16 +495,16 @@ const Quirks = (editor: Editor): Quirks => {
     const setOpts = () => {
       refreshContentEditable();
 
-      setEditorCommandState('StyleWithCSS', false);
-      setEditorCommandState('enableInlineTableEditing', false);
+      setEditorCommandState("StyleWithCSS", false);
+      setEditorCommandState("enableInlineTableEditing", false);
 
       if (!Options.getObjectResizing(editor)) {
-        setEditorCommandState('enableObjectResizing', false);
+        setEditorCommandState("enableObjectResizing", false);
       }
     };
 
     if (!Options.isReadOnly(editor)) {
-      editor.on('BeforeExecCommand mousedown', setOpts);
+      editor.on("BeforeExecCommand mousedown", setOpts);
     }
   };
 
@@ -467,26 +520,29 @@ const Quirks = (editor: Editor): Quirks => {
    */
   const addBrAfterLastLinks = () => {
     const fixLinks = () => {
-      each(dom.select('a:not([data-mce-block])'), (node) => {
+      each(dom.select("a:not([data-mce-block])"), (node) => {
         let parentNode: Node | null = node.parentNode;
         const root = dom.getRoot();
 
         if (parentNode?.lastChild === node) {
           while (parentNode && !dom.isBlock(parentNode)) {
-            if (parentNode.parentNode?.lastChild !== parentNode || parentNode === root) {
+            if (
+              parentNode.parentNode?.lastChild !== parentNode ||
+              parentNode === root
+            ) {
               return;
             }
 
             parentNode = parentNode.parentNode;
           }
 
-          dom.add(parentNode, 'br', { 'data-mce-bogus': 1 });
+          dom.add(parentNode, "br", { "data-mce-bogus": 1 });
         }
       });
     };
 
-    editor.on('SetContent ExecCommand', (e) => {
-      if (e.type === 'setcontent' || e.command === 'mceInsertLink') {
+    editor.on("SetContent ExecCommand", (e) => {
+      if (e.type === "setcontent" || e.command === "mceInsertLink") {
         fixLinks();
       }
     });
@@ -497,15 +553,23 @@ const Quirks = (editor: Editor): Quirks => {
    * default we want to change that behavior.
    */
   const setDefaultBlockType = () => {
-    editor.on('init', () => {
-      setEditorCommandState('DefaultParagraphSeparator', Options.getForcedRootBlock(editor));
+    editor.on("init", () => {
+      setEditorCommandState(
+        "DefaultParagraphSeparator",
+        Options.getForcedRootBlock(editor)
+      );
     });
   };
 
   const isAllContentSelected = (editor: Editor): boolean => {
     const body = editor.getBody();
     const rng = editor.selection.getRng();
-    return rng.startContainer === rng.endContainer && rng.startContainer === body && rng.startOffset === 0 && rng.endOffset === body.childNodes.length;
+    return (
+      rng.startContainer === rng.endContainer &&
+      rng.startContainer === body &&
+      rng.startOffset === 0 &&
+      rng.endOffset === body.childNodes.length
+    );
   };
 
   /**
@@ -514,15 +578,19 @@ const Quirks = (editor: Editor): Quirks => {
    */
   const normalizeSelection = () => {
     // Normalize selection for example <b>a</b><i>|a</i> becomes <b>a|</b><i>a</i>
-    editor.on('keyup focusin mouseup', (e) => {
-      // no point to exclude Ctrl+A, since normalization will still run after Ctrl will be unpressed
-      // better exclude any key combinations with the modifiers to avoid double normalization
-      // (also addresses TINY-1130)
-      // The use of isAllContentSelected addresses TINY-4550
-      if (!VK.modifierPressed(e) && !isAllContentSelected(editor)) {
-        selection.normalize();
-      }
-    }, true);
+    editor.on(
+      "keyup focusin mouseup",
+      (e) => {
+        // no point to exclude Ctrl+A, since normalization will still run after Ctrl will be unpressed
+        // better exclude any key combinations with the modifiers to avoid double normalization
+        // (also addresses TINY-1130)
+        // The use of isAllContentSelected addresses TINY-4550
+        if (!VK.modifierPressed(e) && !isAllContentSelected(editor)) {
+          selection.normalize();
+        }
+      },
+      true
+    );
   };
 
   /**
@@ -530,11 +598,11 @@ const Quirks = (editor: Editor): Quirks => {
    */
   const showBrokenImageIcon = () => {
     editor.contentStyles.push(
-      'img:-moz-broken {' +
-      '-moz-force-broken-image-icon:1;' +
-      'min-width:24px;' +
-      'min-height:24px' +
-      '}'
+      "img:-moz-broken {" +
+        "-moz-force-broken-image-icon:1;" +
+        "min-width:24px;" +
+        "min-height:24px" +
+        "}"
     );
   };
 
@@ -547,7 +615,7 @@ const Quirks = (editor: Editor): Quirks => {
    */
   const restoreFocusOnKeyDown = () => {
     if (!editor.inline) {
-      editor.on('keydown', () => {
+      editor.on("keydown", () => {
         if (document.activeElement === document.body) {
           editor.getWin().focus();
         }
@@ -566,11 +634,11 @@ const Quirks = (editor: Editor): Quirks => {
    */
   const bodyHeight = () => {
     if (!editor.inline) {
-      editor.contentStyles.push('body {min-height: 150px}');
-      editor.on('click', (e) => {
+      editor.contentStyles.push("body {min-height: 150px}");
+      editor.on("click", (e) => {
         let rng;
 
-        if (e.target.nodeName === 'HTML') {
+        if (e.target.nodeName === "HTML") {
           // Need to store away non collapsed ranges since the focus call will mess that up see #7382
           rng = editor.selection.getRng();
           editor.getBody().focus();
@@ -588,12 +656,22 @@ const Quirks = (editor: Editor): Quirks => {
    */
   const blockCmdArrowNavigation = () => {
     if (isMac) {
-      editor.on('keydown', (e) => {
-        if (VK.metaKeyPressed(e) && !e.shiftKey && (e.keyCode === 37 || e.keyCode === 39)) {
+      editor.on("keydown", (e) => {
+        if (
+          VK.metaKeyPressed(e) &&
+          !e.shiftKey &&
+          (e.keyCode === 37 || e.keyCode === 39)
+        ) {
           e.preventDefault();
           // The modify component isn't part of the standard spec, so we need to add the type here
-          const selection = editor.selection.getSel() as Selection & { modify: Function };
-          selection.modify('move', e.keyCode === 37 ? 'backward' : 'forward', 'lineboundary');
+          const selection = editor.selection.getSel() as Selection & {
+            modify: Function;
+          };
+          selection.modify(
+            "move",
+            e.keyCode === 37 ? "backward" : "forward",
+            "lineboundary"
+          );
         }
       });
     }
@@ -605,18 +683,20 @@ const Quirks = (editor: Editor): Quirks => {
    * 2) If you hold down the finger it will display the link/image touch callout menu.
    */
   const tapLinksAndImages = () => {
-    editor.on('click', (e) => {
+    editor.on("click", (e) => {
       let elm = e.target;
 
       do {
-        if (elm.tagName === 'A') {
+        if (elm.tagName === "A") {
           e.preventDefault();
           return;
         }
       } while ((elm = elm.parentNode));
     });
 
-    editor.contentStyles.push('.mce-content-body {-webkit-touch-callout: none}');
+    editor.contentStyles.push(
+      ".mce-content-body {-webkit-touch-callout: none}"
+    );
   };
 
   /**
@@ -681,8 +761,8 @@ const Quirks = (editor: Editor): Quirks => {
    * For example this: <form><button></form>
    */
   const blockFormSubmitInsideEditor = () => {
-    editor.on('init', () => {
-      editor.dom.bind(editor.getBody(), 'submit', (e) => {
+    editor.on("init", () => {
+      editor.dom.bind(editor.getBody(), "submit", (e) => {
         e.preventDefault();
       });
     });
@@ -697,11 +777,11 @@ const Quirks = (editor: Editor): Quirks => {
    *  3) Paste and it will add BR element to table cell.
    */
   const removeAppleInterchangeBrs = () => {
-    parser.addNodeFilter('br', (nodes) => {
+    parser.addNodeFilter("br", (nodes) => {
       let i = nodes.length;
 
       while (i--) {
-        if (nodes[i].attr('class') === 'Apple-interchange-newline') {
+        if (nodes[i].attr("class") === "Apple-interchange-newline") {
           nodes[i].remove();
         }
       }
@@ -718,7 +798,7 @@ const Quirks = (editor: Editor): Quirks => {
 
     // Weird, wheres that cursor selection?
     const sel = editor.selection.getSel();
-    return (!sel || !sel.rangeCount || sel.rangeCount === 0);
+    return !sel || !sel.rangeCount || sel.rangeCount === 0;
   };
 
   const setupRtc = () => {
@@ -798,7 +878,7 @@ const Quirks = (editor: Editor): Quirks => {
 
   return {
     refreshContentEditable,
-    isHidden
+    isHidden,
   };
 };
 

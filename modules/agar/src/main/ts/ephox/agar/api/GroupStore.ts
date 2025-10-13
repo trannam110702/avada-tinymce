@@ -1,4 +1,4 @@
-import { Merger } from '@ephox/katamari';
+import { Merger } from "avada-ephox-katamari";
 
 export interface GroupStore<T> {
   readonly record: (prop: string, elem: T) => void;
@@ -18,6 +18,6 @@ export const GroupStore = <T = any>(): GroupStore<T> => {
 
   return {
     record,
-    get
+    get,
   };
 };

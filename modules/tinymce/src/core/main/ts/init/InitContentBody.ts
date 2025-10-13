@@ -1,4 +1,4 @@
-import { Arr, Obj, Type } from "@ephox/katamari";
+import { Arr, Obj, Type } from "avada-ephox-katamari";
 import {
   Attribute,
   Insert,

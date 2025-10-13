@@ -1,144 +1,180 @@
-import { FocusTools, Mouse } from '@ephox/agar';
-import { describe, it } from '@ephox/bedrock-client';
-import { Fun } from '@ephox/katamari';
-import { SugarBody, SugarDocument } from '@ephox/sugar';
-import { TinyHooks, TinyUiActions } from '@ephox/wrap-mcagar';
-import { assert } from 'chai';
+import { FocusTools, Mouse } from "avada-ephox-agar";
+import { describe, it } from "@ephox/bedrock-client";
+import { Fun } from "avada-ephox-katamari";
+import { SugarBody, SugarDocument } from "@ephox/sugar";
+import { TinyHooks, TinyUiActions } from "@ephox/wrap-mcagar";
+import { assert } from "chai";
 
-import type Editor from 'tinymce/core/api/Editor';
-import type { WindowEvent } from 'tinymce/core/api/EventTypes';
-import type { EditorEvent } from 'tinymce/core/api/util/EventDispatcher';
+import type Editor from "tinymce/core/api/Editor";
+import type { WindowEvent } from "tinymce/core/api/EventTypes";
+import type { EditorEvent } from "tinymce/core/api/util/EventDispatcher";
 
-describe('browser.tinymce.core.WindowManagerTest', () => {
-  const hook = TinyHooks.bddSetupLight<Editor>({
-    add_unload_trigger: false,
-    disable_nodechange: true,
-    indent: false,
-    entities: 'raw',
-    base_url: '/project/tinymce/js/tinymce'
-  }, []);
+describe("browser.tinymce.core.WindowManagerTest", () => {
+  const hook = TinyHooks.bddSetupLight<Editor>(
+    {
+      add_unload_trigger: false,
+      disable_nodechange: true,
+      indent: false,
+      entities: "raw",
+      base_url: "/project/tinymce/js/tinymce",
+    },
+    []
+  );
 
-  it('OpenWindow/CloseWindow events', () => {
+  it("OpenWindow/CloseWindow events", () => {
     const editor = hook.editor();
     let openWindowArgs: EditorEvent<WindowEvent<any>> | undefined;
     let closeWindowArgs: EditorEvent<WindowEvent<any>> | undefined;
 
-    editor.on('CloseWindow', (e) => {
+    editor.on("CloseWindow", (e) => {
       closeWindowArgs = e;
     });
 
-    editor.on('OpenWindow', (e) => {
+    editor.on("OpenWindow", (e) => {
       openWindowArgs = e;
       editor.windowManager.close();
     });
 
     editor.windowManager.open({
-      title: 'Find and Replace',
+      title: "Find and Replace",
       body: {
-        type: 'panel',
-        items: []
+        type: "panel",
+        items: [],
       },
-      buttons: []
+      buttons: [],
     });
 
-    assert.equal(openWindowArgs?.type, 'openwindow');
-    assert.equal(closeWindowArgs?.type, 'closewindow');
+    assert.equal(openWindowArgs?.type, "openwindow");
+    assert.equal(closeWindowArgs?.type, "closewindow");
 
-    editor.off('CloseWindow OpenWindow');
+    editor.off("CloseWindow OpenWindow");
   });
 
   const openDialog = (editor: Editor) => {
     editor.windowManager.open({
-      title: 'Dialog 1',
+      title: "Dialog 1",
       body: {
-        type: 'panel',
+        type: "panel",
         items: [
           {
-            type: 'button',
-            text: 'confirm',
-            name: 'confirm'
+            type: "button",
+            text: "confirm",
+            name: "confirm",
           },
           {
-            type: 'button',
-            text: 'alert',
-            name: 'alert'
+            type: "button",
+            text: "alert",
+            name: "alert",
           },
           {
-            type: 'button',
-            text: 'dialog',
-            name: 'dialog'
-          }
-        ]
+            type: "button",
+            text: "dialog",
+            name: "dialog",
+          },
+        ],
       },
       buttons: [],
       onAction: (_, button: { name: string }) => {
-        if (button.name === 'confirm') {
-          editor.windowManager.confirm('Ok?', Fun.noop);
+        if (button.name === "confirm") {
+          editor.windowManager.confirm("Ok?", Fun.noop);
         }
-        if (button.name === 'alert') {
-          editor.windowManager.alert('This is an alert');
+        if (button.name === "alert") {
+          editor.windowManager.alert("This is an alert");
         }
-        if (button.name === 'dialog') {
+        if (button.name === "dialog") {
           editor.windowManager.open({
-            title: 'Dialog 2',
+            title: "Dialog 2",
             body: {
-              type: 'panel',
+              type: "panel",
               items: [
                 {
-                  type: 'input',
-                  name: 'input',
-                }
-              ]
+                  type: "input",
+                  name: "input",
+                },
+              ],
             },
-            buttons: []
+            buttons: [],
           });
         }
-      }
+      },
     });
   };
 
-  it('TINY-12038: Focus is restored to the dialog after closing confirmation dialog', async () => {
+  it("TINY-12038: Focus is restored to the dialog after closing confirmation dialog", async () => {
     const editor = hook.editor();
     openDialog(editor);
-    await TinyUiActions.pWaitForDialogByTitle(editor, 'Dialog 1');
-    const triggerButtonSelector = '[role="dialog"] button[data-mce-name="confirm"]';
+    await TinyUiActions.pWaitForDialogByTitle(editor, "Dialog 1");
+    const triggerButtonSelector =
+      '[role="dialog"] button[data-mce-name="confirm"]';
 
     Mouse.trueClickOn(SugarBody.body(), triggerButtonSelector);
-    await TinyUiActions.pWaitForPopup(editor, '.tox-confirm-dialog');
-    await FocusTools.pTryOnSelector('Focus should be inside confirmation dialog', SugarDocument.getDocument(), '[role="dialog"].tox-confirm-dialog button:contains("Yes")');
-    TinyUiActions.clickOnUi(editor, '[role="dialog"].tox-confirm-dialog button:contains("Yes")');
+    await TinyUiActions.pWaitForPopup(editor, ".tox-confirm-dialog");
+    await FocusTools.pTryOnSelector(
+      "Focus should be inside confirmation dialog",
+      SugarDocument.getDocument(),
+      '[role="dialog"].tox-confirm-dialog button:contains("Yes")'
+    );
+    TinyUiActions.clickOnUi(
+      editor,
+      '[role="dialog"].tox-confirm-dialog button:contains("Yes")'
+    );
 
-    await FocusTools.pTryOnSelector('Focus should be restored to the trigger button', SugarDocument.getDocument(), triggerButtonSelector);
-    TinyUiActions.closeDialogByTitle(editor, 'Dialog 1');
+    await FocusTools.pTryOnSelector(
+      "Focus should be restored to the trigger button",
+      SugarDocument.getDocument(),
+      triggerButtonSelector
+    );
+    TinyUiActions.closeDialogByTitle(editor, "Dialog 1");
   });
 
-  it('TINY-12038: Focus is restored to the dialog after closing an alert', async () => {
+  it("TINY-12038: Focus is restored to the dialog after closing an alert", async () => {
     const editor = hook.editor();
     openDialog(editor);
-    await TinyUiActions.pWaitForDialogByTitle(editor, 'Dialog 1');
-    const triggerButtonSelector = '[role="dialog"] button[data-mce-name="alert"]';
+    await TinyUiActions.pWaitForDialogByTitle(editor, "Dialog 1");
+    const triggerButtonSelector =
+      '[role="dialog"] button[data-mce-name="alert"]';
 
     Mouse.trueClickOn(SugarBody.body(), triggerButtonSelector);
-    await TinyUiActions.pWaitForPopup(editor, '.tox-alert-dialog');
-    await FocusTools.pTryOnSelector('Focus should be inside alert dialog', SugarDocument.getDocument(), '[role="dialog"].tox-alert-dialog button:contains("OK")');
-    TinyUiActions.clickOnUi(editor, '[role="dialog"].tox-alert-dialog button:contains("OK")');
+    await TinyUiActions.pWaitForPopup(editor, ".tox-alert-dialog");
+    await FocusTools.pTryOnSelector(
+      "Focus should be inside alert dialog",
+      SugarDocument.getDocument(),
+      '[role="dialog"].tox-alert-dialog button:contains("OK")'
+    );
+    TinyUiActions.clickOnUi(
+      editor,
+      '[role="dialog"].tox-alert-dialog button:contains("OK")'
+    );
 
-    await FocusTools.pTryOnSelector('Focus should be restored to the trigger button', SugarDocument.getDocument(), triggerButtonSelector);
-    TinyUiActions.closeDialogByTitle(editor, 'Dialog 1');
+    await FocusTools.pTryOnSelector(
+      "Focus should be restored to the trigger button",
+      SugarDocument.getDocument(),
+      triggerButtonSelector
+    );
+    TinyUiActions.closeDialogByTitle(editor, "Dialog 1");
   });
 
-  it('TINY-12038: Focus is restored to the dialog after closing second dialog', async () => {
+  it("TINY-12038: Focus is restored to the dialog after closing second dialog", async () => {
     const editor = hook.editor();
     openDialog(editor);
-    await TinyUiActions.pWaitForDialogByTitle(editor, 'Dialog 1');
-    const triggerButtonSelector = '[role="dialog"] button[data-mce-name="dialog"]';
+    await TinyUiActions.pWaitForDialogByTitle(editor, "Dialog 1");
+    const triggerButtonSelector =
+      '[role="dialog"] button[data-mce-name="dialog"]';
 
     Mouse.trueClickOn(SugarBody.body(), triggerButtonSelector);
-    await TinyUiActions.pWaitForDialogByTitle(editor, 'Dialog 2');
-    await FocusTools.pTryOnSelector('Focus should be inside Dialog 2', SugarDocument.getDocument(), 'input');
-    TinyUiActions.closeDialogByTitle(editor, 'Dialog 2');
+    await TinyUiActions.pWaitForDialogByTitle(editor, "Dialog 2");
+    await FocusTools.pTryOnSelector(
+      "Focus should be inside Dialog 2",
+      SugarDocument.getDocument(),
+      "input"
+    );
+    TinyUiActions.closeDialogByTitle(editor, "Dialog 2");
 
-    await FocusTools.pTryOnSelector('Focus should be restored to the trigger button', SugarDocument.getDocument(), triggerButtonSelector);
-    TinyUiActions.closeDialogByTitle(editor, 'Dialog 1');
+    await FocusTools.pTryOnSelector(
+      "Focus should be restored to the trigger button",
+      SugarDocument.getDocument(),
+      triggerButtonSelector
+    );
+    TinyUiActions.closeDialogByTitle(editor, "Dialog 1");
   });
 });

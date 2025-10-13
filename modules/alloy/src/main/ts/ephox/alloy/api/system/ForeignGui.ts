@@ -1,22 +1,30 @@
-import { FieldSchema, StructureSchema } from '@ephox/boulder';
-import { Arr, Obj, type Optional } from '@ephox/katamari';
-import { DomEvent, type EventArgs, Insert, type SugarElement } from '@ephox/sugar';
+import { FieldSchema, StructureSchema } from "@ephox/boulder";
+import { Arr, Obj, type Optional } from "avada-ephox-katamari";
+import {
+  DomEvent,
+  type EventArgs,
+  Insert,
+  type SugarElement,
+} from "@ephox/sugar";
 
-import type { UncurriedHandler } from '../../events/EventRegistry';
-import * as SimulatedEvent from '../../events/SimulatedEvent';
-import ForeignCache from '../../foreign/ForeignCache';
-import * as Tagger from '../../registry/Tagger';
-import type { AlloyBehaviourRecord } from '../behaviour/Behaviour';
-import type { AlloyComponent } from '../component/ComponentApi';
-import * as GuiFactory from '../component/GuiFactory';
-import type { AlloyEventRecord } from '../events/AlloyEvents';
+import type { UncurriedHandler } from "../../events/EventRegistry";
+import * as SimulatedEvent from "../../events/SimulatedEvent";
+import ForeignCache from "../../foreign/ForeignCache";
+import * as Tagger from "../../registry/Tagger";
+import type { AlloyBehaviourRecord } from "../behaviour/Behaviour";
+import type { AlloyComponent } from "../component/ComponentApi";
+import * as GuiFactory from "../component/GuiFactory";
+import type { AlloyEventRecord } from "../events/AlloyEvents";
 
-import * as Gui from './Gui';
+import * as Gui from "./Gui";
 
 export interface ForeignGuiSpec {
   readonly root: SugarElement<Node>;
   readonly dispatchers: Dispatcher[];
-  readonly insertion?: (root: SugarElement<Node>, system: Gui.GuiSystem) => void;
+  readonly insertion?: (
+    root: SugarElement<Node>,
+    system: Gui.GuiSystem
+  ) => void;
 }
 
 export interface DispatchedAlloyConfig {
@@ -26,7 +34,9 @@ export interface DispatchedAlloyConfig {
 }
 
 export interface Dispatcher {
-  readonly getTarget: (elem: SugarElement<Node>) => Optional<SugarElement<Node>>;
+  readonly getTarget: (
+    elem: SugarElement<Node>
+  ) => Optional<SugarElement<Node>>;
   readonly alloyConfig: DispatchedAlloyConfig;
 }
 
@@ -48,16 +58,19 @@ export interface ForeignGuiConnection {
 }
 
 const schema = StructureSchema.objOfOnly([
-  FieldSchema.required('root'),
-  FieldSchema.requiredArrayOfObj('dispatchers', [
+  FieldSchema.required("root"),
+  FieldSchema.requiredArrayOfObj("dispatchers", [
     // Given the initial target, what is the target of this particular behaviour?
-    FieldSchema.required('getTarget'),
+    FieldSchema.required("getTarget"),
     // The configuration for the behaviours
-    FieldSchema.required('alloyConfig')
+    FieldSchema.required("alloyConfig"),
   ]),
-  FieldSchema.defaulted('insertion', (root: SugarElement<Node>, system: AlloyComponent) => {
-    Insert.append(root, system.element);
-  })
+  FieldSchema.defaulted(
+    "insertion",
+    (root: SugarElement<Node>, system: AlloyComponent) => {
+      Insert.append(root, system.element);
+    }
+  ),
 ]);
 
 /*
@@ -95,33 +108,49 @@ const schema = StructureSchema.objOfOnly([
 
 // Not all events are supported at the moment
 const supportedEvents = [
-  'click', 'mousedown', 'mousemove', 'touchstart', 'touchend', 'gesturestart', 'touchmove'
+  "click",
+  "mousedown",
+  "mousemove",
+  "touchstart",
+  "touchend",
+  "gesturestart",
+  "touchmove",
 ];
 
 // Find the dispatcher information for the target if available. Note, the
 // dispatcher may also change the target.
-const findDispatcher = (dispatchers: Dispatcher[], target: SugarElement<Node>): Optional<DispatcherMission> =>
-  Arr.findMap(dispatchers, (dispatcher: Dispatcher) => dispatcher.getTarget(target).map((newTarget) => ({
-    target: newTarget,
-    dispatcher
-  })));
-
-const getProxy = <T extends SimulatedEvent.EventFormat>(event: T, target: SugarElement<Node>) => {
-  // Setup the component wrapping for the target element
-  const component = GuiFactory.build(
-    GuiFactory.external({ element: target })
+const findDispatcher = (
+  dispatchers: Dispatcher[],
+  target: SugarElement<Node>
+): Optional<DispatcherMission> =>
+  Arr.findMap(dispatchers, (dispatcher: Dispatcher) =>
+    dispatcher.getTarget(target).map((newTarget) => ({
+      target: newTarget,
+      dispatcher,
+    }))
   );
+
+const getProxy = <T extends SimulatedEvent.EventFormat>(
+  event: T,
+  target: SugarElement<Node>
+) => {
+  // Setup the component wrapping for the target element
+  const component = GuiFactory.build(GuiFactory.external({ element: target }));
 
   const simulatedEvent = SimulatedEvent.fromTarget(event, target);
 
   return {
     component,
-    simulatedEvent
+    simulatedEvent,
   };
 };
 
 const engage = (spec: ForeignGuiSpec): ForeignGuiConnection => {
-  const detail: ForeignGuiDetail = StructureSchema.asRawOrDie('ForeignGui', schema, spec);
+  const detail: ForeignGuiDetail = StructureSchema.asRawOrDie(
+    "ForeignGui",
+    schema,
+    spec
+  );
 
   // Creates an inner GUI and inserts it appropriately. This will be used
   // as the system for all behaviours
@@ -130,11 +159,17 @@ const engage = (spec: ForeignGuiSpec): ForeignGuiConnection => {
 
   const cache = ForeignCache();
 
-  const domEvents = Arr.map(supportedEvents, (type) => DomEvent.bind(detail.root, type, (event) => {
-    dispatchTo(type, event);
-  }));
+  const domEvents = Arr.map(supportedEvents, (type) =>
+    DomEvent.bind(detail.root, type, (event) => {
+      dispatchTo(type, event);
+    })
+  );
 
-  const proxyFor = <T extends SimulatedEvent.EventFormat>(event: T, target: SugarElement<Node>, descHandler: UncurriedHandler) => {
+  const proxyFor = <T extends SimulatedEvent.EventFormat>(
+    event: T,
+    target: SugarElement<Node>,
+    descHandler: UncurriedHandler
+  ) => {
     // create a simple alloy wrapping around the element, and add it to the world
     const proxy = getProxy(event, target);
     const component = proxy.component;
@@ -167,9 +202,11 @@ const engage = (spec: ForeignGuiSpec): ForeignGuiConnection => {
 
     // Find if the target has an assigned dispatcher
     findDispatcher(detail.dispatchers, event.target).each((mission) => {
-
       // get any info for this current element, creating it if necessary
-      const data = cache.getEvents(mission.target, mission.dispatcher.alloyConfig);
+      const data = cache.getEvents(
+        mission.target,
+        mission.dispatcher.alloyConfig
+      );
       const events = data.evts;
 
       // if this dispatcher defines this event, proxy it and fire the handler
@@ -195,10 +232,8 @@ const engage = (spec: ForeignGuiSpec): ForeignGuiConnection => {
   return {
     dispatchTo,
     unproxy,
-    disengage
+    disengage,
   };
 };
 
-export {
-  engage
-};
+export { engage };

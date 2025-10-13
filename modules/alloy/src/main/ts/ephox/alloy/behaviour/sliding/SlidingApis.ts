@@ -1,40 +1,60 @@
-import { Optional } from '@ephox/katamari';
-import { Class, Classes, Css, type SugarElement } from '@ephox/sugar';
+import { Optional } from "avada-ephox-katamari";
+import { Class, Classes, Css, type SugarElement } from "@ephox/sugar";
 
-import type { AlloyComponent } from '../../api/component/ComponentApi';
+import type { AlloyComponent } from "../../api/component/ComponentApi";
 
-import type { SlidingConfig, SlidingState } from './SlidingTypes';
-import { getAnimationRoot } from './SlidingUtils';
+import type { SlidingConfig, SlidingState } from "./SlidingTypes";
+import { getAnimationRoot } from "./SlidingUtils";
 
 const getDimensionProperty = (slideConfig: SlidingConfig): string =>
   slideConfig.dimension.property;
 
-const getDimension = (slideConfig: SlidingConfig, elem: SugarElement<HTMLElement>): string =>
-  slideConfig.dimension.getDimension(elem);
+const getDimension = (
+  slideConfig: SlidingConfig,
+  elem: SugarElement<HTMLElement>
+): string => slideConfig.dimension.getDimension(elem);
 
-const disableTransitions = (component: AlloyComponent, slideConfig: SlidingConfig): void => {
+const disableTransitions = (
+  component: AlloyComponent,
+  slideConfig: SlidingConfig
+): void => {
   const root = getAnimationRoot(component, slideConfig);
-  Classes.remove(root, [ slideConfig.shrinkingClass, slideConfig.growingClass ]);
+  Classes.remove(root, [slideConfig.shrinkingClass, slideConfig.growingClass]);
 };
 
-const setShrunk = (component: AlloyComponent, slideConfig: SlidingConfig): void => {
+const setShrunk = (
+  component: AlloyComponent,
+  slideConfig: SlidingConfig
+): void => {
   Class.remove(component.element, slideConfig.openClass);
   Class.add(component.element, slideConfig.closedClass);
-  Css.set(component.element, getDimensionProperty(slideConfig), '0px');
+  Css.set(component.element, getDimensionProperty(slideConfig), "0px");
   Css.reflow(component.element);
 };
 
-const setGrown = (component: AlloyComponent, slideConfig: SlidingConfig): void => {
+const setGrown = (
+  component: AlloyComponent,
+  slideConfig: SlidingConfig
+): void => {
   Class.remove(component.element, slideConfig.closedClass);
   Class.add(component.element, slideConfig.openClass);
   Css.remove(component.element, getDimensionProperty(slideConfig));
 };
 
-const doImmediateShrink = (component: AlloyComponent, slideConfig: SlidingConfig, slideState: SlidingState, _calculatedSize: Optional<string>): void => {
+const doImmediateShrink = (
+  component: AlloyComponent,
+  slideConfig: SlidingConfig,
+  slideState: SlidingState,
+  _calculatedSize: Optional<string>
+): void => {
   slideState.setCollapsed();
 
   // Force current dimension to begin transition
-  Css.set(component.element, getDimensionProperty(slideConfig), getDimension(slideConfig, component.element));
+  Css.set(
+    component.element,
+    getDimensionProperty(slideConfig),
+    getDimension(slideConfig, component.element)
+  );
   // TINY-8710: we don't think reflow is required (as has been done elsewhere) as the animation is not needed
 
   disableTransitions(component, slideConfig);
@@ -44,8 +64,15 @@ const doImmediateShrink = (component: AlloyComponent, slideConfig: SlidingConfig
   slideConfig.onShrunk(component);
 };
 
-const doStartShrink = (component: AlloyComponent, slideConfig: SlidingConfig, slideState: SlidingState, calculatedSize: Optional<string>): void => {
-  const size = calculatedSize.getOrThunk(() => getDimension(slideConfig, component.element));
+const doStartShrink = (
+  component: AlloyComponent,
+  slideConfig: SlidingConfig,
+  slideState: SlidingState,
+  calculatedSize: Optional<string>
+): void => {
+  const size = calculatedSize.getOrThunk(() =>
+    getDimension(slideConfig, component.element)
+  );
   slideState.setCollapsed();
 
   // Force current dimension to begin transition
@@ -60,15 +87,23 @@ const doStartShrink = (component: AlloyComponent, slideConfig: SlidingConfig, sl
 };
 
 // A "smartShrink" will do an immediate shrink if no shrinking is scheduled to happen
-const doStartSmartShrink = (component: AlloyComponent, slideConfig: SlidingConfig, slideState: SlidingState): void => {
+const doStartSmartShrink = (
+  component: AlloyComponent,
+  slideConfig: SlidingConfig,
+  slideState: SlidingState
+): void => {
   const size: string = getDimension(slideConfig, component.element);
-  const shrinker = size === '0px' ? doImmediateShrink : doStartShrink;
+  const shrinker = size === "0px" ? doImmediateShrink : doStartShrink;
   shrinker(component, slideConfig, slideState, Optional.some(size));
 };
 
 // Showing is complex due to the inability to transition to "auto".
 // We also can't cache the dimension as the parents may have resized since it was last shown.
-const doStartGrow = (component: AlloyComponent, slideConfig: SlidingConfig, slideState: SlidingState): void => {
+const doStartGrow = (
+  component: AlloyComponent,
+  slideConfig: SlidingConfig,
+  slideState: SlidingState
+): void => {
   // Start the growing animation styles
   const root = getAnimationRoot(component, slideConfig);
 
@@ -104,7 +139,11 @@ const doStartGrow = (component: AlloyComponent, slideConfig: SlidingConfig, slid
   slideConfig.onStartGrow(component);
 };
 
-const refresh = (component: AlloyComponent, slideConfig: SlidingConfig, slideState: SlidingState): void => {
+const refresh = (
+  component: AlloyComponent,
+  slideConfig: SlidingConfig,
+  slideState: SlidingState
+): void => {
   if (slideState.isExpanded()) {
     Css.remove(component.element, getDimensionProperty(slideConfig));
     const fullSize = getDimension(slideConfig, component.element);
@@ -112,52 +151,95 @@ const refresh = (component: AlloyComponent, slideConfig: SlidingConfig, slideSta
   }
 };
 
-const grow = (component: AlloyComponent, slideConfig: SlidingConfig, slideState: SlidingState): void => {
+const grow = (
+  component: AlloyComponent,
+  slideConfig: SlidingConfig,
+  slideState: SlidingState
+): void => {
   if (!slideState.isExpanded()) {
     doStartGrow(component, slideConfig, slideState);
   }
 };
 
-const shrink = (component: AlloyComponent, slideConfig: SlidingConfig, slideState: SlidingState): void => {
+const shrink = (
+  component: AlloyComponent,
+  slideConfig: SlidingConfig,
+  slideState: SlidingState
+): void => {
   if (slideState.isExpanded()) {
     doStartSmartShrink(component, slideConfig, slideState);
   }
 };
 
-const immediateShrink = (component: AlloyComponent, slideConfig: SlidingConfig, slideState: SlidingState): void => {
+const immediateShrink = (
+  component: AlloyComponent,
+  slideConfig: SlidingConfig,
+  slideState: SlidingState
+): void => {
   if (slideState.isExpanded()) {
     doImmediateShrink(component, slideConfig, slideState, Optional.none());
   }
 };
 
-const hasGrown = (component: AlloyComponent, slideConfig: SlidingConfig, slideState: SlidingState): boolean =>
-  slideState.isExpanded();
+const hasGrown = (
+  component: AlloyComponent,
+  slideConfig: SlidingConfig,
+  slideState: SlidingState
+): boolean => slideState.isExpanded();
 
-const hasShrunk = (component: AlloyComponent, slideConfig: SlidingConfig, slideState: SlidingState): boolean =>
-  slideState.isCollapsed();
+const hasShrunk = (
+  component: AlloyComponent,
+  slideConfig: SlidingConfig,
+  slideState: SlidingState
+): boolean => slideState.isCollapsed();
 
-const isGrowing = (component: AlloyComponent, slideConfig: SlidingConfig, _slideState: SlidingState): boolean => {
+const isGrowing = (
+  component: AlloyComponent,
+  slideConfig: SlidingConfig,
+  _slideState: SlidingState
+): boolean => {
   const root = getAnimationRoot(component, slideConfig);
   return Class.has(root, slideConfig.growingClass) === true;
 };
 
-const isShrinking = (component: AlloyComponent, slideConfig: SlidingConfig, _slideState: SlidingState): boolean => {
+const isShrinking = (
+  component: AlloyComponent,
+  slideConfig: SlidingConfig,
+  _slideState: SlidingState
+): boolean => {
   const root = getAnimationRoot(component, slideConfig);
   return Class.has(root, slideConfig.shrinkingClass) === true;
 };
 
-const isTransitioning = (component: AlloyComponent, slideConfig: SlidingConfig, slideState: SlidingState): boolean =>
-  isGrowing(component, slideConfig, slideState) || isShrinking(component, slideConfig, slideState);
+const isTransitioning = (
+  component: AlloyComponent,
+  slideConfig: SlidingConfig,
+  slideState: SlidingState
+): boolean =>
+  isGrowing(component, slideConfig, slideState) ||
+  isShrinking(component, slideConfig, slideState);
 
-const toggleGrow = (component: AlloyComponent, slideConfig: SlidingConfig, slideState: SlidingState): void => {
+const toggleGrow = (
+  component: AlloyComponent,
+  slideConfig: SlidingConfig,
+  slideState: SlidingState
+): void => {
   const f = slideState.isExpanded() ? doStartSmartShrink : doStartGrow;
   f(component, slideConfig, slideState);
 };
 
-const immediateGrow = (component: AlloyComponent, slideConfig: SlidingConfig, slideState: SlidingState): void => {
+const immediateGrow = (
+  component: AlloyComponent,
+  slideConfig: SlidingConfig,
+  slideState: SlidingState
+): void => {
   if (!slideState.isExpanded()) {
     setGrown(component, slideConfig);
-    Css.set(component.element, getDimensionProperty(slideConfig), getDimension(slideConfig, component.element));
+    Css.set(
+      component.element,
+      getDimensionProperty(slideConfig),
+      getDimension(slideConfig, component.element)
+    );
     // TINY-8710: we don't think reflow is required (as has been done elsewhere) as the animation is not needed
     // Keep disableTransition to handle the case where it's part way through transitioning
     disableTransitions(component, slideConfig);
@@ -179,5 +261,5 @@ export {
   isTransitioning,
   toggleGrow,
   disableTransitions,
-  immediateGrow
+  immediateGrow,
 };

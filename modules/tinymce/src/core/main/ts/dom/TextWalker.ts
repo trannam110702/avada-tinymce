@@ -1,20 +1,24 @@
-import { Fun, Optional } from '@ephox/katamari';
+import { Fun, Optional } from "avada-ephox-katamari";
 
-import DomTreeWalker from '../api/dom/TreeWalker';
+import DomTreeWalker from "../api/dom/TreeWalker";
 
-import * as NodeType from './NodeType';
+import * as NodeType from "./NodeType";
 
 interface TextWalker {
-  current (): Optional<Text>;
-  next (): Optional<Text>;
-  prev (): Optional<Text>;
-  prev2 (): Optional<Text>;
+  current(): Optional<Text>;
+  next(): Optional<Text>;
+  prev(): Optional<Text>;
+  prev2(): Optional<Text>;
 }
 
-const TextWalker = (startNode: Node, rootNode: Node, isBoundary: (node: Node) => boolean = Fun.never): TextWalker => {
+const TextWalker = (
+  startNode: Node,
+  rootNode: Node,
+  isBoundary: (node: Node) => boolean = Fun.never
+): TextWalker => {
   const walker = new DomTreeWalker(startNode, rootNode);
 
-  const walk = (direction: 'next' | 'prev' | 'prev2'): Optional<Text> => {
+  const walk = (direction: "next" | "prev" | "prev2"): Optional<Text> => {
     let next: Node | null | undefined;
     do {
       next = walker[direction]();
@@ -24,12 +28,10 @@ const TextWalker = (startNode: Node, rootNode: Node, isBoundary: (node: Node) =>
 
   return {
     current: () => Optional.from(walker.current()).filter(NodeType.isText),
-    next: () => walk('next'),
-    prev: () => walk('prev'),
-    prev2: () => walk('prev2')
+    next: () => walk("next"),
+    prev: () => walk("prev"),
+    prev2: () => walk("prev2"),
   };
 };
 
-export {
-  TextWalker
-};
+export { TextWalker };

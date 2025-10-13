@@ -1,4 +1,4 @@
-import { Optional } from '@ephox/katamari';
+import { Optional } from 'avada-ephox-katamari';
 import { type Structs, TablePositions } from '@ephox/snooker';
 import { Compare, SelectorFind, type SugarElement } from '@ephox/sugar';
 

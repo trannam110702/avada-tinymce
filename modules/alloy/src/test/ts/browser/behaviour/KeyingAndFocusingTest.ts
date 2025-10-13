@@ -1,4 +1,4 @@
-import { FocusTools, Step } from '@ephox/agar';
+import { FocusTools, Step } from 'avada-ephox-agar';
 import { UnitTest } from '@ephox/bedrock-client';
 
 import * as Behaviour from 'ephox/alloy/api/behaviour/Behaviour';

@@ -1,7 +1,7 @@
-import { Arr, Optional } from '@ephox/katamari';
+import { Arr, Optional } from "avada-ephox-katamari";
 
-import * as Compare from '../api/dom/Compare';
-import type { SugarElement } from '../api/node/SugarElement';
+import * as Compare from "../api/dom/Compare";
+import type { SugarElement } from "../api/node/SugarElement";
 
 export interface Polling {
   element: SugarElement<Node>;
@@ -16,12 +16,15 @@ export interface Polling {
  */
 const polls: Polling[] = [];
 
-const poll = (element: SugarElement<Node>, unbind: () => void): Polling => ({ element, unbind });
+const poll = (element: SugarElement<Node>, unbind: () => void): Polling => ({
+  element,
+  unbind,
+});
 
 const findPoller = (element: SugarElement<Node>): number =>
   Arr.findIndex(polls, (p) => Compare.eq(p.element, element)).getOr(-1);
 
-const begin = (element: SugarElement<Node>, f: () => (() => void)): void => {
+const begin = (element: SugarElement<Node>, f: () => () => void): void => {
   const index = findPoller(element);
   if (index === -1) {
     const unbind = f();

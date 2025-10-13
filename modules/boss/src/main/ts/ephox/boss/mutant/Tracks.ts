@@ -1,6 +1,6 @@
-import { Arr, Optional } from '@ephox/katamari';
+import { Arr, Optional } from "avada-ephox-katamari";
 
-import type { Gene } from '../api/Gene';
+import type { Gene } from "../api/Gene";
 
 const track = (current: Gene, parent: Optional<Gene>): Gene => {
   const r: Gene = { ...current, parent };
@@ -13,6 +13,4 @@ const track = (current: Gene, parent: Optional<Gene>): Gene => {
   return r;
 };
 
-export {
-  track
-};
+export { track };

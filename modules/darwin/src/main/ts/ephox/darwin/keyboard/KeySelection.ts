@@ -1,4 +1,4 @@
-import { Optional } from '@ephox/katamari';
+import { Optional } from 'avada-ephox-katamari';
 import { Awareness, Compare, SelectorFind, type SugarElement } from '@ephox/sugar';
 
 import type { SelectionAnnotation } from '../api/SelectionAnnotation';

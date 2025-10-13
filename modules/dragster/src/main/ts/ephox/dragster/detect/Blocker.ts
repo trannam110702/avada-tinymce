@@ -1,7 +1,7 @@
-import { Fun } from '@ephox/katamari';
-import { Attribute, Class, Css, Remove, SugarElement } from '@ephox/sugar';
+import { Fun } from "avada-ephox-katamari";
+import { Attribute, Class, Css, Remove, SugarElement } from "@ephox/sugar";
 
-import * as Styles from '../style/Styles';
+import * as Styles from "../style/Styles";
 
 export interface BlockerOptions {
   readonly layerClass: string;
@@ -14,22 +14,22 @@ export interface Blocker {
 
 export const Blocker = (options: Partial<BlockerOptions>): Blocker => {
   const settings: BlockerOptions = {
-    layerClass: Styles.resolve('blocker'),
-    ...options
+    layerClass: Styles.resolve("blocker"),
+    ...options,
   };
 
-  const div = SugarElement.fromTag('div');
-  Attribute.set(div, 'role', 'presentation');
-  Attribute.set(div, 'data-mce-bogus', 'all');
+  const div = SugarElement.fromTag("div");
+  Attribute.set(div, "role", "presentation");
+  Attribute.set(div, "data-mce-bogus", "all");
   Css.setAll(div, {
-    position: 'fixed',
-    left: '0px',
-    top: '0px',
-    width: '100%',
-    height: '100%'
+    position: "fixed",
+    left: "0px",
+    top: "0px",
+    width: "100%",
+    height: "100%",
   });
 
-  Class.add(div, Styles.resolve('blocker'));
+  Class.add(div, Styles.resolve("blocker"));
   Class.add(div, settings.layerClass);
 
   const element = Fun.constant(div);
@@ -40,6 +40,6 @@ export const Blocker = (options: Partial<BlockerOptions>): Blocker => {
 
   return {
     element,
-    destroy
+    destroy,
   };
 };

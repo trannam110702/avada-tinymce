@@ -1,37 +1,33 @@
-import { Adt, Arr, Fun, Optional, Type } from '@ephox/katamari';
-import { Insert, InsertAll, SugarElement, Traverse } from '@ephox/sugar';
+import { Adt, Arr, Fun, Optional, Type } from "avada-ephox-katamari";
+import { Insert, InsertAll, SugarElement, Traverse } from "@ephox/sugar";
 
-import type DOMUtils from '../api/dom/DOMUtils';
-import DomTreeWalker from '../api/dom/TreeWalker';
-import type Editor from '../api/Editor';
-import * as Events from '../api/Events';
-import * as Options from '../api/Options';
-import Tools from '../api/util/Tools';
-import * as Bookmarks from '../bookmark/Bookmarks';
-import * as TransparentElements from '../content/TransparentElements';
-import ElementUtils from '../dom/ElementUtils';
-import * as NodeType from '../dom/NodeType';
-import type { RangeLikeObject } from '../selection/RangeTypes';
-import * as RangeWalk from '../selection/RangeWalk';
-import * as SelectionUtils from '../selection/SelectionUtils';
-import * as SplitRange from '../selection/SplitRange';
-import * as TableCellSelection from '../selection/TableCellSelection';
+import type DOMUtils from "../api/dom/DOMUtils";
+import DomTreeWalker from "../api/dom/TreeWalker";
+import type Editor from "../api/Editor";
+import * as Events from "../api/Events";
+import * as Options from "../api/Options";
+import Tools from "../api/util/Tools";
+import * as Bookmarks from "../bookmark/Bookmarks";
+import * as TransparentElements from "../content/TransparentElements";
+import ElementUtils from "../dom/ElementUtils";
+import * as NodeType from "../dom/NodeType";
+import type { RangeLikeObject } from "../selection/RangeTypes";
+import * as RangeWalk from "../selection/RangeWalk";
+import * as SelectionUtils from "../selection/SelectionUtils";
+import * as SplitRange from "../selection/SplitRange";
+import * as TableCellSelection from "../selection/TableCellSelection";
 
-import * as CaretFormat from './CaretFormat';
-import * as ExpandRange from './ExpandRange';
-import type { Format, FormatAttrOrStyleValue, FormatVars } from './FormatTypes';
-import { normalizeStyleValue } from './FormatUtils';
-import * as FormatUtils from './FormatUtils';
-import * as ListItemFormat from './ListItemFormat';
-import * as MatchFormat from './MatchFormat';
-import { mergeSiblings } from './MergeUtils';
+import * as CaretFormat from "./CaretFormat";
+import * as ExpandRange from "./ExpandRange";
+import type { Format, FormatAttrOrStyleValue, FormatVars } from "./FormatTypes";
+import { normalizeStyleValue } from "./FormatUtils";
+import * as FormatUtils from "./FormatUtils";
+import * as ListItemFormat from "./ListItemFormat";
+import * as MatchFormat from "./MatchFormat";
+import { mergeSiblings } from "./MergeUtils";
 
 interface RemoveFormatAdt {
-  fold: <T> (
-    keep: () => T,
-    rename: (name: string) => T,
-    removed: () => T
-  ) => T;
+  fold: <T>(keep: () => T, rename: (name: string) => T, removed: () => T) => T;
   match: <T>(branches: {
     keep: () => T;
     rename: (name: string) => T;
@@ -44,11 +40,7 @@ const removeResult: {
   keep: () => RemoveFormatAdt;
   rename: (name: string) => RemoveFormatAdt;
   removed: () => RemoveFormatAdt;
-} = Adt.generate([
-  { keep: [] },
-  { rename: [ 'name' ] },
-  { removed: [] }
-]);
+} = Adt.generate([{ keep: [] }, { rename: ["name"] }, { removed: [] }]);
 
 const MCE_ATTR_RE = /^(src|href|style)$/;
 const each = Tools.each;
@@ -56,11 +48,16 @@ const isEq = FormatUtils.isEq;
 
 const isTableCellOrRow = (node: Node) => /^(TR|TH|TD)$/.test(node.nodeName);
 
-const isChildOfInlineParent = (dom: DOMUtils, node: Node, parent: Node): boolean => dom.isChildOf(node, parent) && node !== parent && !dom.isBlock(parent);
+const isChildOfInlineParent = (
+  dom: DOMUtils,
+  node: Node,
+  parent: Node
+): boolean =>
+  dom.isChildOf(node, parent) && node !== parent && !dom.isBlock(parent);
 
 const getContainer = (ed: Editor, rng: RangeLikeObject, start?: boolean) => {
-  let container = rng[start ? 'startContainer' : 'endContainer'];
-  let offset = rng[start ? 'startOffset' : 'endOffset'];
+  let container = rng[start ? "startContainer" : "endContainer"];
+  let offset = rng[start ? "startOffset" : "endOffset"];
 
   if (NodeType.isElement(container)) {
     const lastIdx = container.childNodes.length - 1;
@@ -86,10 +83,10 @@ const getContainer = (ed: Editor, rng: RangeLikeObject, start?: boolean) => {
 };
 
 const normalizeTableSelection = (node: Node, start: boolean): Node => {
-  const prop = start ? 'firstChild' : 'lastChild';
+  const prop = start ? "firstChild" : "lastChild";
   const childNode = node[prop];
   if (isTableCellOrRow(node) && childNode) {
-    if (node.nodeName === 'TR') {
+    if (node.nodeName === "TR") {
       return childNode[prop] || childNode;
     } else {
       return childNode;
@@ -99,7 +96,12 @@ const normalizeTableSelection = (node: Node, start: boolean): Node => {
   return node;
 };
 
-const wrap = (dom: DOMUtils, node: Node, name: string, attrs?: Record<string, string>) => {
+const wrap = (
+  dom: DOMUtils,
+  node: Node,
+  name: string,
+  attrs?: Record<string, string>
+) => {
   const wrapper = dom.create(name, attrs);
 
   node.parentNode?.insertBefore(wrapper, node);
@@ -108,10 +110,18 @@ const wrap = (dom: DOMUtils, node: Node, name: string, attrs?: Record<string, st
   return wrapper;
 };
 
-const wrapWithSiblings = (dom: DOMUtils, node: Node, next: boolean, name: string, attrs?: Record<string, string>): Node => {
+const wrapWithSiblings = (
+  dom: DOMUtils,
+  node: Node,
+  next: boolean,
+  name: string,
+  attrs?: Record<string, string>
+): Node => {
   const start = SugarElement.fromDom(node);
   const wrapper = SugarElement.fromDom(dom.create(name, attrs));
-  const siblings = next ? Traverse.nextSiblings(start) : Traverse.prevSiblings(start);
+  const siblings = next
+    ? Traverse.nextSiblings(start)
+    : Traverse.prevSiblings(start);
 
   InsertAll.append(wrapper, siblings);
   if (next) {
@@ -125,7 +135,8 @@ const wrapWithSiblings = (dom: DOMUtils, node: Node, next: boolean, name: string
   return wrapper.dom;
 };
 
-const isColorFormatAndAnchor = (node: Node, format: Format) => format.links && node.nodeName === 'A';
+const isColorFormatAndAnchor = (node: Node, format: Format) =>
+  format.links && node.nodeName === "A";
 
 /**
  * Removes the node and wrap it's children in paragraphs before doing so or
@@ -156,7 +167,13 @@ const removeNode = (ed: Editor, node: Node, format: Format): void => {
     if (parentNode === dom.getRoot()) {
       if (!format.list_block || !isEq(node, format.list_block)) {
         Arr.each(Arr.from(node.childNodes), (node) => {
-          if (FormatUtils.isValid(ed, forcedRootBlock, node.nodeName.toLowerCase())) {
+          if (
+            FormatUtils.isValid(
+              ed,
+              forcedRootBlock,
+              node.nodeName.toLowerCase()
+            )
+          ) {
             if (!rootBlockElm) {
               rootBlockElm = wrap(dom, node, forcedRootBlock);
               dom.setAttribs(rootBlockElm, Options.getForcedRootBlockAttrs(ed));
@@ -180,78 +197,136 @@ const removeNode = (ed: Editor, node: Node, format: Format): void => {
 };
 
 // Attributes or styles can be either an array of names or an object containing name/value pairs
-const processFormatAttrOrStyle = (name: string | number, value: FormatAttrOrStyleValue | string, vars: FormatVars | undefined) => {
+const processFormatAttrOrStyle = (
+  name: string | number,
+  value: FormatAttrOrStyleValue | string,
+  vars: FormatVars | undefined
+) => {
   // Indexed array
   if (Type.isNumber(name)) {
     return {
       name: value as string,
-      value: null
+      value: null,
     };
   } else {
     return {
       name,
-      value: FormatUtils.replaceVars(value, vars)
+      value: FormatUtils.replaceVars(value, vars),
     };
   }
 };
 
 const removeEmptyStyleAttributeIfNeeded = (dom: DOMUtils, elm: Element) => {
-  if (dom.getAttrib(elm, 'style') === '') {
-    elm.removeAttribute('style');
-    elm.removeAttribute('data-mce-style');
+  if (dom.getAttrib(elm, "style") === "") {
+    elm.removeAttribute("style");
+    elm.removeAttribute("data-mce-style");
   }
 };
 
-const removeStyles = (dom: DOMUtils, elm: Element, format: Format, vars: FormatVars | undefined, compareNode: Node | null | undefined) => {
+const removeStyles = (
+  dom: DOMUtils,
+  elm: Element,
+  format: Format,
+  vars: FormatVars | undefined,
+  compareNode: Node | null | undefined
+) => {
   let stylesModified = false;
 
-  each(format.styles as any, (value: FormatAttrOrStyleValue | string, name: string | number) => {
-    const { name: styleName, value: styleValue } = processFormatAttrOrStyle(name, value, vars);
-    const normalizedStyleValue = normalizeStyleValue(styleValue, styleName);
+  each(
+    format.styles as any,
+    (value: FormatAttrOrStyleValue | string, name: string | number) => {
+      const { name: styleName, value: styleValue } = processFormatAttrOrStyle(
+        name,
+        value,
+        vars
+      );
+      const normalizedStyleValue = normalizeStyleValue(styleValue, styleName);
 
-    if (format.remove_similar || Type.isNull(styleValue) || !NodeType.isElement(compareNode) || isEq(FormatUtils.getStyle(dom, compareNode, styleName), normalizedStyleValue)) {
-      dom.setStyle(elm, styleName, '');
+      if (
+        format.remove_similar ||
+        Type.isNull(styleValue) ||
+        !NodeType.isElement(compareNode) ||
+        isEq(
+          FormatUtils.getStyle(dom, compareNode, styleName),
+          normalizedStyleValue
+        )
+      ) {
+        dom.setStyle(elm, styleName, "");
+      }
+
+      stylesModified = true;
     }
-
-    stylesModified = true;
-  });
+  );
 
   if (stylesModified) {
     removeEmptyStyleAttributeIfNeeded(dom, elm);
   }
 };
 
-const removeListStyleFormats = (editor: Editor, name: string, vars: FormatVars | undefined) => {
-  if (name === 'removeformat') {
-    Arr.each(ListItemFormat.getPartiallySelectedListItems(editor.selection), (li) => {
-      Arr.each(ListItemFormat.listItemStyles, (name) => editor.dom.setStyle(li, name, ''));
-      removeEmptyStyleAttributeIfNeeded(editor.dom, li);
-    });
+const removeListStyleFormats = (
+  editor: Editor,
+  name: string,
+  vars: FormatVars | undefined
+) => {
+  if (name === "removeformat") {
+    Arr.each(
+      ListItemFormat.getPartiallySelectedListItems(editor.selection),
+      (li) => {
+        Arr.each(ListItemFormat.listItemStyles, (name) =>
+          editor.dom.setStyle(li, name, "")
+        );
+        removeEmptyStyleAttributeIfNeeded(editor.dom, li);
+      }
+    );
   } else {
-    ListItemFormat.getExpandedListItemFormat(editor.formatter, name).each((liFmt) => {
-      Arr.each(ListItemFormat.getPartiallySelectedListItems(editor.selection), (li) => removeStyles(editor.dom, li, liFmt, vars, null));
-    });
+    ListItemFormat.getExpandedListItemFormat(editor.formatter, name).each(
+      (liFmt) => {
+        Arr.each(
+          ListItemFormat.getPartiallySelectedListItems(editor.selection),
+          (li) => removeStyles(editor.dom, li, liFmt, vars, null)
+        );
+      }
+    );
   }
 };
 
-const removeNodeFormatInternal = (ed: Editor, format: Format, vars?: FormatVars, node?: Node, compareNode?: Node | null): RemoveFormatAdt => {
+const removeNodeFormatInternal = (
+  ed: Editor,
+  format: Format,
+  vars?: FormatVars,
+  node?: Node,
+  compareNode?: Node | null
+): RemoveFormatAdt => {
   const dom = ed.dom;
   const elementUtils = ElementUtils(ed);
   const schema = ed.schema;
 
   // Root level block transparents should get converted into regular text blocks
-  if (FormatUtils.isInlineFormat(format) && TransparentElements.isTransparentElementName(schema, format.inline) && TransparentElements.isTransparentBlock(schema, node) && node.parentElement === ed.getBody()) {
+  if (
+    FormatUtils.isInlineFormat(format) &&
+    TransparentElements.isTransparentElementName(schema, format.inline) &&
+    TransparentElements.isTransparentBlock(schema, node) &&
+    node.parentElement === ed.getBody()
+  ) {
     removeNode(ed, node, format);
     return removeResult.removed();
   }
 
   // Check if node is noneditable and can have the format removed from it
-  if (!format.ceFalseOverride && node && dom.getContentEditableParent(node) === 'false') {
+  if (
+    !format.ceFalseOverride &&
+    node &&
+    dom.getContentEditableParent(node) === "false"
+  ) {
     return removeResult.keep();
   }
 
   // Check if node matches format
-  if (node && !MatchFormat.matchName(dom, node, format) && !isColorFormatAndAnchor(node, format)) {
+  if (
+    node &&
+    !MatchFormat.matchName(dom, node, format) &&
+    !isColorFormatAndAnchor(node, format)
+  ) {
     return removeResult.keep();
   }
 
@@ -260,73 +335,100 @@ const removeNodeFormatInternal = (ed: Editor, format: Format, vars?: FormatVars,
 
   // Applies to styling elements like strong, em, i, u, etc. so that if they have styling attributes, the attributes can be kept but the styling element is removed
   const preserveAttributes = format.preserve_attributes;
-  if (FormatUtils.isInlineFormat(format) && format.remove === 'all' && Type.isArray(preserveAttributes)) {
+  if (
+    FormatUtils.isInlineFormat(format) &&
+    format.remove === "all" &&
+    Type.isArray(preserveAttributes)
+  ) {
     // Remove all attributes except for the attributes specified in preserve_attributes
-    const attrsToPreserve = Arr.filter(dom.getAttribs(elm), (attr) => Arr.contains(preserveAttributes, attr.name.toLowerCase()));
+    const attrsToPreserve = Arr.filter(dom.getAttribs(elm), (attr) =>
+      Arr.contains(preserveAttributes, attr.name.toLowerCase())
+    );
     dom.removeAllAttribs(elm);
-    Arr.each(attrsToPreserve, (attr) => dom.setAttrib(elm, attr.name, attr.value));
+    Arr.each(attrsToPreserve, (attr) =>
+      dom.setAttrib(elm, attr.name, attr.value)
+    );
     // Note: If there are no attributes left, the element will be removed as normal at the end of the function
     if (attrsToPreserve.length > 0) {
       // Convert inline element to span if necessary
-      return removeResult.rename('span');
+      return removeResult.rename("span");
     }
   }
 
   // Should we compare with format attribs and styles
-  if (format.remove !== 'all') {
+  if (format.remove !== "all") {
     removeStyles(dom, elm, format, vars, compareNode);
 
     // Remove attributes
-    each(format.attributes as any, (value: FormatAttrOrStyleValue | string, name: string | number) => {
-      const { name: attrName, value: attrValue } = processFormatAttrOrStyle(name, value, vars);
+    each(
+      format.attributes as any,
+      (value: FormatAttrOrStyleValue | string, name: string | number) => {
+        const { name: attrName, value: attrValue } = processFormatAttrOrStyle(
+          name,
+          value,
+          vars
+        );
 
-      if (format.remove_similar || Type.isNull(attrValue) || !NodeType.isElement(compareNode) || isEq(dom.getAttrib(compareNode, attrName), attrValue)) {
-        // Keep internal classes
-        if (attrName === 'class') {
-          const currentValue = dom.getAttrib(elm, attrName);
-          if (currentValue) {
-            // Build new class value where everything is removed except the internal prefixed classes
-            let valueOut = '';
-            Arr.each(currentValue.split(/\s+/), (cls) => {
-              if (/mce\-\w+/.test(cls)) {
-                valueOut += (valueOut ? ' ' : '') + cls;
+        if (
+          format.remove_similar ||
+          Type.isNull(attrValue) ||
+          !NodeType.isElement(compareNode) ||
+          isEq(dom.getAttrib(compareNode, attrName), attrValue)
+        ) {
+          // Keep internal classes
+          if (attrName === "class") {
+            const currentValue = dom.getAttrib(elm, attrName);
+            if (currentValue) {
+              // Build new class value where everything is removed except the internal prefixed classes
+              let valueOut = "";
+              Arr.each(currentValue.split(/\s+/), (cls) => {
+                if (/mce\-\w+/.test(cls)) {
+                  valueOut += (valueOut ? " " : "") + cls;
+                }
+              });
+
+              // We got some internal classes left
+              if (valueOut) {
+                dom.setAttrib(elm, attrName, valueOut);
+                return;
               }
-            });
-
-            // We got some internal classes left
-            if (valueOut) {
-              dom.setAttrib(elm, attrName, valueOut);
-              return;
             }
           }
-        }
 
-        // Remove mce prefixed attributes (must clean before short circuit operations)
-        if (MCE_ATTR_RE.test(attrName)) {
-          elm.removeAttribute('data-mce-' + attrName);
-        }
+          // Remove mce prefixed attributes (must clean before short circuit operations)
+          if (MCE_ATTR_RE.test(attrName)) {
+            elm.removeAttribute("data-mce-" + attrName);
+          }
 
-        // keep style="list-style-type: none" on <li>s
-        if (attrName === 'style' && NodeType.matchNodeNames([ 'li' ])(elm) && dom.getStyle(elm, 'list-style-type') === 'none') {
+          // keep style="list-style-type: none" on <li>s
+          if (
+            attrName === "style" &&
+            NodeType.matchNodeNames(["li"])(elm) &&
+            dom.getStyle(elm, "list-style-type") === "none"
+          ) {
+            elm.removeAttribute(attrName);
+            dom.setStyle(elm, "list-style-type", "none");
+            return;
+          }
+
+          // IE6 has a bug where the attribute doesn't get removed correctly
+          if (attrName === "class") {
+            elm.removeAttribute("className");
+          }
+
           elm.removeAttribute(attrName);
-          dom.setStyle(elm, 'list-style-type', 'none');
-          return;
         }
-
-        // IE6 has a bug where the attribute doesn't get removed correctly
-        if (attrName === 'class') {
-          elm.removeAttribute('className');
-        }
-
-        elm.removeAttribute(attrName);
       }
-    });
+    );
 
     // Remove classes
     each(format.classes, (value) => {
       value = FormatUtils.replaceVars(value, vars);
 
-      if (!NodeType.isElement(compareNode) || dom.hasClass(compareNode, value)) {
+      if (
+        !NodeType.isElement(compareNode) ||
+        dom.hasClass(compareNode, value)
+      ) {
         dom.removeClass(elm, value);
       }
     });
@@ -342,7 +444,7 @@ const removeNodeFormatInternal = (ed: Editor, format: Format, vars?: FormatVars,
   }
 
   // Remove the inline child if it's empty for example <b> or <span>
-  if (format.remove !== 'none') {
+  if (format.remove !== "none") {
     removeNode(ed, elm, format);
     return removeResult.removed();
   }
@@ -350,27 +452,52 @@ const removeNodeFormatInternal = (ed: Editor, format: Format, vars?: FormatVars,
   return removeResult.keep();
 };
 
-const findFormatRoot = (editor: Editor, container: Node, name: string, vars?: FormatVars, similar?: boolean) => {
+const findFormatRoot = (
+  editor: Editor,
+  container: Node,
+  name: string,
+  vars?: FormatVars,
+  similar?: boolean
+) => {
   let formatRoot: Node | undefined;
 
   if (container.parentNode) {
     // Find format root
-    Arr.each(FormatUtils.getParents(editor.dom, container.parentNode).reverse(), (parent) => {
-      // Find format root element
-      if (!formatRoot && NodeType.isElement(parent) && parent.id !== '_start' && parent.id !== '_end') {
-        // Is the node matching the format we are looking for
-        const format = MatchFormat.matchNode(editor, parent, name, vars, similar);
-        if (format && format.split !== false) {
-          formatRoot = parent;
+    Arr.each(
+      FormatUtils.getParents(editor.dom, container.parentNode).reverse(),
+      (parent) => {
+        // Find format root element
+        if (
+          !formatRoot &&
+          NodeType.isElement(parent) &&
+          parent.id !== "_start" &&
+          parent.id !== "_end"
+        ) {
+          // Is the node matching the format we are looking for
+          const format = MatchFormat.matchNode(
+            editor,
+            parent,
+            name,
+            vars,
+            similar
+          );
+          if (format && format.split !== false) {
+            formatRoot = parent;
+          }
         }
       }
-    });
+    );
   }
 
   return formatRoot;
 };
 
-const removeNodeFormatFromClone = (editor: Editor, format: Format, vars: FormatVars | undefined, clone: Node) =>
+const removeNodeFormatFromClone = (
+  editor: Editor,
+  format: Format,
+  vars: FormatVars | undefined,
+  clone: Node
+) =>
   removeNodeFormatInternal(editor, format, vars, clone, clone).fold(
     Fun.constant(clone),
     (newName) => {
@@ -401,7 +528,11 @@ const wrapAndSplit = (
   if (formatRoot) {
     const formatRootParent = formatRoot.parentNode;
 
-    for (let parent = container.parentNode; parent && parent !== formatRootParent; parent = parent.parentNode) {
+    for (
+      let parent = container.parentNode;
+      parent && parent !== formatRootParent;
+      parent = parent.parentNode
+    ) {
       let clone: Node | null = dom.clone(parent, false);
 
       for (let i = 0; i < formatList.length; i++) {
@@ -446,7 +577,13 @@ const wrapAndSplit = (
   return container;
 };
 
-const removeFormatInternal = (ed: Editor, name: string, vars?: FormatVars, node?: Node | Range, similar?: boolean): void => {
+const removeFormatInternal = (
+  ed: Editor,
+  name: string,
+  vars?: FormatVars,
+  node?: Node | Range,
+  similar?: boolean
+): void => {
   const formatList = ed.formatter.get(name) as Format[];
   const format = formatList[0];
   const dom = ed.dom;
@@ -454,20 +591,32 @@ const removeFormatInternal = (ed: Editor, name: string, vars?: FormatVars, node?
 
   const splitToFormatRoot = (container: Node) => {
     const formatRoot = findFormatRoot(ed, container, name, vars, similar);
-    return wrapAndSplit(ed, formatList, formatRoot, container, container, true, format, vars);
+    return wrapAndSplit(
+      ed,
+      formatList,
+      formatRoot,
+      container,
+      container,
+      true,
+      format,
+      vars
+    );
   };
 
   // Make sure to only check for bookmarks created here (eg _start or _end)
   // as there maybe nested bookmarks
   const isRemoveBookmarkNode = (node: Node | null): node is Element =>
-    Bookmarks.isBookmarkNode(node) && NodeType.isElement(node) && (node.id === '_start' || node.id === '_end');
+    Bookmarks.isBookmarkNode(node) &&
+    NodeType.isElement(node) &&
+    (node.id === "_start" || node.id === "_end");
 
   const removeFormatOnNode = (node: Node) =>
-    Arr.exists(formatList, (fmt) => removeNodeFormat(ed, fmt, vars, node, node));
+    Arr.exists(formatList, (fmt) =>
+      removeNodeFormat(ed, fmt, vars, node, node)
+    );
 
   // Merges the styles for each node
   const process = (node: Node) => {
-
     // Grab the children first since the nodelist might be changed
     const children = Arr.from(node.childNodes);
 
@@ -475,9 +624,15 @@ const removeFormatInternal = (ed: Editor, name: string, vars?: FormatVars, node?
     const removed = removeFormatOnNode(node);
 
     // TINY-6567/TINY-7393: Include the parent if using an expanded selector format and no match was found for the current node
-    const currentNodeMatches = removed || Arr.exists(formatList, (f) => MatchFormat.matchName(dom, node, f));
+    const currentNodeMatches =
+      removed ||
+      Arr.exists(formatList, (f) => MatchFormat.matchName(dom, node, f));
     const parentNode = node.parentNode;
-    if (!currentNodeMatches && Type.isNonNullable(parentNode) && FormatUtils.shouldExpandToSelector(format)) {
+    if (
+      !currentNodeMatches &&
+      Type.isNonNullable(parentNode) &&
+      FormatUtils.shouldExpandToSelector(format)
+    ) {
       removeFormatOnNode(parentNode);
     }
 
@@ -493,37 +648,48 @@ const removeFormatInternal = (ed: Editor, name: string, vars?: FormatVars, node?
     // Note: Assists with cleaning up any stray text decorations that may been applied when text decorations
     // and text colors were merged together from an applied format
     // Remove child span if it only contains text-decoration and a parent node also has the same text decoration.
-    const textDecorations = [ 'underline', 'line-through', 'overline' ];
+    const textDecorations = ["underline", "line-through", "overline"];
     Arr.each(textDecorations, (decoration) => {
-      if (NodeType.isElement(node) && ed.dom.getStyle(node, 'text-decoration') === decoration &&
-        node.parentNode && FormatUtils.getTextDecoration(dom, node.parentNode) === decoration) {
-        removeNodeFormat(ed, {
-          deep: false,
-          exact: true,
-          inline: 'span',
-          styles: {
-            textDecoration: decoration
-          }
-        }, undefined, node);
+      if (
+        NodeType.isElement(node) &&
+        ed.dom.getStyle(node, "text-decoration") === decoration &&
+        node.parentNode &&
+        FormatUtils.getTextDecoration(dom, node.parentNode) === decoration
+      ) {
+        removeNodeFormat(
+          ed,
+          {
+            deep: false,
+            exact: true,
+            inline: "span",
+            styles: {
+              textDecoration: decoration,
+            },
+          },
+          undefined,
+          node
+        );
       }
     });
   };
 
   const unwrap = (start?: boolean) => {
-    const node = dom.get(start ? '_start' : '_end');
+    const node = dom.get(start ? "_start" : "_end");
     if (node) {
-      let out = node[start ? 'firstChild' : 'lastChild'];
+      let out = node[start ? "firstChild" : "lastChild"];
 
       // If the end is placed within the start the result will be removed
       // So this checks if the out node is a bookmark node if it is it
       // checks for another more suitable node
       if (isRemoveBookmarkNode(out)) {
-        out = out[start ? 'firstChild' : 'lastChild'];
+        out = out[start ? "firstChild" : "lastChild"];
       }
 
       // Since dom.remove removes empty text nodes then we need to try to find a better node
       if (NodeType.isText(out) && out.data.length === 0) {
-        out = start ? node.previousSibling || node.nextSibling : node.nextSibling || node.previousSibling;
+        out = start
+          ? node.previousSibling || node.nextSibling
+          : node.nextSibling || node.previousSibling;
       }
 
       dom.remove(node, true);
@@ -538,7 +704,9 @@ const removeFormatInternal = (ed: Editor, name: string, vars?: FormatVars, node?
     let startContainer: Node;
     let endContainer: Node;
 
-    let expandedRng = ExpandRange.expandRng(dom, rng, formatList, { includeTrailingSpace: rng.collapsed });
+    let expandedRng = ExpandRange.expandRng(dom, rng, formatList, {
+      includeTrailingSpace: rng.collapsed,
+    });
 
     if (format.split) {
       // Split text nodes
@@ -556,23 +724,43 @@ const removeFormatInternal = (ed: Editor, name: string, vars?: FormatVars, node?
 
         // Wrap and split if nested
         if (isChildOfInlineParent(dom, startContainer, endContainer)) {
-          const marker = Optional.from(startContainer.firstChild).getOr(startContainer);
-          splitToFormatRoot(wrapWithSiblings(dom, marker, true, 'span', { 'id': '_start', 'data-mce-type': 'bookmark' }));
+          const marker = Optional.from(startContainer.firstChild).getOr(
+            startContainer
+          );
+          splitToFormatRoot(
+            wrapWithSiblings(dom, marker, true, "span", {
+              id: "_start",
+              "data-mce-type": "bookmark",
+            })
+          );
           unwrap(true);
           return;
         }
 
         // Wrap and split if nested
         if (isChildOfInlineParent(dom, endContainer, startContainer)) {
-          const marker = Optional.from(endContainer.lastChild).getOr(endContainer);
-          splitToFormatRoot(wrapWithSiblings(dom, marker, false, 'span', { 'id': '_end', 'data-mce-type': 'bookmark' }));
+          const marker = Optional.from(endContainer.lastChild).getOr(
+            endContainer
+          );
+          splitToFormatRoot(
+            wrapWithSiblings(dom, marker, false, "span", {
+              id: "_end",
+              "data-mce-type": "bookmark",
+            })
+          );
           unwrap(false);
           return;
         }
 
         // Wrap start/end nodes in span element since these might be cloned/moved
-        startContainer = wrap(dom, startContainer, 'span', { 'id': '_start', 'data-mce-type': 'bookmark' });
-        endContainer = wrap(dom, endContainer, 'span', { 'id': '_end', 'data-mce-type': 'bookmark' });
+        startContainer = wrap(dom, startContainer, "span", {
+          id: "_start",
+          "data-mce-type": "bookmark",
+        });
+        endContainer = wrap(dom, endContainer, "span", {
+          id: "_end",
+          "data-mce-type": "bookmark",
+        });
 
         // Split start/end and anything in between
         const newRng = dom.createRng();
@@ -580,7 +768,10 @@ const removeFormatInternal = (ed: Editor, name: string, vars?: FormatVars, node?
         newRng.setEndBefore(endContainer);
         RangeWalk.walk(dom, newRng, (nodes) => {
           Arr.each(nodes, (n) => {
-            if (!Bookmarks.isBookmarkNode(n) && !Bookmarks.isBookmarkNode(n.parentNode)) {
+            if (
+              !Bookmarks.isBookmarkNode(n) &&
+              !Bookmarks.isBookmarkNode(n.parentNode)
+            ) {
               splitToFormatRoot(n);
             }
           });
@@ -597,9 +788,13 @@ const removeFormatInternal = (ed: Editor, name: string, vars?: FormatVars, node?
       }
 
       // Update range positions since they might have changed after the split operations
-      expandedRng.startContainer = startContainer.parentNode ? startContainer.parentNode : startContainer;
+      expandedRng.startContainer = startContainer.parentNode
+        ? startContainer.parentNode
+        : startContainer;
       expandedRng.startOffset = dom.nodeIndex(startContainer);
-      expandedRng.endContainer = endContainer.parentNode ? endContainer.parentNode : endContainer;
+      expandedRng.endContainer = endContainer.parentNode
+        ? endContainer.parentNode
+        : endContainer;
       expandedRng.endOffset = dom.nodeIndex(endContainer) + 1;
     }
 
@@ -624,14 +819,20 @@ const removeFormatInternal = (ed: Editor, name: string, vars?: FormatVars, node?
     return;
   }
 
-  if (!selection.isCollapsed() || !FormatUtils.isInlineFormat(format) || TableCellSelection.getCellsFromEditor(ed).length) {
+  if (
+    !selection.isCollapsed() ||
+    !FormatUtils.isInlineFormat(format) ||
+    TableCellSelection.getCellsFromEditor(ed).length
+  ) {
     // Remove formatting on the selection
     FormatUtils.preserveSelection(
       ed,
       () => SelectionUtils.runOnRanges(ed, removeRngStyle),
       // Before trying to move the start of the selection, check if start element still has formatting then we are at: "<b>text|</b>text"
       // and need to move the start into the next text node
-      (startNode) => FormatUtils.isInlineFormat(format) && MatchFormat.match(ed, name, vars, startNode)
+      (startNode) =>
+        FormatUtils.isInlineFormat(format) &&
+        MatchFormat.match(ed, name, vars, startNode)
     );
 
     ed.nodeChanged();
@@ -642,16 +843,26 @@ const removeFormatInternal = (ed: Editor, name: string, vars?: FormatVars, node?
   removeListStyleFormats(ed, name, vars);
 
   Events.fireFormatRemove(ed, name, node, vars);
-
 };
 
-const removeFormat = (ed: Editor, name: string, vars?: FormatVars, node?: Node | Range, similar?: boolean): void => {
+const removeFormat = (
+  ed: Editor,
+  name: string,
+  vars?: FormatVars,
+  node?: Node | Range,
+  similar?: boolean
+): void => {
   if (node || ed.selection.isEditable()) {
     removeFormatInternal(ed, name, vars, node, similar);
   }
 };
 
-const removeFormatOnElement = (editor: Editor, format: Format, vars: FormatVars | undefined, node: Element): Optional<Element> => {
+const removeFormatOnElement = (
+  editor: Editor,
+  format: Format,
+  vars: FormatVars | undefined,
+  node: Element
+): Optional<Element> => {
   return removeNodeFormatInternal(editor, format, vars, node).fold(
     () => Optional.some(node),
     (newName) => Optional.some(editor.dom.rename(node, newName)),
@@ -670,7 +881,13 @@ const removeFormatOnElement = (editor: Editor, format: Format, vars: FormatVars 
  * @param {Node} compareNode Optional compare node, if specified the styles will be compared to that node.
  * @return {Boolean} True/false if the node was removed or not.
  */
-const removeNodeFormat = (editor: Editor, format: Format, vars: FormatVars | undefined, node: Node, compareNode?: Node | null): boolean => {
+const removeNodeFormat = (
+  editor: Editor,
+  format: Format,
+  vars: FormatVars | undefined,
+  node: Node,
+  compareNode?: Node | null
+): boolean => {
   return removeNodeFormatInternal(editor, format, vars, node, compareNode).fold(
     Fun.never,
     (newName) => {
@@ -682,8 +899,4 @@ const removeNodeFormat = (editor: Editor, format: Format, vars: FormatVars | und
   );
 };
 
-export {
-  removeFormat,
-  removeFormatOnElement,
-  removeNodeFormat
-};
+export { removeFormat, removeFormatOnElement, removeNodeFormat };

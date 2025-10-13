@@ -1,18 +1,23 @@
-import type { Optional } from '@ephox/katamari';
-import { SugarElement } from '@ephox/sugar';
+import type { Optional } from "avada-ephox-katamari";
+import { SugarElement } from "@ephox/sugar";
 
-import type Editor from 'tinymce/core/api/Editor';
+import type Editor from "tinymce/core/api/Editor";
 
-import * as Options from '../../api/Options';
+import * as Options from "../../api/Options";
 
-import * as Utils from './Utils';
+import * as Utils from "./Utils";
 
 export const getHeight = (editor: Editor): Optional<number> => {
-  const baseHeight = Utils.convertValueToPx(SugarElement.fromDom(editor.targetElm), Options.getHeightOption(editor));
+  const baseHeight = Utils.convertValueToPx(
+    SugarElement.fromDom(editor.targetElm),
+    Options.getHeightOption(editor)
+  );
   const minHeight = Options.getMinHeightOption(editor);
   const maxHeight = Options.getMaxHeightOption(editor);
 
-  return baseHeight.map((height) => Utils.calcCappedSize(height, minHeight, maxHeight));
+  return baseHeight.map((height) =>
+    Utils.calcCappedSize(height, minHeight, maxHeight)
+  );
 };
 
 export const getHeightWithFallback = (editor: Editor): string | number => {
@@ -24,7 +29,9 @@ export const getWidth = (editor: Editor): Optional<number> => {
   const minWidth = Options.getMinWidthOption(editor);
   const maxWidth = Options.getMaxWidthOption(editor);
 
-  return Utils.parseToInt(baseWidth).map((width) => Utils.calcCappedSize(width, minWidth, maxWidth));
+  return Utils.parseToInt(baseWidth).map((width) =>
+    Utils.calcCappedSize(width, minWidth, maxWidth)
+  );
 };
 
 export const getWidthWithFallback = (editor: Editor): string | number => {

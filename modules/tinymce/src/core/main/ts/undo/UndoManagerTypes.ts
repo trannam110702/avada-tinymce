@@ -1,9 +1,9 @@
-import type { Cell, Singleton } from '@ephox/katamari';
+import type { Cell, Singleton } from "avada-ephox-katamari";
 
-import type { EditorEvent } from '../api/util/EventDispatcher';
-import type { Bookmark } from '../bookmark/BookmarkTypes';
+import type { EditorEvent } from "../api/util/EventDispatcher";
+import type { Bookmark } from "../bookmark/BookmarkTypes";
 
-export type UndoLevelType = 'fragmented' | 'complete';
+export type UndoLevelType = "fragmented" | "complete";
 
 interface BaseUndoLevel {
   type: UndoLevelType;
@@ -12,13 +12,13 @@ interface BaseUndoLevel {
 }
 
 export interface FragmentedUndoLevel extends BaseUndoLevel {
-  type: 'fragmented';
+  type: "fragmented";
   fragments: string[];
-  content: '';
+  content: "";
 }
 
 export interface CompleteUndoLevel extends BaseUndoLevel {
-  type: 'complete';
+  type: "complete";
   fragments: null;
   content: string;
 }
@@ -29,7 +29,10 @@ export type UndoLevel = NewUndoLevel & { bookmark: Bookmark };
 export interface UndoManager {
   data: UndoLevel[];
   typing: boolean;
-  add: (level?: Partial<UndoLevel>, event?: EditorEvent<unknown>) => UndoLevel | null;
+  add: (
+    level?: Partial<UndoLevel>,
+    event?: EditorEvent<unknown>
+  ) => UndoLevel | null;
   dispatchChange: () => void;
   beforeChange: () => void;
   undo: () => UndoLevel | undefined;

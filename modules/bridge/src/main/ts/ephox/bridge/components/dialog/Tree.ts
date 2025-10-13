@@ -1,14 +1,17 @@
-import { FieldSchema, StructureSchema, ValueType } from '@ephox/boulder';
-import type { Optional, Result } from '@ephox/katamari';
+import { FieldSchema, StructureSchema, ValueType } from "@ephox/boulder";
+import type { Optional, Result } from "avada-ephox-katamari";
 
-import type { ToolbarMenuButton, ToolbarMenuButtonSpec } from '../../api/Toolbar';
-import * as ComponentSchema from '../../core/ComponentSchema';
-import { MenuButtonSchema } from '../toolbar/ToolbarMenuButton';
+import type {
+  ToolbarMenuButton,
+  ToolbarMenuButtonSpec,
+} from "../../api/Toolbar";
+import * as ComponentSchema from "../../core/ComponentSchema";
+import { MenuButtonSchema } from "../toolbar/ToolbarMenuButton";
 
 type Id = string;
 
 export interface TreeSpec {
-  type: 'tree';
+  type: "tree";
   items: TreeItemSpec[];
   onLeafAction?: (id: Id) => void;
   defaultExpandedIds?: Id[];
@@ -20,14 +23,15 @@ export interface TreeSpec {
 }
 
 export interface Tree {
-  type: 'tree';
+  type: "tree";
   items: TreeItem[];
   defaultExpandedIds: Id[];
   onLeafAction: Optional<(id: Id) => void>;
-  onToggleExpand: Optional<(
-    expandedIds: Id[],
-    { expanded, node }: { expanded: boolean; node: Id }
-  ) => void
+  onToggleExpand: Optional<
+    (
+      expandedIds: Id[],
+      { expanded, node }: { expanded: boolean; node: Id }
+    ) => void
   >;
   defaultSelectedId: Optional<Id>;
 }
@@ -49,21 +53,21 @@ interface BaseTreeItem {
 }
 
 export interface DirectorySpec extends BaseTreeItemSpec {
-  type: 'directory';
+  type: "directory";
   children: TreeItemSpec[];
 }
 
 export interface Directory extends BaseTreeItem {
-  type: 'directory';
+  type: "directory";
   children: TreeItem[];
 }
 
 export interface LeafSpec extends BaseTreeItemSpec {
-  type: 'leaf';
+  type: "leaf";
 }
 
 export interface Leaf extends BaseTreeItem {
-  type: 'leaf';
+  type: "leaf";
 }
 
 export type TreeItemSpec = DirectorySpec | LeafSpec;
@@ -71,12 +75,12 @@ export type TreeItemSpec = DirectorySpec | LeafSpec;
 export type TreeItem = Directory | Leaf;
 
 const baseTreeItemFields = [
-  FieldSchema.requiredStringEnum('type', [ 'directory', 'leaf' ]),
+  FieldSchema.requiredStringEnum("type", ["directory", "leaf"]),
   ComponentSchema.title,
-  FieldSchema.requiredString('id'),
-  FieldSchema.optionOf('menu', MenuButtonSchema),
-  FieldSchema.optionString('customStateIcon'),
-  FieldSchema.optionString('customStateIconTooltip'),
+  FieldSchema.requiredString("id"),
+  FieldSchema.optionOf("menu", MenuButtonSchema),
+  FieldSchema.optionString("customStateIcon"),
+  FieldSchema.optionString("customStateIconTooltip"),
 ];
 
 const treeItemLeafFields = baseTreeItemFields;
@@ -84,31 +88,36 @@ const treeItemLeafFields = baseTreeItemFields;
 const treeItemLeafSchema = StructureSchema.objOf(treeItemLeafFields);
 
 const treeItemDirectoryFields = baseTreeItemFields.concat([
-  FieldSchema.requiredArrayOf('children', StructureSchema.thunkOf('children', () => {
-    return StructureSchema.chooseProcessor('type', {
-      directory: treeItemDirectorySchema,
-      leaf: treeItemLeafSchema,
-    });
-  })),
+  FieldSchema.requiredArrayOf(
+    "children",
+    StructureSchema.thunkOf("children", () => {
+      return StructureSchema.chooseProcessor("type", {
+        directory: treeItemDirectorySchema,
+        leaf: treeItemLeafSchema,
+      });
+    })
+  ),
 ]);
 
 const treeItemDirectorySchema = StructureSchema.objOf(treeItemDirectoryFields);
 
-const treeItemSchema = StructureSchema.chooseProcessor('type', {
+const treeItemSchema = StructureSchema.chooseProcessor("type", {
   directory: treeItemDirectorySchema,
   leaf: treeItemLeafSchema,
 });
 
 const treeFields = [
   ComponentSchema.type,
-  FieldSchema.requiredArrayOf('items', treeItemSchema),
-  FieldSchema.optionFunction('onLeafAction'),
-  FieldSchema.optionFunction('onToggleExpand'),
-  FieldSchema.defaultedArrayOf('defaultExpandedIds', [], ValueType.string),
-  FieldSchema.optionString('defaultSelectedId'),
+  FieldSchema.requiredArrayOf("items", treeItemSchema),
+  FieldSchema.optionFunction("onLeafAction"),
+  FieldSchema.optionFunction("onToggleExpand"),
+  FieldSchema.defaultedArrayOf("defaultExpandedIds", [], ValueType.string),
+  FieldSchema.optionString("defaultSelectedId"),
 ];
 
 export const treeSchema = StructureSchema.objOf(treeFields);
 
-export const createTree = (spec: TreeSpec): Result<Tree, StructureSchema.SchemaError<any>> =>
-  StructureSchema.asRaw<Tree>('tree', treeSchema, spec);
+export const createTree = (
+  spec: TreeSpec
+): Result<Tree, StructureSchema.SchemaError<any>> =>
+  StructureSchema.asRaw<Tree>("tree", treeSchema, spec);

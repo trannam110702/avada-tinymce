@@ -1,14 +1,19 @@
-import { Type } from '@ephox/katamari';
+import { Type } from "avada-ephox-katamari";
 
-import type DOMUtils from '../api/dom/DOMUtils';
-import type Editor from '../api/Editor';
-import Tools from '../api/util/Tools';
-import type { RangeLikeObject } from '../selection/RangeTypes';
+import type DOMUtils from "../api/dom/DOMUtils";
+import type Editor from "../api/Editor";
+import Tools from "../api/util/Tools";
+import type { RangeLikeObject } from "../selection/RangeTypes";
 
-import type { ApplyFormat, FormatVars } from './FormatTypes';
-import * as FormatUtils from './FormatUtils';
+import type { ApplyFormat, FormatVars } from "./FormatTypes";
+import * as FormatUtils from "./FormatUtils";
 
-export const applyStyles = (dom: DOMUtils, elm: Element, format: ApplyFormat, vars: FormatVars | undefined): void => {
+export const applyStyles = (
+  dom: DOMUtils,
+  elm: Element,
+  format: ApplyFormat,
+  vars: FormatVars | undefined
+): void => {
   Tools.each(format.styles, (value, name) => {
     dom.setStyle(elm, name, FormatUtils.replaceVars(value, vars));
   });
@@ -16,15 +21,21 @@ export const applyStyles = (dom: DOMUtils, elm: Element, format: ApplyFormat, va
   // Needed for the WebKit span spam bug
   // TODO: Remove this once WebKit/Blink fixes this
   if (format.styles) {
-    const styleVal = dom.getAttrib(elm, 'style');
+    const styleVal = dom.getAttrib(elm, "style");
 
     if (styleVal) {
-      dom.setAttrib(elm, 'data-mce-style', styleVal);
+      dom.setAttrib(elm, "data-mce-style", styleVal);
     }
   }
 };
 
-export const setElementFormat = (ed: Editor, elm: Element, fmt: ApplyFormat, vars?: FormatVars, node?: Node | RangeLikeObject | null): void => {
+export const setElementFormat = (
+  ed: Editor,
+  elm: Element,
+  fmt: ApplyFormat,
+  vars?: FormatVars,
+  node?: Node | RangeLikeObject | null
+): void => {
   const dom = ed.dom;
 
   if (Type.isFunction(fmt.onformat)) {
@@ -45,4 +56,3 @@ export const setElementFormat = (ed: Editor, elm: Element, fmt: ApplyFormat, var
     }
   });
 };
-

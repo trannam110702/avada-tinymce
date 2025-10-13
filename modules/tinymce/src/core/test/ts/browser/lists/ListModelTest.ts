@@ -1,18 +1,18 @@
-import { Arbitraries } from '@ephox/agar';
-import { describe, it } from '@ephox/bedrock-client';
-import { Arr, Optional } from '@ephox/katamari';
-import type { SugarElement } from '@ephox/sugar';
-import * as fc from 'fast-check';
+import { Arbitraries } from "avada-ephox-agar";
+import { describe, it } from "@ephox/bedrock-client";
+import { Arr, Optional } from "avada-ephox-katamari";
+import type { SugarElement } from "@ephox/sugar";
+import * as fc from "fast-check";
 
-import { composeList } from 'tinymce/core/lists/listmodel/ComposeList';
-import { type Entry, isEntryList } from 'tinymce/core/lists/listmodel/Entry';
-import { normalizeEntries } from 'tinymce/core/lists/listmodel/NormalizeEntries';
-import { parseLists } from 'tinymce/core/lists/listmodel/ParseLists';
-import { ListType } from 'tinymce/core/lists/listmodel/Util';
+import { composeList } from "tinymce/core/lists/listmodel/ComposeList";
+import { type Entry, isEntryList } from "tinymce/core/lists/listmodel/Entry";
+import { normalizeEntries } from "tinymce/core/lists/listmodel/NormalizeEntries";
+import { parseLists } from "tinymce/core/lists/listmodel/ParseLists";
+import { ListType } from "tinymce/core/lists/listmodel/Util";
 
-describe('browser.tinymce.core.lists.ListModelTest', () => {
-  it('TBA: Validate lists plugin model', () => {
-    const arbitraryContent = Arbitraries.content('inline').map((el) => [ el ]);
+describe("browser.tinymce.core.lists.ListModelTest", () => {
+  it("TBA: Validate lists plugin model", () => {
+    const arbitraryContent = Arbitraries.content("inline").map((el) => [el]);
 
     const arbitraryEntry = fc.record({
       isSelected: fc.constant(false),
@@ -20,45 +20,70 @@ describe('browser.tinymce.core.lists.ListModelTest', () => {
       depth: fc.integer({ min: 1, max: 10 }),
       content: arbitraryContent,
       listType: fc.constantFrom(ListType.OL, ListType.UL),
-      listAttributes: fc.constantFrom({}, { style: 'list-style-type: lower-alpha;' }),
-      itemAttributes: fc.constantFrom({}, { style: 'color: red;' }),
-      isInPreviousLi: fc.constant(false)
+      listAttributes: fc.constantFrom(
+        {},
+        { style: "list-style-type: lower-alpha;" }
+      ),
+      itemAttributes: fc.constantFrom({}, { style: "color: red;" }),
+      isInPreviousLi: fc.constant(false),
     });
 
     const arbitraryEntries = fc.array(arbitraryEntry);
 
-    const composeParseProperty = fc.property(arbitraryEntries, (inputEntries: Entry[]) => {
-      normalizeEntries(inputEntries);
-      const outputEntries = composeParse(inputEntries);
-      return isEqualEntries(inputEntries, outputEntries) || errorMessage(inputEntries, outputEntries);
-    });
+    const composeParseProperty = fc.property(
+      arbitraryEntries,
+      (inputEntries: Entry[]) => {
+        normalizeEntries(inputEntries);
+        const outputEntries = composeParse(inputEntries);
+        return (
+          isEqualEntries(inputEntries, outputEntries) ||
+          errorMessage(inputEntries, outputEntries)
+        );
+      }
+    );
 
-    const composeParse = (entries: Entry[]): Entry[] => composeList(document, entries)
-      .map((list) => parseLists([ list ], Optional.none()))
-      .bind(Arr.head)
-      .map((entrySet) => entrySet.entries)
-      .getOr([]);
+    const composeParse = (entries: Entry[]): Entry[] =>
+      composeList(document, entries)
+        .map((list) => parseLists([list], Optional.none()))
+        .bind(Arr.head)
+        .map((entrySet) => entrySet.entries)
+        .getOr([]);
 
-    const isEqualEntries = (a: Entry[], b: Entry[]): boolean => stringifyEntries(a) === stringifyEntries(b);
+    const isEqualEntries = (a: Entry[], b: Entry[]): boolean =>
+      stringifyEntries(a) === stringifyEntries(b);
 
-    const errorMessage = (inputEntries: Entry[], outputEntries: Entry[]): never => {
-      throw new Error('\nPretty print counterexample:\n' +
-        `input: [${stringifyEntries(inputEntries)}\n]\n` +
-        `output: [${stringifyEntries(outputEntries)}\n]`);
+    const errorMessage = (
+      inputEntries: Entry[],
+      outputEntries: Entry[]
+    ): never => {
+      throw new Error(
+        "\nPretty print counterexample:\n" +
+          `input: [${stringifyEntries(inputEntries)}\n]\n` +
+          `output: [${stringifyEntries(outputEntries)}\n]`
+      );
     };
 
-    const stringifyEntries = (entries: Entry[]): string => Arr.map(entries, stringifyEntry).join(',');
+    const stringifyEntries = (entries: Entry[]): string =>
+      Arr.map(entries, stringifyEntry).join(",");
 
-    const stringifyEntry = (entry: Entry): string => isEntryList(entry) ? `\n  {
+    const stringifyEntry = (entry: Entry): string =>
+      isEntryList(entry)
+        ? `\n  {
         depth: ${entry.depth}
-        content: ${entry.content.length > 0 ? serializeElements(entry.content) : '[Empty]'}
+        content: ${
+          entry.content.length > 0
+            ? serializeElements(entry.content)
+            : "[Empty]"
+        }
         listType: ${entry.listType}
         isSelected: ${entry.isSelected}
         listAttributes: ${JSON.stringify(entry.listAttributes)}
         itemAttributes: ${JSON.stringify(entry.itemAttributes)}
-      }` : '';
+      }`
+        : "";
 
-    const serializeElements = (elms: SugarElement[]): string => Arr.map(elms, (el) => el.dom.outerHTML).join('');
+    const serializeElements = (elms: SugarElement[]): string =>
+      Arr.map(elms, (el) => el.dom.outerHTML).join("");
 
     fc.assert(composeParseProperty, { numRuns: 200 });
   });

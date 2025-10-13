@@ -1,21 +1,24 @@
-import type { Optional } from '@ephox/katamari';
+import type { Optional } from "avada-ephox-katamari";
 
-import type { Bounds } from '../../alien/Boxes';
-import type * as Behaviour from '../../api/behaviour/Behaviour';
-import type { AlloyComponent } from '../../api/component/ComponentApi';
-import type { BehaviourState } from '../common/BehaviourState';
+import type { Bounds } from "../../alien/Boxes";
+import type * as Behaviour from "../../api/behaviour/Behaviour";
+import type { AlloyComponent } from "../../api/component/ComponentApi";
+import type { BehaviourState } from "../common/BehaviourState";
 
-export type DockingMode = 'top' | 'bottom';
+export type DockingMode = "top" | "bottom";
 
 export interface InitialDockingPosition {
   style: Record<string, string>;
   position: string;
   bounds: Bounds;
-  location: 'top' | 'bottom';
+  location: "top" | "bottom";
 }
 
-export interface DockingBehaviour extends Behaviour.AlloyBehaviour<DockingConfigSpec, DockingConfig> {
-  config: (config: DockingConfigSpec) => Behaviour.NamedConfiguredBehaviour<DockingConfigSpec, DockingConfig>;
+export interface DockingBehaviour
+  extends Behaviour.AlloyBehaviour<DockingConfigSpec, DockingConfig> {
+  config: (
+    config: DockingConfigSpec
+  ) => Behaviour.NamedConfiguredBehaviour<DockingConfigSpec, DockingConfig>;
   refresh: (component: AlloyComponent) => void;
   reset: (component: AlloyComponent) => void;
   isDocked: (component: AlloyComponent) => boolean;
@@ -45,22 +48,25 @@ export interface DockingViewport {
 }
 
 export interface DockToTopDecision {
-  location: 'top';
+  location: "top";
   leftX: number;
   topY: number;
 }
 
 export interface DockToBottomDecision {
-  location: 'bottom';
+  location: "bottom";
   leftX: number;
   bottomY: number;
 }
 
 export interface NoDockDecision {
-  location: 'no-dock';
+  location: "no-dock";
 }
 
-export type DockingDecision = DockToTopDecision | DockToBottomDecision | NoDockDecision;
+export type DockingDecision =
+  | DockToTopDecision
+  | DockToBottomDecision
+  | NoDockDecision;
 
 export interface DockingConfig extends Behaviour.BehaviourConfigDetail {
   contextual: Optional<DockingContext>;

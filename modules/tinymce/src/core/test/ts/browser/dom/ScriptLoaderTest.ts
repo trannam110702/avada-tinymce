@@ -1,13 +1,13 @@
-import { after, afterEach, before, describe, it } from '@ephox/bedrock-client';
-import { Arr, Fun, Global } from '@ephox/katamari';
-import { assert } from 'chai';
+import { after, afterEach, before, describe, it } from "@ephox/bedrock-client";
+import { Arr, Fun, Global } from "avada-ephox-katamari";
+import { assert } from "chai";
 
-import ScriptLoader from 'tinymce/core/api/dom/ScriptLoader';
+import ScriptLoader from "tinymce/core/api/dom/ScriptLoader";
 
-describe('browser.tinymce.core.dom.ScriptLoaderTest', () => {
-  const testScript = '/project/tinymce/src/core/test/assets/js/test.js';
-  const nestedScript = '/project/tinymce/src/core/test/assets/js/nested.js';
-  const invalidScript = '/project/tinymce/src/core/test/assets/js/invalid.js';
+describe("browser.tinymce.core.dom.ScriptLoaderTest", () => {
+  const testScript = "/project/tinymce/src/core/test/assets/js/test.js";
+  const nestedScript = "/project/tinymce/src/core/test/assets/js/nested.js";
+  const invalidScript = "/project/tinymce/src/core/test/assets/js/invalid.js";
   let loadedCount = 0;
 
   before(() => {
@@ -19,7 +19,9 @@ describe('browser.tinymce.core.dom.ScriptLoaderTest', () => {
   });
 
   afterEach(() => {
-    Arr.each([ testScript, nestedScript, invalidScript ], (url) => ScriptLoader.ScriptLoader.remove(url));
+    Arr.each([testScript, nestedScript, invalidScript], (url) =>
+      ScriptLoader.ScriptLoader.remove(url)
+    );
     loadedCount = 0;
   });
 
@@ -41,40 +43,39 @@ describe('browser.tinymce.core.dom.ScriptLoaderTest', () => {
     ScriptLoader.ScriptLoader.add(url).then(() => loadedCount++);
   };
 
-  const pLoadQueue = (): Promise<void> =>
-    ScriptLoader.ScriptLoader.loadQueue();
+  const pLoadQueue = (): Promise<void> => ScriptLoader.ScriptLoader.loadQueue();
 
   const assertQueueLoadedCount = (count: number) => {
-    assert.equal(loadedCount, count, 'Loaded script count');
+    assert.equal(loadedCount, count, "Loaded script count");
   };
 
-  it('TBA: Load a single script', async () => {
+  it("TBA: Load a single script", async () => {
     await pLoadScript(testScript);
     assertQueueLoadedCount(1);
   });
 
-  it('TBA: Load scripts', async () => {
-    await pLoadScripts([ testScript ]);
+  it("TBA: Load scripts", async () => {
+    await pLoadScripts([testScript]);
     assertQueueLoadedCount(1);
   });
 
-  it('TBA: Load invalid scripts', async () => {
+  it("TBA: Load invalid scripts", async () => {
     try {
-      await pLoadScripts([ invalidScript ]);
+      await pLoadScripts([invalidScript]);
     } catch (failedUrls) {
-      assert.deepEqual(failedUrls, [ invalidScript ]);
+      assert.deepEqual(failedUrls, [invalidScript]);
     }
     assertQueueLoadedCount(0);
   });
 
-  it('TBA: Load scripts via a queue', async () => {
+  it("TBA: Load scripts via a queue", async () => {
     addToQueue(testScript);
     assertQueueLoadedCount(0);
     await pLoadQueue();
     assertQueueLoadedCount(1);
   });
 
-  it('TINY-6570: Load a script multiple times via a queue', async () => {
+  it("TINY-6570: Load a script multiple times via a queue", async () => {
     addToQueue(testScript);
     await pLoadQueue();
     assertQueueLoadedCount(1);
@@ -83,44 +84,48 @@ describe('browser.tinymce.core.dom.ScriptLoaderTest', () => {
     assertQueueLoadedCount(2);
   });
 
-  it('TINY-8325: Resolves load queue calls in order', async () => {
+  it("TINY-8325: Resolves load queue calls in order", async () => {
     const loadOrder: string[] = [];
 
     // Start loading but don't wait for it to finish
     addToQueue(testScript);
     const loadQueuePromises = [
-      pLoadQueue().then(() => loadOrder.push('first')),
+      pLoadQueue().then(() => loadOrder.push("first")),
     ];
 
     // Trigger another load for the same resources
     addToQueue(testScript);
-    loadQueuePromises.push(
-      pLoadQueue().then(() => loadOrder.push('second'))
-    );
+    loadQueuePromises.push(pLoadQueue().then(() => loadOrder.push("second")));
 
     // Verify that the second queue load waited for the first
     await Promise.all(loadQueuePromises);
     assertQueueLoadedCount(2);
-    assert.deepEqual(loadOrder, [ 'first', 'second' ]);
+    assert.deepEqual(loadOrder, ["first", "second"]);
   });
 
-  it('TINY-8480: Loads additional scripts added to the queue while loading', async () => {
+  it("TINY-8480: Loads additional scripts added to the queue while loading", async () => {
     addToQueue(nestedScript);
     await pLoadQueue();
     assertQueueLoadedCount(1);
-    assert.isTrue(ScriptLoader.ScriptLoader.isDone(testScript), 'test.js should have been loaded');
-    assert.isTrue(ScriptLoader.ScriptLoader.isDone(nestedScript), 'nested.js should have been loaded');
+    assert.isTrue(
+      ScriptLoader.ScriptLoader.isDone(testScript),
+      "test.js should have been loaded"
+    );
+    assert.isTrue(
+      ScriptLoader.ScriptLoader.isDone(nestedScript),
+      "nested.js should have been loaded"
+    );
   });
 
-  it('TINY-13006: Should be able to get attributes for some url when crossorigin and referrerpolicy is set', () => {
+  it("TINY-13006: Should be able to get attributes for some url when crossorigin and referrerpolicy is set", () => {
     const scriptLoader = new ScriptLoader();
 
-    scriptLoader._setCrossOrigin(Fun.constant('anonymous'));
-    scriptLoader._setReferrerPolicy('no-referrer');
+    scriptLoader._setCrossOrigin(Fun.constant("anonymous"));
+    scriptLoader._setReferrerPolicy("no-referrer");
 
-    assert.deepEqual(scriptLoader.getScriptAttributes('foo'), {
-      crossorigin: 'anonymous',
-      referrerpolicy: 'no-referrer'
+    assert.deepEqual(scriptLoader.getScriptAttributes("foo"), {
+      crossorigin: "anonymous",
+      referrerpolicy: "no-referrer",
     });
   });
 });

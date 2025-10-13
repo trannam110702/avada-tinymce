@@ -1,18 +1,30 @@
 import {
-  AddEventsBehaviour, type AlloyComponent, AlloyEvents, Behaviour, Dropdown, Focusing, Keying, NativeEvents, type RawDomSchema, Replacing, Sketcher,
-  SystemEvents, Tabstopping, type UiSketcher
-} from '@ephox/alloy';
-import { FieldSchema, StructureSchema } from '@ephox/boulder';
-import { Toolbar } from '@ephox/bridge';
-import { Arr, Fun, Optional } from '@ephox/katamari';
-import { Compare, type EventArgs, SelectorFind } from '@ephox/sugar';
+  AddEventsBehaviour,
+  type AlloyComponent,
+  AlloyEvents,
+  Behaviour,
+  Dropdown,
+  Focusing,
+  Keying,
+  NativeEvents,
+  type RawDomSchema,
+  Replacing,
+  Sketcher,
+  SystemEvents,
+  Tabstopping,
+  type UiSketcher,
+} from "avada-ephox-alloy";
+import { FieldSchema, StructureSchema } from "@ephox/boulder";
+import { Toolbar } from "avada-ephox-bridge";
+import { Arr, Fun, Optional } from "avada-ephox-katamari";
+import { Compare, type EventArgs, SelectorFind } from "@ephox/sugar";
 
-import type { Menu } from 'tinymce/core/api/ui/Ui';
-import type { TranslatedString } from 'tinymce/core/api/util/I18n';
-import type { UiFactoryBackstage } from 'tinymce/themes/silver/backstage/Backstage';
+import type { Menu } from "tinymce/core/api/ui/Ui";
+import type { TranslatedString } from "tinymce/core/api/util/I18n";
+import type { UiFactoryBackstage } from "tinymce/themes/silver/backstage/Backstage";
 
-import { renderMenuButton } from '../../button/MenuButton';
-import { MenuButtonClasses } from '../../toolbar/button/ButtonClasses';
+import { renderMenuButton } from "../../button/MenuButton";
+import { MenuButtonClasses } from "../../toolbar/button/ButtonClasses";
 
 export interface SilverMenubarSpec extends Sketcher.SingleSketchSpec {
   dom: RawDomSchema;
@@ -34,33 +46,41 @@ export interface SilverMenubarApis {
   setMenus: (comp: AlloyComponent, groups: MenubarItemSpec[]) => void;
 }
 
-export interface SilverMenubarSketch extends Sketcher.SingleSketch<SilverMenubarSpec>, SilverMenubarApis { }
+export interface SilverMenubarSketch
+  extends Sketcher.SingleSketch<SilverMenubarSpec>,
+    SilverMenubarApis {}
 
 export interface MenubarItemSpec {
   text: TranslatedString;
   getItems: () => Menu.NestedMenuItemContents[];
 }
 
-const factory: UiSketcher.SingleSketchFactory<SilverMenubarDetail, SilverMenubarSpec> = (detail, spec) => {
+const factory: UiSketcher.SingleSketchFactory<
+  SilverMenubarDetail,
+  SilverMenubarSpec
+> = (detail, spec) => {
   const setMenus = (comp: AlloyComponent, menus: MenubarItemSpec[]) => {
     const newMenus = Arr.map(menus, (m) => {
       const buttonSpec: Toolbar.ToolbarMenuButtonSpec = {
-        type: 'menubutton',
+        type: "menubutton",
         text: m.text,
         fetch: (callback) => {
           callback(m.getItems());
         },
-        context: 'any'
+        context: "any",
       };
 
       // Convert to an internal bridge spec
-      const internal = Toolbar.createMenuButton(buttonSpec).mapError((errInfo) => StructureSchema.formatError(errInfo)).getOrDie();
+      const internal = Toolbar.createMenuButton(buttonSpec)
+        .mapError((errInfo) => StructureSchema.formatError(errInfo))
+        .getOrDie();
 
-      return renderMenuButton(internal,
+      return renderMenuButton(
+        internal,
         MenuButtonClasses.Button,
         spec.backstage,
         // https://www.w3.org/TR/wai-aria-practices/examples/menubar/menubar-2/menubar-2.html
-        Optional.some('menuitem')
+        Optional.some("menuitem")
       );
     });
 
@@ -69,78 +89,104 @@ const factory: UiSketcher.SingleSketchFactory<SilverMenubarDetail, SilverMenubar
 
   const apis = {
     focus: Keying.focusIn,
-    setMenus
+    setMenus,
   };
 
   return {
     uid: detail.uid,
     dom: detail.dom,
-    components: [ ],
+    components: [],
 
     behaviours: Behaviour.derive([
-      Replacing.config({ }),
-      AddEventsBehaviour.config('menubar-events', [
+      Replacing.config({}),
+      AddEventsBehaviour.config("menubar-events", [
         AlloyEvents.runOnAttached((component) => {
           detail.onSetup(component);
         }),
 
-        AlloyEvents.run<EventArgs<MouseEvent>>(NativeEvents.mouseover(), (comp, se) => {
-          // TODO: Use constants
-          SelectorFind.descendant(comp.element, '.' + MenuButtonClasses.Active).each((activeButton) => {
-            SelectorFind.closest(se.event.target, '.' + MenuButtonClasses.Button).each((hoveredButton) => {
-              if (!Compare.eq(activeButton, hoveredButton)) {
-                // Now, find the components, and expand the hovered one, and close the active one
-                comp.getSystem().getByDom(activeButton).each((activeComp) => {
-                  comp.getSystem().getByDom(hoveredButton).each((hoveredComp) => {
-                    Dropdown.expand(hoveredComp);
-                    Dropdown.close(activeComp);
-                    Focusing.focus(hoveredComp);
-                  });
-                });
-              }
+        AlloyEvents.run<EventArgs<MouseEvent>>(
+          NativeEvents.mouseover(),
+          (comp, se) => {
+            // TODO: Use constants
+            SelectorFind.descendant(
+              comp.element,
+              "." + MenuButtonClasses.Active
+            ).each((activeButton) => {
+              SelectorFind.closest(
+                se.event.target,
+                "." + MenuButtonClasses.Button
+              ).each((hoveredButton) => {
+                if (!Compare.eq(activeButton, hoveredButton)) {
+                  // Now, find the components, and expand the hovered one, and close the active one
+                  comp
+                    .getSystem()
+                    .getByDom(activeButton)
+                    .each((activeComp) => {
+                      comp
+                        .getSystem()
+                        .getByDom(hoveredButton)
+                        .each((hoveredComp) => {
+                          Dropdown.expand(hoveredComp);
+                          Dropdown.close(activeComp);
+                          Focusing.focus(hoveredComp);
+                        });
+                    });
+                }
+              });
             });
-          });
-        }),
+          }
+        ),
 
-        AlloyEvents.run<SystemEvents.AlloyFocusShiftedEvent>(SystemEvents.focusShifted(), (comp, se) => {
-          se.event.prevFocus.bind((prev) => comp.getSystem().getByDom(prev).toOptional()).each((prev) => {
-            se.event.newFocus.bind((nu) => comp.getSystem().getByDom(nu).toOptional()).each((nu) => {
-              if (Dropdown.isOpen(prev)) {
-                Dropdown.expand(nu);
-                Dropdown.close(prev);
-              }
-            });
-          });
-        })
+        AlloyEvents.run<SystemEvents.AlloyFocusShiftedEvent>(
+          SystemEvents.focusShifted(),
+          (comp, se) => {
+            se.event.prevFocus
+              .bind((prev) => comp.getSystem().getByDom(prev).toOptional())
+              .each((prev) => {
+                se.event.newFocus
+                  .bind((nu) => comp.getSystem().getByDom(nu).toOptional())
+                  .each((nu) => {
+                    if (Dropdown.isOpen(prev)) {
+                      Dropdown.expand(nu);
+                      Dropdown.close(prev);
+                    }
+                  });
+              });
+          }
+        ),
       ]),
       Keying.config({
-        mode: 'flow',
-        selector: '.' + MenuButtonClasses.Button,
+        mode: "flow",
+        selector: "." + MenuButtonClasses.Button,
         onEscape: (comp) => {
           detail.onEscape(comp);
           return Optional.some(true);
-        }
+        },
       }),
-      Tabstopping.config({ })
+      Tabstopping.config({}),
     ]),
     apis,
     domModification: {
       attributes: {
-        role: 'menubar'
-      }
-    }
+        role: "menubar",
+      },
+    },
   };
 };
 
-export default Sketcher.single<SilverMenubarSpec, SilverMenubarDetail, SilverMenubarApis>({
+export default Sketcher.single<
+  SilverMenubarSpec,
+  SilverMenubarDetail,
+  SilverMenubarApis
+>({
   factory,
-  name: 'silver.Menubar',
+  name: "silver.Menubar",
   configFields: [
-    FieldSchema.required('dom'),
-    FieldSchema.required('uid'),
-    FieldSchema.required('onEscape'),
-    FieldSchema.required('backstage'),
-    FieldSchema.defaulted('onSetup', Fun.noop)
+    FieldSchema.required("dom"),
+    FieldSchema.required("uid"),
+    FieldSchema.required("onEscape"),
+    FieldSchema.required("backstage"),
+    FieldSchema.defaulted("onSetup", Fun.noop),
   ],
   apis: {
     focus: (apis, comp) => {
@@ -148,6 +194,6 @@ export default Sketcher.single<SilverMenubarSpec, SilverMenubarDetail, SilverMen
     },
     setMenus: (apis, comp, menus) => {
       apis.setMenus(comp, menus);
-    }
-  }
+    },
+  },
 });

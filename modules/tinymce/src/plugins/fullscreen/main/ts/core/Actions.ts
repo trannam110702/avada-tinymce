@@ -1,15 +1,38 @@
-import { type Cell, Fun, Optional, Optionals, Singleton, Throttler } from '@ephox/katamari';
-import { Class, Css, DomEvent, type EventUnbinder, SugarElement, SugarShadowDom, Traverse, WindowVisualViewport, SugarNode } from '@ephox/sugar';
+import {
+  type Cell,
+  Fun,
+  Optional,
+  Optionals,
+  Singleton,
+  Throttler,
+} from "avada-ephox-katamari";
+import {
+  Class,
+  Css,
+  DomEvent,
+  type EventUnbinder,
+  SugarElement,
+  SugarShadowDom,
+  Traverse,
+  WindowVisualViewport,
+  SugarNode,
+} from "@ephox/sugar";
 
-import DOMUtils from 'tinymce/core/api/dom/DOMUtils';
-import type Editor from 'tinymce/core/api/Editor';
-import Env from 'tinymce/core/api/Env';
+import DOMUtils from "tinymce/core/api/dom/DOMUtils";
+import type Editor from "tinymce/core/api/Editor";
+import Env from "tinymce/core/api/Env";
 
-import * as Events from '../api/Events';
-import * as Options from '../api/Options';
+import * as Events from "../api/Events";
+import * as Options from "../api/Options";
 
-import { exitFullscreen, getFullscreenchangeEventName, getFullscreenRoot, isFullscreenElement, requestFullscreen } from './NativeFullscreen';
-import * as Thor from './Thor';
+import {
+  exitFullscreen,
+  getFullscreenchangeEventName,
+  getFullscreenRoot,
+  isFullscreenElement,
+  requestFullscreen,
+} from "./NativeFullscreen";
+import * as Thor from "./Thor";
 
 interface ScrollPos {
   readonly x: number;
@@ -30,11 +53,9 @@ export interface FullScreenInfo {
 
 const DOM = DOMUtils.DOM;
 
-const getScrollPos = (): ScrollPos =>
-  WindowVisualViewport.getBounds(window);
+const getScrollPos = (): ScrollPos => WindowVisualViewport.getBounds(window);
 
-const setScrollPos = (pos: ScrollPos): void =>
-  window.scrollTo(pos.x, pos.y);
+const setScrollPos = (pos: ScrollPos): void => window.scrollTo(pos.x, pos.y);
 
 const viewportUpdate = WindowVisualViewport.get().fold(
   () => ({ bind: Fun.noop, unbind: Fun.noop }),
@@ -50,12 +71,14 @@ const viewportUpdate = WindowVisualViewport.get().fold(
 
     const refreshVisualViewport = () => {
       window.requestAnimationFrame(() => {
-        editorContainer.on((container) => Css.setAll(container, {
-          top: visualViewport.offsetTop + 'px',
-          left: visualViewport.offsetLeft + 'px',
-          height: visualViewport.height + 'px',
-          width: visualViewport.width + 'px'
-        }));
+        editorContainer.on((container) =>
+          Css.setAll(container, {
+            top: visualViewport.offsetTop + "px",
+            left: visualViewport.offsetLeft + "px",
+            height: visualViewport.height + "px",
+            width: visualViewport.width + "px",
+          })
+        );
       });
     };
 
@@ -67,8 +90,8 @@ const viewportUpdate = WindowVisualViewport.get().fold(
     const bind = (element: SugarElement<HTMLElement>) => {
       editorContainer.set(element);
       update.throttle();
-      resizeBinder.set(WindowVisualViewport.bind('resize', update.throttle));
-      scrollBinder.set(WindowVisualViewport.bind('scroll', update.throttle));
+      resizeBinder.set(WindowVisualViewport.bind("resize", update.throttle));
+      scrollBinder.set(WindowVisualViewport.bind("scroll", update.throttle));
     };
 
     const unbind = () => {
@@ -81,18 +104,23 @@ const viewportUpdate = WindowVisualViewport.get().fold(
 
     return {
       bind,
-      unbind
+      unbind,
     };
   }
 );
 
-const toggleFullscreen = (editor: Editor, fullscreenState: Cell<FullScreenInfo | null>): void => {
+const toggleFullscreen = (
+  editor: Editor,
+  fullscreenState: Cell<FullScreenInfo | null>
+): void => {
   const body = document.body;
   const documentElement = document.documentElement;
   const editorContainer = editor.getContainer();
   const editorContainerS = SugarElement.fromDom(editorContainer);
-  const sinkContainerS = Traverse.nextSibling(editorContainerS)
-    .filter((elm): elm is SugarElement<HTMLElement> => SugarNode.isHTMLElement(elm) && Class.has(elm, 'tox-silver-sink'));
+  const sinkContainerS = Traverse.nextSibling(editorContainerS).filter(
+    (elm): elm is SugarElement<HTMLElement> =>
+      SugarNode.isHTMLElement(elm) && Class.has(elm, "tox-silver-sink")
+  );
 
   const fullscreenRoot = getFullscreenRoot(editor);
 
@@ -106,15 +134,17 @@ const toggleFullscreen = (editor: Editor, fullscreenState: Cell<FullScreenInfo |
   const iframe = editor.iframeElement as HTMLIFrameElement;
   const iframeStyle = iframe?.style;
 
-  const handleClasses = (handler: (elm: string | Element | Element[], cls: string) => void) => {
-    handler(body, 'tox-fullscreen');
-    handler(documentElement, 'tox-fullscreen');
-    handler(editorContainer, 'tox-fullscreen');
+  const handleClasses = (
+    handler: (elm: string | Element | Element[], cls: string) => void
+  ) => {
+    handler(body, "tox-fullscreen");
+    handler(documentElement, "tox-fullscreen");
+    handler(editorContainer, "tox-fullscreen");
     SugarShadowDom.getShadowRoot(editorContainerS)
       .map((root) => SugarShadowDom.getShadowHost(root).dom)
       .each((host) => {
-        handler(host, 'tox-fullscreen');
-        handler(host, 'tox-shadowhost');
+        handler(host, "tox-fullscreen");
+        handler(host, "tox-shadowhost");
       });
   };
 
@@ -126,18 +156,27 @@ const toggleFullscreen = (editor: Editor, fullscreenState: Cell<FullScreenInfo |
     handleClasses(DOM.removeClass);
 
     viewportUpdate.unbind();
-    Optional.from(fullscreenState.get()).each((info) => info.fullscreenChangeHandler.unbind());
+    Optional.from(fullscreenState.get()).each((info) =>
+      info.fullscreenChangeHandler.unbind()
+    );
   };
 
   if (!fullscreenInfo) {
-    const fullscreenChangeHandler = DomEvent.bind(Traverse.owner(fullscreenRoot), getFullscreenchangeEventName(), (_evt) => {
-      if (Options.getFullscreenNative(editor)) {
-        // if we have exited browser fullscreen with Escape then exit editor fullscreen too
-        if (!isFullscreenElement(fullscreenRoot) && fullscreenState.get() !== null) {
-          toggleFullscreen(editor, fullscreenState);
+    const fullscreenChangeHandler = DomEvent.bind(
+      Traverse.owner(fullscreenRoot),
+      getFullscreenchangeEventName(),
+      (_evt) => {
+        if (Options.getFullscreenNative(editor)) {
+          // if we have exited browser fullscreen with Escape then exit editor fullscreen too
+          if (
+            !isFullscreenElement(fullscreenRoot) &&
+            fullscreenState.get() !== null
+          ) {
+            toggleFullscreen(editor, fullscreenState);
+          }
         }
       }
-    });
+    );
 
     const newFullScreenInfo: FullScreenInfo = {
       scrollPos: getScrollPos(),
@@ -148,24 +187,24 @@ const toggleFullscreen = (editor: Editor, fullscreenState: Cell<FullScreenInfo |
       iframeWidth: iframeStyle.width,
       iframeHeight: iframeStyle.height,
       fullscreenChangeHandler,
-      sinkCssPosition: sinkContainerS.map((elm) => Css.get(elm, 'position'))
+      sinkCssPosition: sinkContainerS.map((elm) => Css.get(elm, "position")),
     };
 
     if (isTouch) {
       Thor.clobberStyles(editor.dom, editorContainerS, editorBody);
     }
 
-    iframeStyle.width = iframeStyle.height = '100%';
-    editorContainerStyle.width = editorContainerStyle.height = '';
+    iframeStyle.width = iframeStyle.height = "100%";
+    editorContainerStyle.width = editorContainerStyle.height = "";
 
     handleClasses(DOM.addClass);
     sinkContainerS.each((elm) => {
-      Css.set(elm, 'position', 'fixed');
+      Css.set(elm, "position", "fixed");
     });
 
     viewportUpdate.bind(editorContainerS);
 
-    editor.on('remove', cleanup);
+    editor.on("remove", cleanup);
 
     fullscreenState.set(newFullScreenInfo);
     if (Options.getFullscreenNative(editor)) {
@@ -174,7 +213,10 @@ const toggleFullscreen = (editor: Editor, fullscreenState: Cell<FullScreenInfo |
     Events.fireFullscreenStateChanged(editor, true);
   } else {
     fullscreenInfo.fullscreenChangeHandler.unbind();
-    if (Options.getFullscreenNative(editor) && isFullscreenElement(fullscreenRoot)) {
+    if (
+      Options.getFullscreenNative(editor) &&
+      isFullscreenElement(fullscreenRoot)
+    ) {
       exitFullscreen(Traverse.owner(fullscreenRoot));
     }
     iframeStyle.width = fullscreenInfo.iframeWidth;
@@ -185,19 +227,21 @@ const toggleFullscreen = (editor: Editor, fullscreenState: Cell<FullScreenInfo |
     editorContainerStyle.top = fullscreenInfo.containerTop;
     editorContainerStyle.left = fullscreenInfo.containerLeft;
 
-    Optionals.lift2(sinkContainerS, fullscreenInfo.sinkCssPosition, (elm, val) => {
-      Css.set(elm, 'position', val);
-    });
+    Optionals.lift2(
+      sinkContainerS,
+      fullscreenInfo.sinkCssPosition,
+      (elm, val) => {
+        Css.set(elm, "position", val);
+      }
+    );
 
     cleanup();
     setScrollPos(fullscreenInfo.scrollPos);
 
     fullscreenState.set(null);
     Events.fireFullscreenStateChanged(editor, false);
-    editor.off('remove', cleanup);
+    editor.off("remove", cleanup);
   }
 };
 
-export {
-  toggleFullscreen
-};
+export { toggleFullscreen };

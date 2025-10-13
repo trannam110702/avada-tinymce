@@ -1,4 +1,4 @@
-import { Obj } from '@ephox/katamari';
+import { Obj } from 'avada-ephox-katamari';
 import { TableLookup } from '@ephox/snooker';
 
 import type Editor from 'tinymce/core/api/Editor';

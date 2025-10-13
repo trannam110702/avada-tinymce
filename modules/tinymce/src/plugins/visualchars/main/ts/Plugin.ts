@@ -1,16 +1,16 @@
-import { Cell } from '@ephox/katamari';
+import { Cell } from "avada-ephox-katamari";
 
-import PluginManager from 'tinymce/core/api/PluginManager';
+import PluginManager from "tinymce/core/api/PluginManager";
 
-import * as Api from './api/Api';
-import * as Commands from './api/Commands';
-import * as Options from './api/Options';
-import * as Bindings from './core/Bindings';
-import * as Keyboard from './core/Keyboard';
-import * as Buttons from './ui/Buttons';
+import * as Api from "./api/Api";
+import * as Commands from "./api/Commands";
+import * as Options from "./api/Options";
+import * as Bindings from "./core/Bindings";
+import * as Keyboard from "./core/Keyboard";
+import * as Buttons from "./ui/Buttons";
 
 export default (): void => {
-  PluginManager.add('visualchars', (editor) => {
+  PluginManager.add("visualchars", (editor) => {
     Options.register(editor);
 
     const toggleState = Cell(Options.isEnabledByDefault(editor));

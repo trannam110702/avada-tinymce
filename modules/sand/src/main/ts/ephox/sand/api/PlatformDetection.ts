@@ -1,4 +1,4 @@
-import { Fun, Optional, Thunk } from '@ephox/katamari';
+import { Fun, Optional, Thunk } from 'avada-ephox-katamari';
 
 import type { Browser as BrowserCore } from '../core/Browser';
 import type { OperatingSystem as OperatingSystemCore } from '../core/OperatingSystem';

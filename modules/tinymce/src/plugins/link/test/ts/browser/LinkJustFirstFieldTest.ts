@@ -1,19 +1,22 @@
-import { FocusTools, Keys } from '@ephox/agar';
-import { describe, it, before, after } from '@ephox/bedrock-client';
-import { SugarDocument } from '@ephox/sugar';
-import { TinyHooks, TinyUiActions } from '@ephox/wrap-mcagar';
+import { FocusTools, Keys } from "avada-ephox-agar";
+import { describe, it, before, after } from "@ephox/bedrock-client";
+import { SugarDocument } from "@ephox/sugar";
+import { TinyHooks, TinyUiActions } from "@ephox/wrap-mcagar";
 
-import type Editor from 'tinymce/core/api/Editor';
-import Plugin from 'tinymce/plugins/link/Plugin';
+import type Editor from "tinymce/core/api/Editor";
+import Plugin from "tinymce/plugins/link/Plugin";
 
-import { TestLinkUi } from '../module/TestLinkUi';
+import { TestLinkUi } from "../module/TestLinkUi";
 
-describe('browser.tinymce.plugins.link.JustFirstFieldTest', () => {
-  const hook = TinyHooks.bddSetupLight<Editor>({
-    plugins: 'link',
-    toolbar: 'link',
-    base_url: '/project/tinymce/js/tinymce'
-  }, [ Plugin ]);
+describe("browser.tinymce.plugins.link.JustFirstFieldTest", () => {
+  const hook = TinyHooks.bddSetupLight<Editor>(
+    {
+      plugins: "link",
+      toolbar: "link",
+      base_url: "/project/tinymce/js/tinymce",
+    },
+    [Plugin]
+  );
 
   const doc = SugarDocument.getDocument();
 
@@ -25,15 +28,19 @@ describe('browser.tinymce.plugins.link.JustFirstFieldTest', () => {
     TestLinkUi.clearHistory();
   });
 
-  it('TBA: Checking only choosing link and submitting works', async () => {
+  it("TBA: Checking only choosing link and submitting works", async () => {
     const editor = hook.editor();
-    editor.execCommand('mceLink');
+    editor.execCommand("mceLink");
     await TinyUiActions.pWaitForDialog(editor);
-    await FocusTools.pTryOnSelector('Selector should be in first field of dialog', doc, '.tox-dialog input');
-    FocusTools.setActiveValue(doc, 'http://goo');
+    await FocusTools.pTryOnSelector(
+      "Selector should be in first field of dialog",
+      doc,
+      ".tox-dialog input"
+    );
+    FocusTools.setActiveValue(doc, "http://goo");
     TinyUiActions.keydown(editor, Keys.enter());
     await TestLinkUi.pAssertContentPresence(editor, {
-      'a[href="http://goo"]': 1
+      'a[href="http://goo"]': 1,
     });
   });
 });

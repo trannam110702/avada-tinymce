@@ -1,4 +1,4 @@
-import { Arr, Global } from '@ephox/katamari';
+import { Arr, Global } from "avada-ephox-katamari";
 
 export interface ConsoleReader {
   readonly logMessages: string[];
@@ -13,9 +13,9 @@ const setup = (): ConsoleReader => {
   let logMessages: string[] = [];
   let warnMessages: string[] = [];
   let errorMessages: string[] = [];
-  let oldLog: typeof console['log'];
-  let oldWarn: typeof console['warn'];
-  let oldError: typeof console['error'];
+  let oldLog: (typeof console)["log"];
+  let oldWarn: (typeof console)["warn"];
+  let oldError: (typeof console)["error"];
 
   const reset = () => {
     logMessages = [];
@@ -29,15 +29,15 @@ const setup = (): ConsoleReader => {
     oldWarn = Global.console.warn;
     oldError = Global.console.error;
     Global.console.log = (...args: any[]) => {
-      logMessages.push(Arr.map(args, (arg) => String(arg)).join(' '));
+      logMessages.push(Arr.map(args, (arg) => String(arg)).join(" "));
       oldLog.apply(console, args);
     };
     Global.console.warn = (...args: any[]) => {
-      warnMessages.push(Arr.map(args, (arg) => String(arg)).join(' '));
+      warnMessages.push(Arr.map(args, (arg) => String(arg)).join(" "));
       oldWarn.apply(console, args);
     };
     Global.console.error = (...args: any[]) => {
-      errorMessages.push(Arr.map(args, (arg) => String(arg)).join(' '));
+      errorMessages.push(Arr.map(args, (arg) => String(arg)).join(" "));
       oldError.apply(console, args);
     };
   };
@@ -61,10 +61,8 @@ const setup = (): ConsoleReader => {
     },
     reset,
     before,
-    after
+    after,
   };
 };
 
-export {
-  setup
-};
+export { setup };

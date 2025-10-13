@@ -1,11 +1,11 @@
-import { Obj } from '@ephox/katamari';
+import { Obj } from "avada-ephox-katamari";
 
-import type Editor from 'tinymce/core/api/Editor';
+import type Editor from "tinymce/core/api/Editor";
 
-import * as Options from '../api/Options';
+import * as Options from "../api/Options";
 
-import * as DataToHtml from './DataToHtml';
-import type { MediaData } from './Types';
+import * as DataToHtml from "./DataToHtml";
+import type { MediaData } from "./Types";
 
 export interface EmbedResult {
   readonly url: string;
@@ -20,7 +20,11 @@ export type MediaResolver = (data: { url: string }) => Promise<EmbedResponse>;
 
 const cache: Record<string, EmbedResponse> = {};
 
-const embedPromise = (data: MediaData, dataToHtml: DataToHtml.DataToHtmlCallback, handler: MediaResolver): Promise<EmbedResult> => {
+const embedPromise = (
+  data: MediaData,
+  dataToHtml: DataToHtml.DataToHtmlCallback,
+  handler: MediaResolver
+): Promise<EmbedResult> => {
   return new Promise((res, rej) => {
     const wrappedResolve = (response: EmbedResponse) => {
       if (response.html) {
@@ -28,7 +32,7 @@ const embedPromise = (data: MediaData, dataToHtml: DataToHtml.DataToHtmlCallback
       }
       return res({
         url: data.source,
-        html: response.html ? response.html : dataToHtml(data)
+        html: response.html ? response.html : dataToHtml(data),
       });
     };
     if (cache[data.source]) {
@@ -39,22 +43,28 @@ const embedPromise = (data: MediaData, dataToHtml: DataToHtml.DataToHtmlCallback
   });
 };
 
-const defaultPromise = (data: MediaData, dataToHtml: DataToHtml.DataToHtmlCallback): Promise<EmbedResult> =>
+const defaultPromise = (
+  data: MediaData,
+  dataToHtml: DataToHtml.DataToHtmlCallback
+): Promise<EmbedResult> =>
   Promise.resolve({ html: dataToHtml(data), url: data.source });
 
-const loadedData = (editor: Editor) => (data: MediaData): string =>
-  DataToHtml.dataToHtml(editor, data);
+const loadedData =
+  (editor: Editor) =>
+  (data: MediaData): string =>
+    DataToHtml.dataToHtml(editor, data);
 
-const getEmbedHtml = (editor: Editor, data: MediaData): Promise<EmbedResult> => {
+const getEmbedHtml = (
+  editor: Editor,
+  data: MediaData
+): Promise<EmbedResult> => {
   const embedHandler = Options.getUrlResolver(editor);
 
-  return embedHandler ? embedPromise(data, loadedData(editor), embedHandler) : defaultPromise(data, loadedData(editor));
+  return embedHandler
+    ? embedPromise(data, loadedData(editor), embedHandler)
+    : defaultPromise(data, loadedData(editor));
 };
 
-const isCached = (url: string): boolean =>
-  Obj.has(cache, url);
+const isCached = (url: string): boolean => Obj.has(cache, url);
 
-export {
-  getEmbedHtml,
-  isCached
-};
+export { getEmbedHtml, isCached };

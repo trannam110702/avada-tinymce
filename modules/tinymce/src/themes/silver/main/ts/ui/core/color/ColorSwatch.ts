@@ -1,16 +1,23 @@
-import { HexColour, RgbaColour } from '@ephox/acid';
-import { Arr, Cell, Fun, Optional, Optionals, Strings } from '@ephox/katamari';
-import { Css, SugarElement, SugarNode, TransformFind } from '@ephox/sugar';
+import { HexColour, RgbaColour } from "avada-ephox-acid";
+import {
+  Arr,
+  Cell,
+  Fun,
+  Optional,
+  Optionals,
+  Strings,
+} from "avada-ephox-katamari";
+import { Css, SugarElement, SugarNode, TransformFind } from "@ephox/sugar";
 
-import type Editor from 'tinymce/core/api/Editor';
-import type { Dialog, Menu, Toolbar } from 'tinymce/core/api/ui/Ui';
-import type { EditorEvent } from 'tinymce/core/api/util/EventDispatcher';
+import type Editor from "tinymce/core/api/Editor";
+import type { Dialog, Menu, Toolbar } from "tinymce/core/api/ui/Ui";
+import type { EditorEvent } from "tinymce/core/api/util/EventDispatcher";
 
-import * as Events from '../../../api/Events';
-import { composeUnbinders, onSetupEditableToggle } from '../ControlUtils';
+import * as Events from "../../../api/Events";
+import { composeUnbinders, onSetupEditableToggle } from "../ControlUtils";
 
-import * as ColorCache from './ColorCache';
-import * as Options from './Options';
+import * as ColorCache from "./ColorCache";
+import * as Options from "./Options";
 
 export type ColorInputCallback = (valueOpt: Optional<string>) => void;
 
@@ -18,18 +25,20 @@ export interface ColorSwatchDialogData {
   readonly colorpicker: string;
 }
 
-type ColorFormat = 'forecolor' | 'hilitecolor';
+type ColorFormat = "forecolor" | "hilitecolor";
 
-const defaultBackgroundColor = 'rgba(0, 0, 0, 0)';
+const defaultBackgroundColor = "rgba(0, 0, 0, 0)";
 
 const isValidBackgroundColor = (value: string) =>
   RgbaColour.fromString(value).exists((c) => c.alpha !== 0);
 
 // Climb up the tree to find the value of the background until finding a non-transparent value or defaulting.
-const getClosestCssBackgroundColorValue = (scope: SugarElement<Element>): string => {
+const getClosestCssBackgroundColorValue = (
+  scope: SugarElement<Element>
+): string => {
   return TransformFind.closest(scope, (node) => {
     if (SugarNode.isElement(node)) {
-      const color = Css.get(node, 'background-color');
+      const color = Css.get(node, "background-color");
       return Optionals.someIf(isValidBackgroundColor(color), color);
     } else {
       return Optional.none();
@@ -37,13 +46,19 @@ const getClosestCssBackgroundColorValue = (scope: SugarElement<Element>): string
   }).getOr(defaultBackgroundColor);
 };
 
-const getCurrentColor = (editor: Editor, format: ColorFormat): Optional<string> => {
+const getCurrentColor = (
+  editor: Editor,
+  format: ColorFormat
+): Optional<string> => {
   const node = SugarElement.fromDom(editor.selection.getStart());
-  const cssRgbValue = format === 'hilitecolor'
-    ? getClosestCssBackgroundColorValue(node)
-    : Css.get(node, 'color');
+  const cssRgbValue =
+    format === "hilitecolor"
+      ? getClosestCssBackgroundColorValue(node)
+      : Css.get(node, "color");
 
-  return RgbaColour.fromString(cssRgbValue).map((rgba) => '#' + HexColour.fromRgba(rgba).value);
+  return RgbaColour.fromString(cssRgbValue).map(
+    (rgba) => "#" + HexColour.fromRgba(rgba).value
+  );
 };
 
 const applyFormat = (editor: Editor, format: ColorFormat, value: string) => {
@@ -63,98 +78,138 @@ const removeFormat = (editor: Editor, format: ColorFormat) => {
 };
 
 const registerCommands = (editor: Editor) => {
-  editor.addCommand('mceApplyTextcolor', (format, value) => {
+  editor.addCommand("mceApplyTextcolor", (format, value) => {
     applyFormat(editor, format as any, value);
   });
 
-  editor.addCommand('mceRemoveTextcolor', (format) => {
+  editor.addCommand("mceRemoveTextcolor", (format) => {
     removeFormat(editor, format as any);
   });
 };
 
 const getAdditionalColors = (hasCustom: boolean): Menu.ChoiceMenuItemSpec[] => {
-  const type: 'choiceitem' = 'choiceitem';
+  const type: "choiceitem" = "choiceitem";
   const remove = {
     type,
-    text: 'Remove color',
-    icon: 'color-swatch-remove-color',
-    value: 'remove'
+    text: "Remove color",
+    icon: "color-swatch-remove-color",
+    value: "remove",
   };
   const custom = {
     type,
-    text: 'Custom color',
-    icon: 'color-picker',
-    value: 'custom'
+    text: "Custom color",
+    icon: "color-picker",
+    value: "custom",
   };
-  return hasCustom ? [
-    remove,
-    custom
-  ] : [ remove ];
+  return hasCustom ? [remove, custom] : [remove];
 };
 
-const applyColor = (editor: Editor, format: ColorFormat, value: string, onChoice: (v: string) => void) => {
-  if (value === 'custom') {
+const applyColor = (
+  editor: Editor,
+  format: ColorFormat,
+  value: string,
+  onChoice: (v: string) => void
+) => {
+  if (value === "custom") {
     const dialog = colorPickerDialog(editor);
     dialog((colorOpt) => {
       colorOpt.each((color) => {
         ColorCache.addColor(format, color);
-        editor.execCommand('mceApplyTextcolor', format as any, color);
+        editor.execCommand("mceApplyTextcolor", format as any, color);
         onChoice(color);
       });
     }, getCurrentColor(editor, format).getOr(Options.fallbackColor));
-  } else if (value === 'remove') {
-    onChoice('');
-    editor.execCommand('mceRemoveTextcolor', format as any);
+  } else if (value === "remove") {
+    onChoice("");
+    editor.execCommand("mceRemoveTextcolor", format as any);
   } else {
     onChoice(value);
-    editor.execCommand('mceApplyTextcolor', format as any, value);
+    editor.execCommand("mceApplyTextcolor", format as any, value);
   }
 };
 
-const getColors = (colors: Menu.ChoiceMenuItemSpec[], id: string, hasCustom: boolean): Menu.ChoiceMenuItemSpec[] =>
-  colors.concat(ColorCache.getCurrentColors(id).concat(getAdditionalColors(hasCustom)));
+const getColors = (
+  colors: Menu.ChoiceMenuItemSpec[],
+  id: string,
+  hasCustom: boolean
+): Menu.ChoiceMenuItemSpec[] =>
+  colors.concat(
+    ColorCache.getCurrentColors(id).concat(getAdditionalColors(hasCustom))
+  );
 
-const getFetch = (colors: Menu.ChoiceMenuItemSpec[], id: string, hasCustom: boolean) => (callback: (value: Menu.ChoiceMenuItemSpec[]) => void): void => {
-  callback(getColors(colors, id, hasCustom));
-};
+const getFetch =
+  (colors: Menu.ChoiceMenuItemSpec[], id: string, hasCustom: boolean) =>
+  (callback: (value: Menu.ChoiceMenuItemSpec[]) => void): void => {
+    callback(getColors(colors, id, hasCustom));
+  };
 
-const setIconColor = (splitButtonApi: Toolbar.ToolbarSplitButtonInstanceApi | Menu.NestedMenuItemInstanceApi, name: string, newColor: string) => {
-  const id = name === 'forecolor' ? 'tox-icon-text-color__color' : 'tox-icon-highlight-bg-color__color';
+const setIconColor = (
+  splitButtonApi:
+    | Toolbar.ToolbarSplitButtonInstanceApi
+    | Menu.NestedMenuItemInstanceApi,
+  name: string,
+  newColor: string
+) => {
+  const id =
+    name === "forecolor"
+      ? "tox-icon-text-color__color"
+      : "tox-icon-highlight-bg-color__color";
   splitButtonApi.setIconFill(id, newColor);
 };
 
-const setTooltip = (buttonApi: Toolbar.ToolbarSplitButtonInstanceApi | Menu.NestedMenuItemInstanceApi, tooltip: string) => {
+const setTooltip = (
+  buttonApi:
+    | Toolbar.ToolbarSplitButtonInstanceApi
+    | Menu.NestedMenuItemInstanceApi,
+  tooltip: string
+) => {
   buttonApi.setTooltip(tooltip);
 };
 
-const select = (editor: Editor, format: ColorFormat) =>
-  (value: string) => {
-    const optCurrentHex = getCurrentColor(editor, format);
-    return Optionals.is(optCurrentHex, value.toUpperCase());
-  };
-
-// Selecting `Remove Color` would set the lastColor to ''
-const getToolTipText = (editor: Editor, format: ColorFormat, lastColor: string) => {
-  if (Strings.isEmpty(lastColor)) {
-    return format === 'forecolor' ? 'Text color' : 'Background color';
-  }
-
-  const tooltipPrefix = format === 'forecolor' ? 'Text color {0}' : 'Background color {0}';
-  const colors = getColors(Options.getColors(editor, format), format, false);
-  const colorText = Arr.find(colors, (c) => c.value === lastColor).getOr({ text: '' }).text;
-
-  return editor.translate([ tooltipPrefix, editor.translate(colorText) ]);
+const select = (editor: Editor, format: ColorFormat) => (value: string) => {
+  const optCurrentHex = getCurrentColor(editor, format);
+  return Optionals.is(optCurrentHex, value.toUpperCase());
 };
 
-const registerTextColorButton = (editor: Editor, name: string, format: ColorFormat, lastColor: Cell<string>) => {
+// Selecting `Remove Color` would set the lastColor to ''
+const getToolTipText = (
+  editor: Editor,
+  format: ColorFormat,
+  lastColor: string
+) => {
+  if (Strings.isEmpty(lastColor)) {
+    return format === "forecolor" ? "Text color" : "Background color";
+  }
+
+  const tooltipPrefix =
+    format === "forecolor" ? "Text color {0}" : "Background color {0}";
+  const colors = getColors(Options.getColors(editor, format), format, false);
+  const colorText = Arr.find(colors, (c) => c.value === lastColor).getOr({
+    text: "",
+  }).text;
+
+  return editor.translate([tooltipPrefix, editor.translate(colorText)]);
+};
+
+const registerTextColorButton = (
+  editor: Editor,
+  name: string,
+  format: ColorFormat,
+  lastColor: Cell<string>
+) => {
   editor.ui.registry.addSplitButton(name, {
     tooltip: getToolTipText(editor, format, lastColor.get()),
-    chevronTooltip: name === 'forecolor' ? 'Text color menu' : 'Background color menu',
-    presets: 'color',
-    icon: name === 'forecolor' ? 'text-color' : 'highlight-bg-color',
+    chevronTooltip:
+      name === "forecolor" ? "Text color menu" : "Background color menu",
+    presets: "color",
+    icon: name === "forecolor" ? "text-color" : "highlight-bg-color",
     select: select(editor, format),
     columns: Options.getColorCols(editor, format),
-    fetch: getFetch(Options.getColors(editor, format), format, Options.hasCustomColors(editor)),
+    fetch: getFetch(
+      Options.getColors(editor, format),
+      format,
+      Options.hasCustomColors(editor)
+    ),
     onAction: (_splitButtonApi) => {
       applyColor(editor, format, lastColor.get(), Fun.noop);
     },
@@ -164,7 +219,7 @@ const registerTextColorButton = (editor: Editor, name: string, format: ColorForm
 
         Events.fireTextColorChange(editor, {
           name,
-          color: newColor
+          color: newColor,
         });
       });
     },
@@ -178,22 +233,28 @@ const registerTextColorButton = (editor: Editor, name: string, format: ColorForm
         }
       };
 
-      editor.on('TextColorChange', handler);
+      editor.on("TextColorChange", handler);
 
       return composeUnbinders(
         onSetupEditableToggle(editor)(splitButtonApi),
         () => {
-          editor.off('TextColorChange', handler);
+          editor.off("TextColorChange", handler);
         }
       );
-    }
+    },
   });
 };
 
-const registerTextColorMenuItem = (editor: Editor, name: string, format: ColorFormat, text: string, lastColor: Cell<string>) => {
+const registerTextColorMenuItem = (
+  editor: Editor,
+  name: string,
+  format: ColorFormat,
+  text: string,
+  lastColor: Cell<string>
+) => {
   editor.ui.registry.addNestedMenuItem(name, {
     text,
-    icon: name === 'forecolor' ? 'text-color' : 'highlight-bg-color',
+    icon: name === "forecolor" ? "text-color" : "highlight-bg-color",
     onSetup: (api) => {
       setTooltip(api, getToolTipText(editor, format, lastColor.get()));
       setIconColor(api, name, lastColor.get());
@@ -201,8 +262,8 @@ const registerTextColorMenuItem = (editor: Editor, name: string, format: ColorFo
     },
     getSubmenuItems: () => [
       {
-        type: 'fancymenuitem',
-        fancytype: 'colorswatch',
+        type: "fancymenuitem",
+        fancytype: "colorswatch",
         select: select(editor, format),
         initData: {
           storageKey: format,
@@ -213,74 +274,81 @@ const registerTextColorMenuItem = (editor: Editor, name: string, format: ColorFo
 
             Events.fireTextColorChange(editor, {
               name,
-              color: newColor
+              color: newColor,
             });
-          } );
+          });
         },
-      }
-    ]
-  });
-};
-
-const colorPickerDialog = (editor: Editor) => (callback: ColorInputCallback, value: string): void => {
-  let isValid = false;
-
-  const onSubmit = (api: Dialog.DialogInstanceApi<ColorSwatchDialogData>) => {
-    const data = api.getData();
-    const hex = data.colorpicker;
-    if (isValid) {
-      callback(Optional.from(hex));
-      api.close();
-    } else {
-      editor.windowManager.alert(editor.translate([ 'Invalid hex color code: {0}', hex ]));
-    }
-  };
-
-  const onAction = (_api: Dialog.DialogInstanceApi<ColorSwatchDialogData>, details: Dialog.DialogActionDetails) => {
-    if (details.name === 'hex-valid') {
-      isValid = details.value;
-    }
-  };
-
-  const initialData: ColorSwatchDialogData = {
-    colorpicker: value
-  };
-
-  editor.windowManager.open({
-    title: 'Color Picker',
-    size: 'normal',
-    body: {
-      type: 'panel',
-      items: [
-        {
-          type: 'colorpicker',
-          name: 'colorpicker',
-          label: 'Color'
-        }
-      ]
-    },
-    buttons: [
-      {
-        type: 'cancel',
-        name: 'cancel',
-        text: 'Cancel'
       },
-      {
-        type: 'submit',
-        name: 'save',
-        text: 'Save',
-        primary: true
-      }
     ],
-    initialData,
-    onAction,
-    onSubmit,
-    onClose: Fun.noop,
-    onCancel: () => {
-      callback(Optional.none());
-    }
   });
 };
+
+const colorPickerDialog =
+  (editor: Editor) =>
+  (callback: ColorInputCallback, value: string): void => {
+    let isValid = false;
+
+    const onSubmit = (api: Dialog.DialogInstanceApi<ColorSwatchDialogData>) => {
+      const data = api.getData();
+      const hex = data.colorpicker;
+      if (isValid) {
+        callback(Optional.from(hex));
+        api.close();
+      } else {
+        editor.windowManager.alert(
+          editor.translate(["Invalid hex color code: {0}", hex])
+        );
+      }
+    };
+
+    const onAction = (
+      _api: Dialog.DialogInstanceApi<ColorSwatchDialogData>,
+      details: Dialog.DialogActionDetails
+    ) => {
+      if (details.name === "hex-valid") {
+        isValid = details.value;
+      }
+    };
+
+    const initialData: ColorSwatchDialogData = {
+      colorpicker: value,
+    };
+
+    editor.windowManager.open({
+      title: "Color Picker",
+      size: "normal",
+      body: {
+        type: "panel",
+        items: [
+          {
+            type: "colorpicker",
+            name: "colorpicker",
+            label: "Color",
+          },
+        ],
+      },
+      buttons: [
+        {
+          type: "cancel",
+          name: "cancel",
+          text: "Cancel",
+        },
+        {
+          type: "submit",
+          name: "save",
+          text: "Save",
+          primary: true,
+        },
+      ],
+      initialData,
+      onAction,
+      onSubmit,
+      onClose: Fun.noop,
+      onCancel: () => {
+        callback(Optional.none());
+      },
+    });
+  };
 
 const register = (editor: Editor): void => {
   registerCommands(editor);
@@ -288,11 +356,23 @@ const register = (editor: Editor): void => {
   const fallbackColorBackground = Options.getDefaultBackgroundColor(editor);
   const lastForeColor = Cell(fallbackColorForeground);
   const lastBackColor = Cell(fallbackColorBackground);
-  registerTextColorButton(editor, 'forecolor', 'forecolor', lastForeColor);
-  registerTextColorButton(editor, 'backcolor', 'hilitecolor', lastBackColor);
+  registerTextColorButton(editor, "forecolor", "forecolor", lastForeColor);
+  registerTextColorButton(editor, "backcolor", "hilitecolor", lastBackColor);
 
-  registerTextColorMenuItem(editor, 'forecolor', 'forecolor', 'Text color', lastForeColor);
-  registerTextColorMenuItem(editor, 'backcolor', 'hilitecolor', 'Background color', lastBackColor);
+  registerTextColorMenuItem(
+    editor,
+    "forecolor",
+    "forecolor",
+    "Text color",
+    lastForeColor
+  );
+  registerTextColorMenuItem(
+    editor,
+    "backcolor",
+    "hilitecolor",
+    "Background color",
+    lastBackColor
+  );
 };
 
 export {
@@ -301,5 +381,5 @@ export {
   getFetch,
   colorPickerDialog,
   getCurrentColor,
-  getAdditionalColors
+  getAdditionalColors,
 };

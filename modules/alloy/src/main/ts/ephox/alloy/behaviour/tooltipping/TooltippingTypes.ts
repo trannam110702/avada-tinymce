@@ -1,13 +1,18 @@
-import type { Optional } from '@ephox/katamari';
+import type { Optional } from "avada-ephox-katamari";
 
-import type { AlloyBehaviour, BehaviourConfigDetail, BehaviourConfigSpec } from '../../api/behaviour/Behaviour';
-import type { LazySink } from '../../api/component/CommonTypes';
-import type { AlloyComponent } from '../../api/component/ComponentApi';
-import type { AlloySpec, RawDomSchema } from '../../api/component/SpecTypes';
-import type { AnchorSpec } from '../../positioning/mode/Anchoring';
-import type { BehaviourState } from '../common/BehaviourState';
+import type {
+  AlloyBehaviour,
+  BehaviourConfigDetail,
+  BehaviourConfigSpec,
+} from "../../api/behaviour/Behaviour";
+import type { LazySink } from "../../api/component/CommonTypes";
+import type { AlloyComponent } from "../../api/component/ComponentApi";
+import type { AlloySpec, RawDomSchema } from "../../api/component/SpecTypes";
+import type { AnchorSpec } from "../../positioning/mode/Anchoring";
+import type { BehaviourState } from "../common/BehaviourState";
 
-export interface TooltippingBehaviour extends AlloyBehaviour<TooltippingConfigSpec, TooltippingConfig> {
+export interface TooltippingBehaviour
+  extends AlloyBehaviour<TooltippingConfigSpec, TooltippingConfig> {
   hideAllExclusive: (comp: AlloyComponent) => void;
   setComponents: (comp: AlloyComponent, specs: AlloySpec[]) => void;
   setEnabled: (comp: AlloyComponent, enabled: boolean) => void;
@@ -20,7 +25,11 @@ export interface TooltippingConfig extends BehaviourConfigDetail {
   tooltipDom: RawDomSchema;
   tooltipComponents: AlloySpec[];
   exclusive: boolean;
-  mode: 'normal' | 'follow-highlight' | 'children-keyboard-focus' | 'children-normal';
+  mode:
+    | "normal"
+    | "follow-highlight"
+    | "children-keyboard-focus"
+    | "children-normal";
   delayForShow: () => number;
   delayForHide: () => number;
   onSetup: (component: AlloyComponent) => void;
@@ -34,7 +43,11 @@ export interface TooltippingConfigSpec extends BehaviourConfigSpec {
   tooltipDom: RawDomSchema;
   tooltipComponents?: AlloySpec[];
   exclusive?: boolean;
-  mode?: 'normal' | 'follow-highlight' | 'children-keyboard-focus' | 'children-normal';
+  mode?:
+    | "normal"
+    | "follow-highlight"
+    | "children-keyboard-focus"
+    | "children-normal";
   delayForShow?: () => number;
   delayForHide?: () => number;
   anchor?: (comp: AlloyComponent) => AnchorSpec;

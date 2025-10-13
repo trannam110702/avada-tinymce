@@ -1,13 +1,13 @@
-import { Arr, Fun, Optionals, Type, Unicode } from '@ephox/katamari';
+import { Arr, Fun, Optionals, Type, Unicode } from "avada-ephox-katamari";
 
-import DOMUtils from '../api/dom/DOMUtils';
-import * as NodeType from '../dom/NodeType';
-import * as ClientRect from '../geom/ClientRect';
-import * as RangeNodes from '../selection/RangeNodes';
-import * as ExtendingChar from '../text/ExtendingChar';
-import * as Predicate from '../util/Predicate';
+import DOMUtils from "../api/dom/DOMUtils";
+import * as NodeType from "../dom/NodeType";
+import * as ClientRect from "../geom/ClientRect";
+import * as RangeNodes from "../selection/RangeNodes";
+import * as ExtendingChar from "../text/ExtendingChar";
+import * as Predicate from "../util/Predicate";
 
-import * as CaretCandidate from './CaretCandidate';
+import * as CaretCandidate from "./CaretCandidate";
 
 type GeomClientRect = ClientRect.ClientRect;
 
@@ -25,23 +25,35 @@ type GeomClientRect = ClientRect.ClientRect;
 
 const isElement = NodeType.isElement;
 const isCaretCandidate = CaretCandidate.isCaretCandidate;
-const isBlock = NodeType.matchStyleValues('display', 'block table');
-const isFloated = NodeType.matchStyleValues('float', 'left right');
-const isValidElementCaretCandidate = Predicate.and(isElement, isCaretCandidate, Fun.not(isFloated)) as (node: Node | undefined) => node is Element;
-const isNotPre = Fun.not(NodeType.matchStyleValues('white-space', 'pre pre-line pre-wrap'));
+const isBlock = NodeType.matchStyleValues("display", "block table");
+const isFloated = NodeType.matchStyleValues("float", "left right");
+const isValidElementCaretCandidate = Predicate.and(
+  isElement,
+  isCaretCandidate,
+  Fun.not(isFloated)
+) as (node: Node | undefined) => node is Element;
+const isNotPre = Fun.not(
+  NodeType.matchStyleValues("white-space", "pre pre-line pre-wrap")
+);
 const isText = NodeType.isText;
 const isBr = NodeType.isBr;
 const nodeIndex = DOMUtils.nodeIndex;
 const resolveIndex = RangeNodes.getNodeUnsafe;
-const createRange = (doc: Document | null): Range => doc ? doc.createRange() : DOMUtils.DOM.createRng();
-const isWhiteSpace = (chr: string | undefined): boolean => Type.isString(chr) && /[\r\n\t ]/.test(chr);
+const createRange = (doc: Document | null): Range =>
+  doc ? doc.createRange() : DOMUtils.DOM.createRng();
+const isWhiteSpace = (chr: string | undefined): boolean =>
+  Type.isString(chr) && /[\r\n\t ]/.test(chr);
 const isRange = (rng: any): rng is Range => !!rng.setStart && !!rng.setEnd;
 
 const isHiddenWhiteSpaceRange = (range: Range): boolean => {
   const container = range.startContainer;
   const offset = range.startOffset;
 
-  if (isWhiteSpace(range.toString()) && isNotPre(container.parentNode) && NodeType.isText(container)) {
+  if (
+    isWhiteSpace(range.toString()) &&
+    isNotPre(container.parentNode) &&
+    NodeType.isText(container)
+  ) {
     const text = container.data;
 
     if (isWhiteSpace(text[offset - 1]) || isWhiteSpace(text[offset + 1])) {
@@ -108,7 +120,10 @@ const getBoundingClientRect = (item: Element | Range): GeomClientRect => {
   return clientRect;
 };
 
-const collapseAndInflateWidth = (clientRect: GeomClientRect, toStart: boolean): GeomClientRect => {
+const collapseAndInflateWidth = (
+  clientRect: GeomClientRect,
+  toStart: boolean
+): GeomClientRect => {
   const newClientRect = ClientRect.collapse(clientRect, toStart);
   newClientRect.width = 1;
   newClientRect.right = newClientRect.left + 1;
@@ -116,7 +131,9 @@ const collapseAndInflateWidth = (clientRect: GeomClientRect, toStart: boolean): 
   return newClientRect;
 };
 
-const getCaretPositionClientRects = (caretPosition: CaretPosition): GeomClientRect[] => {
+const getCaretPositionClientRects = (
+  caretPosition: CaretPosition
+): GeomClientRect[] => {
   const clientRects: GeomClientRect[] = [];
 
   const addUniqueAndValidRect = (clientRect: GeomClientRect) => {
@@ -148,7 +165,9 @@ const getCaretPositionClientRects = (caretPosition: CaretPosition): GeomClientRe
         range.setEnd(container, offset + 1);
 
         if (!isHiddenWhiteSpaceRange(range)) {
-          addUniqueAndValidRect(collapseAndInflateWidth(getBoundingClientRect(range), false));
+          addUniqueAndValidRect(
+            collapseAndInflateWidth(getBoundingClientRect(range), false)
+          );
           return;
         }
       }
@@ -159,7 +178,9 @@ const getCaretPositionClientRects = (caretPosition: CaretPosition): GeomClientRe
       range.setEnd(container, offset);
 
       if (!isHiddenWhiteSpaceRange(range)) {
-        addUniqueAndValidRect(collapseAndInflateWidth(getBoundingClientRect(range), false));
+        addUniqueAndValidRect(
+          collapseAndInflateWidth(getBoundingClientRect(range), false)
+        );
       }
     }
 
@@ -168,7 +189,9 @@ const getCaretPositionClientRects = (caretPosition: CaretPosition): GeomClientRe
       range.setEnd(container, offset + 1);
 
       if (!isHiddenWhiteSpaceRange(range)) {
-        addUniqueAndValidRect(collapseAndInflateWidth(getBoundingClientRect(range), true));
+        addUniqueAndValidRect(
+          collapseAndInflateWidth(getBoundingClientRect(range), true)
+        );
       }
     }
   };
@@ -188,7 +211,9 @@ const getCaretPositionClientRects = (caretPosition: CaretPosition): GeomClientRe
       }
 
       if (isValidElementCaretCandidate(node) && !isBr(node)) {
-        addUniqueAndValidRect(collapseAndInflateWidth(getBoundingClientRect(node), false));
+        addUniqueAndValidRect(
+          collapseAndInflateWidth(getBoundingClientRect(node), false)
+        );
       }
     } else {
       const node = resolveIndex(container, offset);
@@ -197,19 +222,32 @@ const getCaretPositionClientRects = (caretPosition: CaretPosition): GeomClientRe
       }
 
       if (isValidElementCaretCandidate(node) && caretPosition.isAtEnd()) {
-        addUniqueAndValidRect(collapseAndInflateWidth(getBoundingClientRect(node), false));
+        addUniqueAndValidRect(
+          collapseAndInflateWidth(getBoundingClientRect(node), false)
+        );
         return clientRects;
       }
 
-      const beforeNode = resolveIndex(caretPosition.container(), caretPosition.offset() - 1);
+      const beforeNode = resolveIndex(
+        caretPosition.container(),
+        caretPosition.offset() - 1
+      );
       if (isValidElementCaretCandidate(beforeNode) && !isBr(beforeNode)) {
-        if (isBlock(beforeNode) || isBlock(node) || !isValidElementCaretCandidate(node)) {
-          addUniqueAndValidRect(collapseAndInflateWidth(getBoundingClientRect(beforeNode), false));
+        if (
+          isBlock(beforeNode) ||
+          isBlock(node) ||
+          !isValidElementCaretCandidate(node)
+        ) {
+          addUniqueAndValidRect(
+            collapseAndInflateWidth(getBoundingClientRect(beforeNode), false)
+          );
         }
       }
 
       if (isValidElementCaretCandidate(node)) {
-        addUniqueAndValidRect(collapseAndInflateWidth(getBoundingClientRect(node), true));
+        addUniqueAndValidRect(
+          collapseAndInflateWidth(getBoundingClientRect(node), true)
+        );
       }
     }
   }
@@ -237,7 +275,11 @@ export interface CaretPosition {
  * @param {Number} offset Offset within that container node.
  * @param {Array} clientRects Optional client rects array for the position.
  */
-export const CaretPosition = (container: Node, offset: number, clientRects?: GeomClientRect[]): CaretPosition => {
+export const CaretPosition = (
+  container: Node,
+  offset: number,
+  clientRects?: GeomClientRect[]
+): CaretPosition => {
   const isAtStart = () => {
     if (isText(container)) {
       return offset === 0;
@@ -264,7 +306,9 @@ export const CaretPosition = (container: Node, offset: number, clientRects?: Geo
 
   const getClientRects = (): GeomClientRect[] => {
     if (!clientRects) {
-      clientRects = getCaretPositionClientRects(CaretPosition(container, offset));
+      clientRects = getCaretPositionClientRects(
+        CaretPosition(container, offset)
+      );
     }
 
     return clientRects;
@@ -272,7 +316,10 @@ export const CaretPosition = (container: Node, offset: number, clientRects?: Geo
 
   const isVisible = () => getClientRects().length > 0;
 
-  const isEqual = (caretPosition: CaretPosition) => caretPosition && container === caretPosition.container() && offset === caretPosition.offset();
+  const isEqual = (caretPosition: CaretPosition) =>
+    caretPosition &&
+    container === caretPosition.container() &&
+    offset === caretPosition.offset();
 
   const getNode = (before?: boolean): Node | undefined =>
     resolveIndex(container, before ? offset - 1 : offset);
@@ -352,7 +399,7 @@ export const CaretPosition = (container: Node, offset: number, clientRects?: Geo
      * @method getNode
      * @return {Node} Node that is closest to the index.
      */
-    getNode
+    getNode,
   };
 };
 
@@ -363,7 +410,8 @@ export const CaretPosition = (container: Node, offset: number, clientRects?: Geo
  * @param {DOMRange} range DOM Range to create caret position from.
  * @return {tinymce.caret.CaretPosition} Caret position from the start of DOM range.
  */
-CaretPosition.fromRangeStart = (range: Range) => CaretPosition(range.startContainer, range.startOffset);
+CaretPosition.fromRangeStart = (range: Range) =>
+  CaretPosition(range.startContainer, range.startOffset);
 
 /**
  * Creates a caret position from the end of a range.
@@ -372,7 +420,8 @@ CaretPosition.fromRangeStart = (range: Range) => CaretPosition(range.startContai
  * @param {DOMRange} range DOM Range to create caret position from.
  * @return {tinymce.caret.CaretPosition} Caret position from the end of DOM range.
  */
-CaretPosition.fromRangeEnd = (range: Range) => CaretPosition(range.endContainer, range.endOffset);
+CaretPosition.fromRangeEnd = (range: Range) =>
+  CaretPosition(range.endContainer, range.endOffset);
 
 /**
  * Creates a caret position from a node and places the offset after it.
@@ -382,7 +431,8 @@ CaretPosition.fromRangeEnd = (range: Range) => CaretPosition(range.endContainer,
  * @return {tinymce.caret.CaretPosition} Caret position from the node.
  */
 // TODO: TINY-8865 - This may not be safe to cast as Node and alternative solutions need to be looked into
-CaretPosition.after = (node: Node) => CaretPosition(node.parentNode as Node, nodeIndex(node) + 1);
+CaretPosition.after = (node: Node) =>
+  CaretPosition(node.parentNode as Node, nodeIndex(node) + 1);
 
 /**
  * Creates a caret position from a node and places the offset before it.
@@ -392,17 +442,29 @@ CaretPosition.after = (node: Node) => CaretPosition(node.parentNode as Node, nod
  * @return {tinymce.caret.CaretPosition} Caret position from the node.
  */
 // TODO: TINY-8865 - This may not be safe to cast as Node and alternative solutions need to be looked into
-CaretPosition.before = (node: Node) => CaretPosition(node.parentNode as Node, nodeIndex(node));
+CaretPosition.before = (node: Node) =>
+  CaretPosition(node.parentNode as Node, nodeIndex(node));
 
 CaretPosition.isAbove = (pos1: CaretPosition, pos2: CaretPosition): boolean =>
-  Optionals.lift2(Arr.head(pos2.getClientRects()), Arr.last(pos1.getClientRects()), ClientRect.isAbove).getOr(false);
+  Optionals.lift2(
+    Arr.head(pos2.getClientRects()),
+    Arr.last(pos1.getClientRects()),
+    ClientRect.isAbove
+  ).getOr(false);
 
 CaretPosition.isBelow = (pos1: CaretPosition, pos2: CaretPosition): boolean =>
-  Optionals.lift2(Arr.last(pos2.getClientRects()), Arr.head(pos1.getClientRects()), ClientRect.isBelow).getOr(false);
+  Optionals.lift2(
+    Arr.last(pos2.getClientRects()),
+    Arr.head(pos1.getClientRects()),
+    ClientRect.isBelow
+  ).getOr(false);
 
-CaretPosition.isAtStart = (pos: CaretPosition) => pos ? pos.isAtStart() : false;
-CaretPosition.isAtEnd = (pos: CaretPosition) => pos ? pos.isAtEnd() : false;
-CaretPosition.isTextPosition = (pos: CaretPosition) => pos ? NodeType.isText(pos.container()) : false;
-CaretPosition.isElementPosition = (pos: CaretPosition) => !CaretPosition.isTextPosition(pos);
+CaretPosition.isAtStart = (pos: CaretPosition) =>
+  pos ? pos.isAtStart() : false;
+CaretPosition.isAtEnd = (pos: CaretPosition) => (pos ? pos.isAtEnd() : false);
+CaretPosition.isTextPosition = (pos: CaretPosition) =>
+  pos ? NodeType.isText(pos.container()) : false;
+CaretPosition.isElementPosition = (pos: CaretPosition) =>
+  !CaretPosition.isTextPosition(pos);
 
 export default CaretPosition;

@@ -1,5 +1,5 @@
-import { Assertions, Cursors, type StructAssert } from '@ephox/agar';
-import { Optional } from '@ephox/katamari';
+import { Assertions, Cursors, type StructAssert } from 'avada-ephox-agar';
+import { Optional } from 'avada-ephox-katamari';
 import { Hierarchy, Html, SugarElement } from '@ephox/sugar';
 
 import type { Editor, GetContentArgs } from '../../alien/EditorTypes';

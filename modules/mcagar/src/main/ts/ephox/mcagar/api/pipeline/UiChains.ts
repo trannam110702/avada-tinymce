@@ -1,5 +1,5 @@
-import { Chain, Guard, Mouse, NamedChain, UiFinder } from '@ephox/agar';
-import { Fun } from '@ephox/katamari';
+import { Chain, Guard, Mouse, NamedChain, UiFinder } from 'avada-ephox-agar';
+import { Fun } from 'avada-ephox-katamari';
 import { SugarBody, SugarElement, Visibility } from '@ephox/sugar';
 
 import type { Editor } from '../../alien/EditorTypes';

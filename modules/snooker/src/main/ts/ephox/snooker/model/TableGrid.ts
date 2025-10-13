@@ -1,9 +1,9 @@
-import { Arr } from '@ephox/katamari';
+import { Arr } from "avada-ephox-katamari";
 
-import type { ElementNew, RowCells } from '../api/Structs';
-import type { CompElm } from '../util/TableTypes';
+import type { ElementNew, RowCells } from "../api/Structs";
+import type { CompElm } from "../util/TableTypes";
 
-import * as GridRow from './GridRow';
+import * as GridRow from "./GridRow";
 
 const getColumn = (grid: RowCells[], index: number): ElementNew[] => {
   return Arr.map(grid, (row) => {
@@ -35,19 +35,24 @@ const findDiff = (xs: ElementNew[], comp: CompElm) => {
  *   colspan: column span of the cell at (row, column)
  *   rowspan: row span of the cell at (row, column)
  */
-const subgrid = (grid: RowCells[], row: number, column: number, comparator: CompElm): { colspan: number; rowspan: number } => {
+const subgrid = (
+  grid: RowCells[],
+  row: number,
+  column: number,
+  comparator: CompElm
+): { colspan: number; rowspan: number } => {
   const gridRow = getRow(grid, row);
-  const isColRow = gridRow.section === 'colgroup';
+  const isColRow = gridRow.section === "colgroup";
 
   const colspan = findDiff(gridRow.cells.slice(column), comparator);
-  const rowspan = isColRow ? 1 : findDiff(getColumn(grid.slice(row), column), comparator);
+  const rowspan = isColRow
+    ? 1
+    : findDiff(getColumn(grid.slice(row), column), comparator);
 
   return {
     colspan,
-    rowspan
+    rowspan,
   };
 };
 
-export {
-  subgrid
-};
+export { subgrid };

@@ -1,8 +1,8 @@
-import { Arr } from '@ephox/katamari';
-import type { SugarElement } from '@ephox/sugar';
+import { Arr } from "avada-ephox-katamari";
+import type { SugarElement } from "@ephox/sugar";
 
-import { Warehouse } from '../api/Warehouse';
-import type { CellElement } from '../util/TableTypes';
+import { Warehouse } from "../api/Warehouse";
+import type { CellElement } from "../util/TableTypes";
 
 // Returns the sum of elements of measures in the half-open range [start, end)
 // Measures is in pixels, treated as an array of integers or integers in string format.
@@ -32,7 +32,10 @@ interface CellHeightSpan extends CellHeight<HTMLTableCellElement> {
 
 // Returns an array of all cells in warehouse with updated cell-widths, using
 // the array 'widths' of the representative widths of each column of the table 'warehouse'
-const recalculateWidthForCells = (warehouse: Warehouse, widths: number[]): CellWidthSpan<HTMLTableCellElement>[] => {
+const recalculateWidthForCells = (
+  warehouse: Warehouse,
+  widths: number[]
+): CellWidthSpan<HTMLTableCellElement>[] => {
   const all = Warehouse.justCells(warehouse);
 
   return Arr.map(all, (cell) => {
@@ -41,38 +44,47 @@ const recalculateWidthForCells = (warehouse: Warehouse, widths: number[]): CellW
     return {
       element: cell.element,
       width,
-      colspan: cell.colspan
+      colspan: cell.colspan,
     };
   });
 };
 
-const recalculateWidthForColumns = (warehouse: Warehouse, widths: number[]): CellWidthSpan<HTMLTableColElement>[] => {
+const recalculateWidthForColumns = (
+  warehouse: Warehouse,
+  widths: number[]
+): CellWidthSpan<HTMLTableColElement>[] => {
   const groups = Warehouse.justColumns(warehouse);
 
   return Arr.map(groups, (column, index) => ({
     element: column.element,
     width: widths[index],
-    colspan: column.colspan
+    colspan: column.colspan,
   }));
 };
 
-const recalculateHeightForCells = (warehouse: Warehouse, heights: number[]): CellHeightSpan[] => {
+const recalculateHeightForCells = (
+  warehouse: Warehouse,
+  heights: number[]
+): CellHeightSpan[] => {
   const all = Warehouse.justCells(warehouse);
   return Arr.map(all, (cell) => {
     const height = total(cell.row, cell.row + cell.rowspan, heights);
     return {
       element: cell.element,
       height,
-      rowspan: cell.rowspan
+      rowspan: cell.rowspan,
     };
   });
 };
 
-const matchRowHeight = (warehouse: Warehouse, heights: number[]): CellHeight<HTMLTableRowElement>[] => {
+const matchRowHeight = (
+  warehouse: Warehouse,
+  heights: number[]
+): CellHeight<HTMLTableRowElement>[] => {
   return Arr.map(warehouse.all, (row, i) => {
     return {
       element: row.element,
-      height: heights[i]
+      height: heights[i],
     };
   });
 };
@@ -82,5 +94,5 @@ export {
   recalculateWidthForCells,
   recalculateWidthForColumns,
   recalculateHeightForCells,
-  matchRowHeight
+  matchRowHeight,
 };

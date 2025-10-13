@@ -1,21 +1,53 @@
-import { AddEventsBehaviour, AlloyEvents, Behaviour, GuiFactory, Highlighting, InlineView, type ItemTypes, SystemEvents } from '@ephox/alloy';
-import type { InlineContent } from '@ephox/bridge';
-import { Arr, Cell, Id, Optional, Singleton } from '@ephox/katamari';
-import { Attribute, Css, Replication, SelectorFind, SimRange, SugarElement } from '@ephox/sugar';
+import {
+  AddEventsBehaviour,
+  AlloyEvents,
+  Behaviour,
+  GuiFactory,
+  Highlighting,
+  InlineView,
+  type ItemTypes,
+  SystemEvents,
+} from "avada-ephox-alloy";
+import type { InlineContent } from "avada-ephox-bridge";
+import { Arr, Cell, Id, Optional, Singleton } from "avada-ephox-katamari";
+import {
+  Attribute,
+  Css,
+  Replication,
+  SelectorFind,
+  SimRange,
+  SugarElement,
+} from "@ephox/sugar";
 
-import type Editor from 'tinymce/core/api/Editor';
-import type { AutocompleteLookupData } from 'tinymce/core/autocomplete/AutocompleteTypes';
+import type Editor from "tinymce/core/api/Editor";
+import type { AutocompleteLookupData } from "tinymce/core/autocomplete/AutocompleteTypes";
 
-import { AutocompleterEditorEvents, type AutocompleterUiApi } from './autocomplete/AutocompleteEditorEvents';
-import type { UiFactoryBackstageShared } from './backstage/Backstage';
-import ItemResponse from './ui/menus/item/ItemResponse';
-import { createPartialMenuWithAlloyItems } from './ui/menus/menu/MenuUtils';
-import { createAutocompleteItems, createInlineMenuFrom, FocusMode } from './ui/menus/menu/SingleMenu';
+import {
+  AutocompleterEditorEvents,
+  type AutocompleterUiApi,
+} from "./autocomplete/AutocompleteEditorEvents";
+import type { UiFactoryBackstageShared } from "./backstage/Backstage";
+import ItemResponse from "./ui/menus/item/ItemResponse";
+import { createPartialMenuWithAlloyItems } from "./ui/menus/menu/MenuUtils";
+import {
+  createAutocompleteItems,
+  createInlineMenuFrom,
+  FocusMode,
+} from "./ui/menus/menu/SingleMenu";
 
-const rangeToSimRange = (r: Range) => SimRange.create(SugarElement.fromDom(r.startContainer), r.startOffset, SugarElement.fromDom(r.endContainer), r.endOffset);
+const rangeToSimRange = (r: Range) =>
+  SimRange.create(
+    SugarElement.fromDom(r.startContainer),
+    r.startOffset,
+    SugarElement.fromDom(r.endContainer),
+    r.endOffset
+  );
 
-const register = (editor: Editor, sharedBackstage: UiFactoryBackstageShared): void => {
-  const autocompleterId = Id.generate('autocompleter');
+const register = (
+  editor: Editor,
+  sharedBackstage: UiFactoryBackstageShared
+): void => {
+  const autocompleterId = Id.generate("autocompleter");
   const processingAction = Cell<boolean>(false);
   const activeState = Cell<boolean>(false);
   const activeRange = Singleton.value<Range>();
@@ -23,23 +55,31 @@ const register = (editor: Editor, sharedBackstage: UiFactoryBackstageShared): vo
   const autocompleter = GuiFactory.build(
     InlineView.sketch({
       dom: {
-        tag: 'div',
-        classes: [ 'tox-autocompleter' ],
+        tag: "div",
+        classes: ["tox-autocompleter"],
         attributes: {
-          id: autocompleterId
-        }
+          id: autocompleterId,
+        },
       },
-      components: [ ],
-      fireDismissalEventInstead: { },
+      components: [],
+      fireDismissalEventInstead: {},
       inlineBehaviours: Behaviour.derive([
-        AddEventsBehaviour.config('dismissAutocompleter', [
-          AlloyEvents.run(SystemEvents.dismissRequested(), () => cancelIfNecessary()),
+        AddEventsBehaviour.config("dismissAutocompleter", [
+          AlloyEvents.run(SystemEvents.dismissRequested(), () =>
+            cancelIfNecessary()
+          ),
           AlloyEvents.run(SystemEvents.highlight(), (_, se) => {
-            Attribute.getOpt(se.event.target, 'id').each((id: string) => Attribute.set(SugarElement.fromDom(editor.getBody()), 'aria-activedescendant', id));
+            Attribute.getOpt(se.event.target, "id").each((id: string) =>
+              Attribute.set(
+                SugarElement.fromDom(editor.getBody()),
+                "aria-activedescendant",
+                id
+              )
+            );
           }),
-        ])
+        ]),
       ]),
-      lazySink: sharedBackstage.getSink
+      lazySink: sharedBackstage.getSink,
     })
   );
 
@@ -52,26 +92,31 @@ const register = (editor: Editor, sharedBackstage: UiFactoryBackstageShared): vo
 
       editor.dom.remove(autocompleterId, false);
       const editorBody = SugarElement.fromDom(editor.getBody());
-      Attribute.getOpt(editorBody, 'aria-owns')
+      Attribute.getOpt(editorBody, "aria-owns")
         .filter((ariaOwnsAttr) => ariaOwnsAttr === autocompleterId)
         .each(() => {
-          Attribute.remove(editorBody, 'aria-owns');
-          Attribute.remove(editorBody, 'aria-activedescendant');
+          Attribute.remove(editorBody, "aria-owns");
+          Attribute.remove(editorBody, "aria-activedescendant");
         });
     }
   };
 
-  const getMenu = () => InlineView.getContent(autocompleter).bind((tmenu) => {
-    // The autocompleter menu will be the first child component of the tiered menu.
-    // Unfortunately a memento can't be used to do this lookup because the component
-    // id is changed while generating the tiered menu.
-    return Arr.get(tmenu.components(), 0);
-  });
+  const getMenu = () =>
+    InlineView.getContent(autocompleter).bind((tmenu) => {
+      // The autocompleter menu will be the first child component of the tiered menu.
+      // Unfortunately a memento can't be used to do this lookup because the component
+      // id is changed while generating the tiered menu.
+      return Arr.get(tmenu.components(), 0);
+    });
 
-  const cancelIfNecessary = () => editor.execCommand('mceAutocompleterClose');
+  const cancelIfNecessary = () => editor.execCommand("mceAutocompleterClose");
 
-  const getCombinedItems = (matches: AutocompleteLookupData[]): ItemTypes.ItemSpec[] => {
-    const columns = Arr.findMap(matches, (m) => Optional.from(m.columns)).getOr(1);
+  const getCombinedItems = (
+    matches: AutocompleteLookupData[]
+  ): ItemTypes.ItemSpec[] => {
+    const columns = Arr.findMap(matches, (m) => Optional.from(m.columns)).getOr(
+      1
+    );
 
     return Arr.bind(matches, (match) => {
       const choices = match.items;
@@ -84,14 +129,16 @@ const register = (editor: Editor, sharedBackstage: UiFactoryBackstageShared): vo
             hide: () => cancelIfNecessary(),
             reload: (fetchOptions: Record<string, any>) => {
               hideIfNecessary();
-              editor.execCommand('mceAutocompleterReload', false, { fetchOptions });
-            }
+              editor.execCommand("mceAutocompleterReload", false, {
+                fetchOptions,
+              });
+            },
           };
 
           // Asks the editor for a new active range that emits an event that updates
           // the activeRange state not ideal but trying to avoid direct method calls to the core.
           // We need to get a fresh range since when you hit enter the IME commits and the updates the DOM so we then need to rescan.
-          editor.execCommand('mceAutocompleterRefreshActiveRange');
+          editor.execCommand("mceAutocompleterRefreshActiveRange");
 
           activeRange.get().each((range) => {
             processingAction.set(true);
@@ -107,30 +154,35 @@ const register = (editor: Editor, sharedBackstage: UiFactoryBackstageShared): vo
     });
   };
 
-  const display = (lookupData: AutocompleteLookupData[], items: ItemTypes.ItemSpec[]) => {
+  const display = (
+    lookupData: AutocompleteLookupData[],
+    items: ItemTypes.ItemSpec[]
+  ) => {
     // Display the autocompleter menu
-    const columns: InlineContent.ColumnTypes = Arr.findMap(lookupData, (ld) => Optional.from(ld.columns)).getOr(1);
+    const columns: InlineContent.ColumnTypes = Arr.findMap(lookupData, (ld) =>
+      Optional.from(ld.columns)
+    ).getOr(1);
     InlineView.showMenuAt(
       autocompleter,
       {
         anchor: {
-          type: 'selection',
+          type: "selection",
           getSelection: () => activeRange.get().map(rangeToSimRange),
           root: SugarElement.fromDom(editor.getBody()),
-        }
+        },
       },
       createInlineMenuFrom(
         createPartialMenuWithAlloyItems(
-          'autocompleter-value',
+          "autocompleter-value",
           true,
           items,
           columns,
-          { menuType: 'normal' }
+          { menuType: "normal" }
         ),
         columns,
         FocusMode.ContentFocus,
         // Use the constant.
-        'normal'
+        "normal"
       )
     );
 
@@ -143,7 +195,11 @@ const register = (editor: Editor, sharedBackstage: UiFactoryBackstageShared): vo
     // Open the autocompleter if there are items to show
     if (combinedItems.length > 0) {
       display(lookupData, combinedItems);
-      Attribute.set(SugarElement.fromDom(editor.getBody()), 'aria-owns', autocompleterId);
+      Attribute.set(
+        SugarElement.fromDom(editor.getBody()),
+        "aria-owns",
+        autocompleterId
+      );
       if (!editor.inline) {
         cloneAutocompleterToEditorDoc();
       }
@@ -161,14 +217,14 @@ const register = (editor: Editor, sharedBackstage: UiFactoryBackstageShared): vo
     const selection = editor.selection.getNode();
     const newElm = Replication.deep<Element>(autocompleter.element);
     Css.setAll(newElm, {
-      border: '0',
-      clip: 'rect(0 0 0 0)',
-      height: '1px',
-      margin: '-1px',
-      overflow: 'hidden',
-      padding: '0',
-      position: 'absolute',
-      width: '1px',
+      border: "0",
+      clip: "rect(0 0 0 0)",
+      height: "1px",
+      margin: "-1px",
+      overflow: "hidden",
+      padding: "0",
+      position: "absolute",
+      width: "1px",
       top: `${selection.offsetTop}px`,
       left: `${selection.offsetLeft}px`,
     });
@@ -176,22 +232,26 @@ const register = (editor: Editor, sharedBackstage: UiFactoryBackstageShared): vo
 
     // Clean up positioning styles so that the "hidden" autocompleter is around the selection
     SelectorFind.descendant(newElm, '[role="menu"]').each((child) => {
-      Css.remove(child, 'position');
-      Css.remove(child, 'max-height');
+      Css.remove(child, "position");
+      Css.remove(child, "max-height");
     });
   };
 
-  editor.on('AutocompleterStart', ({ lookupData }) => {
+  editor.on("AutocompleterStart", ({ lookupData }) => {
     activeState.set(true);
     processingAction.set(false);
     updateDisplay(lookupData);
   });
 
-  editor.on('AutocompleterUpdate', ({ lookupData }) => updateDisplay(lookupData));
+  editor.on("AutocompleterUpdate", ({ lookupData }) =>
+    updateDisplay(lookupData)
+  );
 
-  editor.on('AutocompleterUpdateActiveRange', ({ range }) => activeRange.set(range));
+  editor.on("AutocompleterUpdateActiveRange", ({ range }) =>
+    activeRange.set(range)
+  );
 
-  editor.on('AutocompleterEnd', () => {
+  editor.on("AutocompleterEnd", () => {
     // Hide the menu and reset
     hideIfNecessary();
     activeState.set(false);
@@ -204,12 +264,12 @@ const register = (editor: Editor, sharedBackstage: UiFactoryBackstageShared): vo
     isMenuOpen,
     isActive,
     isProcessingAction: processingAction.get,
-    getMenu
+    getMenu,
   };
 
   AutocompleterEditorEvents.setup(autocompleterUiApi, editor);
 };
 
 export const Autocompleter = {
-  register
+  register,
 };

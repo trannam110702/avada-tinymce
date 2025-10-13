@@ -1,10 +1,10 @@
-import { Fun } from '@ephox/katamari';
+import { Fun } from "avada-ephox-katamari";
 
-import * as Binder from 'ephox/porkbun/Binder';
-import { type Bindable, Event } from 'ephox/porkbun/Event';
-import * as Events from 'ephox/porkbun/Events';
+import * as Binder from "ephox/porkbun/Binder";
+import { type Bindable, Event } from "ephox/porkbun/Event";
+import * as Events from "ephox/porkbun/Events";
 
-import type { Outlaw, Saloon, ShootingEvent } from './Types';
+import type { Outlaw, Saloon, ShootingEvent } from "./Types";
 
 interface SaloonEvents {
   registry: {
@@ -18,26 +18,26 @@ interface SaloonEvents {
 declare const $: any;
 
 const create = (): Saloon => {
-  const saloon = $('<div />');
+  const saloon = $("<div />");
   saloon.css({
-    border: '3px solid brown',
-    backgroundImage: 'url(images/saloon.jpg)',
-    backgroundRepeat: 'no-repeat',
-    width: '500px',
-    float: 'left'
+    border: "3px solid brown",
+    backgroundImage: "url(images/saloon.jpg)",
+    backgroundRepeat: "no-repeat",
+    width: "500px",
+    float: "left",
   });
 
   const getElement = Fun.constant(saloon);
 
   const events: SaloonEvents = Events.create({
-    shooting: Event([ 'shooter', 'target' ])
+    shooting: Event(["shooter", "target"]),
   });
 
   const binder = Binder.create();
 
   const seat = (patron: Outlaw) => {
-    const chair = $('<div />');
-    chair.css({ border: '1px dashed green', float: 'right', clear: 'both' });
+    const chair = $("<div />");
+    chair.css({ border: "1px dashed green", float: "right", clear: "both" });
     chair.append(patron.getElement());
     saloon.append(chair);
   };
@@ -75,10 +75,8 @@ const create = (): Saloon => {
     getElement,
     events: events.registry,
     enter,
-    leave
+    leave,
   };
 };
 
-export {
-  create
-};
+export { create };

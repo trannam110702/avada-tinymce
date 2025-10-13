@@ -1,10 +1,10 @@
-import { Arr, Fun, Obj, Type } from '@ephox/katamari';
-import { Css, Insert, SugarElement, SugarNode } from '@ephox/sugar';
+import { Arr, Fun, Obj, Type } from "avada-ephox-katamari";
+import { Css, Insert, SugarElement, SugarNode } from "@ephox/sugar";
 
-import type Editor from '../api/Editor';
-import * as NodeType from '../dom/NodeType';
+import type Editor from "../api/Editor";
+import * as NodeType from "../dom/NodeType";
 
-import * as NewLineUtils from './NewLineUtils';
+import * as NewLineUtils from "./NewLineUtils";
 
 const hasFirstChild = (elm: Node, name: string) => {
   return elm.firstChild && elm.firstChild.nodeName === name;
@@ -33,11 +33,17 @@ const isNestedList = (elm: Element) => {
 
 const getContainerBlock = (containerBlock: Element): Element => {
   const containerBlockParent = containerBlock.parentNode;
-  return isListItem(containerBlockParent) ? containerBlockParent : containerBlock;
+  return isListItem(containerBlockParent)
+    ? containerBlockParent
+    : containerBlock;
 };
 
-const isFirstOrLastLi = (containerBlock: Element, parentBlock: Element, first: boolean) => {
-  let node = containerBlock[first ? 'firstChild' : 'lastChild'];
+const isFirstOrLastLi = (
+  containerBlock: Element,
+  parentBlock: Element,
+  first: boolean
+) => {
+  let node = containerBlock[first ? "firstChild" : "lastChild"];
 
   // Find first/last element since there might be whitespace there
   while (node) {
@@ -45,19 +51,30 @@ const isFirstOrLastLi = (containerBlock: Element, parentBlock: Element, first: b
       break;
     }
 
-    node = node[first ? 'nextSibling' : 'previousSibling'];
+    node = node[first ? "nextSibling" : "previousSibling"];
   }
 
   return node === parentBlock;
 };
 
-const getStyles = (elm: HTMLElement): string => Arr.foldl(
-  Obj.mapToArray(Css.getAllRaw(SugarElement.fromDom(elm)), (style, styleName) => `${styleName}: ${style};`),
-  (acc, s) => acc + s,
-  '');
+const getStyles = (elm: HTMLElement): string =>
+  Arr.foldl(
+    Obj.mapToArray(
+      Css.getAllRaw(SugarElement.fromDom(elm)),
+      (style, styleName) => `${styleName}: ${style};`
+    ),
+    (acc, s) => acc + s,
+    ""
+  );
 
 // Inserts a block or br before/after or in the middle of a split list of the LI is empty
-const insert = (editor: Editor, createNewBlock: (name: string, styles?: Record<string, string>) => Element, containerBlock: Element, parentBlock: Element, newBlockName: string): void => {
+const insert = (
+  editor: Editor,
+  createNewBlock: (name: string, styles?: Record<string, string>) => Element,
+  containerBlock: Element,
+  parentBlock: Element,
+  newBlockName: string
+): void => {
   const dom = editor.dom;
   const rng = editor.selection.getRng();
   const containerParent = containerBlock.parentNode;
@@ -67,16 +84,22 @@ const insert = (editor: Editor, createNewBlock: (name: string, styles?: Record<s
   }
 
   if (isNestedList(containerBlock)) {
-    newBlockName = 'LI';
+    newBlockName = "LI";
   }
 
-  const parentBlockStyles = isListItem(parentBlock) ? getStyles(parentBlock) : undefined;
-  let newBlock = isListItem(parentBlock) && parentBlockStyles
-    ? createNewBlock(newBlockName, { style: getStyles(parentBlock) })
-    : createNewBlock(newBlockName);
+  const parentBlockStyles = isListItem(parentBlock)
+    ? getStyles(parentBlock)
+    : undefined;
+  let newBlock =
+    isListItem(parentBlock) && parentBlockStyles
+      ? createNewBlock(newBlockName, { style: getStyles(parentBlock) })
+      : createNewBlock(newBlockName);
 
-  if (isFirstOrLastLi(containerBlock, parentBlock, true) && isFirstOrLastLi(containerBlock, parentBlock, false)) {
-    if (hasParent(containerBlock, 'LI')) {
+  if (
+    isFirstOrLastLi(containerBlock, parentBlock, true) &&
+    isFirstOrLastLi(containerBlock, parentBlock, false)
+  ) {
+    if (hasParent(containerBlock, "LI")) {
       // Nested list is inside a LI
       const containerBlockParent = getContainerBlock(containerBlock);
       dom.insertAfter(newBlock, containerBlockParent);
@@ -91,10 +114,10 @@ const insert = (editor: Editor, createNewBlock: (name: string, styles?: Record<s
       dom.replace(newBlock, containerBlock);
     }
   } else if (isFirstOrLastLi(containerBlock, parentBlock, true)) {
-    if (hasParent(containerBlock, 'LI')) {
+    if (hasParent(containerBlock, "LI")) {
       // List nested in an LI then move the list to a new sibling LI
       dom.insertAfter(newBlock, getContainerBlock(containerBlock));
-      newBlock.appendChild(dom.doc.createTextNode(' ')); // Needed for IE so the caret can be placed
+      newBlock.appendChild(dom.doc.createTextNode(" ")); // Needed for IE so the caret can be placed
       newBlock.appendChild(containerBlock);
     } else {
       // First LI in list then remove LI and add text block before list
@@ -114,18 +137,20 @@ const insert = (editor: Editor, createNewBlock: (name: string, styles?: Record<s
     tmpRng.setEndAfter(containerBlock);
     const fragment = tmpRng.extractContents();
 
-    if (newBlockName === 'LI' && hasFirstChild(fragment, 'LI')) {
+    if (newBlockName === "LI" && hasFirstChild(fragment, "LI")) {
       const previousChildren = Arr.filter(
         Arr.map(newBlock.children, SugarElement.fromDom),
-        Fun.not(SugarNode.isTag('br'))
+        Fun.not(SugarNode.isTag("br"))
       );
 
       newBlock = fragment.firstChild as HTMLLIElement;
       dom.insertAfter(fragment, containerBlock);
 
-      Arr.each(previousChildren, (child) => Insert.prepend(SugarElement.fromDom(newBlock), child));
+      Arr.each(previousChildren, (child) =>
+        Insert.prepend(SugarElement.fromDom(newBlock), child)
+      );
       if (parentBlockStyles) {
-        newBlock.setAttribute('style', parentBlockStyles);
+        newBlock.setAttribute("style", parentBlockStyles);
       }
     } else {
       dom.insertAfter(fragment, containerBlock);
@@ -137,6 +162,4 @@ const insert = (editor: Editor, createNewBlock: (name: string, styles?: Record<s
   NewLineUtils.moveToCaretPosition(editor, newBlock);
 };
 
-export {
-  insert
-};
+export { insert };

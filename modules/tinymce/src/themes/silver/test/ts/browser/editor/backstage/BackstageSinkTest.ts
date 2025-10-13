@@ -1,16 +1,24 @@
-import { Assertions, Keyboard, Keys, Mouse, UiFinder } from '@ephox/agar';
-import { type AlloyComponent, Attachment, Behaviour, Gui, GuiFactory, Positioning, Representing } from '@ephox/alloy';
-import { after, before, context, describe, it } from '@ephox/bedrock-client';
-import { Fun, Optional, Result } from '@ephox/katamari';
-import { Classes, SugarBody, Traverse } from '@ephox/sugar';
-import { TinyHooks } from '@ephox/wrap-mcagar';
+import { Assertions, Keyboard, Keys, Mouse, UiFinder } from "avada-ephox-agar";
+import {
+  type AlloyComponent,
+  Attachment,
+  Behaviour,
+  Gui,
+  GuiFactory,
+  Positioning,
+  Representing,
+} from "avada-ephox-alloy";
+import { after, before, context, describe, it } from "@ephox/bedrock-client";
+import { Fun, Optional, Result } from "avada-ephox-katamari";
+import { Classes, SugarBody, Traverse } from "@ephox/sugar";
+import { TinyHooks } from "@ephox/wrap-mcagar";
 
-import type Editor from 'tinymce/core/api/Editor';
-import EditorManager from 'tinymce/core/api/EditorManager';
-import * as Backstage from 'tinymce/themes/silver/backstage/Backstage';
-import * as Options from 'tinymce/themes/silver/ui/core/color/Options';
+import type Editor from "tinymce/core/api/Editor";
+import EditorManager from "tinymce/core/api/EditorManager";
+import * as Backstage from "tinymce/themes/silver/backstage/Backstage";
+import * as Options from "tinymce/themes/silver/ui/core/color/Options";
 
-describe('browser.tinymce.themes.silver.editor.backstage.BackstageSinkTest', () => {
+describe("browser.tinymce.themes.silver.editor.backstage.BackstageSinkTest", () => {
   // We setup an editor without a complete silver theme, so that we can
   // test backstage more directly. Because there isn't a theme, we need to
   // do a few things
@@ -25,40 +33,41 @@ describe('browser.tinymce.themes.silver.editor.backstage.BackstageSinkTest', () 
   //
   // NOTE: If this approach is causing problems, we can just load silver normally, and create a duplicate
   // backstage, but this approach removes the number of extraneous elements.
-  const hook = TinyHooks.bddSetupLight<Editor>({
-    base_url: '/project/tinymce/js/tinymce',
-    setup: (ed: Editor) => {
-      Options.register(ed);
-      ed.on('init', () => {
-        const skinUrl = EditorManager.baseURL + '/skins/ui/oxide/skin.css';
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        ed.ui.styleSheetLoader.load(skinUrl).then(
-          () => {
-            ed.dispatch('SkinLoaded');
-          }
-        );
+  const hook = TinyHooks.bddSetupLight<Editor>(
+    {
+      base_url: "/project/tinymce/js/tinymce",
+      setup: (ed: Editor) => {
+        Options.register(ed);
+        ed.on("init", () => {
+          const skinUrl = EditorManager.baseURL + "/skins/ui/oxide/skin.css";
+          // eslint-disable-next-line @typescript-eslint/no-floating-promises
+          ed.ui.styleSheetLoader.load(skinUrl).then(() => {
+            ed.dispatch("SkinLoaded");
+          });
 
-        ed.ui.registry.addContext('any', Fun.always);
-      });
+          ed.ui.registry.addContext("any", Fun.always);
+        });
+      },
+      theme: false,
     },
-    theme: false
-  }, [], true);
+    [],
+    true
+  );
 
-  const buildSink = (extraClass: string) => GuiFactory.build({
-    dom: {
-      tag: 'div',
-      classes: [ extraClass, 'backstage-test-sink' ]
-    },
-    behaviours: Behaviour.derive([
-      Positioning.config({})
-    ])
-  });
+  const buildSink = (extraClass: string) =>
+    GuiFactory.build({
+      dom: {
+        tag: "div",
+        classes: [extraClass, "backstage-test-sink"],
+      },
+      behaviours: Behaviour.derive([Positioning.config({})]),
+    });
 
-  const popupSink = buildSink('popup-sink');
-  const dialogSink = buildSink('dialog-sink');
+  const popupSink = buildSink("popup-sink");
+  const dialogSink = buildSink("dialog-sink");
 
   const mothership = Gui.create();
-  Classes.add(mothership.element, [ 'tox' ]);
+  Classes.add(mothership.element, ["tox"]);
   mothership.add(popupSink);
   mothership.add(dialogSink);
 
@@ -71,18 +80,20 @@ describe('browser.tinymce.themes.silver.editor.backstage.BackstageSinkTest', () 
     mothership.destroy();
   });
 
-  const buildAndAddColorInput = (backstage: Backstage.UiFactoryBackstage): AlloyComponent => {
+  const buildAndAddColorInput = (
+    backstage: Backstage.UiFactoryBackstage
+  ): AlloyComponent => {
     const colorInputSpec = backstage.shared.interpreter({
-      context: 'any',
-      type: 'colorinput',
-      label: Optional.some('color'),
-      storageKey: 'test_storage_key',
-      name: 'color'
+      context: "any",
+      type: "colorinput",
+      label: Optional.some("color"),
+      storageKey: "test_storage_key",
+      name: "color",
     });
 
     const colorInputComp = GuiFactory.build(colorInputSpec);
     mothership.add(colorInputComp);
-    Representing.setValue(colorInputComp, '#000000');
+    Representing.setValue(colorInputComp, "#000000");
     return colorInputComp;
   };
 
@@ -94,97 +105,98 @@ describe('browser.tinymce.themes.silver.editor.backstage.BackstageSinkTest', () 
     );
   };
 
-  context('themeless - init', () => {
-    context('testing sinks', () => {
+  context("themeless - init", () => {
+    context("testing sinks", () => {
       let lazyBackstages: () => Backstage.UiFactoryBackstagePair = Fun.die(
-        'backstages have not yet been setup'
+        "backstages have not yet been setup"
       );
 
       before(() => {
         const editor = hook.editor();
-        lazyBackstages = () => Backstage.init(
-          {
-            popup: () => Result.value(popupSink),
-            dialog: () => Result.value(dialogSink)
-          },
-          editor,
-          Fun.die('No lazy bottom anchor bar in this test'),
-          Fun.die('No lazy anchor bar in this test')
-        );
+        lazyBackstages = () =>
+          Backstage.init(
+            {
+              popup: () => Result.value(popupSink),
+              dialog: () => Result.value(dialogSink),
+            },
+            editor,
+            Fun.die("No lazy bottom anchor bar in this test"),
+            Fun.die("No lazy anchor bar in this test")
+          );
       });
 
-      context('backstage - popup', () => {
-        it('getSink', () => {
+      context("backstage - popup", () => {
+        it("getSink", () => {
           const backstage = lazyBackstages().popup;
 
           const actual = backstage.shared.getSink().getOrDie();
           Assertions.assertEq(
-            'Checking class list of popup sink',
-            [ 'popup-sink', 'backstage-test-sink' ],
+            "Checking class list of popup sink",
+            ["popup-sink", "backstage-test-sink"],
             Classes.get(actual.element)
           );
         });
 
-        it('backstage sink being used by colorinput', async () => {
+        it("backstage sink being used by colorinput", async () => {
           const backstage = lazyBackstages().popup;
 
           const colorInputComp = buildAndAddColorInput(backstage);
 
           // Check that the sink is empty first.
-          assertCompEmpty('Popup sink', popupSink);
+          assertCompEmpty("Popup sink", popupSink);
 
           // Now, trigger the color inputs dropdown picker, and check it appears in popup sink.
           Mouse.clickOn(mothership.element, '[aria-label="Color swatch"]');
           const swatch = await UiFinder.pWaitFor<Element>(
-            'Waiting for color picker in popup sink',
+            "Waiting for color picker in popup sink",
             popupSink.element,
-            '.tox-swatch'
+            ".tox-swatch"
           );
 
           // Close the color picker.
-          Keyboard.keystroke(Keys.escape(), { }, swatch);
+          Keyboard.keystroke(Keys.escape(), {}, swatch);
 
           // Check that the sink is empty again, because the picker has closed
-          assertCompEmpty('Popup sink', popupSink);
+          assertCompEmpty("Popup sink", popupSink);
 
           mothership.remove(colorInputComp);
         });
       });
 
-      context('backstage - dialog', () => {
-        it('getSink', () => {
+      context("backstage - dialog", () => {
+        it("getSink", () => {
           const backstage = lazyBackstages().dialog;
 
           const actual = backstage.shared.getSink().getOrDie();
           Assertions.assertEq(
-            'Checking class list of dialog sink',
-            [ 'dialog-sink', 'backstage-test-sink' ],
+            "Checking class list of dialog sink",
+            ["dialog-sink", "backstage-test-sink"],
             Classes.get(actual.element)
           );
         });
 
-        it('backstage sink being used by colorinput', async () => {
+        it("backstage sink being used by colorinput", async () => {
           // The colorinput uses getSink
           const backstage = lazyBackstages().dialog;
 
           const colorInputComp = buildAndAddColorInput(backstage);
 
           // Check that the sink is empty first.
-          assertCompEmpty('Dialog sink', dialogSink);
+          assertCompEmpty("Dialog sink", dialogSink);
 
           // Now, trigger its dropdown, and check which sink it is appearing inside.
           Mouse.clickOn(mothership.element, '[aria-label="Color swatch"]');
           const swatch = await UiFinder.pWaitFor<Element>(
-            'Waiting for color picker in dialog sink',
+            "Waiting for color picker in dialog sink",
             dialogSink.element,
-            '.tox-swatch'
+            ".tox-swatch"
           );
 
           // Close the color picker.
-          Keyboard.keystroke(Keys.escape(), { }, swatch);
+          Keyboard.keystroke(Keys.escape(), {}, swatch);
 
           // Check that the sink is empty again, because the picker has closed
-          assertCompEmpty('Dialog sink', dialogSink);
+          assertCompEmpty("Dialog sink", dialogSink);
 
           mothership.remove(colorInputComp);
         });

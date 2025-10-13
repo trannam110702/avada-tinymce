@@ -1,4 +1,4 @@
-import { Assertions, Logger, Step } from '@ephox/agar';
+import { Assertions, Logger, Step } from 'avada-ephox-agar';
 
 import type { Editor } from '../../alien/EditorTypes';
 import { TinyDom } from '../TinyDom';

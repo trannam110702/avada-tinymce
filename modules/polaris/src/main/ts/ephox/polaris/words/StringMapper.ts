@@ -1,6 +1,6 @@
-import { Arr } from '@ephox/katamari';
+import { Arr } from "avada-ephox-katamari";
 
-import * as UnicodeData from './UnicodeData';
+import * as UnicodeData from "./UnicodeData";
 
 const SETS = UnicodeData.SETS;
 const OTHER = UnicodeData.characterIndices.OTHER;
@@ -19,7 +19,7 @@ const getType = (char: string): number => {
   return type;
 };
 
-const memoize = <R> (func: (char: string) => R) => {
+const memoize = <R>(func: (char: string) => R) => {
   const cache: Record<string, R> = {};
 
   return (char: string) => {
@@ -40,6 +40,4 @@ const classify = (characters: string[]): CharacterMap => {
   return Arr.map(characters, memoized);
 };
 
-export {
-  classify
-};
+export { classify };

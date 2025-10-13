@@ -1,10 +1,10 @@
-import type { Universe } from '@ephox/boss';
-import { Arr, Fun, type Optional } from '@ephox/katamari';
+import type { Universe } from "@ephox/boss";
+import { Arr, Fun, type Optional } from "avada-ephox-katamari";
 
-import { LanguageZones } from '../zone/LanguageZones';
+import { LanguageZones } from "../zone/LanguageZones";
 
-import * as ClusterSearch from './ClusterSearch';
-import { WordDecision, type WordDecisionItem } from './WordDecision';
+import * as ClusterSearch from "./ClusterSearch";
+import { WordDecision, type WordDecisionItem } from "./WordDecision";
 
 interface Edges<E> {
   readonly left: WordDecisionItem<E>;
@@ -28,25 +28,36 @@ const byBoundary = <E, D>(universe: Universe<E, D>, item: E): Edges<E> => {
   return {
     left: edges.left,
     right: edges.right,
-    isEmpty
+    isEmpty,
   };
 };
 
 // This identifies the edges to the left and right, using a custom boundaryFunction
 // to use in addition to normal boundaries. Often, it's language
-const getEdges = <E, D>(universe: Universe<E, D>, start: E, finish: E, isCustomBoundary: (universe: Universe<E, D>, item: E) => boolean): Edges<E> => {
+const getEdges = <E, D>(
+  universe: Universe<E, D>,
+  start: E,
+  finish: E,
+  isCustomBoundary: (universe: Universe<E, D>, item: E) => boolean
+): Edges<E> => {
   const toLeft = ClusterSearch.creepLeft(universe, start, isCustomBoundary);
   const toRight = ClusterSearch.creepRight(universe, finish, isCustomBoundary);
 
-  const leftEdge = toLeft.length > 0 ? toLeft[toLeft.length - 1] : WordDecision.fromItem(universe, start);
-  const rightEdge = toRight.length > 0 ? toRight[toRight.length - 1] : WordDecision.fromItem(universe, finish);
+  const leftEdge =
+    toLeft.length > 0
+      ? toLeft[toLeft.length - 1]
+      : WordDecision.fromItem(universe, start);
+  const rightEdge =
+    toRight.length > 0
+      ? toRight[toRight.length - 1]
+      : WordDecision.fromItem(universe, finish);
 
   const isEmpty = toLeft.length === 0 && toRight.length === 0;
 
   return {
     left: leftEdge,
     right: rightEdge,
-    isEmpty
+    isEmpty,
   };
 };
 
@@ -67,7 +78,9 @@ const byLanguage = <E, D>(universe: Universe<E, D>, item: E): Grouping<E> => {
 
   const toLeft = ClusterSearch.creepLeft(universe, item, isLanguageBoundary);
   const toRight = ClusterSearch.creepRight(universe, item, isLanguageBoundary);
-  const middle = universe.property().isText(item) ? [ WordDecision.detail(universe, item) ] : [ ];
+  const middle = universe.property().isText(item)
+    ? [WordDecision.detail(universe, item)]
+    : [];
 
   const all = Arr.reverse(toLeft).concat(middle).concat(toRight);
 
@@ -76,12 +89,8 @@ const byLanguage = <E, D>(universe: Universe<E, D>, item: E): Grouping<E> => {
     left: toLeft,
     middle,
     right: toRight,
-    lang: optLang
+    lang: optLang,
   };
 };
 
-export {
-  byBoundary,
-  getEdges,
-  byLanguage
-};
+export { byBoundary, getEdges, byLanguage };

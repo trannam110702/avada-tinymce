@@ -21,13 +21,13 @@
   },
   "dependencies": {
     "@ephox/dragster": "^8.0.0",
-    "@ephox/katamari": "^10.0.0",
+    "avada-ephox-katamari": "^10.0.0",
     "@ephox/porkbun": "^8.0.0",
     "@ephox/robin": "^11.0.0",
     "@ephox/sugar": "^10.0.0"
   },
   "devDependencies": {
-    "@ephox/agar": "^9.0.0"
+    "avada-ephox-agar": "^9.0.0"
   },
   "author": "Ephox Corporation DBA Tiny Technologies, Inc",
   "license": "GPL-2.0-or-later",

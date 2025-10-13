@@ -1,4 +1,4 @@
-import { Pipeline, Step, TestStore } from '@ephox/agar';
+import { Pipeline, Step, TestStore } from 'avada-ephox-agar';
 import { Assert, UnitTest } from '@ephox/bedrock-client';
 import { Attribute, SugarBody, SugarNode, Traverse } from '@ephox/sugar';
 

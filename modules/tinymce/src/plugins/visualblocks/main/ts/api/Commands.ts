@@ -1,15 +1,17 @@
-import type { Cell } from '@ephox/katamari';
+import type { Cell } from "avada-ephox-katamari";
 
-import type Editor from 'tinymce/core/api/Editor';
+import type Editor from "tinymce/core/api/Editor";
 
-import * as VisualBlocks from '../core/VisualBlocks';
+import * as VisualBlocks from "../core/VisualBlocks";
 
-const register = (editor: Editor, pluginUrl: string, enabledState: Cell<boolean>): void => {
-  editor.addCommand('mceVisualBlocks', () => {
+const register = (
+  editor: Editor,
+  pluginUrl: string,
+  enabledState: Cell<boolean>
+): void => {
+  editor.addCommand("mceVisualBlocks", () => {
     VisualBlocks.toggleVisualBlocks(editor, pluginUrl, enabledState);
   });
 };
 
-export {
-  register
-};
+export { register };

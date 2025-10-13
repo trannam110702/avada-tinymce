@@ -1,11 +1,15 @@
-import { Transformations } from '@ephox/acid';
+import { Transformations } from "avada-ephox-acid";
 
-import type Editor from '../api/Editor';
-import Env from '../api/Env';
-import * as Options from '../api/Options';
-import Tools from '../api/util/Tools';
+import type Editor from "../api/Editor";
+import Env from "../api/Env";
+import * as Options from "../api/Options";
+import Tools from "../api/util/Tools";
 
-type PreProcessFilter = (editor: Editor, content: string, internal: boolean) => string;
+type PreProcessFilter = (
+  editor: Editor,
+  content: string,
+  internal: boolean
+) => string;
 
 /*
  * This module contains various fixes for browsers. These issues can not be feature
@@ -14,7 +18,7 @@ type PreProcessFilter = (editor: Editor, content: string, internal: boolean) => 
  */
 
 const addPreProcessFilter = (editor: Editor, filterFunc: PreProcessFilter) => {
-  editor.on('PastePreProcess', (e) => {
+  editor.on("PastePreProcess", (e) => {
     e.content = filterFunc(editor, e.content, e.internal);
   });
 };
@@ -22,7 +26,9 @@ const addPreProcessFilter = (editor: Editor, filterFunc: PreProcessFilter) => {
 const rgbRegExp = /rgb\s*\(\s*([0-9]+)\s*,\s*([0-9]+)\s*,\s*([0-9]+)\s*\)/gi;
 
 const rgbToHex = (value: string | undefined): string =>
-  Tools.trim(value).replace(rgbRegExp, Transformations.rgbaToHexString).toLowerCase();
+  Tools.trim(value)
+    .replace(rgbRegExp, Transformations.rgbaToHexString)
+    .toLowerCase();
 
 /*
  * WebKit has a nasty quirk where the all computed styles gets added to style attributes when copy/pasting contents.
@@ -33,55 +39,72 @@ const rgbToHex = (value: string | undefined): string =>
  *  paste_webkit_styles: "all", // Keep all of them
  *  paste_webkit_styles: "font-weight color" // Keep specific ones
  */
-const removeWebKitStyles = (editor: Editor, content: string, internal: boolean): string => {
+const removeWebKitStyles = (
+  editor: Editor,
+  content: string,
+  internal: boolean
+): string => {
   const webKitStylesOption = Options.getPasteWebkitStyles(editor);
 
   // If the content is internal or if we're keeping all styles then we don't need any processing
-  if (internal || webKitStylesOption === 'all' || !Options.shouldPasteRemoveWebKitStyles(editor)) {
+  if (
+    internal ||
+    webKitStylesOption === "all" ||
+    !Options.shouldPasteRemoveWebKitStyles(editor)
+  ) {
     return content;
   }
 
-  const webKitStyles = webKitStylesOption ? webKitStylesOption.split(/[, ]/) : [];
+  const webKitStyles = webKitStylesOption
+    ? webKitStylesOption.split(/[, ]/)
+    : [];
 
   // Keep specific styles that don't match the current node computed style
-  if (webKitStyles && webKitStylesOption !== 'none') {
-    const dom = editor.dom, node = editor.selection.getNode();
+  if (webKitStyles && webKitStylesOption !== "none") {
+    const dom = editor.dom,
+      node = editor.selection.getNode();
 
-    content = content.replace(/(<[^>]+) style="([^"]*)"([^>]*>)/gi, (all, before, value, after) => {
-      const inputStyles = dom.parseStyle(dom.decode(value));
-      const outputStyles: Record<string, string | number> = {};
+    content = content.replace(
+      /(<[^>]+) style="([^"]*)"([^>]*>)/gi,
+      (all, before, value, after) => {
+        const inputStyles = dom.parseStyle(dom.decode(value));
+        const outputStyles: Record<string, string | number> = {};
 
-      for (let i = 0; i < webKitStyles.length; i++) {
-        const inputValue = inputStyles[webKitStyles[i]];
-        let compareInput = inputValue;
-        let currentValue = dom.getStyle(node, webKitStyles[i], true);
+        for (let i = 0; i < webKitStyles.length; i++) {
+          const inputValue = inputStyles[webKitStyles[i]];
+          let compareInput = inputValue;
+          let currentValue = dom.getStyle(node, webKitStyles[i], true);
 
-        if (/color/.test(webKitStyles[i])) {
-          compareInput = rgbToHex(compareInput);
-          currentValue = rgbToHex(currentValue);
+          if (/color/.test(webKitStyles[i])) {
+            compareInput = rgbToHex(compareInput);
+            currentValue = rgbToHex(currentValue);
+          }
+
+          if (currentValue !== compareInput) {
+            outputStyles[webKitStyles[i]] = inputValue;
+          }
         }
 
-        if (currentValue !== compareInput) {
-          outputStyles[webKitStyles[i]] = inputValue;
+        const outputStyle = dom.serializeStyle(outputStyles, "span");
+        if (outputStyle) {
+          return before + ' style="' + outputStyle + '"' + after;
         }
-      }
 
-      const outputStyle = dom.serializeStyle(outputStyles, 'span');
-      if (outputStyle) {
-        return before + ' style="' + outputStyle + '"' + after;
+        return before + after;
       }
-
-      return before + after;
-    });
+    );
   } else {
     // Remove all external styles
-    content = content.replace(/(<[^>]+) style="([^"]*)"([^>]*>)/gi, '$1$3');
+    content = content.replace(/(<[^>]+) style="([^"]*)"([^>]*>)/gi, "$1$3");
   }
 
   // Keep internal styles
-  content = content.replace(/(<[^>]+) data-mce-style="([^"]+)"([^>]*>)/gi, (all, before, value, after) => {
-    return before + ' style="' + value + '"' + after;
-  });
+  content = content.replace(
+    /(<[^>]+) data-mce-style="([^"]+)"([^>]*>)/gi,
+    (all, before, value, after) => {
+      return before + ' style="' + value + '"' + after;
+    }
+  );
 
   return content;
 };
@@ -92,6 +115,4 @@ const setup = (editor: Editor): void => {
   }
 };
 
-export {
-  setup
-};
+export { setup };

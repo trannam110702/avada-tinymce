@@ -1,24 +1,34 @@
-import type { Optional } from '@ephox/katamari';
-import type { SugarElement } from '@ephox/sugar';
+import type { Optional } from "avada-ephox-katamari";
+import type { SugarElement } from "@ephox/sugar";
 
-import type { Bounds } from '../../alien/Boxes';
-import type { AlloyBehaviourRecord } from '../../api/behaviour/Behaviour';
-import type { LazySink } from '../../api/component/CommonTypes';
-import type { AlloyComponent } from '../../api/component/ComponentApi';
-import type { SketchBehaviours } from '../../api/component/SketchBehaviours';
-import type { AlloySpec, RawDomSchema } from '../../api/component/SpecTypes';
-import type { CompositeSketch, CompositeSketchDetail, CompositeSketchSpec } from '../../api/ui/Sketcher';
-import type { NativeSimulatedEvent } from '../../events/SimulatedEvent';
+import type { Bounds } from "../../alien/Boxes";
+import type { AlloyBehaviourRecord } from "../../api/behaviour/Behaviour";
+import type { LazySink } from "../../api/component/CommonTypes";
+import type { AlloyComponent } from "../../api/component/ComponentApi";
+import type { SketchBehaviours } from "../../api/component/SketchBehaviours";
+import type { AlloySpec, RawDomSchema } from "../../api/component/SpecTypes";
+import type {
+  CompositeSketch,
+  CompositeSketchDetail,
+  CompositeSketchSpec,
+} from "../../api/ui/Sketcher";
+import type { NativeSimulatedEvent } from "../../events/SimulatedEvent";
 
 export interface ModalDialogDetail extends CompositeSketchDetail {
   uid: string;
   dom: RawDomSchema;
-  components: AlloySpec[ ];
+  components: AlloySpec[];
   modalBehaviours: SketchBehaviours;
   eventOrder: Record<string, string[]>;
 
-  onExecute: (comp: AlloyComponent, simulatedEvent: NativeSimulatedEvent) => Optional<boolean>;
-  onEscape: (comp: AlloyComponent, simulatedEvent: NativeSimulatedEvent) => Optional<boolean>;
+  onExecute: (
+    comp: AlloyComponent,
+    simulatedEvent: NativeSimulatedEvent
+  ) => Optional<boolean>;
+  onEscape: (
+    comp: AlloyComponent,
+    simulatedEvent: NativeSimulatedEvent
+  ) => Optional<boolean>;
   useTabstopAt: (elem: SugarElement<HTMLElement>) => boolean;
   firstTabstop?: number;
 
@@ -36,8 +46,14 @@ export interface ModalDialogSpec extends CompositeSketchSpec {
 
   lazySink?: LazySink;
   useTabstopAt?: (comp: SugarElement<HTMLElement>) => boolean;
-  onExecute?: (comp: AlloyComponent, simulatedEvent: NativeSimulatedEvent) => Optional<boolean>;
-  onEscape?: (comp: AlloyComponent, simulatedEvent: NativeSimulatedEvent) => Optional<boolean>;
+  onExecute?: (
+    comp: AlloyComponent,
+    simulatedEvent: NativeSimulatedEvent
+  ) => Optional<boolean>;
+  onEscape?: (
+    comp: AlloyComponent,
+    simulatedEvent: NativeSimulatedEvent
+  ) => Optional<boolean>;
   firstTabstop?: number;
   dragBlockClass?: string;
   getDragBounds?: () => Bounds;
@@ -64,4 +80,6 @@ export interface ModalDialogApis {
   setIdle: (dialog: AlloyComponent) => void;
 }
 
-export interface ModalDialogSketcher extends CompositeSketch<ModalDialogSpec>, ModalDialogApis { }
+export interface ModalDialogSketcher
+  extends CompositeSketch<ModalDialogSpec>,
+    ModalDialogApis {}

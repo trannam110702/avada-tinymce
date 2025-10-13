@@ -1,7 +1,12 @@
-import { Optional, Optionals } from '@ephox/katamari';
-import { Compare, PredicateExists, SelectorFilter, SugarElement } from '@ephox/sugar';
+import { Optional, Optionals } from "avada-ephox-katamari";
+import {
+  Compare,
+  PredicateExists,
+  SelectorFilter,
+  SugarElement,
+} from "@ephox/sugar";
 
-import * as TableCellSelection from '../selection/TableCellSelection';
+import * as TableCellSelection from "../selection/TableCellSelection";
 
 export type IsRootFn = (e: SugarElement<Node>) => boolean;
 
@@ -14,40 +19,70 @@ export interface TableSelectionDetails {
   readonly isMultiTable: boolean;
 }
 
-const isRootFromElement = (root: SugarElement<Node>): IsRootFn =>
-  (cur: SugarElement<Node>): boolean => Compare.eq(root, cur);
+const isRootFromElement =
+  (root: SugarElement<Node>): IsRootFn =>
+  (cur: SugarElement<Node>): boolean =>
+    Compare.eq(root, cur);
 
-const getTableCells = (table: SugarElement<HTMLTableElement>): SugarElement<HTMLTableCellElement>[] =>
-  SelectorFilter.descendants<HTMLTableCellElement>(table, 'td,th');
+const getTableCells = (
+  table: SugarElement<HTMLTableElement>
+): SugarElement<HTMLTableCellElement>[] =>
+  SelectorFilter.descendants<HTMLTableCellElement>(table, "td,th");
 
-const getTable = (node: Node, isRoot: IsRootFn) => TableCellSelection.getClosestTable(SugarElement.fromDom(node), isRoot);
+const getTable = (node: Node, isRoot: IsRootFn) =>
+  TableCellSelection.getClosestTable(SugarElement.fromDom(node), isRoot);
 
-const selectionInTableWithNestedTable = (details: TableSelectionDetails): TableSelectionDetails => {
-  return Optionals.lift2(details.startTable, details.endTable, (startTable, endTable) => {
-    const isStartTableParentOfEndTable = PredicateExists.descendant(startTable, (t) => Compare.eq(t, endTable));
-    const isEndTableParentOfStartTable = PredicateExists.descendant(endTable, (t) => Compare.eq(t, startTable));
+const selectionInTableWithNestedTable = (
+  details: TableSelectionDetails
+): TableSelectionDetails => {
+  return Optionals.lift2(
+    details.startTable,
+    details.endTable,
+    (startTable, endTable) => {
+      const isStartTableParentOfEndTable = PredicateExists.descendant(
+        startTable,
+        (t) => Compare.eq(t, endTable)
+      );
+      const isEndTableParentOfStartTable = PredicateExists.descendant(
+        endTable,
+        (t) => Compare.eq(t, startTable)
+      );
 
-    return !isStartTableParentOfEndTable && !isEndTableParentOfStartTable ? details : {
-      ...details,
-      startTable: isStartTableParentOfEndTable ? Optional.none() : details.startTable,
-      endTable: isEndTableParentOfStartTable ? Optional.none() : details.endTable,
-      isSameTable: false,
-      isMultiTable: false
-    };
-  }).getOr(details);
+      return !isStartTableParentOfEndTable && !isEndTableParentOfStartTable
+        ? details
+        : {
+            ...details,
+            startTable: isStartTableParentOfEndTable
+              ? Optional.none()
+              : details.startTable,
+            endTable: isEndTableParentOfStartTable
+              ? Optional.none()
+              : details.endTable,
+            isSameTable: false,
+            isMultiTable: false,
+          };
+    }
+  ).getOr(details);
 };
 
-const adjustQuirksInDetails = (details: TableSelectionDetails): TableSelectionDetails => {
+const adjustQuirksInDetails = (
+  details: TableSelectionDetails
+): TableSelectionDetails => {
   return selectionInTableWithNestedTable(details);
 };
 
-const getTableDetailsFromRange = (rng: Range, isRoot: IsRootFn): TableSelectionDetails => {
+const getTableDetailsFromRange = (
+  rng: Range,
+  isRoot: IsRootFn
+): TableSelectionDetails => {
   const startTable = getTable(rng.startContainer, isRoot);
   const endTable = getTable(rng.endContainer, isRoot);
   const isStartInTable = startTable.isSome();
   const isEndInTable = endTable.isSome();
   // Partial selection - selection is not within the same table
-  const isSameTable = Optionals.lift2(startTable, endTable, Compare.eq).getOr(false);
+  const isSameTable = Optionals.lift2(startTable, endTable, Compare.eq).getOr(
+    false
+  );
   const isMultiTable = !isSameTable && isStartInTable && isEndInTable;
 
   return adjustQuirksInDetails({
@@ -56,12 +91,8 @@ const getTableDetailsFromRange = (rng: Range, isRoot: IsRootFn): TableSelectionD
     isStartInTable,
     isEndInTable,
     isSameTable,
-    isMultiTable
+    isMultiTable,
   });
 };
 
-export {
-  getTableDetailsFromRange,
-  isRootFromElement,
-  getTableCells
-};
+export { getTableDetailsFromRange, isRootFromElement, getTableCells };

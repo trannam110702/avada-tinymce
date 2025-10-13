@@ -1,5 +1,5 @@
 {
-  "name": "@ephox/agar",
+  "name": "avada-ephox-agar",
   "version": "9.0.0",
   "description": "Testing infrastructure",
   "repository": {
@@ -33,7 +33,7 @@
     "fast-check": "^2.0.0"
   },
   "devDependencies": {
-    "@ephox/katamari-assertions": "^5.0.0"
+    "avada-ephox-katamari-assertions": "^5.0.0"
   },
   "sideEffects": false,
   "files": [

@@ -1,8 +1,8 @@
-import { Optional } from '@ephox/katamari';
+import { Optional } from "avada-ephox-katamari";
 
-import { SugarElement } from '../../api/node/SugarElement';
-import type { RawRect } from '../../api/selection/Rect';
-import type { Situ } from '../../api/selection/Situ';
+import { SugarElement } from "../../api/node/SugarElement";
+import type { RawRect } from "../../api/selection/Rect";
+import type { Situ } from "../../api/selection/Situ";
 
 const selectNode = (win: Window, element: SugarElement<Node>): Range => {
   const rng = win.document.createRange();
@@ -10,41 +10,54 @@ const selectNode = (win: Window, element: SugarElement<Node>): Range => {
   return rng;
 };
 
-const selectNodeContents = (win: Window, element: SugarElement<Node>): Range => {
+const selectNodeContents = (
+  win: Window,
+  element: SugarElement<Node>
+): Range => {
   const rng = win.document.createRange();
   selectNodeContentsUsing(rng, element);
   return rng;
 };
 
-const selectNodeContentsUsing = (rng: Range, element: SugarElement<Node>): void =>
-  rng.selectNodeContents(element.dom);
+const selectNodeContentsUsing = (
+  rng: Range,
+  element: SugarElement<Node>
+): void => rng.selectNodeContents(element.dom);
 
 const isWithin = (outerRange: Range, innerRange: Range): boolean =>
   // Adapted from: http://stackoverflow.com/questions/5605401/insert-link-in-contenteditable-element
-  innerRange.compareBoundaryPoints(outerRange.END_TO_START, outerRange) < 1 && innerRange.compareBoundaryPoints(outerRange.START_TO_END, outerRange) > -1;
+  innerRange.compareBoundaryPoints(outerRange.END_TO_START, outerRange) < 1 &&
+  innerRange.compareBoundaryPoints(outerRange.START_TO_END, outerRange) > -1;
 
-const create = (win: Window): Range =>
-  win.document.createRange();
+const create = (win: Window): Range => win.document.createRange();
 
 // NOTE: Mutates the range.
 const setStart = (rng: Range, situ: Situ): void => {
-  situ.fold((e) => {
-    rng.setStartBefore(e.dom);
-  }, (e, o) => {
-    rng.setStart(e.dom, o);
-  }, (e) => {
-    rng.setStartAfter(e.dom);
-  });
+  situ.fold(
+    (e) => {
+      rng.setStartBefore(e.dom);
+    },
+    (e, o) => {
+      rng.setStart(e.dom, o);
+    },
+    (e) => {
+      rng.setStartAfter(e.dom);
+    }
+  );
 };
 
 const setFinish = (rng: Range, situ: Situ): void => {
-  situ.fold((e) => {
-    rng.setEndBefore(e.dom);
-  }, (e, o) => {
-    rng.setEnd(e.dom, o);
-  }, (e) => {
-    rng.setEndAfter(e.dom);
-  });
+  situ.fold(
+    (e) => {
+      rng.setEndBefore(e.dom);
+    },
+    (e, o) => {
+      rng.setEnd(e.dom, o);
+    },
+    (e) => {
+      rng.setEndAfter(e.dom);
+    }
+  );
 };
 
 const replaceWith = (rng: Range, fragment: SugarElement<Node>): void => {
@@ -53,14 +66,24 @@ const replaceWith = (rng: Range, fragment: SugarElement<Node>): void => {
   rng.insertNode(fragment.dom);
 };
 
-const relativeToNative = (win: Window, startSitu: Situ, finishSitu: Situ): Range => {
+const relativeToNative = (
+  win: Window,
+  startSitu: Situ,
+  finishSitu: Situ
+): Range => {
   const range = win.document.createRange();
   setStart(range, startSitu);
   setFinish(range, finishSitu);
   return range;
 };
 
-const exactToNative = (win: Window, start: SugarElement<Node>, soffset: number, finish: SugarElement<Node>, foffset: number): Range => {
+const exactToNative = (
+  win: Window,
+  start: SugarElement<Node>,
+  soffset: number,
+  finish: SugarElement<Node>,
+  foffset: number
+): Range => {
   const rng = win.document.createRange();
   rng.setStart(start.dom, soffset);
   rng.setEnd(finish.dom, foffset);
@@ -82,19 +105,23 @@ const toRect = (rect: ClientRect | DOMRect): RawRect => ({
   right: rect.right,
   bottom: rect.bottom,
   width: rect.width,
-  height: rect.height
+  height: rect.height,
 });
 
 const getFirstRect = (rng: Range): Optional<RawRect> => {
   const rects = rng.getClientRects();
   // ASSUMPTION: The first rectangle is the start of the selection
   const rect = rects.length > 0 ? rects[0] : rng.getBoundingClientRect();
-  return rect.width > 0 || rect.height > 0 ? Optional.some(rect).map(toRect) : Optional.none();
+  return rect.width > 0 || rect.height > 0
+    ? Optional.some(rect).map(toRect)
+    : Optional.none();
 };
 
 const getBounds = (rng: Range): Optional<RawRect> => {
   const rect = rng.getBoundingClientRect();
-  return rect.width > 0 || rect.height > 0 ? Optional.some(rect).map(toRect) : Optional.none();
+  return rect.width > 0 || rect.height > 0
+    ? Optional.some(rect).map(toRect)
+    : Optional.none();
 };
 
 const toString = (rng: Range): string => rng.toString();
@@ -112,5 +139,5 @@ export {
   getFirstRect,
   getBounds,
   isWithin,
-  toString
+  toString,
 };

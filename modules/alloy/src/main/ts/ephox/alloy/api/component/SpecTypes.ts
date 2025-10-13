@@ -1,11 +1,11 @@
-import type { Optional } from '@ephox/katamari';
+import type { Optional } from "avada-ephox-katamari";
 
-import type { DomModification } from '../../dom/DomModification';
-import type { ConfiguredPart } from '../../parts/AlloyParts';
-import type { AlloyBehaviourRecord } from '../behaviour/Behaviour';
-import type { AlloyEventRecord } from '../events/AlloyEvents';
+import type { DomModification } from "../../dom/DomModification";
+import type { ConfiguredPart } from "../../parts/AlloyParts";
+import type { AlloyBehaviourRecord } from "../behaviour/Behaviour";
+import type { AlloyEventRecord } from "../events/AlloyEvents";
 
-import type { AlloyComponent } from './ComponentApi';
+import type { AlloyComponent } from "./ComponentApi";
 
 export type AlloySpec = SimpleOrSketchSpec | PremadeSpec | ConfiguredPart;
 

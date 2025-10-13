@@ -1,15 +1,16 @@
-import { UiFinder, Waiter } from '@ephox/agar';
-import { SugarBody } from '@ephox/sugar';
+import { UiFinder, Waiter } from "avada-ephox-agar";
+import { SugarBody } from "@ephox/sugar";
 
-const toolbarSelector = '.tox-pop__dialog .tox-toolbar';
+const toolbarSelector = ".tox-pop__dialog .tox-toolbar";
 
 const pAssertToolbarNotVisible = (): Promise<void> =>
-  Waiter.pTryUntil('toolbar should not exist', () => UiFinder.notExists(SugarBody.body(), toolbarSelector));
+  Waiter.pTryUntil("toolbar should not exist", () =>
+    UiFinder.notExists(SugarBody.body(), toolbarSelector)
+  );
 
 const pAssertToolbarVisible = (): Promise<void> =>
-  Waiter.pTryUntil('toolbar should exist', () => UiFinder.exists(SugarBody.body(), toolbarSelector));
+  Waiter.pTryUntil("toolbar should exist", () =>
+    UiFinder.exists(SugarBody.body(), toolbarSelector)
+  );
 
-export {
-  pAssertToolbarNotVisible,
-  pAssertToolbarVisible
-};
+export { pAssertToolbarNotVisible, pAssertToolbarVisible };

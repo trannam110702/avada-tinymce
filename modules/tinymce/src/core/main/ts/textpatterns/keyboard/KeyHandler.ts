@@ -1,14 +1,14 @@
-import { Fun, Unicode } from '@ephox/katamari';
+import { Fun, Unicode } from "avada-ephox-katamari";
 
-import * as TextSearch from '../../alien/TextSearch';
-import type Editor from '../../api/Editor';
-import VK from '../../api/util/VK';
-import * as Zwsp from '../../text/Zwsp';
-import * as BlockPattern from '../core/BlockPattern';
-import * as BlockPatternOnSpace from '../core/BlockPatternOnSpace';
-import * as InlinePattern from '../core/InlinePattern';
-import type { PatternSet } from '../core/PatternTypes';
-import * as Utils from '../utils/Utils';
+import * as TextSearch from "../../alien/TextSearch";
+import type Editor from "../../api/Editor";
+import VK from "../../api/util/VK";
+import * as Zwsp from "../../text/Zwsp";
+import * as BlockPattern from "../core/BlockPattern";
+import * as BlockPatternOnSpace from "../core/BlockPatternOnSpace";
+import * as InlinePattern from "../core/InlinePattern";
+import type { PatternSet } from "../core/PatternTypes";
+import * as Utils from "../utils/Utils";
 
 const handleEnter = (editor: Editor, patternSet: PatternSet): boolean =>
   BlockPattern.getMatches(editor, patternSet).fold(
@@ -17,7 +17,7 @@ const handleEnter = (editor: Editor, patternSet: PatternSet): boolean =>
       editor.undoManager.add();
       editor.undoManager.extra(
         () => {
-          editor.execCommand('mceInsertNewLine');
+          editor.execCommand("mceInsertNewLine");
         },
         () => {
           // create a cursor position that we can move to avoid the inline formats
@@ -26,31 +26,53 @@ const handleEnter = (editor: Editor, patternSet: PatternSet): boolean =>
           BlockPattern.applyMatches(editor, blockMatches);
           // find the spot before the cursor position
           const range = editor.selection.getRng();
-          const spot = TextSearch.textBefore(range.startContainer, range.startOffset, editor.dom.getRoot());
-          editor.execCommand('mceInsertNewLine');
+          const spot = TextSearch.textBefore(
+            range.startContainer,
+            range.startOffset,
+            editor.dom.getRoot()
+          );
+          editor.execCommand("mceInsertNewLine");
           // clean up the cursor position we used to preserve the format
           spot.each((s) => {
             const node = s.container;
             if (node.data.charAt(s.offset - 1) === Unicode.zeroWidth) {
               node.deleteData(s.offset - 1, 1);
-              Utils.cleanEmptyNodes(editor.dom, node.parentNode, (e: Node) => e === editor.dom.getRoot());
+              Utils.cleanEmptyNodes(
+                editor.dom,
+                node.parentNode,
+                (e: Node) => e === editor.dom.getRoot()
+              );
             }
           });
         }
       );
       return true;
-    });
+    }
+  );
 
-const handleInlineKey = (
-  editor: Editor,
-  patternSet: PatternSet
-): void => {
+const handleInlineKey = (editor: Editor, patternSet: PatternSet): void => {
   const rng = editor.selection.getRng();
   Utils.getParentBlock(editor, rng).map((block) => {
     const offset = Math.max(0, rng.startOffset - 1);
-    const beforeText = Utils.getBeforeText(editor.dom, block, rng.startContainer, offset);
-    const dynamicPatternSet = Utils.resolveFromDynamicPatterns(patternSet, block, beforeText);
-    const inlineMatches = InlinePattern.findPatterns(editor, block, rng.startContainer, offset, dynamicPatternSet, false);
+    const beforeText = Utils.getBeforeText(
+      editor.dom,
+      block,
+      rng.startContainer,
+      offset
+    );
+    const dynamicPatternSet = Utils.resolveFromDynamicPatterns(
+      patternSet,
+      block,
+      beforeText
+    );
+    const inlineMatches = InlinePattern.findPatterns(
+      editor,
+      block,
+      rng.startContainer,
+      offset,
+      dynamicPatternSet,
+      false
+    );
     if (inlineMatches.length > 0) {
       editor.undoManager.transact(() => {
         InlinePattern.applyMatches(editor, inlineMatches);
@@ -59,7 +81,10 @@ const handleInlineKey = (
   });
 };
 
-const handleBlockPatternOnSpace = (editor: Editor, patternSet: PatternSet): boolean =>
+const handleBlockPatternOnSpace = (
+  editor: Editor,
+  patternSet: PatternSet
+): boolean =>
   BlockPatternOnSpace.getMatches(editor, patternSet).fold(
     Fun.never,
     (matches) => {
@@ -67,9 +92,14 @@ const handleBlockPatternOnSpace = (editor: Editor, patternSet: PatternSet): bool
         BlockPatternOnSpace.applyMatches(editor, matches);
       });
       return true;
-    });
+    }
+  );
 
-const checkKeyEvent = <T>(codes: T[], event: KeyboardEvent, predicate: (code: T, event: KeyboardEvent) => boolean): boolean => {
+const checkKeyEvent = <T>(
+  codes: T[],
+  event: KeyboardEvent,
+  predicate: (code: T, event: KeyboardEvent) => boolean
+): boolean => {
   for (let i = 0; i < codes.length; i++) {
     if (predicate(codes[i], event)) {
       return true;
@@ -93,5 +123,5 @@ export {
   handleInlineKey,
   handleBlockPatternOnSpace,
   checkCharCode,
-  checkKeyCode
+  checkKeyCode,
 };

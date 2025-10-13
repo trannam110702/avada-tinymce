@@ -1,6 +1,6 @@
-import { Arr } from '@ephox/katamari';
+import { Arr } from "avada-ephox-katamari";
 
-import type { PRange } from '../pattern/Types';
+import type { PRange } from "../pattern/Types";
 
 /** Adjust a PositionArray positions by an offset */
 const translate = <T extends PRange>(parray: T[], offset: number): T[] => {
@@ -8,11 +8,9 @@ const translate = <T extends PRange>(parray: T[], offset: number): T[] => {
     return {
       ...unit,
       start: unit.start + offset,
-      finish: unit.finish + offset
+      finish: unit.finish + offset,
     };
   });
 };
 
-export {
-  translate
-};
+export { translate };

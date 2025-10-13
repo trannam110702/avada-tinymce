@@ -1,23 +1,24 @@
-import { Fun, Optional } from '@ephox/katamari';
+import { Fun, Optional } from "avada-ephox-katamari";
 
-import * as Attribution from '../mutant/Attribution';
-import * as Comparator from '../mutant/Comparator';
-import * as Creator from '../mutant/Creator';
-import * as Down from '../mutant/Down';
-import * as Insertion from '../mutant/Insertion';
-import * as Locator from '../mutant/Locator';
-import * as Logger from '../mutant/Logger';
-import * as Properties from '../mutant/Properties';
-import * as Query from '../mutant/Query';
-import * as Removal from '../mutant/Removal';
-import * as Styling from '../mutant/Styling';
-import * as Tracks from '../mutant/Tracks';
-import * as Up from '../mutant/Up';
+import * as Attribution from "../mutant/Attribution";
+import * as Comparator from "../mutant/Comparator";
+import * as Creator from "../mutant/Creator";
+import * as Down from "../mutant/Down";
+import * as Insertion from "../mutant/Insertion";
+import * as Locator from "../mutant/Locator";
+import * as Logger from "../mutant/Logger";
+import * as Properties from "../mutant/Properties";
+import * as Query from "../mutant/Query";
+import * as Removal from "../mutant/Removal";
+import * as Styling from "../mutant/Styling";
+import * as Tracks from "../mutant/Tracks";
+import * as Up from "../mutant/Up";
 
-import type { Gene } from './Gene';
-import type { Universe } from './Universe';
+import type { Gene } from "./Gene";
+import type { Universe } from "./Universe";
 
-export interface TestUniverseUp extends ReturnType<Universe<Gene, undefined>['up']> {
+export interface TestUniverseUp
+  extends ReturnType<Universe<Gene, undefined>["up"]> {
   top: (element: Gene) => Gene;
 }
 
@@ -57,23 +58,23 @@ export const TestUniverse = (raw: Gene): TestUniverse => {
       closest: Up.closest,
       predicate: Up.predicate,
       all: Up.all,
-      top: Up.top
+      top: Up.top,
     }),
     down: Fun.constant({
       selector: Down.selector,
-      predicate: Down.predicate
+      predicate: Down.predicate,
     }),
     styles: Fun.constant({
       get: Styling.get,
       set: Styling.set,
       getRaw: Styling.getRaw,
-      remove: Styling.remove
+      remove: Styling.remove,
     }),
     attrs: Fun.constant({
       get: Attribution.get,
       set: Attribution.set,
       remove: Attribution.remove,
-      copyTo: Attribution.copyTo
+      copyTo: Attribution.copyTo,
     }),
     insert: Fun.constant({
       before: Insertion.before,
@@ -82,22 +83,22 @@ export const TestUniverse = (raw: Gene): TestUniverse => {
       appendAll: Insertion.appendAll,
       afterAll: Insertion.afterAll,
       prepend: Insertion.prepend,
-      wrap
+      wrap,
     }),
     remove: Fun.constant({
       unwrap: Removal.unwrap,
       detach: Removal.detach,
-      remove: Removal.remove
+      remove: Removal.remove,
     }),
     create: Fun.constant({
       nu: Creator.nu,
       text: Creator.text,
-      clone: Creator.clone
+      clone: Creator.clone,
     }),
     query: Fun.constant({
       comparePosition: Query.comparePosition,
       nextSibling: Query.nextSibling,
-      prevSibling: Query.prevSibling
+      prevSibling: Query.prevSibling,
     }),
     property: Fun.constant({
       children: Properties.children,
@@ -113,12 +114,12 @@ export const TestUniverse = (raw: Gene): TestUniverse => {
       getText: Properties.getText,
       isEmptyTag: Properties.isEmptyTag,
       isBoundary: Properties.isBoundary,
-      isNonEditable: Properties.isNonEditable
+      isNonEditable: Properties.isNonEditable,
     }),
     eq: Comparator.eq,
     is: Comparator.is,
     find,
     get,
-    shortlog
+    shortlog,
   };
 };

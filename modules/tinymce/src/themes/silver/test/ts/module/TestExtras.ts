@@ -1,12 +1,19 @@
-import { Attachment, Behaviour, DomFactory, Gui, GuiFactory, Positioning } from '@ephox/alloy';
-import { after, afterEach, before } from '@ephox/bedrock-client';
-import { Fun, Optional } from '@ephox/katamari';
-import { Class, SugarBody, type SugarElement } from '@ephox/sugar';
+import {
+  Attachment,
+  Behaviour,
+  DomFactory,
+  Gui,
+  GuiFactory,
+  Positioning,
+} from "avada-ephox-alloy";
+import { after, afterEach, before } from "@ephox/bedrock-client";
+import { Fun, Optional } from "avada-ephox-katamari";
+import { Class, SugarBody, type SugarElement } from "@ephox/sugar";
 
-import type Editor from 'tinymce/core/api/Editor';
-import type { UiFactoryBackstagePair } from 'tinymce/themes/silver/backstage/Backstage';
+import type Editor from "tinymce/core/api/Editor";
+import type { UiFactoryBackstagePair } from "tinymce/themes/silver/backstage/Backstage";
 
-import TestBackstage from './TestBackstage';
+import TestBackstage from "./TestBackstage";
 
 export interface TestExtras {
   readonly extras: {
@@ -25,50 +32,56 @@ interface BddTestExtrasHook {
 }
 
 export const TestExtras = (): TestExtras => {
-
-  const oldSink = document.querySelectorAll('.mce-silver-sink');
+  const oldSink = document.querySelectorAll(".mce-silver-sink");
   if (oldSink.length > 0) {
-    throw Error('old sinks found, a previous test did not call helpers.destroy() leaving artifacts, found: ' + oldSink.length);
+    throw Error(
+      "old sinks found, a previous test did not call helpers.destroy() leaving artifacts, found: " +
+        oldSink.length
+    );
   }
 
   const dialogSink = GuiFactory.build({
-    dom: DomFactory.fromHtml('<div class="mce-silver-sink test-dialogs-sink"></div>'),
+    dom: DomFactory.fromHtml(
+      '<div class="mce-silver-sink test-dialogs-sink"></div>'
+    ),
     behaviours: Behaviour.derive([
       Positioning.config({
-        useFixed: Fun.always
-      })
-    ])
+        useFixed: Fun.always,
+      }),
+    ]),
   });
 
   const popupSink = GuiFactory.build({
-    dom: DomFactory.fromHtml('<div class="mce-silver-sink test-popups-sink"></div>'),
+    dom: DomFactory.fromHtml(
+      '<div class="mce-silver-sink test-popups-sink"></div>'
+    ),
     behaviours: Behaviour.derive([
       Positioning.config({
-        useFixed: Fun.always
-      })
-    ])
+        useFixed: Fun.always,
+      }),
+    ]),
   });
 
   const dialogMothership = Gui.create();
-  Class.add(dialogMothership.element, 'tox');
-  Class.add(dialogMothership.element, 'test-dialogs-mothership');
+  Class.add(dialogMothership.element, "tox");
+  Class.add(dialogMothership.element, "test-dialogs-mothership");
 
   const popupMothership = Gui.create();
-  Class.add(popupMothership.element, 'tox');
-  Class.add(popupMothership.element, 'test-popups-mothership');
+  Class.add(popupMothership.element, "tox");
+  Class.add(popupMothership.element, "test-popups-mothership");
 
   const backstages = {
     popup: TestBackstage(popupSink),
-    dialog: TestBackstage(dialogSink)
+    dialog: TestBackstage(dialogSink),
   };
   const options: Record<string, any> = {};
 
-  const editorOn: Editor['on'] = (_name, _callback) => {
-    return { } as any;
+  const editorOn: Editor["on"] = (_name, _callback) => {
+    return {} as any;
   };
 
-  const editorOff: Editor['off'] = (_name, _callback) => {
-    return { } as any;
+  const editorOff: Editor["off"] = (_name, _callback) => {
+    return {} as any;
   };
 
   const mockEditor = {
@@ -80,16 +93,16 @@ export const TestExtras = (): TestExtras => {
     getContainer: () => SugarBody.body().dom,
     getContentAreaContainer: () => SugarBody.body().dom,
     ui: {
-      show: Fun.noop
+      show: Fun.noop,
     },
     options: {
-      get: (name: string) => options[name]
-    }
+      get: (name: string) => options[name],
+    },
   } as Editor;
 
   const extras = {
     editor: mockEditor,
-    backstages
+    backstages,
   };
 
   dialogMothership.add(dialogSink);
@@ -114,7 +127,7 @@ export const TestExtras = (): TestExtras => {
     mockEditor,
     getPopupSink,
     getDialogSink,
-    getPopupMothership
+    getPopupMothership,
   };
 };
 
@@ -139,11 +152,10 @@ export const bddSetup = (): BddTestExtrasHook => {
     }
   });
 
-  const access = (): TestExtras => helpers.getOrDie(
-    'The setup hooks have not run yet'
-  );
+  const access = (): TestExtras =>
+    helpers.getOrDie("The setup hooks have not run yet");
 
   return {
-    access
+    access,
   };
 };

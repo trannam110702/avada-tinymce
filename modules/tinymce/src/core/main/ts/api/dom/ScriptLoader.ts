@@ -1,8 +1,8 @@
-import { Arr, Fun, Obj, Optional, Type, Unique } from '@ephox/katamari';
+import { Arr, Fun, Obj, Optional, Type, Unique } from "avada-ephox-katamari";
 
-import Tools from '../util/Tools';
+import Tools from "../util/Tools";
 
-import DOMUtils from './DOMUtils';
+import DOMUtils from "./DOMUtils";
 
 /**
  * This class handles asynchronous/synchronous loading of JavaScript files it will execute callbacks
@@ -38,7 +38,7 @@ export interface ScriptLoaderSettings {
 export interface ScriptLoaderConstructor {
   readonly prototype: ScriptLoader;
 
-  new(): ScriptLoader;
+  new (): ScriptLoader;
 
   ScriptLoader: ScriptLoader;
 }
@@ -54,7 +54,10 @@ class ScriptLoader {
   private settings: ScriptLoaderSettings;
   private states: Record<string, number> = {};
   private queue: string[] = [];
-  private scriptLoadedCallbacks: Record<string, Array<{ resolve: () => void; reject: (reason: any) => void }>> = {};
+  private scriptLoadedCallbacks: Record<
+    string,
+    Array<{ resolve: () => void; reject: (reason: any) => void }>
+  > = {};
   private queueLoadedCallbacks: Array<() => void> = [];
   private loading = false;
 
@@ -66,7 +69,9 @@ class ScriptLoader {
     this.settings.referrerPolicy = referrerPolicy;
   }
 
-  public _setCrossOrigin(crossOrigin: (url: string) => string | undefined): void {
+  public _setCrossOrigin(
+    crossOrigin: (url: string) => string | undefined
+  ): void {
     this.settings.crossOrigin = crossOrigin;
   }
 
@@ -101,27 +106,27 @@ class ScriptLoader {
         // A) We don't want to produce 404 errors on the server and
         // B) the onerror event won't fire on all browsers.
         cleanup();
-        reject('Failed to load script: ' + url);
+        reject("Failed to load script: " + url);
       };
 
       const id = dom.uniqueId();
 
       // Create new script element
-      elm = doc.createElement('script');
+      elm = doc.createElement("script");
       elm.id = id;
-      elm.type = 'text/javascript';
+      elm.type = "text/javascript";
       elm.src = Tools._addCacheSuffix(url);
 
       if (this.settings.referrerPolicy) {
         // Note: Don't use elm.referrerPolicy = ... here as it doesn't work on Safari
-        dom.setAttrib(elm, 'referrerpolicy', this.settings.referrerPolicy);
+        dom.setAttrib(elm, "referrerpolicy", this.settings.referrerPolicy);
       }
 
       const crossOrigin = this.settings.crossOrigin;
       if (Type.isFunction(crossOrigin)) {
         const resultCrossOrigin = crossOrigin(url);
         if (resultCrossOrigin !== undefined) {
-          dom.setAttrib(elm, 'crossorigin', resultCrossOrigin);
+          dom.setAttrib(elm, "crossorigin", resultCrossOrigin);
         }
       }
 
@@ -182,7 +187,7 @@ class ScriptLoader {
 
       self.scriptLoadedCallbacks[url].push({
         resolve,
-        reject
+        reject,
       });
     });
   }
@@ -219,7 +224,7 @@ class ScriptLoader {
   public loadScripts(scripts: string[]): Promise<void> {
     const self = this;
 
-    const execCallbacks = (name: 'resolve' | 'reject', url: string) => {
+    const execCallbacks = (name: "resolve" | "reject", url: string) => {
       // Execute URL callback functions
       Obj.get(self.scriptLoadedCallbacks, url).each((callbacks) => {
         Arr.each(callbacks, (callback) => callback[name](url));
@@ -228,46 +233,62 @@ class ScriptLoader {
       delete self.scriptLoadedCallbacks[url];
     };
 
-    const processResults = (results: Array<PromiseSettledResult<void>>): Promise<void> => {
-      const failures = Arr.filter(results, (result): result is PromiseRejectedResult => result.status === 'rejected');
+    const processResults = (
+      results: Array<PromiseSettledResult<void>>
+    ): Promise<void> => {
+      const failures = Arr.filter(
+        results,
+        (result): result is PromiseRejectedResult =>
+          result.status === "rejected"
+      );
       if (failures.length > 0) {
-        return Promise.reject(Arr.bind(failures, ({ reason }) => Type.isArray(reason) ? reason : [ reason ]));
+        return Promise.reject(
+          Arr.bind(failures, ({ reason }) =>
+            Type.isArray(reason) ? reason : [reason]
+          )
+        );
       } else {
         return Promise.resolve();
       }
     };
 
-    const load = (urls: string[]) => Promise.allSettled(Arr.map(urls, (url): Promise<void> => {
-      // Script is already loaded then execute script callbacks directly
-      if (self.states[url] === LOADED) {
-        execCallbacks('resolve', url);
-        return Promise.resolve();
-      } else if (self.states[url] === FAILED) {
-        execCallbacks('reject', url);
-        return Promise.reject(url);
-      } else {
-        // Script is not already loaded, so load it
-        self.states[url] = LOADING;
-
-        return self.loadScript(url).then(() => {
-          self.states[url] = LOADED;
-          execCallbacks('resolve', url);
-
-          // Immediately load additional scripts if any were added to the queue while loading this script
-          const queue = self.queue;
-          if (queue.length > 0) {
-            self.queue = [];
-            return load(queue).then(processResults);
-          } else {
+    const load = (urls: string[]) =>
+      Promise.allSettled(
+        Arr.map(urls, (url): Promise<void> => {
+          // Script is already loaded then execute script callbacks directly
+          if (self.states[url] === LOADED) {
+            execCallbacks("resolve", url);
             return Promise.resolve();
+          } else if (self.states[url] === FAILED) {
+            execCallbacks("reject", url);
+            return Promise.reject(url);
+          } else {
+            // Script is not already loaded, so load it
+            self.states[url] = LOADING;
+
+            return self.loadScript(url).then(
+              () => {
+                self.states[url] = LOADED;
+                execCallbacks("resolve", url);
+
+                // Immediately load additional scripts if any were added to the queue while loading this script
+                const queue = self.queue;
+                if (queue.length > 0) {
+                  self.queue = [];
+                  return load(queue).then(processResults);
+                } else {
+                  return Promise.resolve();
+                }
+              },
+              () => {
+                self.states[url] = FAILED;
+                execCallbacks("reject", url);
+                return Promise.reject(url);
+              }
+            );
           }
-        }, () => {
-          self.states[url] = FAILED;
-          execCallbacks('reject', url);
-          return Promise.reject(url);
-        });
-      }
-    }));
+        })
+      );
 
     const processQueue = (urls: string[]) => {
       self.loading = true;

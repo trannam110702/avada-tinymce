@@ -1,51 +1,49 @@
-import { Fun } from '@ephox/katamari';
+import { Fun } from "avada-ephox-katamari";
 
 const genericBase = {
   remove_similar: true,
-  inherit: false
+  inherit: false,
 };
 
 const cellBase = {
-  selector: 'td,th',
-  ...genericBase
+  selector: "td,th",
+  ...genericBase,
 };
 
 const cellFormats = {
   tablecellbackgroundcolor: {
-    styles: { backgroundColor: '%value' },
-    ...cellBase
+    styles: { backgroundColor: "%value" },
+    ...cellBase,
   },
   tablecellverticalalign: {
     styles: {
-      'vertical-align': '%value'
+      "vertical-align": "%value",
     },
-    ...cellBase
+    ...cellBase,
   },
   tablecellbordercolor: {
-    styles: { borderColor: '%value' },
-    ...cellBase
+    styles: { borderColor: "%value" },
+    ...cellBase,
   },
   tablecellclass: {
-    classes: [ '%value' ],
-    ...cellBase
+    classes: ["%value"],
+    ...cellBase,
   },
   tableclass: {
-    selector: 'table',
-    classes: [ '%value' ],
-    ...genericBase
+    selector: "table",
+    classes: ["%value"],
+    ...genericBase,
   },
   tablecellborderstyle: {
-    styles: { borderStyle: '%value' },
-    ...cellBase
+    styles: { borderStyle: "%value" },
+    ...cellBase,
   },
   tablecellborderwidth: {
-    styles: { borderWidth: '%value' },
-    ...cellBase
-  }
+    styles: { borderWidth: "%value" },
+    ...cellBase,
+  },
 };
 
 const get = Fun.constant(cellFormats);
 
-export {
-  get
-};
+export { get };

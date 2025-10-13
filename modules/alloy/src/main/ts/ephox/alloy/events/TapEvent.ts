@@ -1,12 +1,12 @@
-import { Objects } from '@ephox/boulder';
-import { Cell, Obj, Optional, Singleton } from '@ephox/katamari';
-import { Compare, type EventArgs, type SugarElement } from '@ephox/sugar';
+import { Objects } from "@ephox/boulder";
+import { Cell, Obj, Optional, Singleton } from "avada-ephox-katamari";
+import { Compare, type EventArgs, type SugarElement } from "@ephox/sugar";
 
-import { DelayedFunction } from '../alien/DelayedFunction';
-import * as NativeEvents from '../api/events/NativeEvents';
-import * as SystemEvents from '../api/events/SystemEvents';
+import { DelayedFunction } from "../alien/DelayedFunction";
+import * as NativeEvents from "../api/events/NativeEvents";
+import * as SystemEvents from "../api/events/SystemEvents";
 
-import type { GuiEventSettings } from './GuiEvents';
+import type { GuiEventSettings } from "./GuiEvents";
 
 type EventHandler = (event: EventArgs<Event>) => Optional<boolean>;
 
@@ -17,7 +17,10 @@ export interface TouchHistoryData {
 }
 
 interface Monitor {
-  readonly fireIfReady: (event: EventArgs<Event>, type: string) => Optional<boolean>;
+  readonly fireIfReady: (
+    event: EventArgs<Event>,
+    type: string
+  ) => Optional<boolean>;
 }
 
 const SIGNIFICANT_MOVE = 5;
@@ -52,14 +55,16 @@ const monitor = (settings: GuiEventSettings): Monitor => {
     longpressFired.set(true);
   }, LONGPRESS_DELAY);
 
-  const handleTouchstart = (event: EventArgs<TouchEvent>): Optional<boolean> => {
+  const handleTouchstart = (
+    event: EventArgs<TouchEvent>
+  ): Optional<boolean> => {
     getTouch(event).each((touch) => {
       longpress.cancel();
 
       const data = {
         x: touch.clientX,
         y: touch.clientY,
-        target: event.target
+        target: event.target,
       };
 
       longpress.schedule(event);
@@ -84,32 +89,37 @@ const monitor = (settings: GuiEventSettings): Monitor => {
   const handleTouchend = (event: EventArgs): Optional<boolean> => {
     longpress.cancel();
 
-    const isSame = (data: TouchHistoryData) => Compare.eq(data.target, event.target);
+    const isSame = (data: TouchHistoryData) =>
+      Compare.eq(data.target, event.target);
 
-    return startData.get().filter(isSame).map((_data) => {
-      if (longpressFired.get()) {
-        event.prevent();
-        return false;
-      } else {
-        return settings.triggerEvent(SystemEvents.tap(), event);
-      }
-    });
+    return startData
+      .get()
+      .filter(isSame)
+      .map((_data) => {
+        if (longpressFired.get()) {
+          event.prevent();
+          return false;
+        } else {
+          return settings.triggerEvent(SystemEvents.tap(), event);
+        }
+      });
   };
 
   const handlers: Record<string, EventHandler> = Objects.wrapAll([
     { key: NativeEvents.touchstart(), value: handleTouchstart },
     { key: NativeEvents.touchmove(), value: handleTouchmove },
-    { key: NativeEvents.touchend(), value: handleTouchend }
+    { key: NativeEvents.touchend(), value: handleTouchend },
   ] as Array<{ key: string; value: EventHandler }>);
 
-  const fireIfReady = (event: EventArgs<Event>, type: string): Optional<boolean> =>
+  const fireIfReady = (
+    event: EventArgs<Event>,
+    type: string
+  ): Optional<boolean> =>
     Obj.get(handlers, type).bind((handler) => handler(event));
 
   return {
-    fireIfReady
+    fireIfReady,
   };
 };
 
-export {
-  monitor
-};
+export { monitor };

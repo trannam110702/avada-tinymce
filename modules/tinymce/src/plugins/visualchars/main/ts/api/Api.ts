@@ -1,4 +1,4 @@
-import type { Cell } from '@ephox/katamari';
+import type { Cell } from "avada-ephox-katamari";
 
 export interface Api {
   readonly isEnabled: () => boolean;
@@ -10,10 +10,8 @@ const get = (toggleState: Cell<boolean>): Api => {
   };
 
   return {
-    isEnabled
+    isEnabled,
   };
 };
 
-export {
-  get
-};
+export { get };

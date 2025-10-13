@@ -1,14 +1,14 @@
-import { Obj } from '@ephox/katamari';
+import { Obj } from "avada-ephox-katamari";
 
-import * as Disabled from '../mode/Disabled';
+import * as Disabled from "../mode/Disabled";
 
-import DOMUtils from './dom/DOMUtils';
-import type { EventUtilsCallback } from './dom/EventUtils';
-import type Editor from './Editor';
-import type { EditorEventMap } from './EventTypes';
-import * as Options from './Options';
-import Observable from './util/Observable';
-import Tools from './util/Tools';
+import DOMUtils from "./dom/DOMUtils";
+import type { EventUtilsCallback } from "./dom/EventUtils";
+import type Editor from "./Editor";
+import type { EditorEventMap } from "./EventTypes";
+import * as Options from "./Options";
+import Observable from "./util/Observable";
+import Tools from "./util/Tools";
 
 /**
  * This mixin contains the event logic for the tinymce.Editor class.
@@ -32,13 +32,16 @@ let customEventRootDelegates: Record<string, EventUtilsCallback<any>> | null;
  * @return {Element/Document} HTML Element or document target to bind on.
  */
 const getEventTarget = (editor: Editor, eventName: string): Node => {
-  if (eventName === 'selectionchange') {
+  if (eventName === "selectionchange") {
     return editor.getDoc();
   }
 
   // Need to bind mousedown/mouseup etc to document not body in iframe mode
   // Since the user might click on the HTML element not the BODY
-  if (!editor.inline && /^(?:mouse|touch|click|contextmenu|drop|dragover|dragend)/.test(eventName)) {
+  if (
+    !editor.inline &&
+    /^(?:mouse|touch|click|contextmenu|drop|dragover|dragend)/.test(eventName)
+  ) {
     return editor.getDoc().documentElement;
   }
 
@@ -56,7 +59,8 @@ const getEventTarget = (editor: Editor, eventName: string): Node => {
   return editor.getBody();
 };
 
-const isListening = (editor: Editor) => !editor.hidden && !Disabled.isDisabled(editor);
+const isListening = (editor: Editor) =>
+  !editor.hidden && !Disabled.isDisabled(editor);
 const fireEvent = (editor: Editor, eventName: string, e: Event) => {
   if (isListening(editor)) {
     editor.dispatch(eventName, e);
@@ -87,7 +91,7 @@ const bindEventDelegate = (editor: Editor, eventName: string) => {
   if (Options.getEventRoot(editor)) {
     if (!customEventRootDelegates) {
       customEventRootDelegates = {};
-      editor.editorManager.on('removeEditor', () => {
+      editor.editorManager.on("removeEditor", () => {
         if (!editor.editorManager.activeEditor) {
           if (customEventRootDelegates) {
             Obj.each(customEventRootDelegates, (_value, name) => {
@@ -131,9 +135,9 @@ const bindEventDelegate = (editor: Editor, eventName: string) => {
 };
 
 interface EditorObservable extends Observable<EditorEventMap> {
-  bindPendingEventDelegates (this: Editor): void;
-  toggleNativeEvent (this: Editor, name: string, state: boolean): void;
-  unbindAllNativeEvents (this: Editor): void;
+  bindPendingEventDelegates(this: Editor): void;
+  toggleNativeEvent(this: Editor, name: string, state: boolean): void;
+  unbindAllNativeEvents(this: Editor): void;
 }
 
 const EditorObservable: EditorObservable = {
@@ -162,7 +166,7 @@ const EditorObservable: EditorObservable = {
     const self = this;
 
     // Never bind focus/blur since the FocusManager fakes those
-    if (name === 'focus' || name === 'blur') {
+    if (name === "focus" || name === "blur") {
       return;
     }
 
@@ -176,7 +180,7 @@ const EditorObservable: EditorObservable = {
         bindEventDelegate(self, name);
       } else {
         if (!self._pendingNativeEvents) {
-          self._pendingNativeEvents = [ name ];
+          self._pendingNativeEvents = [name];
         } else {
           self._pendingNativeEvents.push(name);
         }
@@ -215,7 +219,7 @@ const EditorObservable: EditorObservable = {
       dom.unbind(body);
       dom.unbind(self.getContainer());
     }
-  }
+  },
 };
 
 export default EditorObservable;

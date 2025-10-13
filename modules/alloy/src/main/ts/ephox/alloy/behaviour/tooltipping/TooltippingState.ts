@@ -1,9 +1,9 @@
-import { Cell, Fun, Singleton } from '@ephox/katamari';
+import { Cell, Fun, Singleton } from "avada-ephox-katamari";
 
-import type { AlloyComponent } from '../../api/component/ComponentApi';
-import { nuState } from '../common/BehaviourState';
+import type { AlloyComponent } from "../../api/component/ComponentApi";
+import { nuState } from "../common/BehaviourState";
 
-import type { TooltippingState } from './TooltippingTypes';
+import type { TooltippingState } from "./TooltippingTypes";
 
 const init = (): TooltippingState => {
   const enabled = Cell(true);
@@ -19,7 +19,7 @@ const init = (): TooltippingState => {
     timer.set(setTimeout(f, delay));
   };
 
-  const readState = Fun.constant('not-implemented');
+  const readState = Fun.constant("not-implemented");
 
   return nuState({
     getTooltip: popup.get,
@@ -30,11 +30,8 @@ const init = (): TooltippingState => {
     resetTimer,
     readState,
     isEnabled: () => enabled.get(),
-    setEnabled: (setToEnabled) => enabled.set(setToEnabled)
+    setEnabled: (setToEnabled) => enabled.set(setToEnabled),
   });
-
 };
 
-export {
-  init
-};
+export { init };

@@ -1,19 +1,32 @@
-import { Arr, Obj, type Optional } from '@ephox/katamari';
+import { Arr, Obj, type Optional } from "avada-ephox-katamari";
 
-import type Editor from '../Editor';
+import type Editor from "../Editor";
 
-import type DOMUtils from './DOMUtils';
+import type DOMUtils from "./DOMUtils";
 
 // eslint-disable-next-line @typescript-eslint/no-wrapper-object-types
-type SelectorChangedCallback = (active: boolean, args: { node: Node; selector: String; parents: Node[] }) => void;
+type SelectorChangedCallback = (
+  active: boolean,
+  args: { node: Node; selector: String; parents: Node[] }
+) => void;
 
 interface SelectorChanged {
-  selectorChangedWithUnbind: (selector: string, callback: SelectorChangedCallback) => { unbind: () => void };
+  selectorChangedWithUnbind: (
+    selector: string,
+    callback: SelectorChangedCallback
+  ) => { unbind: () => void };
 }
 
-const deleteFromCallbackMap = (callbackMap: Record<string, SelectorChangedCallback[]>, selector: string, callback: SelectorChangedCallback) => {
+const deleteFromCallbackMap = (
+  callbackMap: Record<string, SelectorChangedCallback[]>,
+  selector: string,
+  callback: SelectorChangedCallback
+) => {
   if (Obj.has(callbackMap, selector)) {
-    const newCallbacks = Arr.filter(callbackMap[selector], (cb) => cb !== callback);
+    const newCallbacks = Arr.filter(
+      callbackMap[selector],
+      (cb) => cb !== callback
+    );
 
     if (newCallbacks.length === 0) {
       delete callbackMap[selector];
@@ -37,7 +50,7 @@ export default (dom: DOMUtils, editor: Editor): SelectorChanged => {
     selectorChangedData = {};
     currentSelectors = {};
 
-    editor.on('NodeChange', (e) => {
+    editor.on("NodeChange", (e) => {
       const node = e.element;
       const parents = getParents(node);
       const matchedSelectors: Record<string, SelectorChangedCallback[]> = {};
@@ -72,7 +85,10 @@ export default (dom: DOMUtils, editor: Editor): SelectorChanged => {
   };
 
   return {
-    selectorChangedWithUnbind: (selector: string, callback: SelectorChangedCallback): { unbind: () => void } => {
+    selectorChangedWithUnbind: (
+      selector: string,
+      callback: SelectorChangedCallback
+    ): { unbind: () => void } => {
       if (!selectorChangedData) {
         setup();
       }
@@ -85,16 +101,18 @@ export default (dom: DOMUtils, editor: Editor): SelectorChanged => {
       selectorChangedData[selector].push(callback);
 
       // Setup the initial state if selected already
-      findMatchingNode(selector, getParents(editor.selection.getStart())).each(() => {
-        currentSelectors[selector] = selectorChangedData[selector];
-      });
+      findMatchingNode(selector, getParents(editor.selection.getStart())).each(
+        () => {
+          currentSelectors[selector] = selectorChangedData[selector];
+        }
+      );
 
       return {
         unbind: () => {
           deleteFromCallbackMap(selectorChangedData, selector, callback);
           deleteFromCallbackMap(currentSelectors, selector, callback);
-        }
+        },
       };
-    }
+    },
   };
 };

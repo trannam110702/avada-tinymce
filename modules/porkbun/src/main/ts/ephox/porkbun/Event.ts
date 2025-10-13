@@ -1,4 +1,4 @@
-import { Arr } from '@ephox/katamari';
+import { Arr } from "avada-ephox-katamari";
 
 export type EventHandler<T> = (event: T) => void;
 
@@ -16,7 +16,7 @@ export const Event = (fields: string[]): Event => {
 
   const bind = (handler: EventHandler<any>) => {
     if (handler === undefined) {
-      throw new Error('Event bind error: undefined handler');
+      throw new Error("Event bind error: undefined handler");
     }
     handlers.push(handler);
   };
@@ -29,7 +29,7 @@ export const Event = (fields: string[]): Event => {
     });
   };
 
-  const trigger = <T> (...args: T[]) => {
+  const trigger = <T>(...args: T[]) => {
     const event: Record<string, T> = {};
     Arr.each(fields, (name, i) => {
       event[name] = args[i];
@@ -42,6 +42,6 @@ export const Event = (fields: string[]): Event => {
   return {
     bind,
     unbind,
-    trigger
+    trigger,
   };
 };

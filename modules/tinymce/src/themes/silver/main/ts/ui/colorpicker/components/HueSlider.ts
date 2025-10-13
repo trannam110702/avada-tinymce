@@ -1,63 +1,70 @@
-import { type AlloyComponent, AlloyTriggers, Behaviour, Focusing, type SketchSpec, Slider } from '@ephox/alloy';
-import { Fun } from '@ephox/katamari';
-import { Attribute } from '@ephox/sugar';
+import {
+  type AlloyComponent,
+  AlloyTriggers,
+  Behaviour,
+  Focusing,
+  type SketchSpec,
+  Slider,
+} from "avada-ephox-alloy";
+import { Fun } from "avada-ephox-katamari";
+import { Attribute } from "@ephox/sugar";
 
-import { sliderUpdate } from '../ColourEvents';
+import { sliderUpdate } from "../ColourEvents";
 
-const sliderFactory = (translate: (key: string) => string, getClass: (key: string) => string): SketchSpec => {
+const sliderFactory = (
+  translate: (key: string) => string,
+  getClass: (key: string) => string
+): SketchSpec => {
   const spectrum = Slider.parts.spectrum({
     dom: {
-      tag: 'div',
-      classes: [ getClass('hue-slider-spectrum') ],
+      tag: "div",
+      classes: [getClass("hue-slider-spectrum")],
       attributes: {
-        role: 'presentation'
-      }
-    }
+        role: "presentation",
+      },
+    },
   });
 
   const thumb = Slider.parts.thumb({
     dom: {
-      tag: 'div',
-      classes: [ getClass('hue-slider-thumb') ],
+      tag: "div",
+      classes: [getClass("hue-slider-thumb")],
       attributes: {
-        role: 'presentation'
-      }
-    }
+        role: "presentation",
+      },
+    },
   });
 
   return Slider.sketch({
     dom: {
-      tag: 'div',
-      classes: [ getClass('hue-slider') ],
+      tag: "div",
+      classes: [getClass("hue-slider")],
       attributes: {
-        'role': 'slider',
-        'aria-valuemin': 0,
-        'aria-valuemax': 360,
-        'aria-valuenow': 120,
-      }
+        role: "slider",
+        "aria-valuemin": 0,
+        "aria-valuemax": 360,
+        "aria-valuenow": 120,
+      },
     },
     rounded: false,
     model: {
-      mode: 'y',
-      getInitialValue: Fun.constant(0)
+      mode: "y",
+      getInitialValue: Fun.constant(0),
     },
-    components: [
-      spectrum,
-      thumb
-    ],
-    sliderBehaviours: Behaviour.derive([
-      Focusing.config({ })
-    ]),
+    components: [spectrum, thumb],
+    sliderBehaviours: Behaviour.derive([Focusing.config({})]),
 
     onChange: (slider: AlloyComponent, _thumb: any, value: any) => {
-      Attribute.set(slider.element, 'aria-valuenow', Math.floor(360 - (value * 3.6)));
+      Attribute.set(
+        slider.element,
+        "aria-valuenow",
+        Math.floor(360 - value * 3.6)
+      );
       AlloyTriggers.emitWith(slider, sliderUpdate, {
-        value
+        value,
       });
-    }
+    },
   });
 };
 
-export {
-  sliderFactory
-};
+export { sliderFactory };

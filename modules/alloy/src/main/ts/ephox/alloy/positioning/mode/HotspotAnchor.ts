@@ -1,16 +1,24 @@
-import { FieldSchema } from '@ephox/boulder';
-import { Optional } from '@ephox/katamari';
+import { FieldSchema } from "@ephox/boulder";
+import { Optional } from "avada-ephox-katamari";
 
-import type { AlloyComponent } from '../../api/component/ComponentApi';
-import * as Fields from '../../data/Fields';
-import * as Bubble from '../layout/Bubble';
-import * as Layout from '../layout/Layout';
-import * as Origins from '../layout/Origins';
+import type { AlloyComponent } from "../../api/component/ComponentApi";
+import * as Fields from "../../data/Fields";
+import * as Bubble from "../layout/Bubble";
+import * as Layout from "../layout/Layout";
+import * as Origins from "../layout/Origins";
 
-import { type Anchoring, type HotspotAnchor, nu as NuAnchor } from './Anchoring';
-import * as AnchorLayouts from './AnchorLayouts';
+import {
+  type Anchoring,
+  type HotspotAnchor,
+  nu as NuAnchor,
+} from "./Anchoring";
+import * as AnchorLayouts from "./AnchorLayouts";
 
-const placement = (component: AlloyComponent, anchorInfo: HotspotAnchor, origin: Origins.OriginAdt): Optional<Anchoring> => {
+const placement = (
+  component: AlloyComponent,
+  anchorInfo: HotspotAnchor,
+  origin: Origins.OriginAdt
+): Optional<Anchoring> => {
   const hotspot = anchorInfo.hotspot;
   const anchorBox = Origins.toBox(origin, hotspot.element);
 
@@ -29,15 +37,15 @@ const placement = (component: AlloyComponent, anchorInfo: HotspotAnchor, origin:
       anchorBox,
       bubble: anchorInfo.bubble.getOr(Bubble.fallback()),
       overrides: anchorInfo.overrides,
-      layouts
+      layouts,
     })
   );
 };
 
 export default [
-  FieldSchema.required('hotspot'),
-  FieldSchema.option('bubble'),
-  FieldSchema.defaulted('overrides', { }),
+  FieldSchema.required("hotspot"),
+  FieldSchema.option("bubble"),
+  FieldSchema.defaulted("overrides", {}),
   AnchorLayouts.schema(),
-  Fields.output('placement', placement)
+  Fields.output("placement", placement),
 ];

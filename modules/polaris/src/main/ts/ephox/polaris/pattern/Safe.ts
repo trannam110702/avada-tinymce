@@ -1,7 +1,7 @@
-import { Regex } from '@ephox/katamari';
+import { Regex } from "avada-ephox-katamari";
 
-import type { PRegExp } from './Types';
-import * as Unsafe from './Unsafe';
+import type { PRegExp } from "./Types";
+import * as Unsafe from "./Unsafe";
 
 /** Escapes regex characters in a string */
 const sanitise = Regex.escape;
@@ -16,8 +16,4 @@ const token = (input: string): PRegExp => {
   return Unsafe.token(value);
 };
 
-export {
-  sanitise,
-  word,
-  token
-};
+export { sanitise, word, token };

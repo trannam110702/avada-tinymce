@@ -1,10 +1,13 @@
-import type { Optional } from '@ephox/katamari';
+import type { Optional } from "avada-ephox-katamari";
 
-import type * as Behaviour from '../../api/behaviour/Behaviour';
-import type { AlloyComponent } from '../../api/component/ComponentApi';
+import type * as Behaviour from "../../api/behaviour/Behaviour";
+import type { AlloyComponent } from "../../api/component/ComponentApi";
 
-export interface ComposingBehaviour extends Behaviour.AlloyBehaviour<ComposingConfigSpec, ComposingConfig> {
-  config: (config: ComposingConfigSpec) => Behaviour.NamedConfiguredBehaviour<ComposingConfigSpec, ComposingConfig>;
+export interface ComposingBehaviour
+  extends Behaviour.AlloyBehaviour<ComposingConfigSpec, ComposingConfig> {
+  config: (
+    config: ComposingConfigSpec
+  ) => Behaviour.NamedConfiguredBehaviour<ComposingConfigSpec, ComposingConfig>;
   getCurrent: (sandbox: AlloyComponent) => Optional<AlloyComponent>;
 }
 

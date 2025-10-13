@@ -1,24 +1,30 @@
-import { Optional, Strings, Type } from '@ephox/katamari';
+import { Optional, Strings, Type } from "avada-ephox-katamari";
 
-import type { BlobCache, BlobInfo } from '../api/file/BlobCache';
+import type { BlobCache, BlobInfo } from "../api/file/BlobCache";
 
-import * as Conversions from './Conversions';
+import * as Conversions from "./Conversions";
 
 let count = 0;
 
 const uniqueId = (prefix?: string): string => {
-  return (prefix || 'blobid') + (count++);
+  return (prefix || "blobid") + count++;
 };
 
-const processDataUri = (dataUri: string, base64Only: boolean, generateBlobInfo: (base64: string, type: string) => Optional<BlobInfo>): Optional<BlobInfo> => {
-  return Conversions.parseDataUri(dataUri).bind(({ data, type, base64Encoded }) => {
-    if (base64Only && !base64Encoded) {
-      return Optional.none();
-    } else {
-      const base64 = base64Encoded ? data : btoa(data);
-      return generateBlobInfo(base64, type);
+const processDataUri = (
+  dataUri: string,
+  base64Only: boolean,
+  generateBlobInfo: (base64: string, type: string) => Optional<BlobInfo>
+): Optional<BlobInfo> => {
+  return Conversions.parseDataUri(dataUri).bind(
+    ({ data, type, base64Encoded }) => {
+      if (base64Only && !base64Encoded) {
+        return Optional.none();
+      } else {
+        const base64 = base64Encoded ? data : btoa(data);
+        return generateBlobInfo(base64, type);
+      }
     }
-  });
+  );
 };
 
 const createBlobInfo = (blobCache: BlobCache, blob: Blob, base64: string) => {
@@ -27,7 +33,11 @@ const createBlobInfo = (blobCache: BlobCache, blob: Blob, base64: string) => {
   return blobInfo;
 };
 
-export const dataUriToBlobInfo = (blobCache: BlobCache, dataUri: string, base64Only: boolean = false): Optional<BlobInfo> => {
+export const dataUriToBlobInfo = (
+  blobCache: BlobCache,
+  dataUri: string,
+  base64Only: boolean = false
+): Optional<BlobInfo> => {
   return processDataUri(dataUri, base64Only, (base64, type) =>
     Optional.from(blobCache.getByData(base64, type)).orThunk(() =>
       Conversions.buildBlob(type, base64).map((blob) =>
@@ -37,10 +47,13 @@ export const dataUriToBlobInfo = (blobCache: BlobCache, dataUri: string, base64O
   );
 };
 
-export const imageToBlobInfo = (blobCache: BlobCache, imageSrc: string): Promise<BlobInfo> => {
-  const invalidDataUri = () => Promise.reject('Invalid data URI');
+export const imageToBlobInfo = (
+  blobCache: BlobCache,
+  imageSrc: string
+): Promise<BlobInfo> => {
+  const invalidDataUri = () => Promise.reject("Invalid data URI");
 
-  if (Strings.startsWith(imageSrc, 'blob:')) {
+  if (Strings.startsWith(imageSrc, "blob:")) {
     const blobInfo = blobCache.getByUri(imageSrc);
 
     if (Type.isNonNullable(blobInfo)) {
@@ -54,13 +67,13 @@ export const imageToBlobInfo = (blobCache: BlobCache, imageSrc: string): Promise
         });
       });
     }
-  } else if (Strings.startsWith(imageSrc, 'data:')) {
+  } else if (Strings.startsWith(imageSrc, "data:")) {
     return dataUriToBlobInfo(blobCache, imageSrc).fold(
       invalidDataUri,
       (blobInfo) => Promise.resolve(blobInfo)
     );
   } else {
     // Not a blob or data URI so the image isn't a local image and isn't something that can be processed
-    return Promise.reject('Unknown image data format');
+    return Promise.reject("Unknown image data format");
   }
 };

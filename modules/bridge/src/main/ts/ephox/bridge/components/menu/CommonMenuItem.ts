@@ -1,7 +1,7 @@
-import { type FieldProcessor, FieldSchema } from '@ephox/boulder';
-import type { Optional } from '@ephox/katamari';
+import { type FieldProcessor, FieldSchema } from "@ephox/boulder";
+import type { Optional } from "avada-ephox-katamari";
 
-import * as ComponentSchema from '../../core/ComponentSchema';
+import * as ComponentSchema from "../../core/ComponentSchema";
 
 export interface CommonMenuItemSpec {
   enabled?: boolean;
@@ -32,7 +32,7 @@ export const commonMenuItemFields: FieldProcessor[] = [
   ComponentSchema.optionalText,
   ComponentSchema.optionalRole,
   ComponentSchema.optionalShortcut,
-  ComponentSchema.generatedValue('menuitem'),
+  ComponentSchema.generatedValue("menuitem"),
   ComponentSchema.defaultedMeta,
-  FieldSchema.defaultedString('context', 'mode:design')
+  FieldSchema.defaultedString("context", "mode:design"),
 ];

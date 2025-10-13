@@ -1,9 +1,12 @@
-import { Arr } from '@ephox/katamari';
+import { Arr } from "avada-ephox-katamari";
 
-import type { Bindable, EventHandler } from './Event';
+import type { Bindable, EventHandler } from "./Event";
 
 export interface Binder {
-  readonly bind: <T>(registration: Bindable<T>, handler: EventHandler<T>) => void;
+  readonly bind: <T>(
+    registration: Bindable<T>,
+    handler: EventHandler<T>
+  ) => void;
   readonly unbind: <T>(registration: Bindable<T>) => void;
   readonly unbindAll: () => void;
 }
@@ -14,7 +17,7 @@ const create = (): Binder => {
 
   const bind = <T>(registration: Bindable<T>, handler: EventHandler<T>) => {
     if (Arr.contains(registrations, registration)) {
-      throw new Error('Invalid key, key already exists.');
+      throw new Error("Invalid key, key already exists.");
     } else {
       registrations.push(registration);
       handlers.push(handler);
@@ -24,13 +27,16 @@ const create = (): Binder => {
 
   const unbind = <T>(registration: Bindable<T>) => {
     const index = Arr.indexOf(registrations, registration);
-    index.fold(() => {
-      throw new Error('Invalid key, does not exist.');
-    }, (ind) => {
-      registrations.splice(ind, 1);
-      const handler = handlers.splice(ind, 1)[0];
-      registration.unbind(handler);
-    });
+    index.fold(
+      () => {
+        throw new Error("Invalid key, does not exist.");
+      },
+      (ind) => {
+        registrations.splice(ind, 1);
+        const handler = handlers.splice(ind, 1)[0];
+        registration.unbind(handler);
+      }
+    );
   };
 
   const unbindAll = () => {
@@ -46,10 +52,8 @@ const create = (): Binder => {
   return {
     bind,
     unbind,
-    unbindAll
+    unbindAll,
   };
 };
 
-export {
-  create
-};
+export { create };

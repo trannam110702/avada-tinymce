@@ -1,11 +1,17 @@
-import { AlloyEvents, Focusing, GuiFactory, Memento, ModalDialog } from '@ephox/alloy';
-import { Optional } from '@ephox/katamari';
+import {
+  AlloyEvents,
+  Focusing,
+  GuiFactory,
+  Memento,
+  ModalDialog,
+} from "avada-ephox-alloy";
+import { Optional } from "avada-ephox-katamari";
 
-import type { UiFactoryBackstage } from '../../backstage/Backstage';
-import { renderFooterButton } from '../general/Button';
-import { formCancelEvent, type FormCancelEvent } from '../general/FormEvents';
+import type { UiFactoryBackstage } from "../../backstage/Backstage";
+import { renderFooterButton } from "../general/Button";
+import { formCancelEvent, type FormCancelEvent } from "../general/FormEvents";
 
-import * as Dialogs from './Dialogs';
+import * as Dialogs from "./Dialogs";
 
 interface AlertDialogApi {
   readonly open: (message: string, callback: () => void) => void;
@@ -15,23 +21,26 @@ export const setup = (backstage: UiFactoryBackstage): AlertDialogApi => {
   const sharedBackstage = backstage.shared;
 
   const open = (message: string, callback: () => void) => {
-
     const closeDialog = () => {
       ModalDialog.hide(alertDialog);
       callback();
     };
 
     const memFooterClose = Memento.record(
-      renderFooterButton({
-        context: 'any',
-        name: 'close-alert',
-        text: 'OK',
-        primary: true,
-        buttonType: Optional.some('primary'),
-        align: 'end',
-        enabled: true,
-        icon: Optional.none()
-      }, 'cancel', backstage)
+      renderFooterButton(
+        {
+          context: "any",
+          name: "close-alert",
+          text: "OK",
+          primary: true,
+          buttonType: Optional.some("primary"),
+          align: "end",
+          enabled: true,
+          icon: Optional.none(),
+        },
+        "cancel",
+        backstage
+      )
     );
 
     const titleSpec = Dialogs.pUntitled();
@@ -42,17 +51,17 @@ export const setup = (backstage: UiFactoryBackstage): AlertDialogApi => {
         lazySink: () => sharedBackstage.getSink(),
         header: Dialogs.hiddenHeader(titleSpec, closeSpec),
         body: Dialogs.pBodyMessage(message, sharedBackstage.providers),
-        footer: Optional.some(Dialogs.pFooter(Dialogs.pFooterGroup([], [
-          memFooterClose.asSpec()
-        ]))),
+        footer: Optional.some(
+          Dialogs.pFooter(Dialogs.pFooterGroup([], [memFooterClose.asSpec()]))
+        ),
         onEscape: closeDialog,
-        extraClasses: [ 'tox-alert-dialog' ],
-        extraBehaviours: [ ],
-        extraStyles: { },
+        extraClasses: ["tox-alert-dialog"],
+        extraBehaviours: [],
+        extraStyles: {},
         dialogEvents: [
-          AlloyEvents.run<FormCancelEvent>(formCancelEvent, closeDialog)
+          AlloyEvents.run<FormCancelEvent>(formCancelEvent, closeDialog),
         ],
-        eventOrder: { }
+        eventOrder: {},
       })
     );
 
@@ -62,6 +71,6 @@ export const setup = (backstage: UiFactoryBackstage): AlertDialogApi => {
   };
 
   return {
-    open
+    open,
   };
 };

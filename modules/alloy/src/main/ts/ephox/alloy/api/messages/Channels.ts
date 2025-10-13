@@ -1,13 +1,8 @@
-import { Fun } from '@ephox/katamari';
+import { Fun } from "avada-ephox-katamari";
 
-const closeTooltips = Fun.constant('tooltipping.close.all');
-const dismissPopups = Fun.constant('dismiss.popups');
-const repositionPopups = Fun.constant('reposition.popups');
-const mouseReleased = Fun.constant('mouse.released');
+const closeTooltips = Fun.constant("tooltipping.close.all");
+const dismissPopups = Fun.constant("dismiss.popups");
+const repositionPopups = Fun.constant("reposition.popups");
+const mouseReleased = Fun.constant("mouse.released");
 
-export {
-  closeTooltips,
-  dismissPopups,
-  mouseReleased,
-  repositionPopups
-};
+export { closeTooltips, dismissPopups, mouseReleased, repositionPopups };

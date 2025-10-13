@@ -1,4 +1,4 @@
-import { Chain, Cursors, type StructAssert } from '@ephox/agar';
+import { Chain, Cursors, type StructAssert } from 'avada-ephox-agar';
 
 import type { Editor } from '../../alien/EditorTypes';
 import * as Options from '../../alien/Options';

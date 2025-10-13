@@ -1,5 +1,5 @@
 {
-  "name": "@ephox/acid",
+  "name": "avada-ephox-acid",
   "description": "Color library",
   "version": "7.0.0",
   "repository": {
@@ -8,7 +8,7 @@
     "directory": "modules/acid"
   },
   "dependencies": {
-    "@ephox/katamari": "^10.0.0"
+    "avada-ephox-katamari": "^10.0.0"
   },
   "author": "Ephox Corporation DBA Tiny Technologies, Inc",
   "license": "GPL-2.0-or-later",

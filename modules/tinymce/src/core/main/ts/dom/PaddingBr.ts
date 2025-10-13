@@ -1,9 +1,18 @@
-import { Arr, Unicode } from '@ephox/katamari';
-import { Attribute, Insert, Remove, SelectorFilter, SugarElement, SugarNode, SugarText, Traverse } from '@ephox/sugar';
+import { Arr, Unicode } from "avada-ephox-katamari";
+import {
+  Attribute,
+  Insert,
+  Remove,
+  SelectorFilter,
+  SugarElement,
+  SugarNode,
+  SugarText,
+  Traverse,
+} from "@ephox/sugar";
 
-import type Schema from '../api/html/Schema';
+import type Schema from "../api/html/Schema";
 
-import * as ElementType from './ElementType';
+import * as ElementType from "./ElementType";
 
 const getLastChildren = (elm: SugarElement<Node>): SugarElement<Node>[] => {
   const children: SugarElement<Node>[] = [];
@@ -18,7 +27,7 @@ const getLastChildren = (elm: SugarElement<Node>): SugarElement<Node>[] => {
 };
 
 const removeTrailingBr = (elm: SugarElement<Node>): void => {
-  const allBrs = SelectorFilter.descendants(elm, 'br');
+  const allBrs = SelectorFilter.descendants(elm, "br");
   const brs = Arr.filter(getLastChildren(elm).slice(-1), ElementType.isBr);
   if (allBrs.length === brs.length) {
     Arr.each(brs, Remove.remove);
@@ -26,8 +35,8 @@ const removeTrailingBr = (elm: SugarElement<Node>): void => {
 };
 
 const createPaddingBr = (): SugarElement<HTMLBRElement> => {
-  const br = SugarElement.fromTag('br');
-  Attribute.set(br, 'data-mce-bogus', '1');
+  const br = SugarElement.fromTag("br");
+  Attribute.set(br, "data-mce-bogus", "1");
   return br;
 };
 
@@ -37,7 +46,9 @@ const fillWithPaddingBr = (elm: SugarElement<Node>): void => {
 };
 
 const isPaddingContents = (elm: SugarElement<Node>): boolean => {
-  return SugarNode.isText(elm) ? SugarText.get(elm) === Unicode.nbsp : ElementType.isBr(elm);
+  return SugarNode.isText(elm)
+    ? SugarText.get(elm) === Unicode.nbsp
+    : ElementType.isBr(elm);
 };
 
 const isPaddedElement = (elm: SugarElement<Node>): boolean => {
@@ -47,7 +58,11 @@ const isPaddedElement = (elm: SugarElement<Node>): boolean => {
 const trimBlockTrailingBr = (elm: SugarElement<Node>, schema: Schema): void => {
   Traverse.lastChild(elm).each((lastChild) => {
     Traverse.prevSibling(lastChild).each((lastChildPrevSibling) => {
-      if (schema.isBlock(SugarNode.name(elm)) && ElementType.isBr(lastChild) && schema.isBlock(SugarNode.name(lastChildPrevSibling))) {
+      if (
+        schema.isBlock(SugarNode.name(elm)) &&
+        ElementType.isBr(lastChild) &&
+        schema.isBlock(SugarNode.name(lastChildPrevSibling))
+      ) {
         Remove.remove(lastChild);
       }
     });
@@ -59,5 +74,5 @@ export {
   removeTrailingBr,
   fillWithPaddingBr,
   isPaddedElement,
-  trimBlockTrailingBr
+  trimBlockTrailingBr,
 };

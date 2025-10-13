@@ -1,8 +1,13 @@
-import { type AlloyComponent, AlloyTriggers, Highlighting, NativeEvents } from '@ephox/alloy';
-import type { Optional } from '@ephox/katamari';
+import {
+  type AlloyComponent,
+  AlloyTriggers,
+  Highlighting,
+  NativeEvents,
+} from "avada-ephox-alloy";
+import type { Optional } from "avada-ephox-katamari";
 
-import type Editor from 'tinymce/core/api/Editor';
-import type { EditorEvent } from 'tinymce/core/api/util/EventDispatcher';
+import type Editor from "tinymce/core/api/Editor";
+import type { EditorEvent } from "tinymce/core/api/util/EventDispatcher";
 
 export interface AutocompleterUiApi {
   readonly getMenu: () => Optional<AlloyComponent>;
@@ -13,13 +18,17 @@ export interface AutocompleterUiApi {
 }
 
 const setup = (api: AutocompleterUiApi, editor: Editor): void => {
-  const redirectKeyToItem = (item: AlloyComponent, e: EditorEvent<KeyboardEvent>) => {
+  const redirectKeyToItem = (
+    item: AlloyComponent,
+    e: EditorEvent<KeyboardEvent>
+  ) => {
     AlloyTriggers.emitWith(item, NativeEvents.keydown(), { raw: e });
   };
 
-  const getItem = (): Optional<AlloyComponent> => api.getMenu().bind(Highlighting.getHighlighted);
+  const getItem = (): Optional<AlloyComponent> =>
+    api.getMenu().bind(Highlighting.getHighlighted);
 
-  editor.on('keydown', (e) => {
+  editor.on("keydown", (e) => {
     const keyCode = e.which;
 
     // If the autocompleter isn't activated then do nothing
@@ -32,7 +41,7 @@ const setup = (api: AutocompleterUiApi, editor: Editor): void => {
       if (keyCode === 13) {
         getItem().each(AlloyTriggers.emitExecute);
         e.preventDefault();
-      // Pressing <down> either highlights the first option, or moves down the menu
+        // Pressing <down> either highlights the first option, or moves down the menu
       } else if (keyCode === 40) {
         getItem().fold(
           // No current item, so highlight the first one
@@ -47,15 +56,13 @@ const setup = (api: AutocompleterUiApi, editor: Editor): void => {
         );
         e.preventDefault();
         e.stopImmediatePropagation();
-      // Pressing <up>, <left>, <right> gets redirected to the selected item
+        // Pressing <up>, <left>, <right> gets redirected to the selected item
       } else if (keyCode === 37 || keyCode === 38 || keyCode === 39) {
-        getItem().each(
-          (item) => {
-            redirectKeyToItem(item, e);
-            e.preventDefault();
-            e.stopImmediatePropagation();
-          }
-        );
+        getItem().each((item) => {
+          redirectKeyToItem(item, e);
+          e.preventDefault();
+          e.stopImmediatePropagation();
+        });
       }
     } else {
       // Pressing <enter>, <down> or <up> closes the autocompleter when it's active but the menu isn't open
@@ -65,14 +72,18 @@ const setup = (api: AutocompleterUiApi, editor: Editor): void => {
     }
   });
 
-  editor.on('NodeChange', () => {
+  editor.on("NodeChange", () => {
     // Close if active, not in the middle of an onAction callback and we're no longer inside the autocompleter span
-    if (api.isActive() && !api.isProcessingAction() && !editor.queryCommandState('mceAutoCompleterInRange')) {
+    if (
+      api.isActive() &&
+      !api.isProcessingAction() &&
+      !editor.queryCommandState("mceAutoCompleterInRange")
+    ) {
       api.cancelIfNecessary();
     }
   });
 };
 
 export const AutocompleterEditorEvents = {
-  setup
+  setup,
 };

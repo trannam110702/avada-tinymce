@@ -1,8 +1,8 @@
-import { StructureSchema } from '@ephox/boulder';
-import { InlineContent, type Toolbar } from '@ephox/bridge';
-import { Arr, Obj } from '@ephox/katamari';
+import { StructureSchema } from "@ephox/boulder";
+import { InlineContent, type Toolbar } from "avada-ephox-bridge";
+import { Arr, Obj } from "avada-ephox-katamari";
 
-import type { ContextSpecType, ContextType } from './ContextToolbar';
+import type { ContextSpecType, ContextType } from "./ContextToolbar";
 
 // Divide the defined toolbars into forms, node scopes, and editor scopes
 export interface ScopedToolbars {
@@ -10,35 +10,50 @@ export interface ScopedToolbars {
   readonly inNodeScope: Array<ContextType>;
   readonly inEditorScope: Array<ContextType>;
   readonly lookupTable: Record<string, ContextType>;
-  readonly formNavigators: Record<string, Toolbar.ToolbarButtonSpec | Toolbar.ToolbarToggleButtonSpec>; // this stays API due to toolbar applying bridge
+  readonly formNavigators: Record<
+    string,
+    Toolbar.ToolbarButtonSpec | Toolbar.ToolbarToggleButtonSpec
+  >; // this stays API due to toolbar applying bridge
 }
 
 const categorise = (
   contextToolbars: Record<string, ContextSpecType>,
-  navigate: (destForm: InlineContent.ContextForm | InlineContent.ContextToolbar) => void
+  navigate: (
+    destForm: InlineContent.ContextForm | InlineContent.ContextToolbar
+  ) => void
 ): ScopedToolbars => {
   // TODO: Use foldl/foldr and avoid as much mutation.
-  const forms: Record<string, InlineContent.ContextForm> = { };
-  const inNodeScope: Array<ContextType> = [ ];
-  const inEditorScope: Array<ContextType> = [ ];
-  const formNavigators: Record<string, Toolbar.ToolbarButtonSpec | Toolbar.ToolbarToggleButtonSpec> = { };
-  const lookupTable: Record<string, ContextType> = { };
+  const forms: Record<string, InlineContent.ContextForm> = {};
+  const inNodeScope: Array<ContextType> = [];
+  const inEditorScope: Array<ContextType> = [];
+  const formNavigators: Record<
+    string,
+    Toolbar.ToolbarButtonSpec | Toolbar.ToolbarToggleButtonSpec
+  > = {};
+  const lookupTable: Record<string, ContextType> = {};
 
-  const registerForm = (key: string, toolbarSpec: InlineContent.ContextFormSpec) => {
-    const contextForm: InlineContent.ContextForm = StructureSchema.getOrDie(InlineContent.createContextForm(toolbarSpec));
+  const registerForm = (
+    key: string,
+    toolbarSpec: InlineContent.ContextFormSpec
+  ) => {
+    const contextForm: InlineContent.ContextForm = StructureSchema.getOrDie(
+      InlineContent.createContextForm(toolbarSpec)
+    );
     forms[key] = contextForm;
     contextForm.launch.map((launch) => {
       // Use the original here (pre-boulder), because using as a the spec for toolbar buttons
-      formNavigators['form:' + key + ''] = {
+      formNavigators["form:" + key + ""] = {
         ...toolbarSpec.launch,
-        type: (launch.type === 'contextformtogglebutton' ? 'togglebutton' : 'button') as any,
+        type: (launch.type === "contextformtogglebutton"
+          ? "togglebutton"
+          : "button") as any,
         onAction: () => {
           navigate(contextForm);
-        }
+        },
       };
     });
 
-    if (contextForm.scope === 'editor') {
+    if (contextForm.scope === "editor") {
       inEditorScope.push(contextForm);
     } else {
       inNodeScope.push(contextForm);
@@ -47,19 +62,22 @@ const categorise = (
     lookupTable[key] = contextForm;
   };
 
-  const registerToolbar = (key: string, toolbarSpec: InlineContent.ContextToolbarSpec) => {
+  const registerToolbar = (
+    key: string,
+    toolbarSpec: InlineContent.ContextToolbarSpec
+  ) => {
     InlineContent.createContextToolbar(toolbarSpec).each((contextToolbar) => {
       if (contextToolbar.launch.isSome()) {
-        formNavigators['toolbar:' + key + ''] = {
+        formNavigators["toolbar:" + key + ""] = {
           ...toolbarSpec.launch,
-          type: 'button',
+          type: "button",
           onAction: () => {
             navigate(contextToolbar);
-          }
+          },
         };
       }
 
-      if (toolbarSpec.scope === 'editor') {
+      if (toolbarSpec.scope === "editor") {
         inEditorScope.push(contextToolbar);
       } else {
         inNodeScope.push(contextToolbar);
@@ -72,9 +90,13 @@ const categorise = (
   Arr.each(keys, (key) => {
     const toolbarApi = contextToolbars[key];
 
-    if (toolbarApi.type === 'contextform' || toolbarApi.type === 'contextsliderform' || toolbarApi.type === 'contextsizeinputform') {
+    if (
+      toolbarApi.type === "contextform" ||
+      toolbarApi.type === "contextsliderform" ||
+      toolbarApi.type === "contextsizeinputform"
+    ) {
       registerForm(key, toolbarApi);
-    } else if (toolbarApi.type === 'contexttoolbar') {
+    } else if (toolbarApi.type === "contexttoolbar") {
       registerToolbar(key, toolbarApi);
     }
   });
@@ -84,10 +106,8 @@ const categorise = (
     inNodeScope,
     inEditorScope,
     lookupTable,
-    formNavigators
+    formNavigators,
   };
 };
 
-export {
-  categorise
-};
+export { categorise };

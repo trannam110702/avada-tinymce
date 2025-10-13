@@ -1,28 +1,42 @@
-import { UiFinder } from '@ephox/agar';
-import { after, before, describe, it } from '@ephox/bedrock-client';
-import { Attribute, SelectorFilter, type SugarElement, SugarHead } from '@ephox/sugar';
-import { assert } from 'chai';
+import { UiFinder } from "avada-ephox-agar";
+import { after, before, describe, it } from "@ephox/bedrock-client";
+import {
+  Attribute,
+  SelectorFilter,
+  type SugarElement,
+  SugarHead,
+} from "@ephox/sugar";
+import { assert } from "chai";
 
-import StyleSheetLoader from 'tinymce/core/api/dom/StyleSheetLoader';
+import StyleSheetLoader from "tinymce/core/api/dom/StyleSheetLoader";
 
-describe('browser.tinymce.core.dom.StyleSheetLoaderTest', () => {
-  const contentCss = '/project/tinymce/js/tinymce/skins/content/default/content.css';
-  const skinCss = '/project/tinymce/js/tinymce/skins/ui/oxide/skin.css';
+describe("browser.tinymce.core.dom.StyleSheetLoaderTest", () => {
+  const contentCss =
+    "/project/tinymce/js/tinymce/skins/content/default/content.css";
+  const skinCss = "/project/tinymce/js/tinymce/skins/ui/oxide/skin.css";
   let loader: StyleSheetLoader;
 
   const baseLinkExists = (url: string, head: SugarElement<HTMLHeadElement>) => {
     const links = SelectorFilter.descendants(head, `link[href="${url}"]`);
-    assert.lengthOf(links, 1, 'Should have one link loaded');
-    assert.equal(Attribute.get(links[0], 'referrerPolicy'), 'origin', 'Should have referrer policy attribute');
-    assert.equal(Attribute.get(links[0], 'crossorigin'), 'anonymous', 'Should have crossorigin attribute');
+    assert.lengthOf(links, 1, "Should have one link loaded");
+    assert.equal(
+      Attribute.get(links[0], "referrerPolicy"),
+      "origin",
+      "Should have referrer policy attribute"
+    );
+    assert.equal(
+      Attribute.get(links[0], "crossorigin"),
+      "anonymous",
+      "Should have crossorigin attribute"
+    );
   };
 
   const linkExists = (url: string) => baseLinkExists(url, SugarHead.head());
 
-  const linkNotExists = (url: string) => UiFinder.notExists(SugarHead.head(), `link[href="${url}"]`);
+  const linkNotExists = (url: string) =>
+    UiFinder.notExists(SugarHead.head(), `link[href="${url}"]`);
 
-  const pLoadUrl = (url: string): Promise<void> =>
-    loader.load(url);
+  const pLoadUrl = (url: string): Promise<void> => loader.load(url);
 
   const pLoadAllUrls = (urls: string[]): Promise<string[]> =>
     loader.loadAll(urls);
@@ -35,31 +49,31 @@ describe('browser.tinymce.core.dom.StyleSheetLoaderTest', () => {
     loader = StyleSheetLoader(document, {
       maxLoadTime: 500,
       contentCssCors: true,
-      referrerPolicy: 'origin'
+      referrerPolicy: "origin",
     });
   });
 
   after(() => {
-    unloadAllUrls([ contentCss, skinCss ]);
+    unloadAllUrls([contentCss, skinCss]);
   });
 
-  it('TINY-3926: Load and then unload removes the loaded stylesheet', async () => {
+  it("TINY-3926: Load and then unload removes the loaded stylesheet", async () => {
     await pLoadUrl(contentCss);
     linkExists(contentCss);
     unloadUrl(contentCss);
     linkNotExists(contentCss);
   });
 
-  it('TINY-3926: Load and then unload all urls should leave no stylesheets', async () => {
-    await pLoadAllUrls([ contentCss, skinCss ]);
+  it("TINY-3926: Load and then unload all urls should leave no stylesheets", async () => {
+    await pLoadAllUrls([contentCss, skinCss]);
     linkExists(contentCss);
     linkExists(skinCss);
-    unloadAllUrls([ skinCss, contentCss ]);
+    unloadAllUrls([skinCss, contentCss]);
     linkNotExists(contentCss);
     linkNotExists(skinCss);
   });
 
-  it('TINY-3926: Unload removes loaded stylesheets, but only on last reference', async () => {
+  it("TINY-3926: Unload removes loaded stylesheets, but only on last reference", async () => {
     // Load 2 links and ensure only one link is loaded
     await pLoadUrl(contentCss);
     await pLoadUrl(contentCss);

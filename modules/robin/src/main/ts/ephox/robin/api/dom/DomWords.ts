@@ -1,7 +1,7 @@
-import { DomUniverse } from '@ephox/boss';
+import { DomUniverse } from "avada-ephox-boss";
 
-import type { WordScope } from '../../data/WordScope';
-import * as Words from '../general/Words';
+import type { WordScope } from "../../data/WordScope";
+import * as Words from "../general/Words";
 
 const universe = DomUniverse();
 
@@ -13,7 +13,4 @@ const isWord = (text: string): boolean => {
   return Words.isWord(universe, text);
 };
 
-export {
-  identify,
-  isWord
-};
+export { identify, isWord };

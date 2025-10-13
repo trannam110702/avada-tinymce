@@ -1,4 +1,4 @@
-import { Cleaner, Step, Waiter } from '@ephox/agar';
+import { Cleaner, Step, Waiter } from 'avada-ephox-agar';
 import { UnitTest } from '@ephox/bedrock-client';
 import { DomEvent, type EventArgs, SugarElement } from '@ephox/sugar';
 

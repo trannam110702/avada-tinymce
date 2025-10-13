@@ -1,26 +1,32 @@
-import type { Cell } from '@ephox/katamari';
+import type { Cell } from "avada-ephox-katamari";
 
-import type Editor from 'tinymce/core/api/Editor';
+import type Editor from "tinymce/core/api/Editor";
 
-import * as Options from '../api/Options';
+import * as Options from "../api/Options";
 
-import * as VisualBlocks from './VisualBlocks';
+import * as VisualBlocks from "./VisualBlocks";
 
-const setup = (editor: Editor, pluginUrl: string, enabledState: Cell<boolean>): void => {
+const setup = (
+  editor: Editor,
+  pluginUrl: string,
+  enabledState: Cell<boolean>
+): void => {
   // Prevents the visualblocks from being presented in the preview of formats when that is computed
-  editor.on('PreviewFormats AfterPreviewFormats', (e) => {
+  editor.on("PreviewFormats AfterPreviewFormats", (e) => {
     if (enabledState.get()) {
-      editor.dom.toggleClass(editor.getBody(), 'mce-visualblocks', e.type === 'afterpreviewformats');
+      editor.dom.toggleClass(
+        editor.getBody(),
+        "mce-visualblocks",
+        e.type === "afterpreviewformats"
+      );
     }
   });
 
-  editor.on('init', () => {
+  editor.on("init", () => {
     if (Options.isEnabledByDefault(editor)) {
       VisualBlocks.toggleVisualBlocks(editor, pluginUrl, enabledState);
     }
   });
 };
 
-export {
-  setup
-};
+export { setup };

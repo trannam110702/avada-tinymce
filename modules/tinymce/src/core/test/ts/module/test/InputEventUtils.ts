@@ -1,9 +1,14 @@
-import { Type } from '@ephox/katamari';
+import { Type } from "avada-ephox-katamari";
 
 const deprecated = new Set([
-  'keyLocation', 'layerX', 'layerY', 'returnValue',
-  'webkitMovementX', 'webkitMovementY',
-  'keyIdentifier', 'mozPressure'
+  "keyLocation",
+  "layerX",
+  "layerY",
+  "returnValue",
+  "webkitMovementX",
+  "webkitMovementY",
+  "keyIdentifier",
+  "mozPressure",
 ]);
 
 type Mutable<T> = {
@@ -37,6 +42,12 @@ const cloneEvent = <T extends Event>(originalEvent: T): T => {
   return event;
 };
 
-export const makeInputEvent = <A extends InputEvent>(name: 'beforeinput' | 'input', overrides: { [K in keyof A]?: A[K] }): InputEvent => {
-  return { ...cloneEvent(new InputEvent(name, { cancelable: true })), ...overrides };
+export const makeInputEvent = <A extends InputEvent>(
+  name: "beforeinput" | "input",
+  overrides: { [K in keyof A]?: A[K] }
+): InputEvent => {
+  return {
+    ...cloneEvent(new InputEvent(name, { cancelable: true })),
+    ...overrides,
+  };
 };

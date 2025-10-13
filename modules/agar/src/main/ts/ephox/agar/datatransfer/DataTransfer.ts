@@ -1,18 +1,28 @@
-import { Arr, Id, Optional, Type } from '@ephox/katamari';
+import { Arr, Id, Optional, Type } from "avada-ephox-katamari";
 
-import { createFileList } from '../file/FileList';
+import { createFileList } from "../file/FileList";
 
-import { getData } from './DataTransferItem';
-import { createDataTransferItemList } from './DataTransferItemList';
-import { isInProtectedMode, isInReadWriteMode, setReadWriteMode } from './Mode';
+import { getData } from "./DataTransferItem";
+import { createDataTransferItemList } from "./DataTransferItemList";
+import { isInProtectedMode, isInReadWriteMode, setReadWriteMode } from "./Mode";
 
-type DropEffect = DataTransfer['dropEffect'];
-type EffectAllowed = DataTransfer['effectAllowed'];
+type DropEffect = DataTransfer["dropEffect"];
+type EffectAllowed = DataTransfer["effectAllowed"];
 
-const imageId = Id.generate('image');
+const imageId = Id.generate("image");
 
-const validDropEffects: DropEffect[] = [ 'none', 'copy', 'link', 'move' ];
-const validEffectAlloweds: EffectAllowed[] = [ 'none', 'copy', 'copyLink', 'copyMove', 'link', 'linkMove', 'move', 'all', 'uninitialized' ];
+const validDropEffects: DropEffect[] = ["none", "copy", "link", "move"];
+const validEffectAlloweds: EffectAllowed[] = [
+  "none",
+  "copy",
+  "copyLink",
+  "copyMove",
+  "link",
+  "linkMove",
+  "move",
+  "all",
+  "uninitialized",
+];
 
 export interface DragImageData {
   image: Element;
@@ -33,18 +43,18 @@ const getDragImage = (transfer: DataTransfer): Optional<DragImageData> => {
 const normalize = (format: string) => {
   const lcFormat = format.toLowerCase();
 
-  if (lcFormat === 'text') {
-    return 'text/plain';
-  } else if (lcFormat === 'url') {
-    return 'text/uri-list';
+  if (lcFormat === "text") {
+    return "text/plain";
+  } else if (lcFormat === "url") {
+    return "text/uri-list";
   } else {
     return lcFormat;
   }
 };
 
 const createDataTransfer = (): DataTransfer => {
-  let dropEffect: DropEffect = 'move';
-  let effectAllowed: EffectAllowed = 'all';
+  let dropEffect: DropEffect = "move";
+  let effectAllowed: EffectAllowed = "all";
 
   const dataTransfer: DataTransfer = new window.DataTransfer();
 
@@ -58,7 +68,7 @@ const createDataTransfer = (): DataTransfer => {
         if (Arr.contains(validDropEffects, effect)) {
           dropEffect = effect;
         }
-      }
+      },
     },
 
     effectAllowed: {
@@ -67,13 +77,13 @@ const createDataTransfer = (): DataTransfer => {
         if (Arr.contains(validEffectAlloweds, allowed)) {
           effectAllowed = allowed;
         }
-      }
+      },
     },
 
     items: {
       get: () => {
         return items;
-      }
+      },
     },
 
     files: {
@@ -83,24 +93,27 @@ const createDataTransfer = (): DataTransfer => {
         }
 
         const files = Arr.bind(Arr.from(items), (item) => {
-          if (item.kind === 'file') {
+          if (item.kind === "file") {
             const file = item.getAsFile();
-            return Type.isNull(file) ? [] : [ file ];
+            return Type.isNull(file) ? [] : [file];
           } else {
             return [];
           }
         });
 
         return createFileList(files);
-      }
+      },
     },
 
     types: {
       get: () => {
         const types = Arr.map(Arr.from(items), (item) => item.type);
-        const hasFiles = Arr.exists(Arr.from(items), (item) => item.kind === 'file');
-        return types.concat(hasFiles ? [ 'Files' ] : []);
-      }
+        const hasFiles = Arr.exists(
+          Arr.from(items),
+          (item) => item.kind === "file"
+        );
+        return types.concat(hasFiles ? ["Files"] : []);
+      },
     },
 
     setDragImage: {
@@ -108,17 +121,22 @@ const createDataTransfer = (): DataTransfer => {
         if (isInReadWriteMode(dataTransfer)) {
           setDragImage(dataTransfer, { image, x, y });
         }
-      }
+      },
     },
 
     getData: {
       value: (format: string) => {
         if (isInProtectedMode(dataTransfer)) {
-          return '';
+          return "";
         }
 
-        return Arr.find(Arr.from(items), (item) => item.type === normalize(format)).bind((item) => getData(item)).getOr('');
-      }
+        return Arr.find(
+          Arr.from(items),
+          (item) => item.type === normalize(format)
+        )
+          .bind((item) => getData(item))
+          .getOr("");
+      },
     },
 
     setData: {
@@ -127,7 +145,7 @@ const createDataTransfer = (): DataTransfer => {
           dataTransfer.clearData(normalize(format));
           items.add(data, normalize(format));
         }
-      }
+      },
     },
 
     clearData: {
@@ -135,19 +153,22 @@ const createDataTransfer = (): DataTransfer => {
         if (isInReadWriteMode(dataTransfer)) {
           if (Type.isString(format)) {
             const normalizedFormat = normalize(format);
-            Arr.findIndex(Arr.from(items), (item) => item.type === normalizedFormat).each((idx) => {
+            Arr.findIndex(
+              Arr.from(items),
+              (item) => item.type === normalizedFormat
+            ).each((idx) => {
               items.remove(idx);
             });
           } else {
             for (let i = items.length - 1; i >= 0; i--) {
-              if (items[i].kind === 'string') {
+              if (items[i].kind === "string") {
                 items.remove(i);
               }
             }
           }
         }
-      }
-    }
+      },
+    },
   });
 
   const items = createDataTransferItemList(dataTransfer);
@@ -157,7 +178,4 @@ const createDataTransfer = (): DataTransfer => {
   return dataTransfer;
 };
 
-export {
-  createDataTransfer,
-  getDragImage
-};
+export { createDataTransfer, getDragImage };

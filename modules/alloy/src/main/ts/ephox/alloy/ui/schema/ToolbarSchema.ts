@@ -1,37 +1,31 @@
-import { FieldSchema } from '@ephox/boulder';
-import { Fun } from '@ephox/katamari';
+import { FieldSchema } from "@ephox/boulder";
+import { Fun } from "avada-ephox-katamari";
 
-import * as Behaviour from '../../api/behaviour/Behaviour';
-import { Replacing } from '../../api/behaviour/Replacing';
-import * as SketchBehaviours from '../../api/component/SketchBehaviours';
-import * as PartType from '../../parts/PartType';
-import type { ToolbarDetail } from '../types/ToolbarTypes';
+import * as Behaviour from "../../api/behaviour/Behaviour";
+import { Replacing } from "../../api/behaviour/Replacing";
+import * as SketchBehaviours from "../../api/component/SketchBehaviours";
+import * as PartType from "../../parts/PartType";
+import type { ToolbarDetail } from "../types/ToolbarTypes";
 
 const schema = Fun.constant([
-  FieldSchema.required('dom'),
-  FieldSchema.defaulted('shell', true),
-  SketchBehaviours.field('toolbarBehaviours', [ Replacing ])
+  FieldSchema.required("dom"),
+  FieldSchema.defaulted("shell", true),
+  SketchBehaviours.field("toolbarBehaviours", [Replacing]),
 ]);
 
 // TODO: Dupe with Toolbar
 const enhanceGroups = () => ({
-  behaviours: Behaviour.derive([
-    Replacing.config({ })
-  ])
+  behaviours: Behaviour.derive([Replacing.config({})]),
 });
 
 const parts: () => PartType.PartTypeAdt[] = Fun.constant([
   // Note, is the container for putting all the groups in, not a group itself.
   PartType.optional<ToolbarDetail>({
-    name: 'groups',
-    overrides: enhanceGroups
-  })
+    name: "groups",
+    overrides: enhanceGroups,
+  }),
 ]);
 
-const name = Fun.constant('Toolbar');
+const name = Fun.constant("Toolbar");
 
-export {
-  name,
-  schema,
-  parts
-};
+export { name, schema, parts };

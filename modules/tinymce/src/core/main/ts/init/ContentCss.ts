@@ -1,16 +1,18 @@
-import { Arr } from '@ephox/katamari';
+import { Arr } from "avada-ephox-katamari";
 
-import type Editor from '../api/Editor';
-import * as Options from '../api/Options';
-import type { TinyMCE } from '../api/Tinymce';
+import type Editor from "../api/Editor";
+import * as Options from "../api/Options";
+import type { TinyMCE } from "../api/Tinymce";
 
 declare let tinymce: TinyMCE;
 
 const isContentCssSkinName = (url: string) => /^[a-z0-9\-]+$/i.test(url);
 
-const toContentSkinResourceName = (url: string): string => 'content/' + url + '/content.css';
+const toContentSkinResourceName = (url: string): string =>
+  "content/" + url + "/content.css";
 
-const isBundledCssSkinName = (url: string) => tinymce.Resource.has(toContentSkinResourceName(url));
+const isBundledCssSkinName = (url: string) =>
+  tinymce.Resource.has(toContentSkinResourceName(url));
 
 const getContentCssUrls = (editor: Editor): string[] => {
   return transformToUrls(editor, Options.getContentCss(editor));
@@ -21,7 +23,7 @@ const getFontCssUrls = (editor: Editor): string[] => {
 };
 
 const transformToUrls = (editor: Editor, cssLinks: string[]): string[] => {
-  const skinUrl = editor.editorManager.baseURL + '/skins/content';
+  const skinUrl = editor.editorManager.baseURL + "/skins/content";
   const suffix = editor.editorManager.suffix;
   const contentCssFile = `content${suffix}.css`;
 
@@ -37,10 +39,10 @@ const transformToUrls = (editor: Editor, cssLinks: string[]): string[] => {
 };
 
 const appendContentCssFromSettings = (editor: Editor): void => {
-  editor.contentCSS = editor.contentCSS.concat(getContentCssUrls(editor), getFontCssUrls(editor));
+  editor.contentCSS = editor.contentCSS.concat(
+    getContentCssUrls(editor),
+    getFontCssUrls(editor)
+  );
 };
 
-export {
-  toContentSkinResourceName,
-  appendContentCssFromSettings
-};
+export { toContentSkinResourceName, appendContentCssFromSettings };

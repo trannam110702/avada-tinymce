@@ -1,16 +1,17 @@
-import { after, before, describe, it } from '@ephox/bedrock-client';
-import { Arr } from '@ephox/katamari';
-import { Css, Insert, Remove, SugarBody, SugarElement } from '@ephox/sugar';
-import { assert } from 'chai';
+import { after, before, describe, it } from "@ephox/bedrock-client";
+import { Arr } from "avada-ephox-katamari";
+import { Css, Insert, Remove, SugarBody, SugarElement } from "@ephox/sugar";
+import { assert } from "chai";
 
-import * as ResizeBehaviour from 'ephox/snooker/api/ResizeBehaviour';
-import { TableSize } from 'ephox/snooker/api/TableSize';
-import { Warehouse } from 'ephox/snooker/api/Warehouse';
-import * as Deltas from 'ephox/snooker/calc/Deltas';
+import * as ResizeBehaviour from "ephox/snooker/api/ResizeBehaviour";
+import { TableSize } from "ephox/snooker/api/TableSize";
+import { Warehouse } from "ephox/snooker/api/Warehouse";
+import * as Deltas from "ephox/snooker/calc/Deltas";
 
-describe('ResizeTest', () => {
+describe("ResizeTest", () => {
   const resizing = ResizeBehaviour.preserveTable();
-  const boundBox = '<div style="width: 800px; height: 600px; display: block;"></div>';
+  const boundBox =
+    '<div style="width: 800px; height: 600px; display: block;"></div>';
   const box = SugarElement.fromHtml<HTMLDivElement>(boundBox);
 
   before(() => {
@@ -21,10 +22,11 @@ describe('ResizeTest', () => {
     Remove.remove(box);
   });
 
-  it('should be able to resize a percent table with percent cells', () => {
+  it("should be able to resize a percent table with percent cells", () => {
     const delta = 200;
 
-    const table = SugarElement.fromHtml<HTMLTableElement>(`<table style="border-collapse: collapse; width: 100%;">
+    const table =
+      SugarElement.fromHtml<HTMLTableElement>(`<table style="border-collapse: collapse; width: 100%;">
     <tbody>
     <tr>
     <td style="width: 50%;">A</td>
@@ -56,24 +58,25 @@ describe('ResizeTest', () => {
     const widths = tableSize.getWidths(warehouse, tableSize);
 
     // [50%, 50%] existing widths.
-    assert.deepEqual([ 50, 50 ], widths);
+    assert.deepEqual([50, 50], widths);
 
     const deltas = Deltas.determine(widths, 0, step, tableSize, resizing);
 
     // [25%, -25%] deltas.
-    assert.deepEqual([ 25, -25 ], deltas);
+    assert.deepEqual([25, -25], deltas);
 
     // Set new width
     tableSize.adjustTableWidth(step);
-    assert.equal(Css.getRaw(table, 'width').getOrDie(), '125%');
+    assert.equal(Css.getRaw(table, "width").getOrDie(), "125%");
 
     Remove.remove(table);
   });
 
-  it('should be able to resize a percent table with pixel cells', () => {
+  it("should be able to resize a percent table with pixel cells", () => {
     const delta = 200;
 
-    const table = SugarElement.fromHtml<HTMLTableElement>(`<table style="border-collapse: collapse; width: 100%;">
+    const table =
+      SugarElement.fromHtml<HTMLTableElement>(`<table style="border-collapse: collapse; width: 100%;">
     <tbody>
     <tr>
     <td style="width: 400px;">A</td>
@@ -107,26 +110,27 @@ describe('ResizeTest', () => {
     // percentage width of this table is 100% but pixel maths can lead to rounding errors
     // in order for us to pass this test, we ensure that the difference between what we wanted (50%)
     // and the actual are within a tolerance of 1%
-    Arr.each([ 50, 50 ], (expected, i) => {
+    Arr.each([50, 50], (expected, i) => {
       assert.approximately(widths[i], expected, 1);
     });
 
     const deltas = Deltas.determine(widths, 0, step, tableSize, resizing);
 
     // [25%, -25%] deltas.
-    assert.deepEqual([ 25, -25 ], deltas);
+    assert.deepEqual([25, -25], deltas);
 
     // Set new width
     tableSize.adjustTableWidth(step);
-    assert.equal(Css.getRaw(table, 'width').getOrDie(), '125%');
+    assert.equal(Css.getRaw(table, "width").getOrDie(), "125%");
 
     Remove.remove(table);
   });
 
-  it('should be able to resize a pixel table with pixel cells', () => {
+  it("should be able to resize a pixel table with pixel cells", () => {
     const delta = 200;
 
-    const table = SugarElement.fromHtml<HTMLTableElement>(`<table style="border-collapse: collapse; width: 800px;">
+    const table =
+      SugarElement.fromHtml<HTMLTableElement>(`<table style="border-collapse: collapse; width: 800px;">
     <tbody>
     <tr>
     <td style="width: 400px;">A</td>
@@ -158,20 +162,21 @@ describe('ResizeTest', () => {
     const widths = tableSize.getWidths(warehouse, tableSize);
 
     // [50%, 50%] existing widths.
-    assert.deepEqual([ 398, 398 ], widths);
+    assert.deepEqual([398, 398], widths);
 
     const deltas = Deltas.determine(widths, 0, step, tableSize, resizing);
 
     // [25%, -25%] deltas.
-    assert.deepEqual([ 200, -200 ], deltas);
+    assert.deepEqual([200, -200], deltas);
 
     Remove.remove(table);
   });
 
-  it('should be able to resize a pixel table with percent cells', () => {
+  it("should be able to resize a pixel table with percent cells", () => {
     const delta = 200;
 
-    const table = SugarElement.fromHtml<HTMLTableElement>(`<table style="border-collapse: collapse; width: 800px;">
+    const table =
+      SugarElement.fromHtml<HTMLTableElement>(`<table style="border-collapse: collapse; width: 800px;">
     <tbody>
     <tr>
     <td style="width: 50%;">A</td>
@@ -203,20 +208,21 @@ describe('ResizeTest', () => {
     const widths = tableSize.getWidths(warehouse, tableSize);
 
     // [50%, 50%] existing widths.
-    assert.deepEqual([ 398, 398 ], widths);
+    assert.deepEqual([398, 398], widths);
 
     const deltas = Deltas.determine(widths, 0, step, tableSize, resizing);
 
     // [25%, -25%] deltas.
-    assert.deepEqual([ 200, -200 ], deltas);
+    assert.deepEqual([200, -200], deltas);
 
     Remove.remove(table);
   });
 
-  it('TINY-7731: should handle resizing a table where a cell overflows its specified size', () => {
+  it("TINY-7731: should handle resizing a table where a cell overflows its specified size", () => {
     const delta = 200;
 
-    const table = SugarElement.fromHtml<HTMLTableElement>(`<table style="border-collapse: collapse; width: 800px;">
+    const table =
+      SugarElement.fromHtml<HTMLTableElement>(`<table style="border-collapse: collapse; width: 800px;">
     <tbody>
     <tr>
     <td style="width: 400px;"><span style="display: inline-block; width: 483px"></span></td>
@@ -244,13 +250,13 @@ describe('ResizeTest', () => {
     const widths = tableSize.getWidths(warehouse, tableSize);
 
     // This is the width of "thisisareallylongsentencewithoutspacesthatcausescontenttooverflow" which can vary marginally between browsers
-    assert.approximately(widths[0], 483, 1, 'First column width');
-    assert.approximately(widths[1], 313, 1, 'Second column width');
+    assert.approximately(widths[0], 483, 1, "First column width");
+    assert.approximately(widths[1], 313, 1, "Second column width");
 
     const deltas = Deltas.determine(widths, 0, step, tableSize, resizing);
 
     // [25%, -25%] deltas.
-    assert.deepEqual([ 200, -200 ], deltas);
+    assert.deepEqual([200, -200], deltas);
 
     Remove.remove(table);
   });

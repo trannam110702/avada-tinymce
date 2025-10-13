@@ -1,19 +1,23 @@
-import type { Universe } from '@ephox/boss';
-import { Arr } from '@ephox/katamari';
-import { PositionArray, type PRange } from '@ephox/polaris';
+import type { Universe } from "@ephox/boss";
+import { Arr } from "avada-ephox-katamari";
+import { PositionArray, type PRange } from "@ephox/polaris";
 
-import type { SearchResult, SpotRange } from '../api/data/Types';
+import type { SearchResult, SpotRange } from "../api/data/Types";
 
-import * as Splitter from './Splitter';
+import * as Splitter from "./Splitter";
 
 /**
  * Split each text node in the list using the match endpoints.
  *
  * Each match is then mapped to the word it matched and the elements that make up the word.
  */
-const separate = <E, D, M extends PRange & { word: string }>(universe: Universe<E, D>, list: SpotRange<E>[], matches: M[]): SearchResult<E>[] => {
+const separate = <E, D, M extends PRange & { word: string }>(
+  universe: Universe<E, D>,
+  list: SpotRange<E>[],
+  matches: M[]
+): SearchResult<E>[] => {
   const allPositions = Arr.bind(matches, (match) => {
-    return [ match.start, match.finish ];
+    return [match.start, match.finish];
   });
 
   const subdivide = (unit: SpotRange<E>, positions: number[]) => {
@@ -29,17 +33,15 @@ const separate = <E, D, M extends PRange & { word: string }>(universe: Universe<
       return unit.element;
     });
 
-    const exact = Arr.map(elements, universe.property().getText).join('');
+    const exact = Arr.map(elements, universe.property().getText).join("");
     return {
       elements,
       word: match.word,
-      exact
+      exact,
     };
   };
 
   return Arr.map(matches, collate);
 };
 
-export {
-  separate
-};
+export { separate };

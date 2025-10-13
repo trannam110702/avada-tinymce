@@ -4,11 +4,11 @@
 
 # Installation
 
-`agar` is available as an `npm` package. You can install it via the npm package `@ephox/agar`
+`agar` is available as an `npm` package. You can install it via the npm package `avada-ephox-agar`
 
 ## Install from npm
 
-`npm install @ephox/agar`
+`npm install avada-ephox-agar`
 
 # Usage
 

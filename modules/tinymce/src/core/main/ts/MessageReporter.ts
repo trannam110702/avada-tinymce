@@ -1,14 +1,14 @@
 /* eslint-disable no-console */
-import { Type } from '@ephox/katamari';
+import { Type } from "avada-ephox-katamari";
 
-import type Editor from './api/Editor';
+import type Editor from "./api/Editor";
 
-type ConsoleMessageType = 'error' | 'warn' | 'log' | 'info';
+type ConsoleMessageType = "error" | "warn" | "log" | "info";
 interface ConsoleMessage {
   readonly type: ConsoleMessageType;
   readonly message: string;
-};
-type EditorMessageType = 'error' | 'info' | 'warning' | 'success';
+}
+type EditorMessageType = "error" | "info" | "warning" | "success";
 interface EditorMessage {
   readonly type?: EditorMessageType;
   readonly message: string;
@@ -23,19 +23,19 @@ const displayNotification = (editor: Editor, messageData: EditorMessage) => {
   const { type, message } = messageData;
   editor.notificationManager.open({
     type,
-    text: message
+    text: message,
   });
 };
 
 const getConsoleFn = (type: ConsoleMessageType) => {
   switch (type) {
-    case 'error':
+    case "error":
       return console.error;
-    case 'info':
+    case "info":
       return console.info;
-    case 'warn':
+    case "warn":
       return console.warn;
-    case 'log':
+    case "log":
     default:
       return console.log;
   }
@@ -50,11 +50,10 @@ const reportMessage = (editor: Editor, message: Message): void => {
   const { console, editor: editorUi } = message;
 
   if (Type.isNonNullable(editorUi)) {
-
     if (editor._skinLoaded) {
       displayNotification(editor, editorUi);
     } else {
-      editor.on('SkinLoaded', () => {
+      editor.on("SkinLoaded", () => {
         displayNotification(editor, editorUi);
       });
     }
@@ -65,7 +64,4 @@ const reportMessage = (editor: Editor, message: Message): void => {
   }
 };
 
-export {
-  reportMessage
-};
-
+export { reportMessage };

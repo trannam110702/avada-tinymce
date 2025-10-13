@@ -1,13 +1,13 @@
-import { Arr } from '@ephox/katamari';
+import { Arr } from "avada-ephox-katamari";
 
-import type { SugarElement } from '../node/SugarElement';
-import * as Traverse from '../search/Traverse';
+import type { SugarElement } from "../node/SugarElement";
+import * as Traverse from "../search/Traverse";
 
-import * as InsertAll from './InsertAll';
+import * as InsertAll from "./InsertAll";
 
 const empty = (element: SugarElement<Node>): void => {
   // shortcut "empty node" trick. Requires IE 9.
-  element.dom.textContent = '';
+  element.dom.textContent = "";
 
   // If the contents was a single empty text node, the above doesn't remove it. But, it's still faster in general
   // than removing every child node manually.
@@ -33,8 +33,4 @@ const unwrap = (wrapper: SugarElement<Node>): void => {
   remove(wrapper);
 };
 
-export {
-  empty,
-  remove,
-  unwrap
-};
+export { empty, remove, unwrap };

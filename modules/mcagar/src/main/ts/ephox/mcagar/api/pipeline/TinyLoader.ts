@@ -1,5 +1,5 @@
-import { TestLogs } from '@ephox/agar';
-import { Optional } from '@ephox/katamari';
+import { TestLogs } from 'avada-ephox-agar';
+import { Optional } from 'avada-ephox-katamari';
 import { Insert, Remove, SugarBody, SugarElement } from '@ephox/sugar';
 
 import * as Loader from '../../loader/Loader';

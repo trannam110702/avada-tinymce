@@ -1,20 +1,24 @@
-import { Optional } from '@ephox/katamari';
+import { Optional } from "avada-ephox-katamari";
 
-import type { Gene } from '../api/Gene';
+import type { Gene } from "../api/Gene";
 
 const set = (item: Gene, property: string, value: string): void => {
   item.css = {
     ...item.css,
-    [property]: value
+    [property]: value,
   };
 };
 
 const get = (item: Gene, property: string): string => {
-  return item.css !== undefined && item.css[property] !== undefined ? item.css[property] : '0';
+  return item.css !== undefined && item.css[property] !== undefined
+    ? item.css[property]
+    : "0";
 };
 
 const getRaw = (item: Gene, property: string): Optional<string> => {
-  return item.css !== undefined && item.css[property] !== undefined ? Optional.some(item.css[property]) : Optional.none();
+  return item.css !== undefined && item.css[property] !== undefined
+    ? Optional.some(item.css[property])
+    : Optional.none();
 };
 
 const remove = (item: Gene, property: string): void => {
@@ -23,9 +27,4 @@ const remove = (item: Gene, property: string): void => {
   item.css = rest;
 };
 
-export {
-  get,
-  getRaw,
-  set,
-  remove
-};
+export { get, getRaw, set, remove };

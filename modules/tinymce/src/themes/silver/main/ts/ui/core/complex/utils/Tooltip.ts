@@ -1,10 +1,14 @@
-import { Strings } from '@ephox/katamari';
+import { Strings } from "avada-ephox-katamari";
 
-import type Editor from 'tinymce/core/api/Editor';
+import type Editor from "tinymce/core/api/Editor";
 
-const makeTooltipText = (editor: Editor, labelWithPlaceholder: string, value: string): string =>
-  Strings.isEmpty(value) ? editor.translate(labelWithPlaceholder) : editor.translate([ labelWithPlaceholder, editor.translate(value) ]);
+const makeTooltipText = (
+  editor: Editor,
+  labelWithPlaceholder: string,
+  value: string
+): string =>
+  Strings.isEmpty(value)
+    ? editor.translate(labelWithPlaceholder)
+    : editor.translate([labelWithPlaceholder, editor.translate(value)]);
 
-export {
-  makeTooltipText
-};
+export { makeTooltipText };

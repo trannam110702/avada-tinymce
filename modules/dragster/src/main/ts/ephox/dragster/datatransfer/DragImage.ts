@@ -1,4 +1,4 @@
-import { Id, Optional } from '@ephox/katamari';
+import { Id, Optional } from "avada-ephox-katamari";
 
 export interface DragImageData {
   readonly image: Element;
@@ -6,19 +6,19 @@ export interface DragImageData {
   readonly y: number;
 }
 
-const imageId = Id.generate('image');
+const imageId = Id.generate("image");
 
 const getDragImage = (transfer: DataTransfer): Optional<DragImageData> => {
   const dt: Record<string, any> = transfer;
   return Optional.from(dt[imageId]);
 };
 
-const setDragImage = (transfer: DataTransfer, imageData: DragImageData): void => {
+const setDragImage = (
+  transfer: DataTransfer,
+  imageData: DragImageData
+): void => {
   const dt: Record<string, any> = transfer;
   dt[imageId] = imageData;
 };
 
-export {
-  getDragImage,
-  setDragImage
-};
+export { getDragImage, setDragImage };

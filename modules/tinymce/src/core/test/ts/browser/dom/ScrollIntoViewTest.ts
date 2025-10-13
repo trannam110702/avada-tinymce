@@ -1,15 +1,15 @@
-import { Assertions, Cursors, Waiter } from '@ephox/agar';
-import { beforeEach, context, describe, it } from '@ephox/bedrock-client';
-import { Cell } from '@ephox/katamari';
-import { Insert, Remove, SugarBody, SugarElement } from '@ephox/sugar';
-import { TinyDom, TinyHooks, TinySelections } from '@ephox/wrap-mcagar';
-import { assert } from 'chai';
+import { Assertions, Cursors, Waiter } from "avada-ephox-agar";
+import { beforeEach, context, describe, it } from "@ephox/bedrock-client";
+import { Cell } from "avada-ephox-katamari";
+import { Insert, Remove, SugarBody, SugarElement } from "@ephox/sugar";
+import { TinyDom, TinyHooks, TinySelections } from "@ephox/wrap-mcagar";
+import { assert } from "chai";
 
-import type Editor from 'tinymce/core/api/Editor';
-import type { ScrollIntoViewEvent } from 'tinymce/core/api/EventTypes';
-import type { EditorEvent } from 'tinymce/core/api/util/EventDispatcher';
-import * as ScrollIntoView from 'tinymce/core/dom/ScrollIntoView';
-import * as InsertNewLine from 'tinymce/core/newline/InsertNewLine';
+import type Editor from "tinymce/core/api/Editor";
+import type { ScrollIntoViewEvent } from "tinymce/core/api/EventTypes";
+import type { EditorEvent } from "tinymce/core/api/util/EventDispatcher";
+import * as ScrollIntoView from "tinymce/core/dom/ScrollIntoView";
+import * as InsertNewLine from "tinymce/core/newline/InsertNewLine";
 
 interface State {
   readonly elm: HTMLElement;
@@ -21,14 +21,18 @@ interface StateAndHandler {
   readonly state: Cell<Partial<State>>;
 }
 
-describe('browser.tinymce.core.dom.ScrollIntoViewTest', () => {
-  const hook = TinyHooks.bddSetup<Editor>({
-    add_unload_trigger: false,
-    height: 500,
-    width: 1000,
-    base_url: '/project/tinymce/js/tinymce',
-    content_style: 'body.mce-content-body  { margin: 0 }'
-  }, [], true);
+describe("browser.tinymce.core.dom.ScrollIntoViewTest", () => {
+  const hook = TinyHooks.bddSetup<Editor>(
+    {
+      add_unload_trigger: false,
+      height: 500,
+      width: 1000,
+      base_url: "/project/tinymce/js/tinymce",
+      content_style: "body.mce-content-body  { margin: 0 }",
+    },
+    [],
+    true
+  );
 
   const scrollReset = (editor: Editor) => {
     editor.getWin().scrollTo(0, 0);
@@ -36,20 +40,40 @@ describe('browser.tinymce.core.dom.ScrollIntoViewTest', () => {
 
   const pSetContent = async (editor: Editor, html: string) => {
     editor.setContent(html);
-    await Waiter.pTryUntil('Wait for scrollHeight to be updated', () => {
-      assert.isAbove(editor.getBody().scrollHeight, 100, 'Scroll body should be more than 100');
+    await Waiter.pTryUntil("Wait for scrollHeight to be updated", () => {
+      assert.isAbove(
+        editor.getBody().scrollHeight,
+        100,
+        "Scroll body should be more than 100"
+      );
     });
   };
 
-  const scrollIntoView = (editor: Editor, selector: string, alignToTop?: boolean) => {
+  const scrollIntoView = (
+    editor: Editor,
+    selector: string,
+    alignToTop?: boolean
+  ) => {
     editor.selection.scrollIntoView(editor.dom.select(selector)[0], alignToTop);
   };
 
-  const scrollElementIntoView = (editor: Editor, selector: string, alignToTop?: boolean) => {
-    ScrollIntoView.scrollElementIntoView(editor, editor.dom.select(selector)[0], alignToTop);
+  const scrollElementIntoView = (
+    editor: Editor,
+    selector: string,
+    alignToTop?: boolean
+  ) => {
+    ScrollIntoView.scrollElementIntoView(
+      editor,
+      editor.dom.select(selector)[0],
+      alignToTop
+    );
   };
 
-  const scrollRangeIntoView = (editor: Editor, path: number[], offset: number) => {
+  const scrollRangeIntoView = (
+    editor: Editor,
+    path: number[],
+    offset: number
+  ) => {
     const x = Cursors.calculateOne(TinyDom.body(editor), path);
     const rng = editor.dom.createRng();
     rng.setStart(x.dom, offset);
@@ -60,12 +84,22 @@ describe('browser.tinymce.core.dom.ScrollIntoViewTest', () => {
 
   const assertHorizontalScrollPosition = (editor: Editor, x: number) => {
     const actualX = Math.round(editor.dom.getViewPort(editor.getWin()).x);
-    assert.approximately(actualX, x, 3, `Scroll position X should be expected value: ${x} got ${actualX}`);
+    assert.approximately(
+      actualX,
+      x,
+      3,
+      `Scroll position X should be expected value: ${x} got ${actualX}`
+    );
   };
 
   const assertVerticalScrollPosition = (editor: Editor, y: number) => {
     const actualY = Math.round(editor.dom.getViewPort(editor.getWin()).y);
-    assert.approximately(actualY, y, 3, `Scroll position Y should be expected value: ${y} got ${actualY}`);
+    assert.approximately(
+      actualY,
+      y,
+      3,
+      `Scroll position Y should be expected value: ${y} got ${actualY}`
+    );
   };
 
   const assertScrollPosition = (editor: Editor, x: number, y: number) => {
@@ -76,8 +110,16 @@ describe('browser.tinymce.core.dom.ScrollIntoViewTest', () => {
   const assertApproxScrollPosition = (editor: Editor, x: number, y: number) => {
     const actualX = editor.dom.getViewPort(editor.getWin()).x;
     const actualY = editor.dom.getViewPort(editor.getWin()).y;
-    assert.isBelow(Math.abs(x - actualX), 5, `Scroll position X should be expected value: ${x} got ${actualX}`);
-    assert.isBelow(Math.abs(y - actualY), 5, `Scroll position Y should be expected value: ${y} got ${actualY}`);
+    assert.isBelow(
+      Math.abs(x - actualX),
+      5,
+      `Scroll position X should be expected value: ${x} got ${actualX}`
+    );
+    assert.isBelow(
+      Math.abs(y - actualY),
+      5,
+      `Scroll position Y should be expected value: ${y} got ${actualY}`
+    );
   };
 
   const bindScrollIntoViewEvent = (editor: Editor): StateAndHandler => {
@@ -87,93 +129,129 @@ describe('browser.tinymce.core.dom.ScrollIntoViewTest', () => {
       e.preventDefault();
       state.set({
         elm: e.elm,
-        alignToTop: e.alignToTop
+        alignToTop: e.alignToTop,
       });
     };
 
-    editor.on('ScrollIntoView', handler);
+    editor.on("ScrollIntoView", handler);
 
     return {
       handler,
-      state
+      state,
     };
   };
 
-  const assertScrollIntoViewEventInfo = (editor: Editor, value: StateAndHandler, expectedElementSelector: string, expectedAlignToTop: boolean) => {
+  const assertScrollIntoViewEventInfo = (
+    editor: Editor,
+    value: StateAndHandler,
+    expectedElementSelector: string,
+    expectedAlignToTop: boolean
+  ) => {
     const state = value.state.get();
-    const expectedTarget = SugarElement.fromDom(editor.dom.select(expectedElementSelector)[0]);
+    const expectedTarget = SugarElement.fromDom(
+      editor.dom.select(expectedElementSelector)[0]
+    );
     const actualTarget = SugarElement.fromDom(state.elm as HTMLElement);
-    Assertions.assertDomEq('Target should be expected element', expectedTarget, actualTarget);
-    assert.equal(state.alignToTop, expectedAlignToTop, 'Align to top should be expected value');
-    editor.off('ScrollIntoView', value.handler);
+    Assertions.assertDomEq(
+      "Target should be expected element",
+      expectedTarget,
+      actualTarget
+    );
+    assert.equal(
+      state.alignToTop,
+      expectedAlignToTop,
+      "Align to top should be expected value"
+    );
+    editor.off("ScrollIntoView", value.handler);
   };
 
   beforeEach(() => {
     scrollReset(hook.editor());
   });
 
-  context('Public Selection API', () => {
-    it('Scroll to element align to bottom', async () => {
+  context("Public Selection API", () => {
+    it("Scroll to element align to bottom", async () => {
       const editor = hook.editor();
-      await pSetContent(editor, '<div style="height: 1000px">a</div><div style="height: 50px">b</div><div style="height: 1000px">a</div>');
-      scrollIntoView(editor, 'div:nth-child(2)', false);
+      await pSetContent(
+        editor,
+        '<div style="height: 1000px">a</div><div style="height: 50px">b</div><div style="height: 1000px">a</div>'
+      );
+      scrollIntoView(editor, "div:nth-child(2)", false);
       assertScrollPosition(editor, 0, 697);
     });
 
-    it('Scroll to element align to top', async () => {
+    it("Scroll to element align to top", async () => {
       const editor = hook.editor();
-      await pSetContent(editor, '<div style="height: 1000px">a</div><div style="height: 50px">b</div><div style="height: 1000px">a</div>');
-      scrollIntoView(editor, 'div:nth-child(2)', true);
+      await pSetContent(
+        editor,
+        '<div style="height: 1000px">a</div><div style="height: 50px">b</div><div style="height: 1000px">a</div>'
+      );
+      scrollIntoView(editor, "div:nth-child(2)", true);
       assertScrollPosition(editor, 0, 970);
     });
 
     it(`Scroll to element already in view shouldn't do anything`, async () => {
       const editor = hook.editor();
-      await pSetContent(editor, '<div style="height: 1000px">a</div><div style="height: 50px">b</div><div style="height: 600px">a</div>');
+      await pSetContent(
+        editor,
+        '<div style="height: 1000px">a</div><div style="height: 50px">b</div><div style="height: 600px">a</div>'
+      );
       editor.getWin().scrollTo(0, 900);
-      scrollIntoView(editor, 'div:nth-child(2)');
+      scrollIntoView(editor, "div:nth-child(2)");
       assertScrollPosition(editor, 0, 900);
     });
 
-    it('Scroll to element with height larger than viewport should align to top', async () => {
+    it("Scroll to element with height larger than viewport should align to top", async () => {
       const editor = hook.editor();
-      await pSetContent(editor, '<div style="height: 1000px">a</div><div style="height: 50px">b</div><div style="height: 600px">a</div>');
-      scrollIntoView(editor, 'div:nth-child(3)');
+      await pSetContent(
+        editor,
+        '<div style="height: 1000px">a</div><div style="height: 50px">b</div><div style="height: 600px">a</div>'
+      );
+      scrollIntoView(editor, "div:nth-child(3)");
       assertScrollPosition(editor, 0, 1020);
     });
 
-    it('TINY-7291: Scroll current selection into view', async () => {
+    it("TINY-7291: Scroll current selection into view", async () => {
       const editor = hook.editor();
-      await pSetContent(editor, '<div style="height: 1000px">a</div><div style="height: 50px">b</div><div style="height: 600px">a</div>');
-      TinySelections.setCursor(editor, [ 2, 0 ], 0);
+      await pSetContent(
+        editor,
+        '<div style="height: 1000px">a</div><div style="height: 50px">b</div><div style="height: 600px">a</div>'
+      );
+      TinySelections.setCursor(editor, [2, 0], 0);
       editor.selection.scrollIntoView();
       assertScrollPosition(editor, 0, 719);
     });
 
-    it('Scroll to element with margin applied', async () => {
+    it("Scroll to element with margin applied", async () => {
       const editor = hook.editor();
-      await pSetContent(editor, '<div style="height: 1000px">a</div><div style="height: 50px">b</div><div style="height: 1000px">a</div>');
+      await pSetContent(
+        editor,
+        '<div style="height: 1000px">a</div><div style="height: 50px">b</div><div style="height: 1000px">a</div>'
+      );
 
       // Test scrolling to top with margin
-      scrollIntoView(editor, 'div:nth-child(2)', true);
+      scrollIntoView(editor, "div:nth-child(2)", true);
       // The original position would be 1000, but with 30px margin it should be 970
       assertScrollPosition(editor, 0, 970);
 
       // Test scrolling to bottom with margin
-      scrollIntoView(editor, 'div:nth-child(2)', false);
+      scrollIntoView(editor, "div:nth-child(2)", false);
       // The original position would be 667, but with 30px margin it should be 970
       assertScrollPosition(editor, 0, 970);
     });
 
-    it('TINY-9747: when the selection is scrolled into view selection if there is an horizontal scroll it should preserve the correct left position', async () => {
+    it("TINY-9747: when the selection is scrolled into view selection if there is an horizontal scroll it should preserve the correct left position", async () => {
       const editor = hook.editor();
-      await pSetContent(editor, `<div class="container-with-horizontal-scroll" style="margin-left: 100px">
+      await pSetContent(
+        editor,
+        `<div class="container-with-horizontal-scroll" style="margin-left: 100px">
         <div style="height: 1000px; width: 2000px">a</div>
         <div style="height: 50px">b</div>
         <div style="height: 600px">a</div>
-      </div>`);
+      </div>`
+      );
 
-      TinySelections.setCursor(editor, [ 0, 2, 0 ], 0);
+      TinySelections.setCursor(editor, [0, 2, 0], 0);
       editor.selection.scrollIntoView();
       /*
         TINY-9747: here the assertion on vertical scroll has a different value on a different browser
@@ -188,15 +266,18 @@ describe('browser.tinymce.core.dom.ScrollIntoViewTest', () => {
       assertHorizontalScrollPosition(editor, 0);
     });
 
-    it('TINY-9776: when the selection is scrolled into view selection if there is an horizontal scroll it should preserve the correct left position', async () => {
+    it("TINY-9776: when the selection is scrolled into view selection if there is an horizontal scroll it should preserve the correct left position", async () => {
       const editor = hook.editor();
-      await pSetContent(editor, `<div class="container-with-horizontal-scroll" style="margin-left: 100px">
+      await pSetContent(
+        editor,
+        `<div class="container-with-horizontal-scroll" style="margin-left: 100px">
         <div style="height: 1000px; width: 2000px">a</div>
         <div style="height: 50px">b</div>
         <div style="height: 600px">a</div>
-      </div>`);
+      </div>`
+      );
       const leftScroll = 100;
-      TinySelections.setCursor(editor, [ 0, 2, 0 ], 0);
+      TinySelections.setCursor(editor, [0, 2, 0], 0);
       editor.getDoc().documentElement.scrollBy({ left: leftScroll });
 
       editor.selection.scrollIntoView();
@@ -205,83 +286,109 @@ describe('browser.tinymce.core.dom.ScrollIntoViewTest', () => {
     });
   });
 
-  context('Private ScrollElementIntoView', () => {
-    it('Scroll to element align to bottom', async () => {
+  context("Private ScrollElementIntoView", () => {
+    it("Scroll to element align to bottom", async () => {
       const editor = hook.editor();
-      await pSetContent(editor, '<div style="height: 1000px">a</div><div style="height: 50px">b</div><div style="height: 1000px">a</div>');
-      scrollElementIntoView(editor, 'div:nth-child(2)', false);
+      await pSetContent(
+        editor,
+        '<div style="height: 1000px">a</div><div style="height: 50px">b</div><div style="height: 1000px">a</div>'
+      );
+      scrollElementIntoView(editor, "div:nth-child(2)", false);
       assertScrollPosition(editor, 0, 697);
     });
 
-    it('Scroll to element align to top', async () => {
+    it("Scroll to element align to top", async () => {
       const editor = hook.editor();
       scrollReset(editor);
-      await pSetContent(editor, '<div style="height: 1000px">a</div><div style="height: 50px">b</div><div style="height: 1000px">a</div>');
-      scrollElementIntoView(editor, 'div:nth-child(2)', true);
+      await pSetContent(
+        editor,
+        '<div style="height: 1000px">a</div><div style="height: 50px">b</div><div style="height: 1000px">a</div>'
+      );
+      scrollElementIntoView(editor, "div:nth-child(2)", true);
       assertScrollPosition(editor, 0, 970);
     });
   });
 
-  context('Private ScrollRangeIntoView', () => {
-    it('Scroll up/down', async () => {
+  context("Private ScrollRangeIntoView", () => {
+    it("Scroll up/down", async () => {
       const editor = hook.editor();
-      await pSetContent(editor, '<div style="height: 1000px">a</div><div style="height: 50px">b</div><div style="height: 1000px">a</div>');
-      scrollRangeIntoView(editor, [ 1, 0 ], 0);
+      await pSetContent(
+        editor,
+        '<div style="height: 1000px">a</div><div style="height: 50px">b</div><div style="height: 1000px">a</div>'
+      );
+      scrollRangeIntoView(editor, [1, 0], 0);
       assertApproxScrollPosition(editor, 0, 669); // Height of the text content/cursor
-      scrollRangeIntoView(editor, [ 0, 0 ], 0);
+      scrollRangeIntoView(editor, [0, 0], 0);
       assertApproxScrollPosition(editor, 0, 0);
-      scrollRangeIntoView(editor, [ 2, 0 ], 0);
+      scrollRangeIntoView(editor, [2, 0], 0);
       assertApproxScrollPosition(editor, 0, 719);
     });
   });
 
-  context('Override scrollIntoView event', () => {
-    it('Scroll to element align to bottom', async () => {
+  context("Override scrollIntoView event", () => {
+    it("Scroll to element align to bottom", async () => {
       const editor = hook.editor();
-      await pSetContent(editor, '<div style="height: 1000px">a</div><div style="height: 50px">b</div><div style="height: 1000px">a</div>');
+      await pSetContent(
+        editor,
+        '<div style="height: 1000px">a</div><div style="height: 50px">b</div><div style="height: 1000px">a</div>'
+      );
       const value = bindScrollIntoViewEvent(editor);
-      scrollIntoView(editor, 'div:nth-child(2)', false);
-      assertScrollIntoViewEventInfo(editor, value, 'div:nth-child(2)', false);
+      scrollIntoView(editor, "div:nth-child(2)", false);
+      assertScrollIntoViewEventInfo(editor, value, "div:nth-child(2)", false);
       assertScrollPosition(editor, 0, 0);
     });
 
-    it('Scroll to element align to top', async () => {
+    it("Scroll to element align to top", async () => {
       const editor = hook.editor();
-      await pSetContent(editor, '<div style="height: 1000px">a</div><div style="height: 50px">b</div><div style="height: 1000px">a</div>');
+      await pSetContent(
+        editor,
+        '<div style="height: 1000px">a</div><div style="height: 50px">b</div><div style="height: 1000px">a</div>'
+      );
       const value = bindScrollIntoViewEvent(editor);
-      scrollIntoView(editor, 'div:nth-child(2)', true);
-      assertScrollIntoViewEventInfo(editor, value, 'div:nth-child(2)', true);
+      scrollIntoView(editor, "div:nth-child(2)", true);
+      assertScrollIntoViewEventInfo(editor, value, "div:nth-child(2)", true);
       assertScrollPosition(editor, 0, 0);
     });
 
-    it('Scroll to element align to bottom (private api)', async () => {
+    it("Scroll to element align to bottom (private api)", async () => {
       const editor = hook.editor();
-      await pSetContent(editor, '<div style="height: 1000px">a</div><div style="height: 50px">b</div><div style="height: 1000px">a</div>');
+      await pSetContent(
+        editor,
+        '<div style="height: 1000px">a</div><div style="height: 50px">b</div><div style="height: 1000px">a</div>'
+      );
       const value = bindScrollIntoViewEvent(editor);
-      scrollElementIntoView(editor, 'div:nth-child(2)', false);
-      assertScrollIntoViewEventInfo(editor, value, 'div:nth-child(2)', false);
+      scrollElementIntoView(editor, "div:nth-child(2)", false);
+      assertScrollIntoViewEventInfo(editor, value, "div:nth-child(2)", false);
       assertScrollPosition(editor, 0, 0);
     });
 
-    it('Scroll to element align to top (private api)', async () => {
+    it("Scroll to element align to top (private api)", async () => {
       const editor = hook.editor();
-      await pSetContent(editor, '<div style="height: 1000px">a</div><div style="height: 50px">b</div><div style="height: 1000px">a</div>');
+      await pSetContent(
+        editor,
+        '<div style="height: 1000px">a</div><div style="height: 50px">b</div><div style="height: 1000px">a</div>'
+      );
       const value = bindScrollIntoViewEvent(editor);
-      scrollElementIntoView(editor, 'div:nth-child(2)', true);
-      assertScrollIntoViewEventInfo(editor, value, 'div:nth-child(2)', true);
+      scrollElementIntoView(editor, "div:nth-child(2)", true);
+      assertScrollIntoViewEventInfo(editor, value, "div:nth-child(2)", true);
       assertScrollPosition(editor, 0, 0);
     });
   });
 });
 
-context('scrollToMarker should not scroll the container', () => {
-  const insertNewline = (editor: Editor, args: Partial<EditorEvent<KeyboardEvent>>) => {
+context("scrollToMarker should not scroll the container", () => {
+  const insertNewline = (
+    editor: Editor,
+    args: Partial<EditorEvent<KeyboardEvent>>
+  ) => {
     InsertNewLine.insert(editor, args as EditorEvent<KeyboardEvent>);
   };
-  const container: SugarElement<HTMLElement> = SugarElement.fromHtml('<div id="ephox-ui" style="border: 2px solid red; margin-top: 4000px; margin-bottom: 4000px"></div>');
+  const container: SugarElement<HTMLElement> = SugarElement.fromHtml(
+    '<div id="ephox-ui" style="border: 2px solid red; margin-top: 4000px; margin-bottom: 4000px"></div>'
+  );
 
   const setupElement = () => {
-    const element = SugarElement.fromTag('textarea');
+    const element = SugarElement.fromTag("textarea");
 
     Insert.append(SugarBody.body(), container);
     Insert.append(container, element);
@@ -290,24 +397,28 @@ context('scrollToMarker should not scroll the container', () => {
       teardown: () => {
         Remove.remove(element);
         Remove.remove(container);
-      }
+      },
     };
   };
 
-  const hook = TinyHooks.bddSetupFromElement<Editor>({
-    add_unload_trigger: false,
-    height: 500,
-    width: 500,
-    toolbar: false,
-    menubar: false,
-    statusbar: false,
-    base_url: '/project/tinymce/js/tinymce',
-    content_style: 'body.mce-content-body  { margin: 0 }'
-  }, setupElement, []);
+  const hook = TinyHooks.bddSetupFromElement<Editor>(
+    {
+      add_unload_trigger: false,
+      height: 500,
+      width: 500,
+      toolbar: false,
+      menubar: false,
+      statusbar: false,
+      base_url: "/project/tinymce/js/tinymce",
+      content_style: "body.mce-content-body  { margin: 0 }",
+    },
+    setupElement,
+    []
+  );
 
-  it('TINY-9776: scrollToMarker should not scroll the container', () => {
+  it("TINY-9776: scrollToMarker should not scroll the container", () => {
     const editor = hook.editor();
-    TinySelections.setCursor(editor, [ 0 ], 0);
+    TinySelections.setCursor(editor, [0], 0);
     window.scrollTo(0, 4500);
     editor.selection.scrollIntoView();
 

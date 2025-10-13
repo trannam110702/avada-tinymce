@@ -1,10 +1,15 @@
-import type { InlineContent } from '@ephox/bridge';
+import type { InlineContent } from "avada-ephox-bridge";
 
 export interface AutocompleteLookupData {
   readonly matchText: string;
   readonly items: InlineContent.AutocompleterContents[];
   readonly columns: InlineContent.ColumnTypes;
-  readonly onAction: (autoApi: InlineContent.AutocompleterInstanceApi, rng: Range, value: string, meta: Record<string, any>) => void;
+  readonly onAction: (
+    autoApi: InlineContent.AutocompleterInstanceApi,
+    rng: Range,
+    value: string,
+    meta: Record<string, any>
+  ) => void;
   readonly highlightOn: string[];
 }
 

@@ -1,5 +1,5 @@
-import { Cell, Fun } from '@ephox/katamari';
-import type { EventArgs, SugarElement } from '@ephox/sugar';
+import { Cell, Fun } from "avada-ephox-katamari";
+import type { EventArgs, SugarElement } from "@ephox/sugar";
 
 export interface EventFormat {
   readonly target: SugarElement<Node>;
@@ -38,7 +38,9 @@ export interface ReceivingChannelsInternalEvent {
   readonly data: any;
 }
 
-export type ReceivingInternalEvent = ReceivingUniversalInternalEvent | ReceivingChannelsInternalEvent;
+export type ReceivingInternalEvent =
+  | ReceivingUniversalInternalEvent
+  | ReceivingChannelsInternalEvent;
 
 export interface ReceivingEvent extends EventFormat {
   readonly data: any;
@@ -48,7 +50,10 @@ export interface FocusingEvent extends EventFormat {
   readonly originator: SugarElement<Node>;
 }
 
-const fromSource = <T extends EventFormat>(event: T, source: Cell<SugarElement<Node>>): SimulatedEvent<T> => {
+const fromSource = <T extends EventFormat>(
+  event: T,
+  source: Cell<SugarElement<Node>>
+): SimulatedEvent<T> => {
   const stopper = Cell(false);
 
   const cutter = Cell(false);
@@ -69,7 +74,7 @@ const fromSource = <T extends EventFormat>(event: T, source: Cell<SugarElement<N
     event,
     // Used only for tiered menu at the moment. It is an element, not a component
     setSource: source.set,
-    getSource: source.get
+    getSource: source.get,
   };
 };
 
@@ -88,18 +93,17 @@ const fromExternal = <T extends EventFormat>(event: T): SimulatedEvent<T> => {
     isCut: Fun.never,
     event,
     // Nor do targets really
-    setSource: Fun.die('Cannot set source of a broadcasted event'),
-    getSource: Fun.die('Cannot get source of a broadcasted event')
+    setSource: Fun.die("Cannot set source of a broadcasted event"),
+    getSource: Fun.die("Cannot get source of a broadcasted event"),
   };
 };
 
-const fromTarget = <T extends EventFormat>(event: T, target: SugarElement<Node>): SimulatedEvent<T> => {
+const fromTarget = <T extends EventFormat>(
+  event: T,
+  target: SugarElement<Node>
+): SimulatedEvent<T> => {
   const source = Cell(target);
   return fromSource(event, source);
 };
 
-export {
-  fromSource,
-  fromExternal,
-  fromTarget
-};
+export { fromSource, fromExternal, fromTarget };

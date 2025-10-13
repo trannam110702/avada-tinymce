@@ -1,63 +1,96 @@
-import { Fun } from '@ephox/katamari';
-import { Replication, type SugarElement, SugarNode } from '@ephox/sugar';
+import { Fun } from "avada-ephox-katamari";
+import { Replication, type SugarElement, SugarNode } from "@ephox/sugar";
 
-import { findTableRowHeaderType, type RowHeaderType } from '../lookup/Type';
-import type { CompElm, Subst } from '../util/TableTypes';
+import { findTableRowHeaderType, type RowHeaderType } from "../lookup/Type";
+import type { CompElm, Subst } from "../util/TableTypes";
 
-import * as Structs from './Structs';
-import { Warehouse } from './Warehouse';
+import * as Structs from "./Structs";
+import { Warehouse } from "./Warehouse";
 
 export interface TableSection {
-  readonly transformRow: (row: Structs.RowCells<HTMLTableRowElement>, section: Structs.Section) => Structs.RowCells<HTMLTableRowElement>;
-  readonly transformCell: (cell: Structs.ElementNew<HTMLTableCellElement>, comparator: CompElm, substitution: Subst) => Structs.ElementNew<HTMLTableCellElement>;
+  readonly transformRow: (
+    row: Structs.RowCells<HTMLTableRowElement>,
+    section: Structs.Section
+  ) => Structs.RowCells<HTMLTableRowElement>;
+  readonly transformCell: (
+    cell: Structs.ElementNew<HTMLTableCellElement>,
+    comparator: CompElm,
+    substitution: Subst
+  ) => Structs.ElementNew<HTMLTableCellElement>;
 }
 
-const transformCell = (cell: Structs.ElementNew<HTMLTableCellElement>, comparator: CompElm, substitution: Subst) =>
-  Structs.elementnew(substitution(cell.element, comparator), true, cell.isLocked);
+const transformCell = (
+  cell: Structs.ElementNew<HTMLTableCellElement>,
+  comparator: CompElm,
+  substitution: Subst
+) =>
+  Structs.elementnew(
+    substitution(cell.element, comparator),
+    true,
+    cell.isLocked
+  );
 
-const transformRow = (row: Structs.RowCells<HTMLTableRowElement>, section: Structs.Section) =>
-  row.section !== section ? Structs.rowcells(row.element, row.cells, section, row.isNew) : row;
+const transformRow = (
+  row: Structs.RowCells<HTMLTableRowElement>,
+  section: Structs.Section
+) =>
+  row.section !== section
+    ? Structs.rowcells(row.element, row.cells, section, row.isNew)
+    : row;
 
 const section = (): TableSection => ({
   transformRow,
-  transformCell: (cell: Structs.ElementNew<HTMLTableCellElement>, comparator: CompElm, substitution: Subst) => {
+  transformCell: (
+    cell: Structs.ElementNew<HTMLTableCellElement>,
+    comparator: CompElm,
+    substitution: Subst
+  ) => {
     const newCell = substitution(cell.element, comparator);
     // Convert the cell to a td element as "section" should always use td element
-    const fixedCell = SugarNode.name(newCell) !== 'td' ? Replication.mutate(newCell, 'td') : newCell;
+    const fixedCell =
+      SugarNode.name(newCell) !== "td"
+        ? Replication.mutate(newCell, "td")
+        : newCell;
     return Structs.elementnew(fixedCell, cell.isNew, cell.isLocked);
-  }
+  },
 });
 
 const sectionCells = (): TableSection => ({
   transformRow,
-  transformCell
+  transformCell,
 });
 
 const cells = (): TableSection => ({
-  transformRow: (row: Structs.RowCells<HTMLTableRowElement>, section: Structs.Section) => {
+  transformRow: (
+    row: Structs.RowCells<HTMLTableRowElement>,
+    section: Structs.Section
+  ) => {
     // Ensure that cells are always within the tbody for headers
-    const newSection = section === 'thead' ? 'tbody' : section;
+    const newSection = section === "thead" ? "tbody" : section;
     return transformRow(row, newSection);
   },
-  transformCell
+  transformCell,
 });
 
 // A fallback legacy type that won't adjust the row/section type
 // and instead will only modify cells
 const fallback = (): TableSection => ({
   transformRow: Fun.identity,
-  transformCell
+  transformCell,
 });
 
-const getTableSectionType = (table: SugarElement<HTMLTableElement>, fallback: RowHeaderType): TableSection => {
+const getTableSectionType = (
+  table: SugarElement<HTMLTableElement>,
+  fallback: RowHeaderType
+): TableSection => {
   const warehouse = Warehouse.fromTable(table);
   const type = findTableRowHeaderType(warehouse).getOr(fallback);
   switch (type) {
-    case 'section':
+    case "section":
       return section();
-    case 'sectionCells':
+    case "sectionCells":
       return sectionCells();
-    case 'cells':
+    case "cells":
       return cells();
   }
 };
@@ -67,5 +100,5 @@ export const TableSection = {
   section,
   sectionCells,
   cells,
-  fallback
+  fallback,
 };

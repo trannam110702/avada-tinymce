@@ -1,31 +1,55 @@
-import type { AlloyComponent, AlloySpec } from '@ephox/alloy';
-import type { Dialog, Menu } from '@ephox/bridge';
-import { Cell, Obj, Optional, type Result } from '@ephox/katamari';
+import type { AlloyComponent, AlloySpec } from "avada-ephox-alloy";
+import type { Dialog, Menu } from "avada-ephox-bridge";
+import { Cell, Obj, Optional, type Result } from "avada-ephox-katamari";
 
-import type Editor from 'tinymce/core/api/Editor';
-import I18n, { type TranslatedString, type Untranslated } from 'tinymce/core/api/util/I18n';
-import * as UiFactory from 'tinymce/themes/silver/ui/general/UiFactory';
+import type Editor from "tinymce/core/api/Editor";
+import I18n, {
+  type TranslatedString,
+  type Untranslated,
+} from "tinymce/core/api/util/I18n";
+import * as UiFactory from "tinymce/themes/silver/ui/general/UiFactory";
 
-import * as Options from '../api/Options';
-import type { IconProvider } from '../ui/icons/Icons';
+import * as Options from "../api/Options";
+import type { IconProvider } from "../ui/icons/Icons";
 
-import type { UiFactoryBackstageAnchors } from './Anchors';
-import * as Anchors from './Anchors';
-import { ColorInputBackstage, type UiFactoryBackstageForColorInput } from './ColorInputBackstage';
-import { DialogBackstage, type UiFactoryBackstageForDialog } from './DialogBackstage';
-import { HeaderBackstage, type UiFactoryBackstageForHeader } from './HeaderBackstage';
-import { init as initStyleFormatBackstage, type UiFactoryBackstageForStyleFormats } from './StyleFormatsBackstage';
-import { TooltipsBackstage, type TooltipsProvider } from './TooltipsBackstage';
-import { type UiFactoryBackstageForUrlInput, UrlInputBackstage } from './UrlInputBackstage';
+import type { UiFactoryBackstageAnchors } from "./Anchors";
+import * as Anchors from "./Anchors";
+import {
+  ColorInputBackstage,
+  type UiFactoryBackstageForColorInput,
+} from "./ColorInputBackstage";
+import {
+  DialogBackstage,
+  type UiFactoryBackstageForDialog,
+} from "./DialogBackstage";
+import {
+  HeaderBackstage,
+  type UiFactoryBackstageForHeader,
+} from "./HeaderBackstage";
+import {
+  init as initStyleFormatBackstage,
+  type UiFactoryBackstageForStyleFormats,
+} from "./StyleFormatsBackstage";
+import { TooltipsBackstage, type TooltipsProvider } from "./TooltipsBackstage";
+import {
+  type UiFactoryBackstageForUrlInput,
+  UrlInputBackstage,
+} from "./UrlInputBackstage";
 
 export interface UiFactoryBackstageProviders {
   readonly icons: IconProvider;
-  readonly menuItems: () => Record<string, Menu.MenuItemSpec | Menu.NestedMenuItemSpec | Menu.ToggleMenuItemSpec>;
+  readonly menuItems: () => Record<
+    string,
+    Menu.MenuItemSpec | Menu.NestedMenuItemSpec | Menu.ToggleMenuItemSpec
+  >;
   readonly translate: (text: Untranslated) => TranslatedString;
   readonly isDisabled: () => boolean;
-  readonly getOption: Editor['options']['get'];
+  readonly getOption: Editor["options"]["get"];
   readonly tooltips: TooltipsProvider;
-  readonly checkUiComponentContext: (specContext: string) => { contextType: string; shouldDisable: boolean };
+  readonly checkUiComponentContext: (specContext: string) => {
+    contextType: string;
+    shouldDisable: boolean;
+  };
 }
 
 export interface UiFactoryBackstageShared {
@@ -51,7 +75,15 @@ export interface UiFactoryBackstagePair {
   readonly dialog: UiFactoryBackstage;
 }
 
-const init = (lazySinks: { popup: () => Result<AlloyComponent, string>; dialog: () => Result<AlloyComponent, string> }, editor: Editor, lazyAnchorbar: () => AlloyComponent, lazyBottomAnchorBar: () => AlloyComponent): UiFactoryBackstagePair => {
+const init = (
+  lazySinks: {
+    popup: () => Result<AlloyComponent, string>;
+    dialog: () => Result<AlloyComponent, string>;
+  },
+  editor: Editor,
+  lazyAnchorbar: () => AlloyComponent,
+  lazyBottomAnchorBar: () => AlloyComponent
+): UiFactoryBackstagePair => {
   const contextMenuState = Cell(false);
   const toolbar = HeaderBackstage(editor);
 
@@ -65,23 +97,26 @@ const init = (lazySinks: { popup: () => Result<AlloyComponent, string>; dialog: 
     checkUiComponentContext: (specContext: string) => {
       if (Options.isDisabled(editor)) {
         return {
-          contextType: 'disabled',
-          shouldDisable: true
+          contextType: "disabled",
+          shouldDisable: true,
         };
       }
-      const [ key, value = '' ] = specContext.split(':');
+      const [key, value = ""] = specContext.split(":");
       const contexts = editor.ui.registry.getAll().contexts;
-      const enabledInContext = Obj.get(contexts, key)
-        .fold(
-          // Fallback to 'mode:design' if key is not found
-          () => Obj.get(contexts, 'mode').map((pred) => pred('design')).getOr(false),
-          (pred) => value.charAt(0) === '!' ? !pred(value.slice(1)) : pred(value)
-        );
+      const enabledInContext = Obj.get(contexts, key).fold(
+        // Fallback to 'mode:design' if key is not found
+        () =>
+          Obj.get(contexts, "mode")
+            .map((pred) => pred("design"))
+            .getOr(false),
+        (pred) =>
+          value.charAt(0) === "!" ? !pred(value.slice(1)) : pred(value)
+      );
       return {
         contextType: key,
-        shouldDisable: !enabledInContext
+        shouldDisable: !enabledInContext,
       };
-    }
+    },
   };
 
   const urlinput = UrlInputBackstage(editor);
@@ -94,7 +129,12 @@ const init = (lazySinks: { popup: () => Result<AlloyComponent, string>; dialog: 
   const commonBackstage = {
     shared: {
       providers,
-      anchors: Anchors.getAnchors(editor, lazyAnchorbar, lazyBottomAnchorBar, toolbar.isPositionedAtTop),
+      anchors: Anchors.getAnchors(
+        editor,
+        lazyAnchorbar,
+        lazyBottomAnchorBar,
+        toolbar.isPositionedAtTop
+      ),
       header: toolbar,
     },
     urlinput,
@@ -102,7 +142,7 @@ const init = (lazySinks: { popup: () => Result<AlloyComponent, string>; dialog: 
     colorinput,
     dialog: dialogSettings,
     isContextMenuOpen,
-    setContextMenuState
+    setContextMenuState,
   };
 
   const getCompByName = (_name: string) => Optional.none();
@@ -111,23 +151,25 @@ const init = (lazySinks: { popup: () => Result<AlloyComponent, string>; dialog: 
     ...commonBackstage,
     shared: {
       ...commonBackstage.shared,
-      interpreter: (s) => UiFactory.interpretWithoutForm(s, {}, popupBackstage, getCompByName),
-      getSink: lazySinks.popup
-    }
+      interpreter: (s) =>
+        UiFactory.interpretWithoutForm(s, {}, popupBackstage, getCompByName),
+      getSink: lazySinks.popup,
+    },
   };
 
   const dialogBackstage: UiFactoryBackstage = {
     ...commonBackstage,
     shared: {
       ...commonBackstage.shared,
-      interpreter: (s) => UiFactory.interpretWithoutForm(s, {}, dialogBackstage, getCompByName),
-      getSink: lazySinks.dialog
-    }
+      interpreter: (s) =>
+        UiFactory.interpretWithoutForm(s, {}, dialogBackstage, getCompByName),
+      getSink: lazySinks.dialog,
+    },
   };
 
   return {
     popup: popupBackstage,
-    dialog: dialogBackstage
+    dialog: dialogBackstage,
   };
 };
 

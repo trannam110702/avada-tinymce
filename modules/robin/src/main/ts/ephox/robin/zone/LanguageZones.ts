@@ -1,7 +1,7 @@
-import type { Universe } from '@ephox/boss';
-import { Arr, Fun, Optional, Optionals } from '@ephox/katamari';
+import type { Universe } from "@ephox/boss";
+import { Arr, Fun, Optional, Optionals } from "avada-ephox-katamari";
 
-import type { WordDecisionItem } from '../words/WordDecision';
+import type { WordDecisionItem } from "../words/WordDecision";
 
 export interface ZoneDetails<E> {
   readonly lang: string;
@@ -47,7 +47,7 @@ const nu = <E>(defaultLang: string): LanguageZones<E> => {
       // Intentionally, not a zone. These are details
       zones.push({
         lang: zoneLang,
-        details: zone
+        details: zone,
       });
     }
   };
@@ -114,7 +114,7 @@ const nu = <E>(defaultLang: string): LanguageZones<E> => {
     addEmpty,
     openBoundary,
     closeBoundary,
-    done
+    done,
   };
 };
 
@@ -122,7 +122,10 @@ const nu = <E>(defaultLang: string): LanguageZones<E> => {
 //  - uses Fun.never for isRoot parameter to search even the top HTML element
 //    (regardless of 'classic'/iframe or 'inline'/div mode).
 // Note: there may be descendant elements with a different language
-const calculate = <E, D>(universe: Universe<E, D>, item: E): Optional<string> => {
+const calculate = <E, D>(
+  universe: Universe<E, D>,
+  item: E
+): Optional<string> => {
   const props = universe.property();
   return props.getLanguage(item).orThunk(() => {
     const ancestors = universe.up().all(item, Fun.never);
@@ -148,5 +151,5 @@ export const LanguageZones = {
   nu,
   calculate,
   softBounder,
-  strictBounder
+  strictBounder,
 };

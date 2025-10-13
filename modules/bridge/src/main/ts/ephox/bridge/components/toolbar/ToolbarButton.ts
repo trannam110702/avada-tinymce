@@ -1,7 +1,7 @@
-import { FieldSchema, StructureSchema } from '@ephox/boulder';
-import type { Optional, Result } from '@ephox/katamari';
+import { FieldSchema, StructureSchema } from "@ephox/boulder";
+import type { Optional, Result } from "avada-ephox-katamari";
 
-import * as ComponentSchema from '../../core/ComponentSchema';
+import * as ComponentSchema from "../../core/ComponentSchema";
 
 export interface BaseToolbarButtonSpec<I extends BaseToolbarButtonInstanceApi> {
   enabled?: boolean;
@@ -19,16 +19,16 @@ export interface BaseToolbarButtonInstanceApi {
   setIcon: (icon: string) => void;
 }
 
-export interface ToolbarButtonSpec extends BaseToolbarButtonSpec<ToolbarButtonInstanceApi> {
-  type?: 'button';
+export interface ToolbarButtonSpec
+  extends BaseToolbarButtonSpec<ToolbarButtonInstanceApi> {
+  type?: "button";
   onAction: (api: ToolbarButtonInstanceApi) => void;
   shortcut?: string;
 }
 
 // tslint:disable-next-line:no-empty-interface
-export interface ToolbarButtonInstanceApi extends BaseToolbarButtonInstanceApi {
-
-}
+export interface ToolbarButtonInstanceApi
+  extends BaseToolbarButtonInstanceApi {}
 
 export interface BaseToolbarButton<I extends BaseToolbarButtonInstanceApi> {
   enabled: boolean;
@@ -39,8 +39,9 @@ export interface BaseToolbarButton<I extends BaseToolbarButtonInstanceApi> {
   context: string;
 }
 
-export interface ToolbarButton extends BaseToolbarButton<ToolbarButtonInstanceApi> {
-  type: 'button';
+export interface ToolbarButton
+  extends BaseToolbarButton<ToolbarButtonInstanceApi> {
+  type: "button";
   onAction: (api: ToolbarButtonInstanceApi) => void;
   shortcut: Optional<string>;
 }
@@ -51,14 +52,18 @@ export const baseToolbarButtonFields = [
   ComponentSchema.optionalIcon,
   ComponentSchema.optionalText,
   ComponentSchema.onSetup,
-  FieldSchema.defaultedString('context', 'mode:design')
+  FieldSchema.defaultedString("context", "mode:design"),
 ];
 
-export const toolbarButtonSchema = StructureSchema.objOf([
-  ComponentSchema.type,
-  ComponentSchema.onAction,
-  ComponentSchema.optionalShortcut
-].concat(baseToolbarButtonFields));
+export const toolbarButtonSchema = StructureSchema.objOf(
+  [
+    ComponentSchema.type,
+    ComponentSchema.onAction,
+    ComponentSchema.optionalShortcut,
+  ].concat(baseToolbarButtonFields)
+);
 
-export const createToolbarButton = (spec: ToolbarButtonSpec): Result<ToolbarButton, StructureSchema.SchemaError<any>> =>
-  StructureSchema.asRaw('toolbarbutton', toolbarButtonSchema, spec);
+export const createToolbarButton = (
+  spec: ToolbarButtonSpec
+): Result<ToolbarButton, StructureSchema.SchemaError<any>> =>
+  StructureSchema.asRaw("toolbarbutton", toolbarButtonSchema, spec);

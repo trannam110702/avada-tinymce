@@ -1,74 +1,99 @@
-import { FieldSchema, Objects } from '@ephox/boulder';
-import { Id } from '@ephox/katamari';
+import { FieldSchema, Objects } from "@ephox/boulder";
+import { Id } from "avada-ephox-katamari";
 
-import * as Fields from '../../data/Fields';
-import * as TieredMenuSpec from '../../ui/single/TieredMenuSpec';
-import type { ItemDataTuple } from '../../ui/types/ItemTypes';
+import * as Fields from "../../data/Fields";
+import * as TieredMenuSpec from "../../ui/single/TieredMenuSpec";
+import type { ItemDataTuple } from "../../ui/types/ItemTypes";
 import {
-  HighlightOnOpen, type PartialMenuSpec, type TieredData, type TieredMenuApis, type TieredMenuDetail, type TieredMenuExtras, type TieredMenuRecord, type TieredMenuSketcher, type TieredMenuSpec as TieredMenuSpecType
-} from '../../ui/types/TieredMenuTypes';
-import { Composing } from '../behaviour/Composing';
-import { Highlighting } from '../behaviour/Highlighting';
-import { Keying } from '../behaviour/Keying';
-import { Replacing } from '../behaviour/Replacing';
-import * as SketchBehaviours from '../component/SketchBehaviours';
+  HighlightOnOpen,
+  type PartialMenuSpec,
+  type TieredData,
+  type TieredMenuApis,
+  type TieredMenuDetail,
+  type TieredMenuExtras,
+  type TieredMenuRecord,
+  type TieredMenuSketcher,
+  type TieredMenuSpec as TieredMenuSpecType,
+} from "../../ui/types/TieredMenuTypes";
+import { Composing } from "../behaviour/Composing";
+import { Highlighting } from "../behaviour/Highlighting";
+import { Keying } from "../behaviour/Keying";
+import { Replacing } from "../behaviour/Replacing";
+import * as SketchBehaviours from "../component/SketchBehaviours";
 
-import { single } from './Sketcher';
+import { single } from "./Sketcher";
 
-const tieredData = (primary: string, menus: TieredMenuRecord, expansions: Record<string, string>): TieredData => ({
+const tieredData = (
+  primary: string,
+  menus: TieredMenuRecord,
+  expansions: Record<string, string>
+): TieredData => ({
   primary,
   menus,
-  expansions
+  expansions,
 });
 
 const singleData = (name: string, menu: PartialMenuSpec): TieredData => ({
   primary: name,
   menus: Objects.wrap(name, menu),
-  expansions: { }
+  expansions: {},
 });
 
 const collapseItem = (text: string): ItemDataTuple => ({
   value: Id.generate(TieredMenuSpec.collapseItem()),
   meta: {
-    text
-  }
+    text,
+  },
 });
 
-const tieredMenu: TieredMenuSketcher = single<TieredMenuSpecType, TieredMenuDetail, TieredMenuApis, TieredMenuExtras>({
-  name: 'TieredMenu',
+const tieredMenu: TieredMenuSketcher = single<
+  TieredMenuSpecType,
+  TieredMenuDetail,
+  TieredMenuApis,
+  TieredMenuExtras
+>({
+  name: "TieredMenu",
   configFields: [
-    Fields.onStrictKeyboardHandler('onExecute'),
-    Fields.onStrictKeyboardHandler('onEscape'),
+    Fields.onStrictKeyboardHandler("onExecute"),
+    Fields.onStrictKeyboardHandler("onEscape"),
 
-    Fields.onStrictHandler('onOpenMenu'),
-    Fields.onStrictHandler('onOpenSubmenu'),
-    Fields.onHandler('onRepositionMenu'),
-    Fields.onHandler('onCollapseMenu'),
+    Fields.onStrictHandler("onOpenMenu"),
+    Fields.onStrictHandler("onOpenSubmenu"),
+    Fields.onHandler("onRepositionMenu"),
+    Fields.onHandler("onCollapseMenu"),
 
     // Ideally, we should validate that this is a valid value, but
     // this is an number-based enum, so it would just be a number.
-    FieldSchema.defaulted('highlightOnOpen', HighlightOnOpen.HighlightMenuAndItem),
+    FieldSchema.defaulted(
+      "highlightOnOpen",
+      HighlightOnOpen.HighlightMenuAndItem
+    ),
 
-    FieldSchema.requiredObjOf('data', [
-      FieldSchema.required('primary'),
-      FieldSchema.required('menus'),
-      FieldSchema.required('expansions')
+    FieldSchema.requiredObjOf("data", [
+      FieldSchema.required("primary"),
+      FieldSchema.required("menus"),
+      FieldSchema.required("expansions"),
     ]),
 
-    FieldSchema.defaulted('fakeFocus', false),
+    FieldSchema.defaulted("fakeFocus", false),
 
-    Fields.onHandler('onHighlightItem'),
-    Fields.onHandler('onDehighlightItem'),
-    Fields.onHandler('onHover'),
+    Fields.onHandler("onHighlightItem"),
+    Fields.onHandler("onDehighlightItem"),
+    Fields.onHandler("onHover"),
     Fields.tieredMenuMarkers(),
 
-    FieldSchema.required('dom'),
+    FieldSchema.required("dom"),
 
-    FieldSchema.defaulted('navigateOnHover', true),
-    FieldSchema.defaulted('stayInDom', false),
+    FieldSchema.defaulted("navigateOnHover", true),
+    FieldSchema.defaulted("stayInDom", false),
 
-    SketchBehaviours.field('tmenuBehaviours', [ Keying, Highlighting, Composing, Replacing ]),
-    FieldSchema.defaulted('eventOrder', { })
+    SketchBehaviours.field("tmenuBehaviours", [
+      Keying,
+      Highlighting,
+      Composing,
+      Replacing,
+    ]),
+    FieldSchema.defaulted("eventOrder", {}),
   ],
 
   apis: {
@@ -83,7 +108,7 @@ const tieredMenu: TieredMenuSketcher = single<TieredMenuSpecType, TieredMenuDeta
     },
     repositionMenus: (apis, tmenu) => {
       apis.repositionMenus(tmenu);
-    }
+    },
   },
 
   factory: TieredMenuSpec.make,
@@ -91,8 +116,8 @@ const tieredMenu: TieredMenuSketcher = single<TieredMenuSpecType, TieredMenuDeta
   extraApis: {
     tieredData,
     singleData,
-    collapseItem
-  }
+    collapseItem,
+  },
 });
 
 export type { TieredData };

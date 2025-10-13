@@ -1,12 +1,12 @@
-import { Arr, Obj, Type } from '@ephox/katamari';
+import { Arr, Obj, Type } from "avada-ephox-katamari";
 
-import type Editor from 'tinymce/core/api/Editor';
-import type { TinyMCE } from 'tinymce/core/api/Tinymce';
-import type { Dialog } from 'tinymce/core/api/ui/Ui';
-import I18n from 'tinymce/core/api/util/I18n';
+import type Editor from "tinymce/core/api/Editor";
+import type { TinyMCE } from "tinymce/core/api/Tinymce";
+import type { Dialog } from "tinymce/core/api/ui/Ui";
+import I18n from "tinymce/core/api/util/I18n";
 
-import * as Options from '../api/Options';
-import * as PluginUrls from '../data/PluginUrls';
+import * as Options from "../api/Options";
+import * as PluginUrls from "../data/PluginUrls";
 
 declare let tinymce: TinyMCE;
 
@@ -27,16 +27,25 @@ const tab = (editor: Editor): Dialog.TabSpec & { name: string } => {
       (s1, s2) => s1.localeCompare(s2)
     );
 
-    const premiumPluginList = Arr.map(sortedPremiumPlugins, (pluginName) => `<li>${pluginName}</li>`).join('');
-    return '<div>' +
-      '<p><b>' + I18n.translate('Premium plugins:') + '</b></p>' +
-      '<ul>' +
+    const premiumPluginList = Arr.map(
+      sortedPremiumPlugins,
+      (pluginName) => `<li>${pluginName}</li>`
+    ).join("");
+    return (
+      "<div>" +
+      "<p><b>" +
+      I18n.translate("Premium plugins:") +
+      "</b></p>" +
+      "<ul>" +
       premiumPluginList +
       '<li class="tox-help__more-link" ">' +
       '<a href="https://www.tiny.cloud/pricing/?utm_campaign=help_dialog_plugin_tab&utm_source=tiny&utm_medium=referral&utm_term=read_more&utm_content=premium_plugin_heading" rel="noopener" target="_blank"' +
-      ' data-alloy-tabstop="true" tabindex="-1">' + I18n.translate('Learn more...') + '</a></li>' +
-      '</ul>' +
-      '</div>';
+      ' data-alloy-tabstop="true" tabindex="-1">' +
+      I18n.translate("Learn more...") +
+      "</a></li>" +
+      "</ul>" +
+      "</div>"
+    );
   };
 
   const makeLink = (p: { name: string; url: string }): string =>
@@ -52,21 +61,31 @@ const tab = (editor: Editor): Dialog.TabSpec & { name: string } => {
     }
   };
 
-  const getPluginData = (editor: Editor, key: string): PluginData => Arr.find(PluginUrls.urls, (x) => {
-    return x.key === key;
-  }).fold(() => {
-    return identifyUnknownPlugin(editor, key);
-  }, (x) => {
-    // We know this plugin, so use our stored details.
-    const name = x.type === PluginUrls.PluginType.Premium ? `${x.name}*` : x.name;
-    const html = makeLink({ name, url: `https://www.tiny.cloud/docs/tinymce/${tinymce.majorVersion}/${x.slug}/` });
-    return { name, html };
-  });
+  const getPluginData = (editor: Editor, key: string): PluginData =>
+    Arr.find(PluginUrls.urls, (x) => {
+      return x.key === key;
+    }).fold(
+      () => {
+        return identifyUnknownPlugin(editor, key);
+      },
+      (x) => {
+        // We know this plugin, so use our stored details.
+        const name =
+          x.type === PluginUrls.PluginType.Premium ? `${x.name}*` : x.name;
+        const html = makeLink({
+          name,
+          url: `https://www.tiny.cloud/docs/tinymce/${tinymce.majorVersion}/${x.slug}/`,
+        });
+        return { name, html };
+      }
+    );
 
   const getPluginKeys = (editor: Editor) => {
     const keys = Obj.keys(editor.plugins);
     const forcedPlugins = Options.getForcedPlugins(editor);
-    const hiddenPlugins = Type.isUndefined(forcedPlugins) ? [ 'onboarding' ] : forcedPlugins.concat([ 'onboarding' ] );
+    const hiddenPlugins = Type.isUndefined(forcedPlugins)
+      ? ["onboarding"]
+      : forcedPlugins.concat(["onboarding"]);
 
     return Arr.filter(keys, (k) => !Arr.contains(hiddenPlugins, k));
   };
@@ -79,43 +98,39 @@ const tab = (editor: Editor): Dialog.TabSpec & { name: string } => {
     );
 
     const pluginLis = Arr.map(sortedPluginData, (key) => {
-      return '<li>' + key.html + '</li>';
+      return "<li>" + key.html + "</li>";
     });
     const count = pluginLis.length;
-    const pluginsString = pluginLis.join('');
+    const pluginsString = pluginLis.join("");
 
-    const html = '<p><b>' + I18n.translate([ 'Plugins installed ({0}):', count ]) + '</b></p>' +
-      '<ul>' + pluginsString + '</ul>';
+    const html =
+      "<p><b>" +
+      I18n.translate(["Plugins installed ({0}):", count]) +
+      "</b></p>" +
+      "<ul>" +
+      pluginsString +
+      "</ul>";
 
     return html;
   };
 
   const installedPlugins = (editor: Editor) => {
     if (editor == null) {
-      return '';
+      return "";
     }
-    return '<div>' +
-      pluginLister(editor) +
-      '</div>';
+    return "<div>" + pluginLister(editor) + "</div>";
   };
 
   const htmlPanel: Dialog.HtmlPanelSpec = {
-    type: 'htmlpanel',
-    presets: 'document',
-    html: [
-      installedPlugins(editor),
-      availablePlugins()
-    ].join('')
+    type: "htmlpanel",
+    presets: "document",
+    html: [installedPlugins(editor), availablePlugins()].join(""),
   };
   return {
-    name: 'plugins',
-    title: 'Plugins',
-    items: [
-      htmlPanel
-    ]
+    name: "plugins",
+    title: "Plugins",
+    items: [htmlPanel],
   };
 };
 
-export {
-  tab
-};
+export { tab };

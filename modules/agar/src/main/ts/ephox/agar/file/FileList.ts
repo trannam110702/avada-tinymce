@@ -1,9 +1,9 @@
-import { Arr } from '@ephox/katamari';
+import { Arr } from "avada-ephox-katamari";
 
 const createFileList = (inputFiles: File[]): FileList => {
   const files: FileList = {
     length: inputFiles.length,
-    item: (idx: number) => inputFiles[idx]
+    item: (idx: number) => inputFiles[idx],
   };
 
   Arr.each(inputFiles, (file, idx) => {
@@ -13,6 +13,4 @@ const createFileList = (inputFiles: File[]): FileList => {
   return Object.freeze(files) as unknown as FileList;
 };
 
-export {
-  createFileList
-};
+export { createFileList };

@@ -1,49 +1,78 @@
-import { Arr, Fun, Obj, Type } from '@ephox/katamari';
-import { PredicateExists, SugarElement, SugarElements } from '@ephox/sugar';
+import { Arr, Fun, Obj, Type } from "avada-ephox-katamari";
+import { PredicateExists, SugarElement, SugarElements } from "@ephox/sugar";
 
-import type DOMUtils from '../api/dom/DOMUtils';
-import type Editor from '../api/Editor';
-import * as Events from '../api/Events';
-import { getTextRootBlockElements } from '../api/html/Schema';
-import * as Options from '../api/Options';
-import Tools from '../api/util/Tools';
-import * as Bookmarks from '../bookmark/Bookmarks';
-import * as Empty from '../dom/Empty';
-import * as NodeType from '../dom/NodeType';
-import * as RangeNormalizer from '../selection/RangeNormalizer';
-import type { RangeLikeObject } from '../selection/RangeTypes';
-import * as RangeWalk from '../selection/RangeWalk';
-import * as SelectionUtils from '../selection/SelectionUtils';
-import * as TableCellSelection from '../selection/TableCellSelection';
-import * as Zwsp from '../text/Zwsp';
+import type DOMUtils from "../api/dom/DOMUtils";
+import type Editor from "../api/Editor";
+import * as Events from "../api/Events";
+import { getTextRootBlockElements } from "../api/html/Schema";
+import * as Options from "../api/Options";
+import Tools from "../api/util/Tools";
+import * as Bookmarks from "../bookmark/Bookmarks";
+import * as Empty from "../dom/Empty";
+import * as NodeType from "../dom/NodeType";
+import * as RangeNormalizer from "../selection/RangeNormalizer";
+import type { RangeLikeObject } from "../selection/RangeTypes";
+import * as RangeWalk from "../selection/RangeWalk";
+import * as SelectionUtils from "../selection/SelectionUtils";
+import * as TableCellSelection from "../selection/TableCellSelection";
+import * as Zwsp from "../text/Zwsp";
 
-import * as ApplyElementFormat from './ApplyElementFormat';
-import * as CaretFormat from './CaretFormat';
-import * as ExpandRange from './ExpandRange';
-import { isCaretNode } from './FormatContainer';
-import type { ApplyFormat, BlockFormat, FormatVars, InlineFormat } from './FormatTypes';
-import * as FormatUtils from './FormatUtils';
-import * as Hooks from './Hooks';
-import * as ListItemFormat from './ListItemFormat';
-import * as MatchFormat from './MatchFormat';
-import * as MergeFormats from './MergeFormats';
-import * as NormalizeTagOrder from './NormalizeTagOrder';
+import * as ApplyElementFormat from "./ApplyElementFormat";
+import * as CaretFormat from "./CaretFormat";
+import * as ExpandRange from "./ExpandRange";
+import { isCaretNode } from "./FormatContainer";
+import type {
+  ApplyFormat,
+  BlockFormat,
+  FormatVars,
+  InlineFormat,
+} from "./FormatTypes";
+import * as FormatUtils from "./FormatUtils";
+import * as Hooks from "./Hooks";
+import * as ListItemFormat from "./ListItemFormat";
+import * as MatchFormat from "./MatchFormat";
+import * as MergeFormats from "./MergeFormats";
+import * as NormalizeTagOrder from "./NormalizeTagOrder";
 
 const each = Tools.each;
 
-const canFormatBR = (editor: Editor, format: ApplyFormat, node: HTMLBRElement, parentName: string) => {
+const canFormatBR = (
+  editor: Editor,
+  format: ApplyFormat,
+  node: HTMLBRElement,
+  parentName: string
+) => {
   // TINY-6483: Can format 'br' if it is contained in a valid empty block and an inline format is being applied
-  if (Options.canFormatEmptyLines(editor) && FormatUtils.isInlineFormat(format) && node.parentNode) {
+  if (
+    Options.canFormatEmptyLines(editor) &&
+    FormatUtils.isInlineFormat(format) &&
+    node.parentNode
+  ) {
     const validBRParentElements = getTextRootBlockElements(editor.schema);
     // If a caret node is present, the format should apply to that, not the br (applicable to collapsed selections)
-    const hasCaretNodeSibling = PredicateExists.sibling(SugarElement.fromDom(node), (sibling) => isCaretNode(sibling.dom));
-    return Obj.hasNonNullableKey(validBRParentElements, parentName) && Empty.isEmptyNode(editor.schema, node.parentNode, { skipBogus: false, includeZwsp: true }) && !hasCaretNodeSibling;
+    const hasCaretNodeSibling = PredicateExists.sibling(
+      SugarElement.fromDom(node),
+      (sibling) => isCaretNode(sibling.dom)
+    );
+    return (
+      Obj.hasNonNullableKey(validBRParentElements, parentName) &&
+      Empty.isEmptyNode(editor.schema, node.parentNode, {
+        skipBogus: false,
+        includeZwsp: true,
+      }) &&
+      !hasCaretNodeSibling
+    );
   } else {
     return false;
   }
 };
 
-const applyFormatAction = (ed: Editor, name: string, vars?: FormatVars, node?: Node | RangeLikeObject | null): void => {
+const applyFormatAction = (
+  ed: Editor,
+  name: string,
+  vars?: FormatVars,
+  node?: Node | RangeLikeObject | null
+): void => {
   const formatList = ed.formatter.get(name) as ApplyFormat[];
   const format = formatList[0];
   const isCollapsed = !node && ed.selection.isCollapsed();
@@ -60,17 +89,26 @@ const applyFormatAction = (ed: Editor, name: string, vars?: FormatVars, node?: N
       }
 
       // Check if the node is nonediatble and if the format can override noneditable node
-      if (dom.getContentEditable(node) === 'false' && !format.ceFalseOverride) {
+      if (dom.getContentEditable(node) === "false" && !format.ceFalseOverride) {
         return true;
       }
 
       // Check collapsed state if it exists
-      if (Type.isNonNullable(format.collapsed) && format.collapsed !== isCollapsed) {
+      if (
+        Type.isNonNullable(format.collapsed) &&
+        format.collapsed !== isCollapsed
+      ) {
         return true;
       }
 
       if (dom.is(node, format.selector) && !isCaretNode(node)) {
-        ApplyElementFormat.setElementFormat(ed, node as Element, format, vars, node);
+        ApplyElementFormat.setElementFormat(
+          ed,
+          node as Element,
+          format,
+          vars,
+          node
+        );
         found = true;
         return false;
       }
@@ -81,7 +119,9 @@ const applyFormatAction = (ed: Editor, name: string, vars?: FormatVars, node?: N
     return found;
   };
 
-  const createWrapElement = (wrapName: string | undefined): HTMLElement | null => {
+  const createWrapElement = (
+    wrapName: string | undefined
+  ): HTMLElement | null => {
     if (Type.isString(wrapName)) {
       const wrapElm = dom.create(wrapName);
       ApplyElementFormat.setElementFormat(ed, wrapElm, format, vars, node);
@@ -91,18 +131,28 @@ const applyFormatAction = (ed: Editor, name: string, vars?: FormatVars, node?: N
     }
   };
 
-  const applyRngStyle = (dom: DOMUtils, rng: RangeLikeObject, nodeSpecific: boolean) => {
+  const applyRngStyle = (
+    dom: DOMUtils,
+    rng: RangeLikeObject,
+    nodeSpecific: boolean
+  ) => {
     const newWrappers: Element[] = [];
     let contentEditable = true;
 
     // Setup wrapper element
-    const wrapName: string | undefined = (format as InlineFormat).inline || (format as BlockFormat).block;
+    const wrapName: string | undefined =
+      (format as InlineFormat).inline || (format as BlockFormat).block;
     const wrapElm = createWrapElement(wrapName);
 
     const isMatchingWrappingBlock = (node: Node) =>
-      FormatUtils.isWrappingBlockFormat(format) && MatchFormat.matchNode(ed, node, name, vars);
+      FormatUtils.isWrappingBlockFormat(format) &&
+      MatchFormat.matchNode(ed, node, name, vars);
 
-    const canRenameBlock = (node: Node, parentName: string, isEditableDescendant: boolean) => {
+    const canRenameBlock = (
+      node: Node,
+      parentName: string,
+      isEditableDescendant: boolean
+    ) => {
       const isValidBlockFormatForNode =
         FormatUtils.isNonWrappingBlockFormat(format) &&
         FormatUtils.isTextBlock(ed.schema, node) &&
@@ -110,16 +160,29 @@ const applyFormatAction = (ed: Editor, name: string, vars?: FormatVars, node?: N
       return isEditableDescendant && isValidBlockFormatForNode;
     };
 
-    const canWrapNode = (node: Node, parentName: string, isEditableDescendant: boolean, isWrappableNoneditableElm: boolean) => {
+    const canWrapNode = (
+      node: Node,
+      parentName: string,
+      isEditableDescendant: boolean,
+      isWrappableNoneditableElm: boolean
+    ) => {
       const nodeName = node.nodeName.toLowerCase();
       const isValidWrapNode =
         FormatUtils.isValid(ed, wrapName, nodeName) &&
         FormatUtils.isValid(ed, parentName, wrapName);
       // If it is not node specific, it means that it was not passed into 'formatter.apply` and is within the editor selection
-      const isZwsp = !nodeSpecific && NodeType.isText(node) && Zwsp.isZwsp(node.data);
+      const isZwsp =
+        !nodeSpecific && NodeType.isText(node) && Zwsp.isZwsp(node.data);
       const isCaret = isCaretNode(node);
-      const isCorrectFormatForNode = !FormatUtils.isInlineFormat(format) || !dom.isBlock(node);
-      return (isEditableDescendant || isWrappableNoneditableElm) && isValidWrapNode && !isZwsp && !isCaret && isCorrectFormatForNode;
+      const isCorrectFormatForNode =
+        !FormatUtils.isInlineFormat(format) || !dom.isBlock(node);
+      return (
+        (isEditableDescendant || isWrappableNoneditableElm) &&
+        isValidWrapNode &&
+        !isZwsp &&
+        !isCaret &&
+        isCorrectFormatForNode
+      );
     };
 
     RangeWalk.walk(dom, rng, (nodes) => {
@@ -138,12 +201,16 @@ const applyFormatAction = (ed: Editor, name: string, vars?: FormatVars, node?: N
         const contentEditableValue = dom.getContentEditable(node);
         if (Type.isNonNullable(contentEditableValue)) {
           lastContentEditable = contentEditable;
-          contentEditable = contentEditableValue === 'true';
+          contentEditable = contentEditableValue === "true";
           // Unless the noneditable element is wrappable, we don't want to wrap the container, only it's editable children
           hasContentEditableState = true;
-          isWrappableNoneditableElm = FormatUtils.isWrappableNoneditable(ed, node);
+          isWrappableNoneditableElm = FormatUtils.isWrappableNoneditable(
+            ed,
+            node
+          );
         }
-        const isEditableDescendant = contentEditable && !hasContentEditableState;
+        const isEditableDescendant =
+          contentEditable && !hasContentEditableState;
 
         // Stop wrapping on br elements except when valid
         if (NodeType.isBr(node) && !canFormatBR(ed, format, node, parentName)) {
@@ -172,7 +239,11 @@ const applyFormatAction = (ed: Editor, name: string, vars?: FormatVars, node?: N
           let found = applyNodeStyle(formatList, node);
 
           // TINY-6567/TINY-7393: Include the parent if using an expanded selector format and no match was found for the current node
-          if (!found && Type.isNonNullable(parentNode) && FormatUtils.shouldExpandToSelector(format)) {
+          if (
+            !found &&
+            Type.isNonNullable(parentNode) &&
+            FormatUtils.shouldExpandToSelector(format)
+          ) {
             found = applyNodeStyle(formatList, parentNode);
           }
 
@@ -183,7 +254,15 @@ const applyFormatAction = (ed: Editor, name: string, vars?: FormatVars, node?: N
           }
         }
 
-        if (Type.isNonNullable(wrapElm) && canWrapNode(node, parentName, isEditableDescendant, isWrappableNoneditableElm)) {
+        if (
+          Type.isNonNullable(wrapElm) &&
+          canWrapNode(
+            node,
+            parentName,
+            isEditableDescendant,
+            isWrappableNoneditableElm
+          )
+        ) {
           // Start wrapping
           if (!currentWrapElm) {
             // Wrap the node
@@ -220,8 +299,14 @@ const applyFormatAction = (ed: Editor, name: string, vars?: FormatVars, node?: N
     if (format.links === true) {
       Arr.each(newWrappers, (wrapper) => {
         const process = (target: Node) => {
-          if (target.nodeName === 'A') {
-            ApplyElementFormat.setElementFormat(ed, target as HTMLAnchorElement, format, vars, node);
+          if (target.nodeName === "A") {
+            ApplyElementFormat.setElementFormat(
+              ed,
+              target as HTMLAnchorElement,
+              format,
+              vars,
+              node
+            );
           }
 
           Arr.each(Arr.from(target.childNodes), process);
@@ -231,7 +316,11 @@ const applyFormatAction = (ed: Editor, name: string, vars?: FormatVars, node?: N
       });
     }
 
-    NormalizeTagOrder.normalizeFontSizeElementsAfterApply(ed, name, SugarElements.fromDom(newWrappers));
+    NormalizeTagOrder.normalizeFontSizeElementsAfterApply(
+      ed,
+      name,
+      SugarElements.fromDom(newWrappers)
+    );
 
     // Cleanup
     Arr.each(newWrappers, (node) => {
@@ -239,7 +328,10 @@ const applyFormatAction = (ed: Editor, name: string, vars?: FormatVars, node?: N
         let count = 0;
 
         Arr.each(node.childNodes, (node) => {
-          if (!FormatUtils.isEmptyTextNode(node) && !Bookmarks.isBookmarkNode(node)) {
+          if (
+            !FormatUtils.isEmptyTextNode(node) &&
+            !Bookmarks.isBookmarkNode(node)
+          ) {
             count++;
           }
         });
@@ -249,16 +341,24 @@ const applyFormatAction = (ed: Editor, name: string, vars?: FormatVars, node?: N
 
       const mergeStyles = (node: Element): Element => {
         // Check if a child was found and of the same type as the current node
-        const childElement = Arr.find(node.childNodes, FormatUtils.isElementNode)
-          .filter((child) => dom.getContentEditable(child) !== 'false' && MatchFormat.matchName(dom, child, format));
-        return childElement.map((child) => {
-          const clone = dom.clone(child, false) as Element;
-          ApplyElementFormat.setElementFormat(ed, clone, format, vars, node);
+        const childElement = Arr.find(
+          node.childNodes,
+          FormatUtils.isElementNode
+        ).filter(
+          (child) =>
+            dom.getContentEditable(child) !== "false" &&
+            MatchFormat.matchName(dom, child, format)
+        );
+        return childElement
+          .map((child) => {
+            const clone = dom.clone(child, false) as Element;
+            ApplyElementFormat.setElementFormat(ed, clone, format, vars, node);
 
-          dom.replace(clone, node, true);
-          dom.remove(child, true);
-          return clone;
-        }).getOr(node);
+            dom.replace(clone, node, true);
+            dom.remove(child, true);
+            return clone;
+          })
+          .getOr(node);
       };
 
       const childCount = getChildCount(node);
@@ -271,7 +371,10 @@ const applyFormatAction = (ed: Editor, name: string, vars?: FormatVars, node?: N
         return;
       }
 
-      if (FormatUtils.isInlineFormat(format) || FormatUtils.isBlockFormat(format) && format.wrapper) {
+      if (
+        FormatUtils.isInlineFormat(format) ||
+        (FormatUtils.isBlockFormat(format) && format.wrapper)
+      ) {
         // Merges the current node with it's children of similar type to reduce the number of elements
         if (!format.exact && childCount === 1) {
           node = mergeStyles(node);
@@ -289,7 +392,10 @@ const applyFormatAction = (ed: Editor, name: string, vars?: FormatVars, node?: N
 
   // TODO: TINY-9142: Remove this to make nested noneditable formatting work
   const targetNode = FormatUtils.isNode(node) ? node : selection.getNode();
-  if (dom.getContentEditable(targetNode) === 'false' && !FormatUtils.isWrappableNoneditable(ed, targetNode)) {
+  if (
+    dom.getContentEditable(targetNode) === "false" &&
+    !FormatUtils.isWrappableNoneditable(ed, targetNode)
+  ) {
     // node variable is used by other functions above in the same scope so need to set it here
     node = targetNode;
     applyNodeStyle(formatList, node);
@@ -310,7 +416,11 @@ const applyFormatAction = (ed: Editor, name: string, vars?: FormatVars, node?: N
         applyRngStyle(dom, node, true);
       }
     } else {
-      if (!isCollapsed || !FormatUtils.isInlineFormat(format) || TableCellSelection.getCellsFromEditor(ed).length) {
+      if (
+        !isCollapsed ||
+        !FormatUtils.isInlineFormat(format) ||
+        TableCellSelection.getCellsFromEditor(ed).length
+      ) {
         // Apply formatting to selection
         selection.setRng(RangeNormalizer.normalize(selection.getRng()));
 
@@ -318,7 +428,9 @@ const applyFormatAction = (ed: Editor, name: string, vars?: FormatVars, node?: N
           ed,
           () => {
             SelectionUtils.runOnRanges(ed, (selectionRng, fake) => {
-              const expandedRng = fake ? selectionRng : ExpandRange.expandRng(dom, selectionRng, formatList);
+              const expandedRng = fake
+                ? selectionRng
+                : ExpandRange.expandRng(dom, selectionRng, formatList);
               applyRngStyle(dom, expandedRng, false);
             });
           },
@@ -330,9 +442,20 @@ const applyFormatAction = (ed: Editor, name: string, vars?: FormatVars, node?: N
         CaretFormat.applyCaretFormat(ed, name, vars);
       }
 
-      ListItemFormat.getExpandedListItemFormat(ed.formatter, name).each((liFmt) => {
-        Arr.each(ListItemFormat.getFullySelectedListItems(ed.selection), (li) => ApplyElementFormat.applyStyles(dom, li, liFmt as ApplyFormat, vars));
-      });
+      ListItemFormat.getExpandedListItemFormat(ed.formatter, name).each(
+        (liFmt) => {
+          Arr.each(
+            ListItemFormat.getFullySelectedListItems(ed.selection),
+            (li) =>
+              ApplyElementFormat.applyStyles(
+                dom,
+                li,
+                liFmt as ApplyFormat,
+                vars
+              )
+          );
+        }
+      );
     }
 
     Hooks.postProcess(name, ed);
@@ -341,9 +464,13 @@ const applyFormatAction = (ed: Editor, name: string, vars?: FormatVars, node?: N
   Events.fireFormatApply(ed, name, node, vars);
 };
 
-export const applyFormat = (editor: Editor, name: string, vars?: FormatVars, node?: Node | RangeLikeObject | null): void => {
+export const applyFormat = (
+  editor: Editor,
+  name: string,
+  vars?: FormatVars,
+  node?: Node | RangeLikeObject | null
+): void => {
   if (node || editor.selection.isEditable()) {
     applyFormatAction(editor, name, vars, node);
   }
 };
-

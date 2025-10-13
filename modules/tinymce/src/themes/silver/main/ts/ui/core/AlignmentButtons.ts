@@ -1,15 +1,39 @@
-import { Arr } from '@ephox/katamari';
+import { Arr } from "avada-ephox-katamari";
 
-import type Editor from 'tinymce/core/api/Editor';
+import type Editor from "tinymce/core/api/Editor";
 
-import { onActionExecCommand, onSetupEditableToggle, onSetupStateToggle } from './ControlUtils';
+import {
+  onActionExecCommand,
+  onSetupEditableToggle,
+  onSetupStateToggle,
+} from "./ControlUtils";
 
 const register = (editor: Editor): void => {
   const alignToolbarButtons = [
-    { name: 'alignleft', text: 'Align left', cmd: 'JustifyLeft', icon: 'align-left' },
-    { name: 'aligncenter', text: 'Align center', cmd: 'JustifyCenter', icon: 'align-center' },
-    { name: 'alignright', text: 'Align right', cmd: 'JustifyRight', icon: 'align-right' },
-    { name: 'alignjustify', text: 'Justify', cmd: 'JustifyFull', icon: 'align-justify' }
+    {
+      name: "alignleft",
+      text: "Align left",
+      cmd: "JustifyLeft",
+      icon: "align-left",
+    },
+    {
+      name: "aligncenter",
+      text: "Align center",
+      cmd: "JustifyCenter",
+      icon: "align-center",
+    },
+    {
+      name: "alignright",
+      text: "Align right",
+      cmd: "JustifyRight",
+      icon: "align-right",
+    },
+    {
+      name: "alignjustify",
+      text: "Justify",
+      cmd: "JustifyFull",
+      icon: "align-justify",
+    },
   ];
 
   Arr.each(alignToolbarButtons, (item) => {
@@ -17,18 +41,16 @@ const register = (editor: Editor): void => {
       tooltip: item.text,
       icon: item.icon,
       onAction: onActionExecCommand(editor, item.cmd),
-      onSetup: onSetupStateToggle(editor, item.name)
+      onSetup: onSetupStateToggle(editor, item.name),
     });
   });
 
-  editor.ui.registry.addButton('alignnone', {
-    tooltip: 'No alignment',
-    icon: 'align-none',
+  editor.ui.registry.addButton("alignnone", {
+    tooltip: "No alignment",
+    icon: "align-none",
     onSetup: onSetupEditableToggle(editor),
-    onAction: onActionExecCommand(editor, 'JustifyNone')
+    onAction: onActionExecCommand(editor, "JustifyNone"),
   });
 };
 
-export {
-  register
-};
+export { register };

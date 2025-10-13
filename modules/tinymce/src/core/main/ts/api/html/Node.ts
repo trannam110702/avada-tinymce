@@ -1,24 +1,30 @@
-import { Obj, Type } from '@ephox/katamari';
+import { Obj, Type } from "avada-ephox-katamari";
 
-import { isWhitespaceText } from '../../text/Whitespace';
+import { isWhitespaceText } from "../../text/Whitespace";
 
-import type { SchemaMap } from './Schema';
+import type { SchemaMap } from "./Schema";
 
-export type Attributes = Array<{ name: string; value: string }> & { map: Record<string, string> };
+export type Attributes = Array<{ name: string; value: string }> & {
+  map: Record<string, string>;
+};
 
 const typeLookup: Record<string, number> = {
-  '#text': 3,
-  '#comment': 8,
-  '#cdata': 4,
-  '#pi': 7,
-  '#doctype': 10,
-  '#document-fragment': 11
+  "#text": 3,
+  "#comment": 8,
+  "#cdata": 4,
+  "#pi": 7,
+  "#doctype": 10,
+  "#document-fragment": 11,
 };
 
 // Walks the tree left/right
-const walk = (node: AstNode, root: AstNode | null, prev?: boolean): AstNode | null | undefined => {
-  const startName = prev ? 'lastChild' : 'firstChild';
-  const siblingName = prev ? 'prev' : 'next';
+const walk = (
+  node: AstNode,
+  root: AstNode | null,
+  prev?: boolean
+): AstNode | null | undefined => {
+  const startName = prev ? "lastChild" : "firstChild";
+  const siblingName = prev ? "prev" : "next";
 
   // Walk into nodes if it has a start
   if (node[startName]) {
@@ -34,7 +40,11 @@ const walk = (node: AstNode, root: AstNode | null, prev?: boolean): AstNode | nu
     }
 
     // Walk up the parents to look for siblings
-    for (let parent = node.parent; parent && parent !== root; parent = parent.parent) {
+    for (
+      let parent = node.parent;
+      parent && parent !== root;
+      parent = parent.parent
+    ) {
       sibling = parent[siblingName];
 
       if (sibling) {
@@ -47,7 +57,7 @@ const walk = (node: AstNode, root: AstNode | null, prev?: boolean): AstNode | nu
 };
 
 const isEmptyTextNode = (node: AstNode) => {
-  const text = node.value ?? '';
+  const text = node.value ?? "";
 
   // Non whitespace content
   if (!isWhitespaceText(text)) {
@@ -56,7 +66,11 @@ const isEmptyTextNode = (node: AstNode) => {
 
   // Parent is not a span and only spaces or is a span but has styles
   const parentNode = node.parent;
-  if (parentNode && (parentNode.name !== 'span' || parentNode.attr('style')) && /^[ ]+$/.test(text)) {
+  if (
+    parentNode &&
+    (parentNode.name !== "span" || parentNode.attr("style")) &&
+    /^[ ]+$/.test(text)
+  ) {
     return false;
   }
 
@@ -65,8 +79,14 @@ const isEmptyTextNode = (node: AstNode) => {
 
 // Check if node contains data-bookmark attribute, name attribute, id attribute or is a named anchor
 const isNonEmptyElement = (node: AstNode) => {
-  const isNamedAnchor = node.name === 'a' && !node.attr('href') && node.attr('id');
-  return (node.attr('name') || (node.attr('id') && !node.firstChild) || node.attr('data-mce-bookmark') || isNamedAnchor);
+  const isNamedAnchor =
+    node.name === "a" && !node.attr("href") && node.attr("id");
+  return (
+    node.attr("name") ||
+    (node.attr("id") && !node.firstChild) ||
+    node.attr("data-mce-bookmark") ||
+    isNamedAnchor
+  );
 };
 
 export interface AstNodeConstructor {
@@ -173,10 +193,18 @@ class AstNode {
    * console.log(someNode.attr('name')); // Gets an attribute
    * someNode.attr('name', null); // Removes an attribute
    */
-  public attr(name: string, value: string | null | undefined): AstNode | undefined;
-  public attr(name: Record<string, string | null | undefined> | undefined): AstNode | undefined;
+  public attr(
+    name: string,
+    value: string | null | undefined
+  ): AstNode | undefined;
+  public attr(
+    name: Record<string, string | null | undefined> | undefined
+  ): AstNode | undefined;
   public attr(name: string): string | undefined;
-  public attr(name?: string | Record<string, string | null | undefined>, value?: string | null): string | AstNode | undefined {
+  public attr(
+    name?: string | Record<string, string | null | undefined>,
+    value?: string | null
+  ): string | AstNode | undefined {
     const self = this;
 
     if (!Type.isString(name)) {
@@ -257,8 +285,11 @@ class AstNode {
         const selfAttr = selfAttrs[i];
 
         // Clone everything except id
-        if (selfAttr.name !== 'id') {
-          cloneAttrs[cloneAttrs.length] = { name: selfAttr.name, value: selfAttr.value };
+        if (selfAttr.name !== "id") {
+          cloneAttrs[cloneAttrs.length] = {
+            name: selfAttr.name,
+            value: selfAttr.value,
+          };
           cloneAttrs.map[selfAttr.name] = selfAttr.value;
         }
       }
@@ -299,7 +330,7 @@ class AstNode {
   public unwrap(): void {
     const self = this;
 
-    for (let node = self.firstChild; node;) {
+    for (let node = self.firstChild; node; ) {
       const next = node.next;
       self.insert(node, self, true);
       node = next;
@@ -317,7 +348,10 @@ class AstNode {
    * node.remove();
    */
   public remove(): AstNode {
-    const self = this, parent = self.parent, next = self.next, prev = self.prev;
+    const self = this,
+      parent = self.parent,
+      next = self.next,
+      prev = self.prev;
 
     if (parent) {
       if (parent.firstChild === self) {
@@ -388,7 +422,6 @@ class AstNode {
    * parentNode.insert(newChildNode, oldChildNode);
    */
   public insert(node: AstNode, refNode: AstNode, before?: boolean): AstNode {
-
     if (node.parent) {
       node.remove();
     }
@@ -473,7 +506,11 @@ class AstNode {
       const nodes = [];
 
       // Collect the children
-      for (let node: AstNode | null | undefined = self.firstChild; node; node = walk(node, self)) {
+      for (
+        let node: AstNode | null | undefined = self.firstChild;
+        node;
+        node = walk(node, self)
+      ) {
         nodes.push(node);
       }
 
@@ -481,7 +518,12 @@ class AstNode {
       let i = nodes.length;
       while (i--) {
         const node = nodes[i];
-        node.parent = node.firstChild = node.lastChild = node.next = node.prev = null;
+        node.parent =
+          node.firstChild =
+          node.lastChild =
+          node.next =
+          node.prev =
+            null;
       }
     }
 
@@ -501,7 +543,11 @@ class AstNode {
    * @example
    * node.isEmpty({ img: true });
    */
-  public isEmpty(elements: SchemaMap, whitespace: SchemaMap = {}, predicate?: (node: AstNode) => boolean): boolean {
+  public isEmpty(
+    elements: SchemaMap,
+    whitespace: SchemaMap = {},
+    predicate?: (node: AstNode) => boolean
+  ): boolean {
     const self = this;
     let node = self.firstChild;
 
@@ -513,7 +559,7 @@ class AstNode {
       do {
         if (node.type === 1) {
           // Ignore bogus elements
-          if (node.attr('data-mce-bogus')) {
+          if (node.attr("data-mce-bogus")) {
             continue;
           }
 
@@ -538,7 +584,12 @@ class AstNode {
         }
 
         // Keep whitespace preserve elements
-        if (node.type === 3 && node.parent && whitespace[node.parent.name] && isWhitespaceText(node.value ?? '')) {
+        if (
+          node.type === 3 &&
+          node.parent &&
+          whitespace[node.parent.name] &&
+          isWhitespaceText(node.value ?? "")
+        ) {
           return false;
         }
 

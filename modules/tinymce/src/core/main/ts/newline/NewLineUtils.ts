@@ -1,22 +1,40 @@
-import { Arr, Fun, Obj, Optional, Optionals, Unicode } from '@ephox/katamari';
-import { DomDescent } from '@ephox/phoenix';
-import { Css, Insert, PredicateFind, SugarElement, SugarNode } from '@ephox/sugar';
+import {
+  Arr,
+  Fun,
+  Obj,
+  Optional,
+  Optionals,
+  Unicode,
+} from "avada-ephox-katamari";
+import { DomDescent } from "@ephox/phoenix";
+import {
+  Css,
+  Insert,
+  PredicateFind,
+  SugarElement,
+  SugarNode,
+} from "@ephox/sugar";
 
-import type DOMUtils from '../api/dom/DOMUtils';
-import DomTreeWalker from '../api/dom/TreeWalker';
-import type Editor from '../api/Editor';
-import * as Options from '../api/Options';
-import * as Bookmarks from '../bookmark/Bookmarks';
-import * as ElementType from '../dom/ElementType';
-import * as NodeType from '../dom/NodeType';
-import * as ScrollIntoView from '../dom/ScrollIntoView';
-import { isCaretNode } from '../fmt/FormatContainer';
+import type DOMUtils from "../api/dom/DOMUtils";
+import DomTreeWalker from "../api/dom/TreeWalker";
+import type Editor from "../api/Editor";
+import * as Options from "../api/Options";
+import * as Bookmarks from "../bookmark/Bookmarks";
+import * as ElementType from "../dom/ElementType";
+import * as NodeType from "../dom/NodeType";
+import * as ScrollIntoView from "../dom/ScrollIntoView";
+import { isCaretNode } from "../fmt/FormatContainer";
 
-import * as ReduceNestedFonts from './ReduceNestedFonts';
+import * as ReduceNestedFonts from "./ReduceNestedFonts";
 
-const firstNonWhiteSpaceNodeSibling = (node: Node | null): Optional<SugarElement<Node>> => {
+const firstNonWhiteSpaceNodeSibling = (
+  node: Node | null
+): Optional<SugarElement<Node>> => {
   while (node) {
-    if (NodeType.isElement(node) || (NodeType.isText(node) && node.data && /[\r\n\s]/.test(node.data))) {
+    if (
+      NodeType.isElement(node) ||
+      (NodeType.isText(node) && node.data && /[\r\n\s]/.test(node.data))
+    ) {
       return Optional.from(SugarElement.fromDom(node));
     }
 
@@ -28,7 +46,8 @@ const firstNonWhiteSpaceNodeSibling = (node: Node | null): Optional<SugarElement
 
 const moveToCaretPosition = (editor: Editor, root: Node): void => {
   const dom = editor.dom;
-  const moveCaretBeforeOnEnterElementsMap = editor.schema.getMoveCaretBeforeOnEnterElements();
+  const moveCaretBeforeOnEnterElementsMap =
+    editor.schema.getMoveCaretBeforeOnEnterElements();
 
   if (!root) {
     return;
@@ -36,7 +55,8 @@ const moveToCaretPosition = (editor: Editor, root: Node): void => {
 
   if (/^(LI|DT|DD)$/.test(root.nodeName)) {
     const isList = (e: SugarElement) => /^(ul|ol|dl)$/.test(SugarNode.name(e));
-    const findFirstList = (e: SugarElement) => isList(e) ? Optional.from(e) : PredicateFind.descendant(e, isList);
+    const findFirstList = (e: SugarElement) =>
+      isList(e) ? Optional.from(e) : PredicateFind.descendant(e, isList);
     const isEmpty = (e: SugarElement) => dom.isEmpty(e.dom);
 
     firstNonWhiteSpaceNodeSibling(root.firstChild).each((firstChild) => {
@@ -104,14 +124,21 @@ const moveToCaretPosition = (editor: Editor, root: Node): void => {
   ScrollIntoView.scrollRangeIntoView(editor, rng);
 };
 
-const getEditableRoot = (dom: DOMUtils, node: Node): HTMLElement | undefined => {
+const getEditableRoot = (
+  dom: DOMUtils,
+  node: Node
+): HTMLElement | undefined => {
   const root = dom.getRoot();
   let editableRoot: HTMLElement | undefined;
 
   // Get all parents until we hit a non editable parent or the root
   let parent: Node | null = node;
-  while (parent !== root && parent && dom.getContentEditable(parent) !== 'false') {
-    if (dom.getContentEditable(parent) === 'true') {
+  while (
+    parent !== root &&
+    parent &&
+    dom.getContentEditable(parent) !== "false"
+  ) {
+    if (dom.getContentEditable(parent) === "true") {
       editableRoot = parent as HTMLElement;
       break;
     }
@@ -123,29 +150,34 @@ const getEditableRoot = (dom: DOMUtils, node: Node): HTMLElement | undefined => 
 };
 
 const getParentBlock = (editor: Editor): Optional<Element> => {
-  return Optional.from(editor.dom.getParent(editor.selection.getStart(true), editor.dom.isBlock));
-};
-
-const getParentBlockName = (editor: Editor): string => {
-  return getParentBlock(editor).fold(
-    Fun.constant(''),
-    (parentBlock) => {
-      return parentBlock.nodeName.toUpperCase();
-    }
+  return Optional.from(
+    editor.dom.getParent(editor.selection.getStart(true), editor.dom.isBlock)
   );
 };
 
+const getParentBlockName = (editor: Editor): string => {
+  return getParentBlock(editor).fold(Fun.constant(""), (parentBlock) => {
+    return parentBlock.nodeName.toUpperCase();
+  });
+};
+
 const isListItemParentBlock = (editor: Editor): boolean => {
-  return getParentBlock(editor).filter((elm) => {
-    return ElementType.isListItem(SugarElement.fromDom(elm));
-  }).isSome();
+  return getParentBlock(editor)
+    .filter((elm) => {
+      return ElementType.isListItem(SugarElement.fromDom(elm));
+    })
+    .isSome();
 };
 
 const emptyBlock = (elm: Element): void => {
   elm.innerHTML = '<br data-mce-bogus="1">';
 };
 
-const applyAttributes = (editor: Editor, node: Element, forcedRootBlockAttrs: Record<string, string>) => {
+const applyAttributes = (
+  editor: Editor,
+  node: Element,
+  forcedRootBlockAttrs: Record<string, string>
+) => {
   const dom = editor.dom;
 
   // Merge and apply style attribute
@@ -158,17 +190,32 @@ const applyAttributes = (editor: Editor, node: Element, forcedRootBlockAttrs: Re
     });
 
   // Merge and apply class attribute
-  const attrClassesOpt = Optional.from(forcedRootBlockAttrs.class).map((attrClasses) => attrClasses.split(/\s+/));
-  const currentClassesOpt = Optional.from(node.className).map((currentClasses) => Arr.filter(currentClasses.split(/\s+/), (clazz) => clazz !== ''));
-  Optionals.lift2(attrClassesOpt, currentClassesOpt, (attrClasses, currentClasses) => {
-    const filteredClasses = Arr.filter(currentClasses, (clazz) => !Arr.contains(attrClasses, clazz));
-    const newClasses = [ ...attrClasses, ...filteredClasses ];
-    dom.setAttrib(node, 'class', newClasses.join(' '));
-  });
+  const attrClassesOpt = Optional.from(forcedRootBlockAttrs.class).map(
+    (attrClasses) => attrClasses.split(/\s+/)
+  );
+  const currentClassesOpt = Optional.from(node.className).map(
+    (currentClasses) =>
+      Arr.filter(currentClasses.split(/\s+/), (clazz) => clazz !== "")
+  );
+  Optionals.lift2(
+    attrClassesOpt,
+    currentClassesOpt,
+    (attrClasses, currentClasses) => {
+      const filteredClasses = Arr.filter(
+        currentClasses,
+        (clazz) => !Arr.contains(attrClasses, clazz)
+      );
+      const newClasses = [...attrClasses, ...filteredClasses];
+      dom.setAttrib(node, "class", newClasses.join(" "));
+    }
+  );
 
   // Apply any remaining forced root block attributes
-  const appliedAttrs = [ 'style', 'class' ];
-  const remainingAttrs = Obj.filter(forcedRootBlockAttrs, (_, attrs) => !Arr.contains(appliedAttrs, attrs));
+  const appliedAttrs = ["style", "class"];
+  const remainingAttrs = Obj.filter(
+    forcedRootBlockAttrs,
+    (_, attrs) => !Arr.contains(appliedAttrs, attrs)
+  );
   dom.setAttribs(node, remainingAttrs);
 };
 
@@ -195,12 +242,12 @@ const createNewBlock = (
   const dom = editor.dom;
   const schema = editor.schema;
   const newBlockName = Options.getForcedRootBlock(editor);
-  const parentBlockName = parentBlock ? parentBlock.nodeName.toUpperCase() : ''; // IE < 9 & HTML5
+  const parentBlockName = parentBlock ? parentBlock.nodeName.toUpperCase() : ""; // IE < 9 & HTML5
   let node: Node | null = container;
   const textInlineElements = schema.getTextInlineElements();
 
   let block: Element;
-  if (name || parentBlockName === 'TABLE' || parentBlockName === 'HR') {
+  if (name || parentBlockName === "TABLE" || parentBlockName === "HR") {
     block = dom.create(name || newBlockName, styles || {});
   } else {
     block = parentBlock.cloneNode(false) as Element;
@@ -209,8 +256,8 @@ const createNewBlock = (
   let caretNode = block;
 
   if (!keepStyles) {
-    dom.setAttrib(block, 'style', null); // wipe out any styles that came over with the block
-    dom.setAttrib(block, 'class', null);
+    dom.setAttrib(block, "style", null); // wipe out any styles that came over with the block
+    dom.setAttrib(block, "class", null);
   } else {
     // Clone any parent styles
     do {
@@ -221,7 +268,7 @@ const createNewBlock = (
         }
 
         const clonedNode = node.cloneNode(false) as Element;
-        dom.setAttrib(clonedNode, 'id', ''); // Remove ID since it needs to be document unique
+        dom.setAttrib(clonedNode, "id", ""); // Remove ID since it needs to be document unique
 
         if (block.hasChildNodes()) {
           clonedNode.appendChild(block.firstChild as Node);
@@ -251,5 +298,5 @@ export {
   isListItemParentBlock,
   createNewBlock,
   setForcedBlockAttrs,
-  emptyBlock
+  emptyBlock,
 };

@@ -1,24 +1,23 @@
-import { Arr, Cell, Optional, Throttler } from '@ephox/katamari';
+import { Arr, Cell, Optional, Throttler } from "avada-ephox-katamari";
 
-import type Editor from 'tinymce/core/api/Editor';
-import type { Dialog } from 'tinymce/core/api/ui/Ui';
+import type Editor from "tinymce/core/api/Editor";
+import type { Dialog } from "tinymce/core/api/ui/Ui";
 
-import { insertEmoticon } from '../core/Actions';
-import { ALL_CATEGORY, type EmojiDatabase } from '../core/EmojiDatabase';
-import { emojisFrom } from '../core/Lookup';
+import { insertEmoticon } from "../core/Actions";
+import { ALL_CATEGORY, type EmojiDatabase } from "../core/EmojiDatabase";
+import { emojisFrom } from "../core/Lookup";
 
 interface DialogData {
   readonly pattern: string;
   readonly results: Array<{ value: string; icon: string; text: string }>;
 }
 
-const patternName = 'pattern';
+const patternName = "pattern";
 
 const open = (editor: Editor, database: EmojiDatabase): void => {
-
   const initialState: DialogData = {
-    pattern: '',
-    results: emojisFrom(database.listAll(), '', Optional.some(300))
+    pattern: "",
+    results: emojisFrom(database.listAll(), "", Optional.some(300)),
   };
 
   const currentTab = Cell(ALL_CATEGORY);
@@ -27,9 +26,13 @@ const open = (editor: Editor, database: EmojiDatabase): void => {
     const dialogData = dialogApi.getData();
     const category = currentTab.get();
     const candidates = database.listCategory(category);
-    const results = emojisFrom(candidates, dialogData[patternName], category === ALL_CATEGORY ? Optional.some(300) : Optional.none());
+    const results = emojisFrom(
+      candidates,
+      dialogData[patternName],
+      category === ALL_CATEGORY ? Optional.some(300) : Optional.none()
+    );
     dialogApi.setData({
-      results
+      results,
     });
   };
 
@@ -38,31 +41,31 @@ const open = (editor: Editor, database: EmojiDatabase): void => {
   }, 200);
 
   const searchField: Dialog.BodyComponentSpec = {
-    label: 'Search',
-    type: 'input',
-    name: patternName
+    label: "Search",
+    type: "input",
+    name: patternName,
   };
 
   const resultsField: Dialog.BodyComponentSpec = {
-    type: 'collection',
-    name: 'results'
+    type: "collection",
+    name: "results",
     // TODO TINY-3229 implement collection columns properly
     // columns: 'auto'
   };
 
   const getInitialState = (): Dialog.DialogSpec<DialogData> => {
     const body: Dialog.TabPanelSpec = {
-      type: 'tabpanel',
+      type: "tabpanel",
       // All tabs have the same fields.
       tabs: Arr.map(database.listCategories(), (cat) => ({
         title: cat,
         name: cat,
-        items: [ searchField, resultsField ]
-      }))
+        items: [searchField, resultsField],
+      })),
     };
     return {
-      title: 'Emojis',
-      size: 'normal',
+      title: "Emojis",
+      size: "normal",
       body,
       initialData: initialState,
       onTabChange: (dialogApi, details) => {
@@ -71,18 +74,18 @@ const open = (editor: Editor, database: EmojiDatabase): void => {
       },
       onChange: updateFilter.throttle,
       onAction: (dialogApi, actionData) => {
-        if (actionData.name === 'results') {
+        if (actionData.name === "results") {
           insertEmoticon(editor, actionData.value);
           dialogApi.close();
         }
       },
       buttons: [
         {
-          type: 'cancel',
-          text: 'Close',
-          primary: true
-        }
-      ]
+          type: "cancel",
+          text: "Close",
+          primary: true,
+        },
+      ],
     };
   };
 
@@ -91,44 +94,45 @@ const open = (editor: Editor, database: EmojiDatabase): void => {
   dialogApi.focus(patternName);
 
   if (!database.hasLoaded()) {
-    dialogApi.block('Loading emojis...');
-    database.waitForLoad().then(() => {
-      dialogApi.redial(getInitialState());
-      updateFilter.throttle(dialogApi);
-      dialogApi.focus(patternName);
-      dialogApi.unblock();
-    }).catch((_err) => {
-      dialogApi.redial({
-        title: 'Emojis',
-        body: {
-          type: 'panel',
-          items: [
+    dialogApi.block("Loading emojis...");
+    database
+      .waitForLoad()
+      .then(() => {
+        dialogApi.redial(getInitialState());
+        updateFilter.throttle(dialogApi);
+        dialogApi.focus(patternName);
+        dialogApi.unblock();
+      })
+      .catch((_err) => {
+        dialogApi.redial({
+          title: "Emojis",
+          body: {
+            type: "panel",
+            items: [
+              {
+                type: "alertbanner",
+                level: "error",
+                icon: "warning",
+                text: "Could not load emojis",
+              },
+            ],
+          },
+          buttons: [
             {
-              type: 'alertbanner',
-              level: 'error',
-              icon: 'warning',
-              text: 'Could not load emojis'
-            }
-          ]
-        },
-        buttons: [
-          {
-            type: 'cancel',
-            text: 'Close',
-            primary: true
-          }
-        ],
-        initialData: {
-          pattern: '',
-          results: []
-        }
+              type: "cancel",
+              text: "Close",
+              primary: true,
+            },
+          ],
+          initialData: {
+            pattern: "",
+            results: [],
+          },
+        });
+        dialogApi.focus(patternName);
+        dialogApi.unblock();
       });
-      dialogApi.focus(patternName);
-      dialogApi.unblock();
-    });
   }
 };
 
-export {
-  open
-};
+export { open };

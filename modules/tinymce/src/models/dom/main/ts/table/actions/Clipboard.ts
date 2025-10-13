@@ -1,4 +1,4 @@
-import { Arr, type Optional } from '@ephox/katamari';
+import { Arr, type Optional } from 'avada-ephox-katamari';
 import { CopySelected, TableFill, TableLookup } from '@ephox/snooker';
 import { Attribute, Css, Insert, InsertAll, Remove, SugarElement, SugarElements, SugarNode, SugarShadowDom } from '@ephox/sugar';
 

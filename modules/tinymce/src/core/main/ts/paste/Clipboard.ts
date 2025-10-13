@@ -1,24 +1,28 @@
-import { DataTransfer, DataTransferContent, DataTransferMode } from '@ephox/dragster';
-import { Arr, type Cell, Strings, Type } from '@ephox/katamari';
+import {
+  DataTransfer,
+  DataTransferContent,
+  DataTransferMode,
+} from "@ephox/dragster";
+import { Arr, type Cell, Strings, Type } from "avada-ephox-katamari";
 
-import type Editor from '../api/Editor';
-import Env from '../api/Env';
-import type { BlobCache, BlobInfo } from '../api/file/BlobCache';
-import type { ParserArgs } from '../api/html/DomParser';
-import * as Options from '../api/Options';
-import Delay from '../api/util/Delay';
-import type { EditorEvent } from '../api/util/EventDispatcher';
-import VK from '../api/util/VK';
-import * as InputEvents from '../events/InputEvents';
-import * as Conversions from '../file/Conversions';
-import * as Whitespace from '../text/Whitespace';
+import type Editor from "../api/Editor";
+import Env from "../api/Env";
+import type { BlobCache, BlobInfo } from "../api/file/BlobCache";
+import type { ParserArgs } from "../api/html/DomParser";
+import * as Options from "../api/Options";
+import Delay from "../api/util/Delay";
+import type { EditorEvent } from "../api/util/EventDispatcher";
+import VK from "../api/util/VK";
+import * as InputEvents from "../events/InputEvents";
+import * as Conversions from "../file/Conversions";
+import * as Whitespace from "../text/Whitespace";
 
-import * as InternalHtml from './InternalHtml';
-import * as Newlines from './Newlines';
-import { type PasteBin, isDefaultPasteBinContent } from './PasteBin';
-import * as PasteUtils from './PasteUtils';
-import * as ProcessFilters from './ProcessFilters';
-import * as SmartPaste from './SmartPaste';
+import * as InternalHtml from "./InternalHtml";
+import * as Newlines from "./Newlines";
+import { type PasteBin, isDefaultPasteBinContent } from "./PasteBin";
+import * as PasteUtils from "./PasteUtils";
+import * as ProcessFilters from "./ProcessFilters";
+import * as SmartPaste from "./SmartPaste";
 
 interface FileResult {
   readonly file: File;
@@ -29,7 +33,7 @@ export interface ClipboardContents {
   [key: string]: string;
 }
 
-const uniqueId = PasteUtils.createIdGenerator('mceclip');
+const uniqueId = PasteUtils.createIdGenerator("mceclip");
 
 const createPasteDataTransfer = (html: string): DataTransfer => {
   const dataTransfer = DataTransfer.createDataTransfer();
@@ -39,16 +43,25 @@ const createPasteDataTransfer = (html: string): DataTransfer => {
   return dataTransfer;
 };
 
-const doPaste = (editor: Editor, content: string, internal: boolean, pasteAsText: boolean, shouldSimulateInputEvent: boolean): void => {
+const doPaste = (
+  editor: Editor,
+  content: string,
+  internal: boolean,
+  pasteAsText: boolean,
+  shouldSimulateInputEvent: boolean
+): void => {
   const res = ProcessFilters.process(editor, content, internal);
   if (!res.cancelled) {
     const content = res.content;
-    const doPasteAction = () => SmartPaste.insertContent(editor, content, pasteAsText);
+    const doPasteAction = () =>
+      SmartPaste.insertContent(editor, content, pasteAsText);
     if (shouldSimulateInputEvent) {
-      const args = InputEvents.fireBeforeInputEvent(editor, 'insertFromPaste', { dataTransfer: createPasteDataTransfer(content) });
+      const args = InputEvents.fireBeforeInputEvent(editor, "insertFromPaste", {
+        dataTransfer: createPasteDataTransfer(content),
+      });
       if (!args.isDefaultPrevented()) {
         doPasteAction();
-        InputEvents.fireInputEvent(editor, 'insertFromPaste');
+        InputEvents.fireInputEvent(editor, "insertFromPaste");
       }
     } else {
       doPasteAction();
@@ -61,35 +74,60 @@ const doPaste = (editor: Editor, content: string, internal: boolean, pasteAsText
  * inserted at the current selection in the editor. It will also fire paste events
  * for custom user filtering.
  */
-const pasteHtml = (editor: Editor, html: string, internalFlag: boolean, shouldSimulateInputEvent: boolean): void => {
+const pasteHtml = (
+  editor: Editor,
+  html: string,
+  internalFlag: boolean,
+  shouldSimulateInputEvent: boolean
+): void => {
   const internal = internalFlag ? internalFlag : InternalHtml.isMarked(html);
-  doPaste(editor, InternalHtml.unmark(html), internal, false, shouldSimulateInputEvent);
+  doPaste(
+    editor,
+    InternalHtml.unmark(html),
+    internal,
+    false,
+    shouldSimulateInputEvent
+  );
 };
 
 /*
  * Pastes the specified text. This means that the plain text is processed
  * and converted into BR and P elements. It will fire paste events for custom filtering.
  */
-const pasteText = (editor: Editor, text: string, shouldSimulateInputEvent: boolean): void => {
-  const encodedText = editor.dom.encode(text).replace(/\r\n/g, '\n');
-  const normalizedText = Whitespace.normalize(encodedText, Options.getPasteTabSpaces(editor));
-  const html = Newlines.toBlockElements(normalizedText, Options.getForcedRootBlock(editor), Options.getForcedRootBlockAttrs(editor));
+const pasteText = (
+  editor: Editor,
+  text: string,
+  shouldSimulateInputEvent: boolean
+): void => {
+  const encodedText = editor.dom.encode(text).replace(/\r\n/g, "\n");
+  const normalizedText = Whitespace.normalize(
+    encodedText,
+    Options.getPasteTabSpaces(editor)
+  );
+  const html = Newlines.toBlockElements(
+    normalizedText,
+    Options.getForcedRootBlock(editor),
+    Options.getForcedRootBlockAttrs(editor)
+  );
   doPaste(editor, html, false, true, shouldSimulateInputEvent);
 };
 
 /*
  * Gets various content types out of a datatransfer object.
  */
-const getDataTransferItems = (dataTransfer: DataTransfer | null): ClipboardContents => {
+const getDataTransferItems = (
+  dataTransfer: DataTransfer | null
+): ClipboardContents => {
   const items: ClipboardContents = {};
 
   if (dataTransfer && dataTransfer.types) {
     for (let i = 0; i < dataTransfer.types.length; i++) {
       const contentType = dataTransfer.types[i];
-      try { // IE11 throws exception when contentType is Files (type is present but data cannot be retrieved via getData())
+      try {
+        // IE11 throws exception when contentType is Files (type is present but data cannot be retrieved via getData())
         items[contentType] = dataTransfer.getData(contentType);
       } catch {
-        items[contentType] = ''; // useless in general, but for consistency across browsers
+        items[contentType] = ""; // useless in general, but for consistency across browsers
       }
     }
   }
@@ -97,20 +135,29 @@ const getDataTransferItems = (dataTransfer: DataTransfer | null): ClipboardConte
   return items;
 };
 
-const hasContentType = (clipboardContent: ClipboardContents, mimeType: string): boolean =>
+const hasContentType = (
+  clipboardContent: ClipboardContents,
+  mimeType: string
+): boolean =>
   mimeType in clipboardContent && clipboardContent[mimeType].length > 0;
 
 const hasHtmlOrText = (content: ClipboardContents): boolean =>
-  hasContentType(content, 'text/html') || hasContentType(content, 'text/plain');
+  hasContentType(content, "text/html") || hasContentType(content, "text/plain");
 
 const extractFilename = (editor: Editor, str: string): string | undefined => {
   const m = str.match(/([\s\S]+?)(?:\.[a-z0-9.]+)$/i);
   return Type.isNonNullable(m) ? editor.dom.encode(m[1]) : undefined;
 };
 
-const createBlobInfo = (editor: Editor, blobCache: BlobCache, file: File, base64: string): BlobInfo => {
+const createBlobInfo = (
+  editor: Editor,
+  blobCache: BlobCache,
+  file: File,
+  base64: string
+): BlobInfo => {
   const id = uniqueId();
-  const useFileName = Options.shouldReuseFileName(editor) && Type.isNonNullable(file.name);
+  const useFileName =
+    Options.shouldReuseFileName(editor) && Type.isNonNullable(file.name);
   const name = useFileName ? extractFilename(editor, file.name) : id;
   const filename = useFileName ? file.name : undefined;
 
@@ -120,38 +167,50 @@ const createBlobInfo = (editor: Editor, blobCache: BlobCache, file: File, base64
 };
 
 const pasteImage = (editor: Editor, imageItem: FileResult): void => {
-  Conversions.parseDataUri(imageItem.uri).each(({ data, type, base64Encoded }) => {
-    const base64 = base64Encoded ? data : btoa(data);
-    const file = imageItem.file;
+  Conversions.parseDataUri(imageItem.uri).each(
+    ({ data, type, base64Encoded }) => {
+      const base64 = base64Encoded ? data : btoa(data);
+      const file = imageItem.file;
 
-    // TODO: Move the bulk of the cache logic to EditorUpload
-    const blobCache = editor.editorUpload.blobCache;
-    const existingBlobInfo = blobCache.getByData(base64, type);
-    const blobInfo = existingBlobInfo ?? createBlobInfo(editor, blobCache, file, base64);
+      // TODO: Move the bulk of the cache logic to EditorUpload
+      const blobCache = editor.editorUpload.blobCache;
+      const existingBlobInfo = blobCache.getByData(base64, type);
+      const blobInfo =
+        existingBlobInfo ?? createBlobInfo(editor, blobCache, file, base64);
 
-    pasteHtml(editor, `<img src="${blobInfo.blobUri()}">`, false, true);
-  });
+      pasteHtml(editor, `<img src="${blobInfo.blobUri()}">`, false, true);
+    }
+  );
 };
 
 const isClipboardEvent = (event: Event): event is ClipboardEvent =>
-  event.type === 'paste';
+  event.type === "paste";
 
 const readFilesAsDataUris = (items: File[]): Promise<FileResult[]> =>
-  Promise.all(Arr.map(items, (file) => {
-    return Conversions.blobToDataUri(file).then((uri) => ({ file, uri }));
-  }));
+  Promise.all(
+    Arr.map(items, (file) => {
+      return Conversions.blobToDataUri(file).then((uri) => ({ file, uri }));
+    })
+  );
 
 const isImage = (editor: Editor) => {
   const allowedExtensions = Options.getAllowedImageFileTypes(editor);
-  return (file: File): boolean => Strings.startsWith(file.type, 'image/') && Arr.exists(allowedExtensions, (extension) => {
-    return PasteUtils.getImageMimeType(extension) === file.type;
-  });
+  return (file: File): boolean =>
+    Strings.startsWith(file.type, "image/") &&
+    Arr.exists(allowedExtensions, (extension) => {
+      return PasteUtils.getImageMimeType(extension) === file.type;
+    });
 };
 
-const getImagesFromDataTransfer = (editor: Editor, dataTransfer: DataTransfer): File[] => {
-  const items = dataTransfer.items ? Arr.bind(Arr.from(dataTransfer.items), (item) => {
-    return item.kind === 'file' ? [ item.getAsFile() as File ] : [];
-  }) : [];
+const getImagesFromDataTransfer = (
+  editor: Editor,
+  dataTransfer: DataTransfer
+): File[] => {
+  const items = dataTransfer.items
+    ? Arr.bind(Arr.from(dataTransfer.items), (item) => {
+        return item.kind === "file" ? [item.getAsFile() as File] : [];
+      })
+    : [];
   const files = dataTransfer.files ? Arr.from(dataTransfer.files) : [];
   return Arr.filter(items.length > 0 ? items : files, isImage(editor));
 };
@@ -160,7 +219,11 @@ const getImagesFromDataTransfer = (editor: Editor, dataTransfer: DataTransfer): 
  * Checks if the clipboard contains image data if it does it will take that data
  * and convert it into a data url image and paste that image at the caret location.
  */
-const pasteImageData = (editor: Editor, e: ClipboardEvent | DragEvent, rng: Range | undefined): boolean => {
+const pasteImageData = (
+  editor: Editor,
+  e: ClipboardEvent | DragEvent,
+  rng: Range | undefined
+): boolean => {
   const dataTransfer = isClipboardEvent(e) ? e.clipboardData : e.dataTransfer;
 
   if (Options.shouldPasteDataImages(editor) && dataTransfer) {
@@ -193,19 +256,32 @@ const isBrokenAndroidClipboardEvent = (e: ClipboardEvent): boolean =>
 
 // Ctrl+V or Shift+Insert
 const isKeyboardPasteEvent = (e: KeyboardEvent): boolean =>
-  (VK.metaKeyPressed(e) && e.keyCode === 86) || (e.shiftKey && e.keyCode === 45);
+  (VK.metaKeyPressed(e) && e.keyCode === 86) ||
+  (e.shiftKey && e.keyCode === 45);
 
-const insertClipboardContent = (editor: Editor, clipboardContent: ClipboardContents, html: string, plainTextMode: boolean, shouldSimulateInputEvent: boolean): void => {
+const insertClipboardContent = (
+  editor: Editor,
+  clipboardContent: ClipboardContents,
+  html: string,
+  plainTextMode: boolean,
+  shouldSimulateInputEvent: boolean
+): void => {
   let content = PasteUtils.trimHtml(html);
 
-  const isInternal = hasContentType(clipboardContent, InternalHtml.internalHtmlMime()) || InternalHtml.isMarked(html);
+  const isInternal =
+    hasContentType(clipboardContent, InternalHtml.internalHtmlMime()) ||
+    InternalHtml.isMarked(html);
   const isPlainTextHtml = !isInternal && Newlines.isPlainText(content);
   const isAbsoluteUrl = SmartPaste.isAbsoluteUrl(content);
 
   // If the paste bin is empty try using plain text mode since that is better than nothing right?
   // Also if we got nothing from clipboard API/pastebin or the content is a plain text (with only
   // some BRs, Ps or DIVs as newlines) then we fallback to plain/text
-  if (isDefaultPasteBinContent(content) || !content.length || (isPlainTextHtml && !isAbsoluteUrl)) {
+  if (
+    isDefaultPasteBinContent(content) ||
+    !content.length ||
+    (isPlainTextHtml && !isAbsoluteUrl)
+  ) {
     plainTextMode = true;
   }
 
@@ -213,8 +289,8 @@ const insertClipboardContent = (editor: Editor, clipboardContent: ClipboardConte
   if (plainTextMode || isAbsoluteUrl) {
     // Use plain text contents from Clipboard API unless the HTML contains paragraphs then
     // we should convert the HTML to plain text since works better when pasting HTML/Word contents as plain text
-    if (hasContentType(clipboardContent, 'text/plain') && isPlainTextHtml) {
-      content = clipboardContent['text/plain'];
+    if (hasContentType(clipboardContent, "text/plain") && isPlainTextHtml) {
+      content = clipboardContent["text/plain"];
     } else {
       content = PasteUtils.innerText(content);
     }
@@ -232,73 +308,115 @@ const insertClipboardContent = (editor: Editor, clipboardContent: ClipboardConte
   }
 };
 
-const registerEventHandlers = (editor: Editor, pasteBin: PasteBin, pasteFormat: Cell<string>): void => {
+const registerEventHandlers = (
+  editor: Editor,
+  pasteBin: PasteBin,
+  pasteFormat: Cell<string>
+): void => {
   let keyboardPastePlainTextState: boolean;
 
   const getLastRng = (): Range =>
     pasteBin.getLastRng() || editor.selection.getRng();
 
-  editor.on('keydown', (e) => {
+  editor.on("keydown", (e) => {
     if (isKeyboardPasteEvent(e) && !e.isDefaultPrevented()) {
       keyboardPastePlainTextState = e.shiftKey && e.keyCode === 86;
     }
   });
 
-  editor.on('paste', (e: EditorEvent<ClipboardEvent>) => {
+  editor.on("paste", (e: EditorEvent<ClipboardEvent>) => {
     if (e.isDefaultPrevented() || isBrokenAndroidClipboardEvent(e)) {
       return;
     }
 
-    const plainTextMode = pasteFormat.get() === 'text' || keyboardPastePlainTextState;
+    const plainTextMode =
+      pasteFormat.get() === "text" || keyboardPastePlainTextState;
     keyboardPastePlainTextState = false;
     const clipboardContent = getDataTransferItems(e.clipboardData);
 
-    if (!hasHtmlOrText(clipboardContent) && pasteImageData(editor, e, getLastRng())) {
+    if (
+      !hasHtmlOrText(clipboardContent) &&
+      pasteImageData(editor, e, getLastRng())
+    ) {
       return;
     }
 
     // If the clipboard API has HTML then use that directly
-    if (hasContentType(clipboardContent, 'text/html')) {
+    if (hasContentType(clipboardContent, "text/html")) {
       e.preventDefault();
-      insertClipboardContent(editor, clipboardContent, clipboardContent['text/html'], plainTextMode, true);
-    } else if (hasContentType(clipboardContent, 'text/plain') && hasContentType(clipboardContent, 'text/uri-list')) {
+      insertClipboardContent(
+        editor,
+        clipboardContent,
+        clipboardContent["text/html"],
+        plainTextMode,
+        true
+      );
+    } else if (
+      hasContentType(clipboardContent, "text/plain") &&
+      hasContentType(clipboardContent, "text/uri-list")
+    ) {
       /*
       Safari adds the uri-list attribute to links copied within it.
       When pasting something with the url-list within safari using the default functionality it will convert it from www.example.com to <a href="www.example.com">www.example.com</a> when pasting into the pasteBin-div.
       This causes issues. To solve this we bypass the default paste functionality for this situation.
        */
       e.preventDefault();
-      insertClipboardContent(editor, clipboardContent, clipboardContent['text/plain'], plainTextMode, true);
+      insertClipboardContent(
+        editor,
+        clipboardContent,
+        clipboardContent["text/plain"],
+        plainTextMode,
+        true
+      );
     } else {
       // We can't extract the HTML content from the clipboard so we need to allow the paste
       // to run via the pastebin and then extract from there
       pasteBin.create();
-      Delay.setEditorTimeout(editor, () => {
-        // Get the pastebin content and then remove it so the selection is restored
-        const html = pasteBin.getHtml();
-        pasteBin.remove();
-        insertClipboardContent(editor, clipboardContent, html, plainTextMode, false);
-      }, 0);
+      Delay.setEditorTimeout(
+        editor,
+        () => {
+          // Get the pastebin content and then remove it so the selection is restored
+          const html = pasteBin.getHtml();
+          pasteBin.remove();
+          insertClipboardContent(
+            editor,
+            clipboardContent,
+            html,
+            plainTextMode,
+            false
+          );
+        },
+        0
+      );
     }
   });
 };
 
 const registerDataImageFilter = (editor: Editor) => {
-  const isWebKitFakeUrl = (src: string): boolean => Strings.startsWith(src, 'webkit-fake-url');
-  const isDataUri = (src: string): boolean => Strings.startsWith(src, 'data:');
-  const isPasteInsert = (args: ParserArgs): boolean => args.data?.paste === true;
+  const isWebKitFakeUrl = (src: string): boolean =>
+    Strings.startsWith(src, "webkit-fake-url");
+  const isDataUri = (src: string): boolean => Strings.startsWith(src, "data:");
+  const isPasteInsert = (args: ParserArgs): boolean =>
+    args.data?.paste === true;
 
   // Remove all data images from paste for example from Gecko
   // except internal images like video elements
-  editor.parser.addNodeFilter('img', (nodes, name, args) => {
+  editor.parser.addNodeFilter("img", (nodes, name, args) => {
     if (!Options.shouldPasteDataImages(editor) && isPasteInsert(args)) {
       for (const node of nodes) {
-        const src = node.attr('src');
-        if (Type.isString(src) && !node.attr('data-mce-object') && src !== Env.transparentSrc) {
+        const src = node.attr("src");
+        if (
+          Type.isString(src) &&
+          !node.attr("data-mce-object") &&
+          src !== Env.transparentSrc
+        ) {
           // Safari on Mac produces webkit-fake-url see: https://bugs.webkit.org/show_bug.cgi?id=49141
           if (isWebKitFakeUrl(src)) {
             node.remove();
-          } else if (!Options.shouldAllowHtmlDataUrls(editor) && isDataUri(src)) {
+          } else if (
+            !Options.shouldAllowHtmlDataUrls(editor) &&
+            isDataUri(src)
+          ) {
             node.remove();
           }
         }
@@ -323,7 +441,11 @@ const registerDataImageFilter = (editor: Editor) => {
  *  6. Process the content from the clipboard or pastebin and insert it into the editor.
  */
 
-const registerEventsAndFilters = (editor: Editor, pasteBin: PasteBin, pasteFormat: Cell<string>): void => {
+const registerEventsAndFilters = (
+  editor: Editor,
+  pasteBin: PasteBin,
+  pasteFormat: Cell<string>
+): void => {
   registerEventHandlers(editor, pasteBin, pasteFormat);
   registerDataImageFilter(editor);
 };
@@ -335,5 +457,5 @@ export {
   pasteImageData,
   getDataTransferItems,
   hasHtmlOrText,
-  hasContentType
+  hasContentType,
 };

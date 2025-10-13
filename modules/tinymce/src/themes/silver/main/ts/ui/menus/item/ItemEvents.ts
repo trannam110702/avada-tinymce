@@ -1,8 +1,13 @@
-import { AlloyEvents, AlloyTriggers, type EventFormat, SystemEvents } from '@ephox/alloy';
+import {
+  AlloyEvents,
+  AlloyTriggers,
+  type EventFormat,
+  SystemEvents,
+} from "avada-ephox-alloy";
 
-import { type GetApiType, runWithApi } from '../../controls/Controls';
+import { type GetApiType, runWithApi } from "../../controls/Controls";
 
-import ItemResponse from './ItemResponse';
+import ItemResponse from "./ItemResponse";
 
 export interface OnMenuItemExecuteType<T> extends GetApiType<T> {
   readonly onAction: (itemApi: T) => void;
@@ -10,11 +15,17 @@ export interface OnMenuItemExecuteType<T> extends GetApiType<T> {
 }
 
 // Perform `action` when an item is clicked on, close menus, and stop event
-const onMenuItemExecute = <T>(info: OnMenuItemExecuteType<T>, itemResponse: ItemResponse): AlloyEvents.AlloyEventKeyAndHandler<EventFormat> =>
+const onMenuItemExecute = <T>(
+  info: OnMenuItemExecuteType<T>,
+  itemResponse: ItemResponse
+): AlloyEvents.AlloyEventKeyAndHandler<EventFormat> =>
   AlloyEvents.runOnExecute((comp, simulatedEvent) => {
     // If there is an action, run the action
     runWithApi(info, comp)(info.onAction);
-    if (!info.triggersSubmenu && itemResponse === ItemResponse.CLOSE_ON_EXECUTE) {
+    if (
+      !info.triggersSubmenu &&
+      itemResponse === ItemResponse.CLOSE_ON_EXECUTE
+    ) {
       if (comp.getSystem().isConnected()) {
         AlloyTriggers.emit(comp, SystemEvents.sandboxClose());
       }
@@ -24,7 +35,12 @@ const onMenuItemExecute = <T>(info: OnMenuItemExecuteType<T>, itemResponse: Item
 
 const menuItemEventOrder: Record<string, string[]> = {
   // TODO: use the constants provided by behaviours.
-  [SystemEvents.execute()]: [ 'disabling', 'alloy.base.behaviour', 'toggling', 'item-events' ]
+  [SystemEvents.execute()]: [
+    "disabling",
+    "alloy.base.behaviour",
+    "toggling",
+    "item-events",
+  ],
 };
 
 export { onMenuItemExecute, menuItemEventOrder };

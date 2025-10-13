@@ -1,34 +1,31 @@
-import { Fun } from '@ephox/katamari';
+import { Fun } from "avada-ephox-katamari";
 
-import * as Behaviour from '../../api/behaviour/Behaviour';
-import { Representing } from '../../api/behaviour/Representing';
-import * as PartType from '../../parts/PartType';
-import type { WidgetItemDetail } from '../../ui/types/ItemTypes';
+import * as Behaviour from "../../api/behaviour/Behaviour";
+import { Representing } from "../../api/behaviour/Representing";
+import * as PartType from "../../parts/PartType";
+import type { WidgetItemDetail } from "../../ui/types/ItemTypes";
 
-const owner = Fun.constant('item-widget');
+const owner = Fun.constant("item-widget");
 
 const parts: () => PartType.PartTypeAdt[] = Fun.constant([
   PartType.required({
-    name: 'widget',
+    name: "widget",
     overrides: (detail: WidgetItemDetail) => {
       return {
         behaviours: Behaviour.derive([
           Representing.config({
             store: {
-              mode: 'manual',
+              mode: "manual",
               getValue: (_component) => {
                 return detail.data;
               },
-              setValue: Fun.noop
-            }
-          })
-        ])
+              setValue: Fun.noop,
+            },
+          }),
+        ]),
       };
-    }
-  })
+    },
+  }),
 ]);
 
-export {
-  owner,
-  parts
-};
+export { owner, parts };

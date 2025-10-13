@@ -1,17 +1,23 @@
-import { Arr, Fun, Merger, Obj, Strings, Type } from '@ephox/katamari';
-import { PlatformDetection } from '@ephox/sand';
+import { Arr, Fun, Merger, Obj, Strings, Type } from "avada-ephox-katamari";
+import { PlatformDetection } from "@ephox/sand";
 
-import type { NormalizedEditorOptions, RawEditorOptions } from '../api/OptionTypes';
-import Tools from '../api/util/Tools';
+import type {
+  NormalizedEditorOptions,
+  RawEditorOptions,
+} from "../api/OptionTypes";
+import Tools from "../api/util/Tools";
 
 interface SectionResult {
   sections: () => Record<string, Partial<RawEditorOptions>>;
   options: () => RawEditorOptions;
 }
 
-const sectionResult = (sections: Record<string, Partial<RawEditorOptions>>, settings: RawEditorOptions): SectionResult => ({
+const sectionResult = (
+  sections: Record<string, Partial<RawEditorOptions>>,
+  settings: RawEditorOptions
+): SectionResult => ({
   sections: Fun.constant(sections),
-  options: Fun.constant(settings)
+  options: Fun.constant(settings),
 });
 
 const deviceDetection = PlatformDetection.detect().deviceType;
@@ -36,7 +42,11 @@ const extractSections = (keys: string[], options: RawEditorOptions) => {
   return sectionResult(result.t, result.f);
 };
 
-const getSection = (sectionResult: SectionResult, name: string, defaults: Partial<RawEditorOptions> = { }) => {
+const getSection = (
+  sectionResult: SectionResult,
+  name: string,
+  defaults: Partial<RawEditorOptions> = {}
+) => {
   const sections = sectionResult.sections();
   const sectionOptions = Obj.get(sections, name).getOr({});
   return Tools.extend({}, defaults, sectionOptions);
@@ -51,74 +61,115 @@ const getSectionConfig = (sectionResult: SectionResult, name: string) => {
 };
 
 // Get a list of options to override any desktop options
-const getMobileOverrideOptions = (mobileOptions: RawEditorOptions, isPhone: boolean): RawEditorOptions => {
+const getMobileOverrideOptions = (
+  mobileOptions: RawEditorOptions,
+  isPhone: boolean
+): RawEditorOptions => {
   const defaultMobileOptions: RawEditorOptions = {
-    table_grid: false,           // Table grid relies on hover, which isn't available for touch devices so use the dialog instead
-    object_resizing: false,      // No nice way to do object resizing at this stage
-    resize: false,               // Editor resize doesn't make sense on mobile
-    toolbar_mode: Obj.get(mobileOptions, 'toolbar_mode').getOr('scrolling'),   // Use the default side-scrolling toolbar for tablets/phones
-    toolbar_sticky: false        // Only enable sticky toolbar on desktop by default
+    table_grid: false, // Table grid relies on hover, which isn't available for touch devices so use the dialog instead
+    object_resizing: false, // No nice way to do object resizing at this stage
+    resize: false, // Editor resize doesn't make sense on mobile
+    toolbar_mode: Obj.get(mobileOptions, "toolbar_mode").getOr("scrolling"), // Use the default side-scrolling toolbar for tablets/phones
+    toolbar_sticky: false, // Only enable sticky toolbar on desktop by default
   };
 
   const defaultPhoneOptions: RawEditorOptions = {
-    menubar: false               // Phones don't have a lot of screen space, so disable the menubar
+    menubar: false, // Phones don't have a lot of screen space, so disable the menubar
   };
 
   return {
     ...defaultMobileOptions,
-    ...isPhone ? defaultPhoneOptions : { }
+    ...(isPhone ? defaultPhoneOptions : {}),
   };
 };
 
-const getExternalPlugins = (overrideOptions: RawEditorOptions, options: RawEditorOptions) => {
-  const userDefinedExternalPlugins = options.external_plugins ?? { };
+const getExternalPlugins = (
+  overrideOptions: RawEditorOptions,
+  options: RawEditorOptions
+) => {
+  const userDefinedExternalPlugins = options.external_plugins ?? {};
   if (overrideOptions && overrideOptions.external_plugins) {
-    return Tools.extend({}, overrideOptions.external_plugins, userDefinedExternalPlugins);
+    return Tools.extend(
+      {},
+      overrideOptions.external_plugins,
+      userDefinedExternalPlugins
+    );
   } else {
     return userDefinedExternalPlugins;
   }
 };
 
-const combinePlugins = (forcedPlugins: string[], plugins: string[]): string[] => [
+const combinePlugins = (
+  forcedPlugins: string[],
+  plugins: string[]
+): string[] => [
   ...normalizePlugins(forcedPlugins),
-  ...normalizePlugins(plugins)
+  ...normalizePlugins(plugins),
 ];
 
-const getPlatformPlugins = (isMobileDevice: boolean, sectionResult: SectionResult, desktopPlugins: string[], mobilePlugins: string[]): string[] => {
+const getPlatformPlugins = (
+  isMobileDevice: boolean,
+  sectionResult: SectionResult,
+  desktopPlugins: string[],
+  mobilePlugins: string[]
+): string[] => {
   // is a mobile device with any mobile options
-  if (isMobileDevice && hasSection(sectionResult, 'mobile')) {
+  if (isMobileDevice && hasSection(sectionResult, "mobile")) {
     return mobilePlugins;
-  // is desktop
+    // is desktop
   } else {
     return desktopPlugins;
   }
 };
 
-const processPlugins = (isMobileDevice: boolean, sectionResult: SectionResult, defaultOverrideOptions: RawEditorOptions, options: RawEditorOptions & { external_plugins: Record<string, string> }): NormalizedEditorOptions => {
+const processPlugins = (
+  isMobileDevice: boolean,
+  sectionResult: SectionResult,
+  defaultOverrideOptions: RawEditorOptions,
+  options: RawEditorOptions & { external_plugins: Record<string, string> }
+): NormalizedEditorOptions => {
   const forcedPlugins = normalizePlugins(defaultOverrideOptions.forced_plugins);
   const desktopPlugins = normalizePlugins(options.plugins);
 
-  const mobileConfig = getSectionConfig(sectionResult, 'mobile');
-  const mobilePlugins = mobileConfig.plugins ? normalizePlugins(mobileConfig.plugins) : desktopPlugins;
+  const mobileConfig = getSectionConfig(sectionResult, "mobile");
+  const mobilePlugins = mobileConfig.plugins
+    ? normalizePlugins(mobileConfig.plugins)
+    : desktopPlugins;
 
-  const platformPlugins = getPlatformPlugins(isMobileDevice, sectionResult, desktopPlugins, mobilePlugins);
+  const platformPlugins = getPlatformPlugins(
+    isMobileDevice,
+    sectionResult,
+    desktopPlugins,
+    mobilePlugins
+  );
 
   const combinedPlugins = combinePlugins(forcedPlugins, platformPlugins);
 
   return Tools.extend(options, {
     forced_plugins: forcedPlugins,
-    plugins: combinedPlugins
+    plugins: combinedPlugins,
   });
 };
 
 const isOnMobile = (isMobileDevice: boolean, sectionResult: SectionResult) => {
-  return isMobileDevice && hasSection(sectionResult, 'mobile');
+  return isMobileDevice && hasSection(sectionResult, "mobile");
 };
 
-const combineOptions = (isMobileDevice: boolean, isPhone: boolean, defaultOptions: RawEditorOptions, defaultOverrideOptions: RawEditorOptions, options: RawEditorOptions): NormalizedEditorOptions => {
+const combineOptions = (
+  isMobileDevice: boolean,
+  isPhone: boolean,
+  defaultOptions: RawEditorOptions,
+  defaultOverrideOptions: RawEditorOptions,
+  options: RawEditorOptions
+): NormalizedEditorOptions => {
   // Use mobile mode by default on phones, so patch in the mobile override options
-  const deviceOverrideOptions = isMobileDevice ? { mobile: getMobileOverrideOptions(options.mobile ?? {}, isPhone) } : { };
-  const sectionResult = extractSections([ 'mobile' ], Merger.deepMerge(deviceOverrideOptions, options));
+  const deviceOverrideOptions = isMobileDevice
+    ? { mobile: getMobileOverrideOptions(options.mobile ?? {}, isPhone) }
+    : {};
+  const sectionResult = extractSections(
+    ["mobile"],
+    Merger.deepMerge(deviceOverrideOptions, options)
+  );
 
   const extendedOptions = Tools.extend(
     // Default options
@@ -131,24 +182,39 @@ const combineOptions = (isMobileDevice: boolean, isPhone: boolean, defaultOption
     sectionResult.options(),
 
     // Sections
-    isOnMobile(isMobileDevice, sectionResult) ? getSection(sectionResult, 'mobile') : { },
+    isOnMobile(isMobileDevice, sectionResult)
+      ? getSection(sectionResult, "mobile")
+      : {},
 
     // Forced options
     {
-      external_plugins: getExternalPlugins(defaultOverrideOptions, sectionResult.options())
+      external_plugins: getExternalPlugins(
+        defaultOverrideOptions,
+        sectionResult.options()
+      ),
     }
   );
 
-  return processPlugins(isMobileDevice, sectionResult, defaultOverrideOptions, extendedOptions);
+  return processPlugins(
+    isMobileDevice,
+    sectionResult,
+    defaultOverrideOptions,
+    extendedOptions
+  );
 };
 
-const normalizeOptions = (defaultOverrideOptions: RawEditorOptions, options: RawEditorOptions): NormalizedEditorOptions => {
+const normalizeOptions = (
+  defaultOverrideOptions: RawEditorOptions,
+  options: RawEditorOptions
+): NormalizedEditorOptions => {
   const copiedOptions = Merger.merge(options);
-  return combineOptions(isPhone || isTablet, isPhone, copiedOptions, defaultOverrideOptions, copiedOptions);
+  return combineOptions(
+    isPhone || isTablet,
+    isPhone,
+    copiedOptions,
+    defaultOverrideOptions,
+    copiedOptions
+  );
 };
 
-export {
-  normalizeOptions,
-  combineOptions,
-  getMobileOverrideOptions
-};
+export { normalizeOptions, combineOptions, getMobileOverrideOptions };

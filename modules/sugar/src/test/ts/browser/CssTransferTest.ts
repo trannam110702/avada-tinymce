@@ -1,16 +1,16 @@
-import { Assert, UnitTest } from '@ephox/bedrock-client';
-import { Arr, Obj } from '@ephox/katamari';
+import { Assert, UnitTest } from "@ephox/bedrock-client";
+import { Arr, Obj } from "avada-ephox-katamari";
 
-import type { SugarElement } from 'ephox/sugar/api/node/SugarElement';
-import * as Css from 'ephox/sugar/api/properties/Css';
-import Div from 'ephox/sugar/test/Div';
+import type { SugarElement } from "ephox/sugar/api/node/SugarElement";
+import * as Css from "ephox/sugar/api/properties/Css";
+import Div from "ephox/sugar/test/Div";
 
-UnitTest.test('CssTransfer', () => {
+UnitTest.test("CssTransfer", () => {
   const alpha = () => {
     const r = Div();
     Css.setAll(r, {
-      'display': 'inline',
-      'background-color': 'blue'
+      display: "inline",
+      "background-color": "blue",
     });
     return r;
   };
@@ -18,8 +18,8 @@ UnitTest.test('CssTransfer', () => {
   const beta = () => {
     const r = Div();
     Css.setAll(r, {
-      display: 'block',
-      border: '1px solid black'
+      display: "block",
+      border: "1px solid black",
     });
     return r;
   };
@@ -27,59 +27,109 @@ UnitTest.test('CssTransfer', () => {
   const gamma = () => {
     const r = Div();
     Css.setAll(r, {
-      'background-color': 'red'
+      "background-color": "red",
     });
     return r;
   };
 
-  const check = (expectedPresent: Record<string, string>, expectedAbsent: string[], source: SugarElement<Element>, destination: SugarElement<Element>, styles: string[]) => {
+  const check = (
+    expectedPresent: Record<string, string>,
+    expectedAbsent: string[],
+    source: SugarElement<Element>,
+    destination: SugarElement<Element>,
+    styles: string[]
+  ) => {
     Css.transfer(source, destination, styles);
     Arr.each(expectedAbsent, (k) => {
       if (Css.getRaw(destination, k).isSome()) {
-        Assert.fail('Result should not have style: ' + k);
+        Assert.fail("Result should not have style: " + k);
       }
     });
 
     Obj.each(expectedPresent, (v, k) => {
-      const value = Css.getRaw(destination, k).getOrDie('Result should have style: ' + k);
-      Assert.eq('', v, value);
+      const value = Css.getRaw(destination, k).getOrDie(
+        "Result should have style: " + k
+      );
+      Assert.eq("", v, value);
     });
   };
 
-  check({
-    'display': 'block',
-    'background-color': 'blue',
-    'border': '1px solid black'
-  }, [ 'text-align' ], alpha(), beta(), [ 'display', 'background-color' ]);
+  check(
+    {
+      display: "block",
+      "background-color": "blue",
+      border: "1px solid black",
+    },
+    ["text-align"],
+    alpha(),
+    beta(),
+    ["display", "background-color"]
+  );
 
-  check({
-    'display': 'block',
-    'background-color': 'blue',
-    'border': '1px solid black'
-  }, [ 'text-align' ], alpha(), beta(), [ 'background-color' ]);
+  check(
+    {
+      display: "block",
+      "background-color": "blue",
+      border: "1px solid black",
+    },
+    ["text-align"],
+    alpha(),
+    beta(),
+    ["background-color"]
+  );
 
-  check({
-    display: 'block',
-    border: '1px solid black'
-  }, [ 'background-color' ], alpha(), beta(), [ 'display' ]);
+  check(
+    {
+      display: "block",
+      border: "1px solid black",
+    },
+    ["background-color"],
+    alpha(),
+    beta(),
+    ["display"]
+  );
 
-  check({
-    'display': 'inline',
-    'background-color': 'red'
-  }, [ ], alpha(), gamma(), [ 'display' ]);
+  check(
+    {
+      display: "inline",
+      "background-color": "red",
+    },
+    [],
+    alpha(),
+    gamma(),
+    ["display"]
+  );
 
-  check({
-    'background-color': 'red'
-  }, [ 'display' ], alpha(), gamma(), [ ]);
+  check(
+    {
+      "background-color": "red",
+    },
+    ["display"],
+    alpha(),
+    gamma(),
+    []
+  );
 
-  check({
-    'display': 'block',
-    'border': '1px solid black',
-    'background-color': 'red'
-  }, [ ], beta(), gamma(), [ 'display', 'border', 'background-color' ]);
+  check(
+    {
+      display: "block",
+      border: "1px solid black",
+      "background-color": "red",
+    },
+    [],
+    beta(),
+    gamma(),
+    ["display", "border", "background-color"]
+  );
 
-  check({
-    'display': 'block',
-    'background-color': 'red'
-  }, [ 'border' ], beta(), gamma(), [ 'display', 'background-color' ]);
+  check(
+    {
+      display: "block",
+      "background-color": "red",
+    },
+    ["border"],
+    beta(),
+    gamma(),
+    ["display", "background-color"]
+  );
 });

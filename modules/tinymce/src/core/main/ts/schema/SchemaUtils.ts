@@ -1,18 +1,22 @@
-import { Arr, Obj, Type } from '@ephox/katamari';
+import { Arr, Obj, Type } from "avada-ephox-katamari";
 
-import Tools from '../api/util/Tools';
+import Tools from "../api/util/Tools";
 
-import type { ElementRule } from './SchemaTypes';
+import type { ElementRule } from "./SchemaTypes";
 
 export const split = (items: string | undefined, delim?: string): string[] => {
   items = Tools.trim(items);
-  return items ? items.split(delim || ' ') : [];
+  return items ? items.split(delim || " ") : [];
 };
 
 // Converts a wildcard expression string to a regexp for example *a will become /.*a/.
-export const patternToRegExp = (str: string): RegExp => new RegExp('^' + str.replace(/([?+*])/g, '.$1') + '$');
+export const patternToRegExp = (str: string): RegExp =>
+  new RegExp("^" + str.replace(/([?+*])/g, ".$1") + "$");
 
-const isRegExp = (obj: any): obj is RegExp => Type.isObject(obj) && obj.source && Object.prototype.toString.call(obj) === '[object RegExp]';
+const isRegExp = (obj: any): obj is RegExp =>
+  Type.isObject(obj) &&
+  obj.source &&
+  Object.prototype.toString.call(obj) === "[object RegExp]";
 
 export const deepCloneElementRule = (obj: ElementRule): ElementRule => {
   const helper = (value: unknown): unknown => {
@@ -29,4 +33,3 @@ export const deepCloneElementRule = (obj: ElementRule): ElementRule => {
 
   return helper(obj) as ElementRule;
 };
-

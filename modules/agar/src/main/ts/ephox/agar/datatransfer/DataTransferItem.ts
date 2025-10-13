@@ -1,8 +1,8 @@
-import { Fun, Id, Optional, Type } from '@ephox/katamari';
+import { Fun, Id, Optional, Type } from "avada-ephox-katamari";
 
-import { isInProtectedMode } from './Mode';
+import { isInProtectedMode } from "./Mode";
 
-const dataId = Id.generate('data');
+const dataId = Id.generate("data");
 
 const setData = (item: DataTransferItem, data: string): void => {
   const itemObj: any = item;
@@ -14,9 +14,12 @@ const getData = (item: DataTransferItem): Optional<string> => {
   return Optional.from(itemObj[dataId]);
 };
 
-const createDataTransferItemFromFile = (dataTransfer: DataTransfer, file: File): DataTransferItem => {
+const createDataTransferItemFromFile = (
+  dataTransfer: DataTransfer,
+  file: File
+): DataTransferItem => {
   const transferItem: DataTransferItem = {
-    kind: 'file',
+    kind: "file",
     type: file.type,
     getAsString: Fun.noop,
     getAsFile: () => {
@@ -28,15 +31,19 @@ const createDataTransferItemFromFile = (dataTransfer: DataTransfer, file: File):
     },
 
     // Not supported on all browsers but needed since the TS dom lib type has it
-    webkitGetAsEntry: Fun.constant(null)
+    webkitGetAsEntry: Fun.constant(null),
   };
 
   return transferItem;
 };
 
-const createDataTransferItemFromString = (dataTransfer: DataTransfer, type: string, data: string): DataTransferItem => {
+const createDataTransferItemFromString = (
+  dataTransfer: DataTransfer,
+  type: string,
+  data: string
+): DataTransferItem => {
   const transferItem: DataTransferItem = {
-    kind: 'string',
+    kind: "string",
     type,
     getAsString: (callback) => {
       if (!isInProtectedMode(dataTransfer) && !Type.isNull(callback)) {
@@ -46,7 +53,7 @@ const createDataTransferItemFromString = (dataTransfer: DataTransfer, type: stri
     getAsFile: Fun.constant(null),
 
     // Not supported on all browsers but needed since the TS dom lib type has it
-    webkitGetAsEntry: Fun.constant(null)
+    webkitGetAsEntry: Fun.constant(null),
   };
 
   setData(transferItem, data);
@@ -57,5 +64,5 @@ const createDataTransferItemFromString = (dataTransfer: DataTransfer, type: stri
 export {
   createDataTransferItemFromFile,
   createDataTransferItemFromString,
-  getData
+  getData,
 };

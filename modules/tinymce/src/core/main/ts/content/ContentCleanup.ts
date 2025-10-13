@@ -1,13 +1,19 @@
-import { Arr, Unicode } from '@ephox/katamari';
-import { Attribute, Insert, Remove, SelectorFilter, SugarElement } from '@ephox/sugar';
+import { Arr, Unicode } from "avada-ephox-katamari";
+import {
+  Attribute,
+  Insert,
+  Remove,
+  SelectorFilter,
+  SugarElement,
+} from "@ephox/sugar";
 
-import * as ElementType from '../dom/ElementType';
+import * as ElementType from "../dom/ElementType";
 
 export const cleanupBogusElements = (parent: SugarElement<Node>): void => {
-  const bogusElements = SelectorFilter.descendants(parent, '[data-mce-bogus]');
+  const bogusElements = SelectorFilter.descendants(parent, "[data-mce-bogus]");
   Arr.each(bogusElements, (elem) => {
-    const bogusValue = Attribute.get(elem, 'data-mce-bogus');
-    if (bogusValue === 'all') {
+    const bogusValue = Attribute.get(elem, "data-mce-bogus");
+    if (bogusValue === "all") {
       Remove.remove(elem);
     } else if (ElementType.isBr(elem)) {
       // Need to keep bogus padding brs represented as a zero-width space so that they aren't collapsed by the browser
@@ -20,9 +26,9 @@ export const cleanupBogusElements = (parent: SugarElement<Node>): void => {
 };
 
 export const cleanupInputNames = (parent: SugarElement<Node>): void => {
-  const inputs = SelectorFilter.descendants(parent, 'input');
+  const inputs = SelectorFilter.descendants(parent, "input");
 
   Arr.each(inputs, (input) => {
-    Attribute.remove(input, 'name');
+    Attribute.remove(input, "name");
   });
 };

@@ -1,21 +1,39 @@
-import { Arr, Fun } from '@ephox/katamari';
-import { Compare, Insert, PredicateFind, SugarElement, SugarNode } from '@ephox/sugar';
+import { Arr, Fun } from "avada-ephox-katamari";
+import {
+  Compare,
+  Insert,
+  PredicateFind,
+  SugarElement,
+  SugarNode,
+} from "@ephox/sugar";
 
-import type Editor from '../api/Editor';
-import type Schema from '../api/html/Schema';
-import CaretPosition from '../caret/CaretPosition';
-import { isAtFirstLine, isAtLastLine } from '../caret/LineReader';
-import * as ForceBlocks from '../ForceBlocks';
+import type Editor from "../api/Editor";
+import type Schema from "../api/html/Schema";
+import CaretPosition from "../caret/CaretPosition";
+import { isAtFirstLine, isAtLastLine } from "../caret/LineReader";
+import * as ForceBlocks from "../ForceBlocks";
 
-const isTarget = (node: SugarElement<Node>) => Arr.contains([ 'figcaption' ], SugarNode.name(node));
+const isTarget = (node: SugarElement<Node>) =>
+  Arr.contains(["figcaption"], SugarNode.name(node));
 
-const getClosestTargetBlock = (pos: CaretPosition, root: SugarElement<HTMLElement>, schema: Schema) => {
+const getClosestTargetBlock = (
+  pos: CaretPosition,
+  root: SugarElement<HTMLElement>,
+  schema: Schema
+) => {
   const isRoot = Fun.curry(Compare.eq, root);
-  return PredicateFind.closest(SugarElement.fromDom(pos.container()), (el) => schema.isBlock(SugarNode.name(el)), isRoot).filter(isTarget);
+  return PredicateFind.closest(
+    SugarElement.fromDom(pos.container()),
+    (el) => schema.isBlock(SugarNode.name(el)),
+    isRoot
+  ).filter(isTarget);
 };
 
-const isAtFirstOrLastLine = (root: SugarElement<HTMLElement>, forward: boolean, pos: CaretPosition) =>
-  forward ? isAtLastLine(root.dom, pos) : isAtFirstLine(root.dom, pos);
+const isAtFirstOrLastLine = (
+  root: SugarElement<HTMLElement>,
+  forward: boolean,
+  pos: CaretPosition
+) => (forward ? isAtLastLine(root.dom, pos) : isAtFirstLine(root.dom, pos));
 
 const moveCaretToNewEmptyLine = (editor: Editor, forward: boolean) => {
   const root = SugarElement.fromDom(editor.getBody());
@@ -41,6 +59,4 @@ const moveV = (editor: Editor, forward: boolean): boolean => {
   }
 };
 
-export {
-  moveV
-};
+export { moveV };

@@ -1,16 +1,20 @@
-import { Unicode } from '@ephox/katamari';
+import { Unicode } from "avada-ephox-katamari";
 
-import type DomParser from '../api/html/DomParser';
-import AstNode from '../api/html/Node';
-import type Schema from '../api/html/Schema';
-import Tools from '../api/util/Tools';
-import * as TransparentElements from '../content/TransparentElements';
-import { isEmpty, paddEmptyNode } from '../html/ParserUtils';
+import type DomParser from "../api/html/DomParser";
+import AstNode from "../api/html/Node";
+import type Schema from "../api/html/Schema";
+import Tools from "../api/util/Tools";
+import * as TransparentElements from "../content/TransparentElements";
+import { isEmpty, paddEmptyNode } from "../html/ParserUtils";
 
-import type { DomSerializerSettings } from './DomSerializerImpl';
+import type { DomSerializerSettings } from "./DomSerializerImpl";
 
-export const addNodeFilter = (settings: DomSerializerSettings, htmlParser: DomParser, schema: Schema): void => {
-  htmlParser.addNodeFilter('br', (nodes, _, args) => {
+export const addNodeFilter = (
+  settings: DomSerializerSettings,
+  htmlParser: DomParser,
+  schema: Schema
+): void => {
+  htmlParser.addNodeFilter("br", (nodes, _, args) => {
     const blockElements = Tools.extend({}, schema.getBlockElements());
     const nonEmptyElements = schema.getNonEmptyElements();
     const whitespaceElements = schema.getWhitespaceElements();
@@ -18,7 +22,9 @@ export const addNodeFilter = (settings: DomSerializerSettings, htmlParser: DomPa
     // Remove brs from body element as well
     blockElements.body = 1;
 
-    const isBlock = (node: AstNode) => node.name in blockElements || TransparentElements.isTransparentAstBlock(schema, node);
+    const isBlock = (node: AstNode) =>
+      node.name in blockElements ||
+      TransparentElements.isTransparentAstBlock(schema, node);
 
     // Must loop forwards since it will otherwise remove all brs in <p>a<br><br><br></p>
     for (let i = 0, l = nodes.length; i < l; i++) {
@@ -33,9 +39,12 @@ export const addNodeFilter = (settings: DomSerializerSettings, htmlParser: DomPa
           const prevName = prev.name;
 
           // Ignore bookmarks
-          if (prevName !== 'span' || prev.attr('data-mce-type') !== 'bookmark') {
+          if (
+            prevName !== "span" ||
+            prev.attr("data-mce-type") !== "bookmark"
+          ) {
             // Found another br it's a <br><br> structure then don't remove anything
-            if (prevName === 'br') {
+            if (prevName === "br") {
               node = null;
             }
             break;
@@ -65,7 +74,11 @@ export const addNodeFilter = (settings: DomSerializerSettings, htmlParser: DomPa
         // Replaces BR elements inside inline elements like <p><b><i><br></i></b></p>
         // so they become <p><b><i>&nbsp;</i></b></p>
         let lastParent = node;
-        while (parent && parent.firstChild === lastParent && parent.lastChild === lastParent) {
+        while (
+          parent &&
+          parent.firstChild === lastParent &&
+          parent.lastChild === lastParent
+        ) {
           lastParent = parent;
 
           if (blockElements[parent.name]) {
@@ -76,7 +89,7 @@ export const addNodeFilter = (settings: DomSerializerSettings, htmlParser: DomPa
         }
 
         if (lastParent === parent) {
-          const textNode = new AstNode('#text', 3);
+          const textNode = new AstNode("#text", 3);
           textNode.value = Unicode.nbsp;
           node.replace(textNode);
         }

@@ -1,6 +1,9 @@
-import { Cell } from '@ephox/katamari';
+import { Cell } from "avada-ephox-katamari";
 
-import type { BehaviourState, BehaviourStateInitialiser } from './BehaviourState';
+import type {
+  BehaviourState,
+  BehaviourStateInitialiser,
+} from "./BehaviourState";
 
 export interface BehaviourCellState<T> extends BehaviourState {
   readonly get: () => T;
@@ -9,7 +12,9 @@ export interface BehaviourCellState<T> extends BehaviourState {
   readonly readState: () => any;
 }
 
-export const SetupBehaviourCellState = <T>(initialState: T): BehaviourStateInitialiser<any, BehaviourCellState<T>> => {
+export const SetupBehaviourCellState = <T>(
+  initialState: T
+): BehaviourStateInitialiser<any, BehaviourCellState<T>> => {
   const init = (): BehaviourCellState<T> => {
     const cell = Cell<T>(initialState);
 
@@ -22,11 +27,11 @@ export const SetupBehaviourCellState = <T>(initialState: T): BehaviourStateIniti
       get,
       set,
       clear,
-      readState
+      readState,
     };
   };
 
   return {
-    init
+    init,
   };
 };

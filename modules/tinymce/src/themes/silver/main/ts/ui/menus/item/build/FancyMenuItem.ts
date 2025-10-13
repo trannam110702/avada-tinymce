@@ -1,22 +1,28 @@
-import type { ItemTypes } from '@ephox/alloy';
-import type { Menu } from '@ephox/bridge';
-import { Obj, type Optional } from '@ephox/katamari';
+import type { ItemTypes } from "avada-ephox-alloy";
+import type { Menu } from "avada-ephox-bridge";
+import { Obj, type Optional } from "avada-ephox-katamari";
 
-import type { UiFactoryBackstage } from '../../../../backstage/Backstage';
+import type { UiFactoryBackstage } from "../../../../backstage/Backstage";
 
-import { renderColorSwatchItem } from './ColorSwatchItem';
-import { renderImageSelector } from './ImageSelector';
-import { renderInsertTableMenuItem } from './InsertTableMenuItem';
+import { renderColorSwatchItem } from "./ColorSwatchItem";
+import { renderImageSelector } from "./ImageSelector";
+import { renderInsertTableMenuItem } from "./InsertTableMenuItem";
 
-const fancyMenuItems: Record<keyof Menu.FancyActionArgsMap, (mi: any, bs: UiFactoryBackstage) => ItemTypes.WidgetItemSpec> = {
+const fancyMenuItems: Record<
+  keyof Menu.FancyActionArgsMap,
+  (mi: any, bs: UiFactoryBackstage) => ItemTypes.WidgetItemSpec
+> = {
   inserttable: renderInsertTableMenuItem,
   colorswatch: renderColorSwatchItem,
-  imageselect: renderImageSelector
+  imageselect: renderImageSelector,
 };
 
-const renderFancyMenuItem = (spec: Menu.FancyMenuItem, backstage: UiFactoryBackstage): Optional<ItemTypes.WidgetItemSpec> =>
-  Obj.get(fancyMenuItems, spec.fancytype).map((render) => render(spec, backstage));
+const renderFancyMenuItem = (
+  spec: Menu.FancyMenuItem,
+  backstage: UiFactoryBackstage
+): Optional<ItemTypes.WidgetItemSpec> =>
+  Obj.get(fancyMenuItems, spec.fancytype).map((render) =>
+    render(spec, backstage)
+  );
 
-export {
-  renderFancyMenuItem
-};
+export { renderFancyMenuItem };

@@ -1,6 +1,6 @@
-import { Fun } from '@ephox/katamari';
-import { PlatformDetection } from '@ephox/sand';
-import type { SugarElement } from '@ephox/sugar';
+import { Fun } from "avada-ephox-katamari";
+import { PlatformDetection } from "@ephox/sand";
+import type { SugarElement } from "@ephox/sugar";
 
 export interface OldKeyModifiers {
   shift?: boolean;
@@ -18,18 +18,36 @@ export interface KeyModifiers {
 
 export type MixedKeyModifiers = OldKeyModifiers | KeyModifiers;
 
-const isNewKeyModifiers = (modifiers: MixedKeyModifiers): modifiers is KeyModifiers =>
-  'shiftKey' in modifiers || 'metaKey' in modifiers || 'ctrlKey' in modifiers || 'altKey' in modifiers;
+const isNewKeyModifiers = (
+  modifiers: MixedKeyModifiers
+): modifiers is KeyModifiers =>
+  "shiftKey" in modifiers ||
+  "metaKey" in modifiers ||
+  "ctrlKey" in modifiers ||
+  "altKey" in modifiers;
 
-const newModifiers = (modifiers: MixedKeyModifiers): KeyModifiers => isNewKeyModifiers(modifiers) ? modifiers :
-  { shiftKey: modifiers.shift, metaKey: modifiers.meta, ctrlKey: modifiers.ctrl, altKey: modifiers.alt };
+const newModifiers = (modifiers: MixedKeyModifiers): KeyModifiers =>
+  isNewKeyModifiers(modifiers)
+    ? modifiers
+    : {
+        shiftKey: modifiers.shift,
+        metaKey: modifiers.meta,
+        ctrlKey: modifiers.ctrl,
+        altKey: modifiers.alt,
+      };
 
 // Take from Orwellophile's answer on
 // http://stackoverflow.com/questions/10455626/keydown-simulation-in-chrome-fires-normally-but-not-the-correct-key
-const keyevent = (type: string, doc: SugarElement<Document>, value: number, modifiers: MixedKeyModifiers, focus?: SugarElement<Node>): void => {
+const keyevent = (
+  type: string,
+  doc: SugarElement<Document>,
+  value: number,
+  modifiers: MixedKeyModifiers,
+  focus?: SugarElement<Node>
+): void => {
   const domDoc: Document = doc.dom;
   const mod = newModifiers(modifiers);
-  const oEvent = domDoc.createEvent('KeyboardEvent');
+  const oEvent = domDoc.createEvent("KeyboardEvent");
   const getter = () => value;
   const defineGetter = (obj, key: string, propGetter) => {
     Object.defineProperty(obj, key, { get: propGetter, enumerable: true });
@@ -40,17 +58,16 @@ const keyevent = (type: string, doc: SugarElement<Document>, value: number, modi
   if (platform.browser.isSafari()) {
     safari(type, doc, value, mod, dispatcher);
   } else {
-
     if (platform.browser.isChromium() || platform.browser.isFirefox()) {
-      if (type === 'keypress') {
-        defineGetter(oEvent, 'charCode', getter);
+      if (type === "keypress") {
+        defineGetter(oEvent, "charCode", getter);
       }
-      defineGetter(oEvent, 'keyCode', getter);
-      defineGetter(oEvent, 'which', getter);
-      defineGetter(oEvent, 'shiftKey', () => mod.shiftKey === true);
-      defineGetter(oEvent, 'metaKey', () => mod.metaKey === true);
-      defineGetter(oEvent, 'ctrlKey', () => mod.ctrlKey === true);
-      defineGetter(oEvent, 'altKey', () => mod.altKey === true);
+      defineGetter(oEvent, "keyCode", getter);
+      defineGetter(oEvent, "which", getter);
+      defineGetter(oEvent, "shiftKey", () => mod.shiftKey === true);
+      defineGetter(oEvent, "metaKey", () => mod.metaKey === true);
+      defineGetter(oEvent, "ctrlKey", () => mod.ctrlKey === true);
+      defineGetter(oEvent, "altKey", () => mod.altKey === true);
     }
 
     const canBubble = true;
@@ -63,20 +80,48 @@ const keyevent = (type: string, doc: SugarElement<Document>, value: number, modi
     // this is unknown to typescript
     const anyEvent = oEvent as any;
     if (anyEvent.initKeyboardEvent) {
-      anyEvent.initKeyboardEvent(type, canBubble, cancellable, domDoc.defaultView, ctrlKey, altKey, shiftKey, metaKey, value, value);
+      anyEvent.initKeyboardEvent(
+        type,
+        canBubble,
+        cancellable,
+        domDoc.defaultView,
+        ctrlKey,
+        altKey,
+        shiftKey,
+        metaKey,
+        value,
+        value
+      );
     } else {
-      anyEvent.initKeyEvent(type, canBubble, cancellable, domDoc.defaultView, ctrlKey, altKey, shiftKey, metaKey, value, type === 'keypress' && platform.browser.isFirefox() ? value : 0);
+      anyEvent.initKeyEvent(
+        type,
+        canBubble,
+        cancellable,
+        domDoc.defaultView,
+        ctrlKey,
+        altKey,
+        shiftKey,
+        metaKey,
+        value,
+        type === "keypress" && platform.browser.isFirefox() ? value : 0
+      );
     }
 
     dispatcher.dom.dispatchEvent(oEvent);
   }
 };
 
-const safari = (type: string, doc: SugarElement<Document>, value: number, modifiers: KeyModifiers, dispatcher: SugarElement<Node>): void => {
-  const oEvent = doc.dom.createEvent('Events');
+const safari = (
+  type: string,
+  doc: SugarElement<Document>,
+  value: number,
+  modifiers: KeyModifiers,
+  dispatcher: SugarElement<Node>
+): void => {
+  const oEvent = doc.dom.createEvent("Events");
   oEvent.initEvent(type, true, true);
 
-  if (type === 'keypress') {
+  if (type === "keypress") {
     (oEvent as any).charCode = value;
   }
   (oEvent as any).which = value;
@@ -90,7 +135,4 @@ const safari = (type: string, doc: SugarElement<Document>, value: number, modifi
   dispatcher.dom.dispatchEvent(oEvent);
 };
 
-export {
-  newModifiers,
-  keyevent
-};
+export { newModifiers, keyevent };

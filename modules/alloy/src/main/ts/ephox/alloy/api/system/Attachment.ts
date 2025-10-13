@@ -1,16 +1,26 @@
-import { Arr } from '@ephox/katamari';
-import { Insert, Remove, SugarBody, type SugarElement, Traverse } from '@ephox/sugar';
+import { Arr } from "avada-ephox-katamari";
+import {
+  Insert,
+  Remove,
+  SugarBody,
+  type SugarElement,
+  Traverse,
+} from "@ephox/sugar";
 
-import * as InternalAttachment from '../../system/InternalAttachment';
-import type { AlloyComponent } from '../component/ComponentApi';
+import * as InternalAttachment from "../../system/InternalAttachment";
+import type { AlloyComponent } from "../component/ComponentApi";
 
-import type { GuiSystem } from './Gui';
+import type { GuiSystem } from "./Gui";
 
 const attach = (parent: AlloyComponent, child: AlloyComponent): void => {
   attachWith(parent, child, Insert.append);
 };
 
-const attachWith = (parent: AlloyComponent, child: AlloyComponent, insertion: (parent: SugarElement<Node>, child: SugarElement<Node>) => void): void => {
+const attachWith = (
+  parent: AlloyComponent,
+  child: AlloyComponent,
+  insertion: (parent: SugarElement<Node>, child: SugarElement<Node>) => void
+): void => {
   parent.getSystem().addToWorld(child);
   insertion(parent.element, child.element);
   if (SugarBody.inBody(parent.element)) {
@@ -26,7 +36,9 @@ const doDetach = (component: AlloyComponent) => {
 };
 
 const detach = (component: AlloyComponent): void => {
-  const parent = Traverse.parent(component.element).bind((p) => component.getSystem().getByDom(p).toOptional());
+  const parent = Traverse.parent(component.element).bind((p) =>
+    component.getSystem().getByDom(p).toOptional()
+  );
 
   doDetach(component);
   parent.each((p) => {
@@ -43,15 +55,25 @@ const detachChildren = (component: AlloyComponent): void => {
   component.syncComponents();
 };
 
-const attachSystem = (element: SugarElement<Node>, guiSystem: GuiSystem): void => {
+const attachSystem = (
+  element: SugarElement<Node>,
+  guiSystem: GuiSystem
+): void => {
   attachSystemWith(element, guiSystem, Insert.append);
 };
 
-const attachSystemAfter = (element: SugarElement<Node>, guiSystem: GuiSystem): void => {
+const attachSystemAfter = (
+  element: SugarElement<Node>,
+  guiSystem: GuiSystem
+): void => {
   attachSystemWith(element, guiSystem, Insert.after);
 };
 
-const attachSystemWith = (element: SugarElement<Node>, guiSystem: GuiSystem, inserter: (marker: SugarElement<Node>, element: SugarElement<Node>) => void): void => {
+const attachSystemWith = (
+  element: SugarElement<Node>,
+  guiSystem: GuiSystem,
+  inserter: (marker: SugarElement<Node>, element: SugarElement<Node>) => void
+): void => {
   inserter(element, guiSystem.element);
   const children = Traverse.children(guiSystem.element);
   Arr.each(children, (child) => {
@@ -72,9 +94,7 @@ export {
   attachWith,
   detach,
   detachChildren,
-
   attachSystem,
   attachSystemAfter,
-
-  detachSystem
+  detachSystem,
 };

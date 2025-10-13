@@ -1,20 +1,37 @@
-import { InputHandlers, type Response, SelectionAnnotation, SelectionKeys, Selections, SelectionTypes } from '@ephox/darwin';
-import { Arr, Cell, Fun, Obj } from '@ephox/katamari';
-import { DomParent } from '@ephox/robin';
-import { OtherCells, TableFill, TableLookup } from '@ephox/snooker';
-import { Class, Compare, DomEvent, type EventArgs, SelectionDirection, SimSelection, SugarElement, SugarNode, Direction } from '@ephox/sugar';
+import {
+  InputHandlers,
+  type Response,
+  SelectionAnnotation,
+  SelectionKeys,
+  Selections,
+  SelectionTypes,
+} from "avada-ephox-darwin";
+import { Arr, Cell, Fun, Obj } from "avada-ephox-katamari";
+import { DomParent } from "@ephox/robin";
+import { OtherCells, TableFill, TableLookup } from "@ephox/snooker";
+import {
+  Class,
+  Compare,
+  DomEvent,
+  type EventArgs,
+  SelectionDirection,
+  SimSelection,
+  SugarElement,
+  SugarNode,
+  Direction,
+} from "@ephox/sugar";
 
-import type Editor from 'tinymce/core/api/Editor';
-import type { EditorEvent } from 'tinymce/core/api/util/EventDispatcher';
+import type Editor from "tinymce/core/api/Editor";
+import type { EditorEvent } from "tinymce/core/api/util/EventDispatcher";
 
-import * as Utils from '../core/TableUtils';
-import { ephemera } from '../selection/Ephemera';
-import { getCellsFromSelection } from '../selection/TableSelection';
-import * as TableSelection from '../selection/TableSelection';
+import * as Utils from "../core/TableUtils";
+import { ephemera } from "../selection/Ephemera";
+import { getCellsFromSelection } from "../selection/TableSelection";
+import * as TableSelection from "../selection/TableSelection";
 
-import * as Events from './Events';
-import * as Options from './Options';
-import type { TableResizeHandler } from './TableResizeHandler';
+import * as Events from "./Events";
+import * as Options from "./Options";
+import type { TableResizeHandler } from "./TableResizeHandler";
 
 export interface TableCellSelectionHandler {
   readonly getSelectedCells: () => HTMLTableCellElement[];
@@ -22,34 +39,68 @@ export interface TableCellSelectionHandler {
 }
 
 const hasInternalTarget = (e: Event): boolean =>
-  !Class.has(SugarElement.fromDom(e.target as Node), 'ephox-snooker-resizer-bar');
+  !Class.has(
+    SugarElement.fromDom(e.target as Node),
+    "ephox-snooker-resizer-bar"
+  );
 
-export const TableCellSelectionHandler = (editor: Editor, resizeHandler: TableResizeHandler): TableCellSelectionHandler => {
+export const TableCellSelectionHandler = (
+  editor: Editor,
+  resizeHandler: TableResizeHandler
+): TableCellSelectionHandler => {
   const cellSelection = Selections(
     () => SugarElement.fromDom(editor.getBody()),
-    () => TableSelection.getSelectionCell(Utils.getSelectionStart(editor), Utils.getIsRoot(editor)),
+    () =>
+      TableSelection.getSelectionCell(
+        Utils.getSelectionStart(editor),
+        Utils.getIsRoot(editor)
+      ),
     ephemera.selectedSelector
   );
 
-  const onSelection = (cells: SugarElement<HTMLTableCellElement>[], start: SugarElement<HTMLTableCellElement>, finish: SugarElement<HTMLTableCellElement>) => {
+  const onSelection = (
+    cells: SugarElement<HTMLTableCellElement>[],
+    start: SugarElement<HTMLTableCellElement>,
+    finish: SugarElement<HTMLTableCellElement>
+  ) => {
     const tableOpt = TableLookup.table(start);
     tableOpt.each((table) => {
       const cellsDom = Arr.map(cells, (cell) => cell.dom);
       const cloneFormats = Options.getTableCloneElements(editor);
-      const generators = TableFill.cellOperations(Fun.noop, SugarElement.fromDom(editor.getDoc()), cloneFormats);
+      const generators = TableFill.cellOperations(
+        Fun.noop,
+        SugarElement.fromDom(editor.getDoc()),
+        cloneFormats
+      );
       const selectedCells = getCellsFromSelection(editor);
-      const otherCellsDom = OtherCells.getOtherCells(table, { selection: selectedCells }, generators)
-        .map((otherCells) => Obj.map(otherCells, (cellArr) => Arr.map(cellArr, (cell) => cell.dom)))
+      const otherCellsDom = OtherCells.getOtherCells(
+        table,
+        { selection: selectedCells },
+        generators
+      )
+        .map((otherCells) =>
+          Obj.map(otherCells, (cellArr) => Arr.map(cellArr, (cell) => cell.dom))
+        )
         .getOrUndefined();
-      Events.fireTableSelectionChange(editor, cellsDom, start.dom, finish.dom, otherCellsDom);
+      Events.fireTableSelectionChange(
+        editor,
+        cellsDom,
+        start.dom,
+        finish.dom,
+        otherCellsDom
+      );
     });
   };
 
   const onClear = () => Events.fireTableSelectionClear(editor);
 
-  const annotations = SelectionAnnotation.byAttr(ephemera, onSelection, onClear);
+  const annotations = SelectionAnnotation.byAttr(
+    ephemera,
+    onSelection,
+    onClear
+  );
 
-  editor.on('init', (_e) => {
+  editor.on("init", (_e) => {
     const win = editor.getWin();
     const body = Utils.getBody(editor);
     const isRoot = Utils.getIsRoot(editor);
@@ -60,18 +111,22 @@ export const TableCellSelectionHandler = (editor: Editor, resizeHandler: TableRe
       const sel = editor.selection;
       const start = SugarElement.fromDom(sel.getStart());
       const end = SugarElement.fromDom(sel.getEnd());
-      const shared = DomParent.sharedOne(TableLookup.table, [ start, end ]);
+      const shared = DomParent.sharedOne(TableLookup.table, [start, end]);
       shared.fold(() => annotations.clear(body), Fun.noop);
     };
 
     const mouseHandlers = InputHandlers.mouse(win, body, isRoot, annotations);
     const keyHandlers = InputHandlers.keyboard(win, body, isRoot, annotations);
     const external = InputHandlers.external(win, body, isRoot, annotations);
-    const hasShiftKey = (event: EventArgs<KeyboardEvent>) => event.raw.shiftKey === true;
+    const hasShiftKey = (event: EventArgs<KeyboardEvent>) =>
+      event.raw.shiftKey === true;
 
-    editor.on('TableSelectorChange', (e) => external(e.start, e.finish));
+    editor.on("TableSelectorChange", (e) => external(e.start, e.finish));
 
-    const handleResponse = (event: EventArgs<KeyboardEvent>, response: Response) => {
+    const handleResponse = (
+      event: EventArgs<KeyboardEvent>,
+      response: Response
+    ) => {
       // Only handle shift key non shiftkey cell navigation is handled by core
       if (!hasShiftKey(event)) {
         return;
@@ -90,13 +145,18 @@ export const TableCellSelectionHandler = (editor: Editor, resizeHandler: TableRe
     const keyup = (event: KeyboardEvent) => {
       const wrappedEvent = DomEvent.fromRawEvent(event);
       // Note, this is an optimisation.
-      if (wrappedEvent.raw.shiftKey && SelectionKeys.isNavigation(wrappedEvent.raw.which)) {
+      if (
+        wrappedEvent.raw.shiftKey &&
+        SelectionKeys.isNavigation(wrappedEvent.raw.which)
+      ) {
         const rng = editor.selection.getRng();
         const start = SugarElement.fromDom(rng.startContainer);
         const end = SugarElement.fromDom(rng.endContainer);
-        keyHandlers.keyup(wrappedEvent, start, rng.startOffset, end, rng.endOffset).each((response) => {
-          handleResponse(wrappedEvent, response);
-        });
+        keyHandlers
+          .keyup(wrappedEvent, start, rng.startOffset, end, rng.endOffset)
+          .each((response) => {
+            handleResponse(wrappedEvent, response);
+          });
       }
     };
 
@@ -107,10 +167,22 @@ export const TableCellSelectionHandler = (editor: Editor, resizeHandler: TableRe
       const rng = editor.selection.getRng();
       const start = SugarElement.fromDom(rng.startContainer);
       const end = SugarElement.fromDom(rng.endContainer);
-      const direction = Direction.onDirection(SelectionKeys.ltr, SelectionKeys.rtl)(SugarElement.fromDom(editor.selection.getStart()));
-      keyHandlers.keydown(wrappedEvent, start, rng.startOffset, end, rng.endOffset, direction).each((response) => {
-        handleResponse(wrappedEvent, response);
-      });
+      const direction = Direction.onDirection(
+        SelectionKeys.ltr,
+        SelectionKeys.rtl
+      )(SugarElement.fromDom(editor.selection.getStart()));
+      keyHandlers
+        .keydown(
+          wrappedEvent,
+          start,
+          rng.startOffset,
+          end,
+          rng.endOffset,
+          direction
+        )
+        .each((response) => {
+          handleResponse(wrappedEvent, response);
+        });
 
       resizeHandler.show();
     };
@@ -156,10 +228,10 @@ export const TableCellSelectionHandler = (editor: Editor, resizeHandler: TableRe
 
       const touchEnd = (t: TouchEvent) => {
         const target = SugarElement.fromDom(t.target as Node);
-        if (SugarNode.isTag('td')(target) || SugarNode.isTag('th')(target)) {
+        if (SugarNode.isTag("td")(target) || SugarNode.isTag("th")(target)) {
           const lT = lastTarget.get();
           const lTS = lastTimeStamp.get();
-          if (Compare.eq(lT, target) && (t.timeStamp - lTS) < 300) {
+          if (Compare.eq(lT, target) && t.timeStamp - lTS < 300) {
             t.preventDefault();
             external(target, target);
           }
@@ -168,23 +240,23 @@ export const TableCellSelectionHandler = (editor: Editor, resizeHandler: TableRe
         lastTimeStamp.set(t.timeStamp);
       };
       return {
-        touchEnd
+        touchEnd,
       };
     };
 
     const doubleTap = getDoubleTap();
 
-    editor.on('dragstart', dragStart);
-    editor.on('mousedown', mouseDown);
-    editor.on('mouseover', mouseOver);
-    editor.on('mouseup', mouseUp);
-    editor.on('touchend', doubleTap.touchEnd);
-    editor.on('keyup', keyup);
-    editor.on('keydown', keydown);
-    editor.on('NodeChange', syncSelection);
+    editor.on("dragstart", dragStart);
+    editor.on("mousedown", mouseDown);
+    editor.on("mouseover", mouseOver);
+    editor.on("mouseup", mouseUp);
+    editor.on("touchend", doubleTap.touchEnd);
+    editor.on("keyup", keyup);
+    editor.on("keydown", keydown);
+    editor.on("NodeChange", syncSelection);
   });
 
-  editor.on('PreInit', () => {
+  editor.on("PreInit", () => {
     editor.serializer.addTempAttr(ephemera.firstSelected);
     editor.serializer.addTempAttr(ephemera.lastSelected);
   });
@@ -193,7 +265,8 @@ export const TableCellSelectionHandler = (editor: Editor, resizeHandler: TableRe
     annotations.clear(SugarElement.fromDom(container));
 
   const getSelectedCells = (): HTMLTableCellElement[] =>
-    SelectionTypes.fold<HTMLTableCellElement[]>(cellSelection.get(),
+    SelectionTypes.fold<HTMLTableCellElement[]>(
+      cellSelection.get(),
       // No fake selected cells
       Fun.constant([]),
       // This path is taken whenever there is fake cell selection even for just a single selected cell
@@ -201,11 +274,11 @@ export const TableCellSelectionHandler = (editor: Editor, resizeHandler: TableRe
         return Arr.map(cells, (cell) => cell.dom);
       },
       // For this path, the start of the selection whether collapsed or ranged is within a table cell
-      (cell) => [ cell.dom ]
+      (cell) => [cell.dom]
     );
 
   return {
     getSelectedCells,
-    clearSelectedCells
+    clearSelectedCells,
   };
 };

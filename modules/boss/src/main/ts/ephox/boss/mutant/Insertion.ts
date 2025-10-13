@@ -1,10 +1,10 @@
-import { Arr, Optional } from '@ephox/katamari';
+import { Arr, Optional } from "avada-ephox-katamari";
 
-import type { Gene } from '../api/Gene';
+import type { Gene } from "../api/Gene";
 
-import * as Detach from './Detach';
-import * as Locator from './Locator';
-import * as Up from './Up';
+import * as Detach from "./Detach";
+import * as Locator from "./Locator";
+import * as Up from "./Up";
 
 const before = (anchor: Gene, item: Gene): void => {
   anchor.parent.each((parent) => {
@@ -13,7 +13,10 @@ const before = (anchor: Gene, item: Gene): void => {
     const detached = Detach.detach(Up.top(anchor), item).getOr(item);
     detached.parent = Optional.some(parent);
     index.each((ind) => {
-      parent.children = parent.children.slice(0, ind).concat([ detached ]).concat(parent.children.slice(ind));
+      parent.children = parent.children
+        .slice(0, ind)
+        .concat([detached])
+        .concat(parent.children.slice(ind));
     });
   });
 };
@@ -25,7 +28,10 @@ const after = (anchor: Gene, item: Gene): void => {
     const detached = Detach.detach(Up.top(anchor), item).getOr(item);
     detached.parent = Optional.some(parent);
     index.each((ind) => {
-      parent.children = parent.children.slice(0, ind + 1).concat([ detached ]).concat(parent.children.slice(ind + 1));
+      parent.children = parent.children
+        .slice(0, ind + 1)
+        .concat([detached])
+        .concat(parent.children.slice(ind + 1));
     });
   });
 };
@@ -33,7 +39,7 @@ const after = (anchor: Gene, item: Gene): void => {
 const append = (parent: Gene, item: Gene): void => {
   const detached = Detach.detach(Up.top(parent), item).getOr(item);
   parent.children = parent.children || [];
-  parent.children = parent.children.concat([ detached ]);
+  parent.children = parent.children.concat([detached]);
   detached.parent = Optional.some(parent);
 };
 
@@ -53,7 +59,10 @@ const afterAll = (anchor: Gene, items: Gene[]): void => {
       return ditem;
     });
     index.each((ind) => {
-      parent.children = parent.children.slice(0, ind + 1).concat(detached).concat(parent.children.slice(ind + 1));
+      parent.children = parent.children
+        .slice(0, ind + 1)
+        .concat(detached)
+        .concat(parent.children.slice(ind + 1));
     });
   });
 };
@@ -61,7 +70,7 @@ const afterAll = (anchor: Gene, items: Gene[]): void => {
 const prepend = (parent: Gene, item: Gene): void => {
   const detached = Detach.detach(Up.top(parent), item).getOr(item);
   parent.children = parent.children || [];
-  parent.children = [ detached ].concat(parent.children);
+  parent.children = [detached].concat(parent.children);
   detached.parent = Optional.some(parent);
 };
 
@@ -72,17 +81,9 @@ const wrap = (anchor: Gene, wrapper: Gene): void => {
     parent.children = Arr.map(parent.children || [], (c) => {
       return c === anchor ? wrapper : c;
     });
-    wrapper.children = [ anchor ];
+    wrapper.children = [anchor];
     anchor.parent = Optional.some(wrapper);
   });
 };
 
-export {
-  before,
-  after,
-  afterAll,
-  append,
-  appendAll,
-  prepend,
-  wrap
-};
+export { before, after, afterAll, append, appendAll, prepend, wrap };

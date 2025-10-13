@@ -1,5 +1,5 @@
-import { Keyboard, Mouse, Touch, UiFinder } from '@ephox/agar';
-import { Type } from '@ephox/katamari';
+import { Keyboard, Mouse, Touch, UiFinder } from 'avada-ephox-agar';
+import { Type } from 'avada-ephox-katamari';
 import { SelectorFind, type SugarElement, SugarShadowDom } from '@ephox/sugar';
 
 import type { Editor } from '../../alien/EditorTypes';

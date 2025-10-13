@@ -1,11 +1,11 @@
-import { Fun, Optional } from '@ephox/katamari';
-import { PlatformDetection } from '@ephox/sand';
+import { Fun, Optional } from "avada-ephox-katamari";
+import { PlatformDetection } from "@ephox/sand";
 
-import { fromRawEvent } from '../../impl/FilteredEvent';
-import type { EventHandler, EventUnbinder } from '../events/Types';
-import { SugarElement } from '../node/SugarElement';
+import { fromRawEvent } from "../../impl/FilteredEvent";
+import type { EventHandler, EventUnbinder } from "../events/Types";
+import { SugarElement } from "../node/SugarElement";
 
-import * as Scroll from './Scroll';
+import * as Scroll from "./Scroll";
 
 export interface Bounds {
   readonly x: number;
@@ -26,13 +26,18 @@ const get = (_win?: Window): Optional<VisualViewport> => {
   }
 };
 
-const bounds = (x: number, y: number, width: number, height: number): Bounds => ({
+const bounds = (
+  x: number,
+  y: number,
+  width: number,
+  height: number
+): Bounds => ({
   x,
   y,
   width,
   height,
   right: x + width,
-  bottom: y + height
+  bottom: y + height,
 });
 
 const getBounds = (_win?: Window): Bounds => {
@@ -51,25 +56,31 @@ const getBounds = (_win?: Window): Bounds => {
     (visualViewport) =>
       // iOS doesn't update the pageTop/pageLeft when element.scrollIntoView() is called, so we need to fallback to the
       // scroll position which will always be less than the page top/left values when page top/left are accurate/correct.
-      bounds(Math.max(visualViewport.pageLeft, scroll.left), Math.max(visualViewport.pageTop, scroll.top), visualViewport.width, visualViewport.height)
-
+      bounds(
+        Math.max(visualViewport.pageLeft, scroll.left),
+        Math.max(visualViewport.pageTop, scroll.top),
+        visualViewport.width,
+        visualViewport.height
+      )
   );
 };
 
-const bind = (name: string, callback: EventHandler, _win?: Window): EventUnbinder =>
-  get(_win).map((visualViewport) => {
-    const handler = (e: Event) => callback(fromRawEvent(e));
-    visualViewport.addEventListener(name, handler);
+const bind = (
+  name: string,
+  callback: EventHandler,
+  _win?: Window
+): EventUnbinder =>
+  get(_win)
+    .map((visualViewport) => {
+      const handler = (e: Event) => callback(fromRawEvent(e));
+      visualViewport.addEventListener(name, handler);
 
-    return {
-      unbind: () => visualViewport.removeEventListener(name, handler)
-    };
-  }).getOrThunk(() => ({
-    unbind: Fun.noop
-  }));
+      return {
+        unbind: () => visualViewport.removeEventListener(name, handler),
+      };
+    })
+    .getOrThunk(() => ({
+      unbind: Fun.noop,
+    }));
 
-export {
-  bind,
-  get,
-  getBounds
-};
+export { bind, get, getBounds };

@@ -1,8 +1,8 @@
-import { Optional, Optionals } from '@ephox/katamari';
+import { Optional, Optionals } from "avada-ephox-katamari";
 
-import { BeforeAfter } from '../data/BeforeAfter';
+import { BeforeAfter } from "../data/BeforeAfter";
 
-import * as WordUtil from './WordUtil';
+import * as WordUtil from "./WordUtil";
 
 /*
  * Returns an optional before and optional after representing the index positions of the nearest
@@ -25,12 +25,15 @@ const around = (text: string, position: number): BeforeAfter => {
 
   const current = BeforeAfter(Optional.some(position), Optional.some(position));
 
-  const endOfWord = after.bind((a) => Optionals.someIf(position === a, current));
+  const endOfWord = after.bind((a) =>
+    Optionals.someIf(position === a, current)
+  );
 
   return endOfWord.getOrThunk(() =>
-    before.bind((b) => Optionals.someIf(position === b, current)).getOr(fallback));
+    before
+      .bind((b) => Optionals.someIf(position === b, current))
+      .getOr(fallback)
+  );
 };
 
-export {
-  around
-};
+export { around };

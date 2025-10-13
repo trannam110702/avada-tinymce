@@ -1,8 +1,8 @@
-import { Arr, Obj } from '@ephox/katamari';
-import { InsertAll, Remove, SugarElement, Traverse } from '@ephox/sugar';
+import { Arr, Obj } from "avada-ephox-katamari";
+import { InsertAll, Remove, SugarElement, Traverse } from "@ephox/sugar";
 
-import type Editor from '../api/Editor';
-import * as NodeType from '../dom/NodeType';
+import type Editor from "../api/Editor";
+import * as NodeType from "../dom/NodeType";
 
 /**
  * Internal class for overriding formatting.
@@ -15,7 +15,7 @@ type Hook = (editor: Editor) => void;
 
 const postProcessHooks: Record<string, Hook[]> = {};
 
-const isPre = NodeType.matchNodeNames<HTMLPreElement>([ 'pre' ]);
+const isPre = NodeType.matchNodeNames<HTMLPreElement>(["pre"]);
 
 const addPostProcessHook = (name: string, hook: Hook): void => {
   const hooks = postProcessHooks[name];
@@ -35,7 +35,7 @@ const postProcess = (name: string, editor: Editor): void => {
   }
 };
 
-addPostProcessHook('pre', (editor) => {
+addPostProcessHook("pre", (editor) => {
   const rng = editor.selection.getRng();
 
   const hasPreSibling = (blocks: Element[]) => (pre: HTMLPreElement) => {
@@ -48,22 +48,23 @@ addPostProcessHook('pre', (editor) => {
     const doc = Traverse.documentOrOwner(sPre2).dom;
     Remove.remove(sPre2);
     InsertAll.append(SugarElement.fromDom(pre1), [
-      SugarElement.fromTag('br', doc),
-      SugarElement.fromTag('br', doc),
-      ...Traverse.children(sPre2)
+      SugarElement.fromTag("br", doc),
+      SugarElement.fromTag("br", doc),
+      ...Traverse.children(sPre2),
     ]);
   };
 
   if (!rng.collapsed) {
     const blocks = editor.selection.getSelectedBlocks();
 
-    const preBlocks = Arr.filter(Arr.filter(blocks, isPre), hasPreSibling(blocks));
+    const preBlocks = Arr.filter(
+      Arr.filter(blocks, isPre),
+      hasPreSibling(blocks)
+    );
     Arr.each(preBlocks, (pre) => {
       joinPre(pre.previousSibling as HTMLPreElement, pre);
     });
   }
 });
 
-export {
-  postProcess
-};
+export { postProcess };

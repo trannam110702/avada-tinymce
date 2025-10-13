@@ -1,4 +1,4 @@
-import { Fun, Obj, Type } from '@ephox/katamari';
+import { Fun, Obj, Type } from "avada-ephox-katamari";
 
 export interface PartialEvent {
   readonly type?: string;
@@ -38,7 +38,7 @@ const deprecated: Record<string, boolean> = {
   webkitMovementX: true,
   webkitMovementY: true,
   keyIdentifier: true,
-  mozPressure: true
+  mozPressure: true,
 };
 
 // Note: We can't rely on `instanceof` here as it won't work if the event was fired from another window.
@@ -48,7 +48,8 @@ const isNativeEvent = (event: PartialEvent) =>
 
 // Checks if it is our own isDefaultPrevented function
 const hasIsDefaultPrevented = (event: PartialEvent) =>
-  event.isDefaultPrevented === Fun.always || event.isDefaultPrevented === Fun.never;
+  event.isDefaultPrevented === Fun.always ||
+  event.isDefaultPrevented === Fun.never;
 
 // An event needs normalizing if it doesn't have the prevent default function or if it's a native event
 const needsNormalizing = (event: PartialEvent) =>
@@ -74,7 +75,8 @@ const clone = <T extends PartialEvent>(originalEvent: T, data?: T): T => {
   // The getModifierState won't work when cloned, so delegate instead
   if (Type.isNonNullable(originalEvent.getModifierState)) {
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-    event.getModifierState = (keyArg: string) => originalEvent.getModifierState!(keyArg);
+    event.getModifierState = (keyArg: string) =>
+      originalEvent.getModifierState!(keyArg);
   }
 
   // The getTargetRanges won't work when cloned, so delegate instead
@@ -86,7 +88,12 @@ const clone = <T extends PartialEvent>(originalEvent: T, data?: T): T => {
   return event as T;
 };
 
-const normalize = <T extends PartialEvent>(type: string, originalEvent: T, fallbackTarget: any, data?: T): NormalizedEvent<T> => {
+const normalize = <T extends PartialEvent>(
+  type: string,
+  originalEvent: T,
+  fallbackTarget: any,
+  data?: T
+): NormalizedEvent<T> => {
   const event: any = clone(originalEvent, data);
   event.type = type;
 
@@ -126,8 +133,10 @@ const normalize = <T extends PartialEvent>(type: string, originalEvent: T, fallb
 
     // Add event delegation states
     if (!hasIsDefaultPrevented(event)) {
-      event.isDefaultPrevented = event.defaultPrevented === true ? Fun.always : Fun.never;
-      event.isPropagationStopped = event.cancelBubble === true ? Fun.always : Fun.never;
+      event.isDefaultPrevented =
+        event.defaultPrevented === true ? Fun.always : Fun.never;
+      event.isPropagationStopped =
+        event.cancelBubble === true ? Fun.always : Fun.never;
       event.isImmediatePropagationStopped = Fun.never;
     }
   }
@@ -135,7 +144,4 @@ const normalize = <T extends PartialEvent>(type: string, originalEvent: T, fallb
   return event as NormalizedEvent<T>;
 };
 
-export {
-  clone,
-  normalize
-};
+export { clone, normalize };

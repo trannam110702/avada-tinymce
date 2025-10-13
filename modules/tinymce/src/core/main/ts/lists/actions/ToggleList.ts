@@ -1,62 +1,90 @@
-import { Arr, Optional, Type, Unicode } from '@ephox/katamari';
-import { Has, SugarElement } from '@ephox/sugar';
+import { Arr, Optional, Type, Unicode } from "avada-ephox-katamari";
+import { Has, SugarElement } from "@ephox/sugar";
 
-import BookmarkManager from '../../api/dom/BookmarkManager';
-import type DOMUtils from '../../api/dom/DOMUtils';
-import DomTreeWalker from '../../api/dom/TreeWalker';
-import type Editor from '../../api/Editor';
-import Tools from '../../api/util/Tools';
-import * as NodeStructureBookmark from '../../bookmark/NodeStructureBookmark';
-import { fireListEvent } from '../events/Events';
-import { listToggleActionFromListName } from '../lists/ListAction';
-import * as NodeType from '../lists/NodeType';
-import * as Selection from '../lists/Selection';
-import { isCustomList, isWithinNonEditableList } from '../lists/Util';
+import BookmarkManager from "../../api/dom/BookmarkManager";
+import type DOMUtils from "../../api/dom/DOMUtils";
+import DomTreeWalker from "../../api/dom/TreeWalker";
+import type Editor from "../../api/Editor";
+import Tools from "../../api/util/Tools";
+import * as NodeStructureBookmark from "../../bookmark/NodeStructureBookmark";
+import { fireListEvent } from "../events/Events";
+import { listToggleActionFromListName } from "../lists/ListAction";
+import * as NodeType from "../lists/NodeType";
+import * as Selection from "../lists/Selection";
+import { isCustomList, isWithinNonEditableList } from "../lists/Util";
 
-import { flattenListSelection } from './Indentation';
+import { flattenListSelection } from "./Indentation";
 
 interface ListDetail {
-  readonly 'list-style-type'?: string;
-  readonly 'list-attributes'?: Record<string, string>;
-  readonly 'list-item-attributes'?: Record<string, string>;
+  readonly "list-style-type"?: string;
+  readonly "list-attributes"?: Record<string, string>;
+  readonly "list-item-attributes"?: Record<string, string>;
 }
 
-const updateListStyle = (dom: DOMUtils, el: Element, detail: ListDetail): void => {
-  const type = detail['list-style-type'] ? detail['list-style-type'] : null;
-  dom.setStyle(el, 'list-style-type', type);
+const updateListStyle = (
+  dom: DOMUtils,
+  el: Element,
+  detail: ListDetail
+): void => {
+  const type = detail["list-style-type"] ? detail["list-style-type"] : null;
+  dom.setStyle(el, "list-style-type", type);
 };
 
-const setAttribs = (elm: Element, attrs: Record<string, string> | undefined): void => {
+const setAttribs = (
+  elm: Element,
+  attrs: Record<string, string> | undefined
+): void => {
   Tools.each(attrs, (value, key) => {
     elm.setAttribute(key, value);
   });
 };
 
-const updateListAttrs = (dom: DOMUtils, el: Element, detail: ListDetail): void => {
-  setAttribs(el, detail['list-attributes']);
-  Tools.each(dom.select('li', el), (li) => {
-    setAttribs(li, detail['list-item-attributes']);
+const updateListAttrs = (
+  dom: DOMUtils,
+  el: Element,
+  detail: ListDetail
+): void => {
+  setAttribs(el, detail["list-attributes"]);
+  Tools.each(dom.select("li", el), (li) => {
+    setAttribs(li, detail["list-item-attributes"]);
   });
 };
 
-const updateListWithDetails = (dom: DOMUtils, el: Element, detail: ListDetail): void => {
+const updateListWithDetails = (
+  dom: DOMUtils,
+  el: Element,
+  detail: ListDetail
+): void => {
   updateListStyle(dom, el, detail);
   updateListAttrs(dom, el, detail);
 };
 
-const removeStyles = (dom: DOMUtils, element: HTMLElement, styles: string[]): void => {
-  Tools.each(styles, (style) => dom.setStyle(element, style, ''));
+const removeStyles = (
+  dom: DOMUtils,
+  element: HTMLElement,
+  styles: string[]
+): void => {
+  Tools.each(styles, (style) => dom.setStyle(element, style, ""));
 };
 
-const isInline = (editor: Editor, node: Node): boolean => Type.isNonNullable(node) && !NodeType.isBlock(node, editor.schema.getBlockElements());
+const isInline = (editor: Editor, node: Node): boolean =>
+  Type.isNonNullable(node) &&
+  !NodeType.isBlock(node, editor.schema.getBlockElements());
 
-const getEndPointNode = (editor: Editor, rng: Range, start: boolean, root: Node): Node => {
-  let container = rng[start ? 'startContainer' : 'endContainer'];
-  const offset = rng[start ? 'startOffset' : 'endOffset'];
+const getEndPointNode = (
+  editor: Editor,
+  rng: Range,
+  start: boolean,
+  root: Node
+): Node => {
+  let container = rng[start ? "startContainer" : "endContainer"];
+  const offset = rng[start ? "startOffset" : "endOffset"];
 
   // Resolve node index
   if (NodeType.isElement(container)) {
-    container = container.childNodes[Math.min(offset, container.childNodes.length - 1)] || container;
+    container =
+      container.childNodes[Math.min(offset, container.childNodes.length - 1)] ||
+      container;
   }
 
   if (!start && NodeType.isBr(container.nextSibling)) {
@@ -81,12 +109,21 @@ const getEndPointNode = (editor: Editor, rng: Range, start: boolean, root: Node)
   // This way we end up including all the inline elements in the created list.
   // For more info look at #TINY-6853
 
-  const findBetterContainer = (container: Node, forward: boolean): Optional<Node> => {
+  const findBetterContainer = (
+    container: Node,
+    forward: boolean
+  ): Optional<Node> => {
     const walker = new DomTreeWalker(container, findBlockAncestor(container));
-    const dir = forward ? 'next' : 'prev';
+    const dir = forward ? "next" : "prev";
     let node;
     while ((node = walker[dir]())) {
-      if (!(NodeType.isVoid(editor, node) || Unicode.isZwsp(node.textContent as string) || node.textContent?.length === 0)) {
+      if (
+        !(
+          NodeType.isVoid(editor, node) ||
+          Unicode.isZwsp(node.textContent as string) ||
+          node.textContent?.length === 0
+        )
+      ) {
         return Optional.some(node);
       }
     }
@@ -99,10 +136,17 @@ const getEndPointNode = (editor: Editor, rng: Range, start: boolean, root: Node)
     if (Unicode.isZwsp(container.textContent as string)) {
       container = findBetterContainer(container, false).getOr(container);
     } else {
-      if (container.parentNode !== null && isInline(editor, container.parentNode)) {
+      if (
+        container.parentNode !== null &&
+        isInline(editor, container.parentNode)
+      ) {
         container = container.parentNode;
       }
-      while (container.previousSibling !== null && (isInline(editor, container.previousSibling) || NodeType.isTextNode(container.previousSibling))) {
+      while (
+        container.previousSibling !== null &&
+        (isInline(editor, container.previousSibling) ||
+          NodeType.isTextNode(container.previousSibling))
+      ) {
         container = container.previousSibling;
       }
     }
@@ -113,10 +157,17 @@ const getEndPointNode = (editor: Editor, rng: Range, start: boolean, root: Node)
     if (Unicode.isZwsp(container.textContent as string)) {
       container = findBetterContainer(container, true).getOr(container);
     } else {
-      if (container.parentNode !== null && isInline(editor, container.parentNode)) {
+      if (
+        container.parentNode !== null &&
+        isInline(editor, container.parentNode)
+      ) {
         container = container.parentNode;
       }
-      while (container.nextSibling !== null && (isInline(editor, container.nextSibling) || NodeType.isTextNode(container.nextSibling))) {
+      while (
+        container.nextSibling !== null &&
+        (isInline(editor, container.nextSibling) ||
+          NodeType.isTextNode(container.nextSibling))
+      ) {
         container = container.nextSibling;
       }
     }
@@ -138,7 +189,11 @@ const getEndPointNode = (editor: Editor, rng: Range, start: boolean, root: Node)
   return container;
 };
 
-const getSelectedTextBlocks = (editor: Editor, rng: Range, root: Node): HTMLElement[] => {
+const getSelectedTextBlocks = (
+  editor: Editor,
+  rng: Range,
+  root: Node
+): HTMLElement[] => {
   const textBlocks: HTMLElement[] = [];
   const dom = editor.dom;
 
@@ -173,14 +228,18 @@ const getSelectedTextBlocks = (editor: Editor, rng: Range, root: Node): HTMLElem
 
     const nextSibling = node.nextSibling;
     if (BookmarkManager.isBookmarkNode(node)) {
-      if (NodeType.isListNode(nextSibling) || NodeType.isTextBlock(editor, nextSibling) || (!nextSibling && node.parentNode === root)) {
+      if (
+        NodeType.isListNode(nextSibling) ||
+        NodeType.isTextBlock(editor, nextSibling) ||
+        (!nextSibling && node.parentNode === root)
+      ) {
         block = null;
         return;
       }
     }
 
     if (!block) {
-      block = dom.create('p');
+      block = dom.create("p");
       node.parentNode?.insertBefore(block, node);
       textBlocks.push(block);
     }
@@ -191,11 +250,15 @@ const getSelectedTextBlocks = (editor: Editor, rng: Range, root: Node): HTMLElem
   return textBlocks;
 };
 
-const hasCompatibleStyle = (dom: DOMUtils, sib: Element, detail: ListDetail): boolean => {
-  const sibStyle = dom.getStyle(sib, 'list-style-type');
-  let detailStyle = detail ? detail['list-style-type'] : '';
+const hasCompatibleStyle = (
+  dom: DOMUtils,
+  sib: Element,
+  detail: ListDetail
+): boolean => {
+  const sibStyle = dom.getStyle(sib, "list-style-type");
+  let detailStyle = detail ? detail["list-style-type"] : "";
 
-  detailStyle = detailStyle === null ? '' : detailStyle;
+  detailStyle = detailStyle === null ? "" : detailStyle;
 
   return sibStyle === detailStyle;
 };
@@ -209,32 +272,47 @@ const getRootSearchStart = (editor: Editor, range: Range): Node => {
   const start = editor.selection.getStart(true);
   const startPoint = getEndPointNode(editor, range, true, editor.getBody());
 
-  if (Has.ancestor(SugarElement.fromDom(startPoint), SugarElement.fromDom(range.commonAncestorContainer))) {
+  if (
+    Has.ancestor(
+      SugarElement.fromDom(startPoint),
+      SugarElement.fromDom(range.commonAncestorContainer)
+    )
+  ) {
     return range.commonAncestorContainer;
   } else {
     return start;
   }
 };
 
-const applyList = (editor: Editor, listName: string, detail: ListDetail): void => {
+const applyList = (
+  editor: Editor,
+  listName: string,
+  detail: ListDetail
+): void => {
   const rng = editor.selection.getRng();
-  let listItemName = 'LI';
-  const root = Selection.getClosestListHost(editor, getRootSearchStart(editor, rng));
+  let listItemName = "LI";
+  const root = Selection.getClosestListHost(
+    editor,
+    getRootSearchStart(editor, rng)
+  );
   const dom = editor.dom;
 
-  if (dom.getContentEditable(editor.selection.getNode()) === 'false') {
+  if (dom.getContentEditable(editor.selection.getNode()) === "false") {
     return;
   }
 
   listName = listName.toUpperCase();
 
-  if (listName === 'DL') {
-    listItemName = 'DT';
+  if (listName === "DL") {
+    listItemName = "DT";
   }
 
   const bookmark = NodeStructureBookmark.createBookmark(rng);
 
-  const selectedTextBlocks = Arr.filter(getSelectedTextBlocks(editor, rng, root), editor.dom.isEditable);
+  const selectedTextBlocks = Arr.filter(
+    getSelectedTextBlocks(editor, rng, root),
+    editor.dom.isEditable
+  );
 
   Tools.each(selectedTextBlocks, (block) => {
     let listBlock: HTMLElement;
@@ -243,7 +321,12 @@ const applyList = (editor: Editor, listName: string, detail: ListDetail): void =
     const parent = block.parentNode as Node;
 
     if (!NodeType.isListItemNode(parent)) {
-      if (sibling && NodeType.isListNode(sibling) && sibling.nodeName === listName && hasCompatibleStyle(dom, sibling, detail)) {
+      if (
+        sibling &&
+        NodeType.isListNode(sibling) &&
+        sibling.nodeName === listName &&
+        hasCompatibleStyle(dom, sibling, detail)
+      ) {
         listBlock = sibling;
         block = dom.rename(block, listItemName) as HTMLElement;
         sibling.appendChild(block);
@@ -255,8 +338,16 @@ const applyList = (editor: Editor, listName: string, detail: ListDetail): void =
       }
 
       removeStyles(dom, block, [
-        'margin', 'margin-right', 'margin-bottom', 'margin-left', 'margin-top',
-        'padding', 'padding-right', 'padding-bottom', 'padding-left', 'padding-top'
+        "margin",
+        "margin-right",
+        "margin-bottom",
+        "margin-left",
+        "margin-top",
+        "padding",
+        "padding-right",
+        "padding-bottom",
+        "padding-left",
+        "padding-top",
       ]);
 
       updateListWithDetails(dom, listBlock, detail);
@@ -271,9 +362,13 @@ const isValidLists = (list1: Node | null, list2: Node | null): boolean => {
   return NodeType.isListNode(list1) && list1.nodeName === list2?.nodeName;
 };
 
-const hasSameListStyle = (dom: DOMUtils, list1: Element, list2: Element): boolean => {
-  const targetStyle = dom.getStyle(list1, 'list-style-type', true);
-  const style = dom.getStyle(list2, 'list-style-type', true);
+const hasSameListStyle = (
+  dom: DOMUtils,
+  list1: Element,
+  list2: Element
+): boolean => {
+  const targetStyle = dom.getStyle(list1, "list-style-type", true);
+  const style = dom.getStyle(list2, "list-style-type", true);
   return targetStyle === style;
 };
 
@@ -281,15 +376,24 @@ const hasSameClasses = (elm1: Element, elm2: Element): boolean => {
   return elm1.className === elm2.className;
 };
 
-const shouldMerge = (dom: DOMUtils, list1: Node | null, list2: Node | null): boolean => {
-  return isValidLists(list1, list2) &&
+const shouldMerge = (
+  dom: DOMUtils,
+  list1: Node | null,
+  list2: Node | null
+): boolean => {
+  return (
+    isValidLists(list1, list2) &&
     // Note: isValidLists will ensure list1 and list2 are a HTMLElement. Unfortunately TypeScript doesn't
     // support type guards on multiple variables. See https://github.com/microsoft/TypeScript/issues/26916
     hasSameListStyle(dom, list1 as HTMLElement, list2 as HTMLElement) &&
-    hasSameClasses(list1 as HTMLElement, list2 as HTMLElement);
+    hasSameClasses(list1 as HTMLElement, list2 as HTMLElement)
+  );
 };
 
-const mergeWithAdjacentLists = (dom: DOMUtils, listBlock: HTMLElement): void => {
+const mergeWithAdjacentLists = (
+  dom: DOMUtils,
+  listBlock: HTMLElement
+): void => {
   let node: Node | null;
 
   let sibling = listBlock.nextSibling;
@@ -313,7 +417,12 @@ const mergeWithAdjacentLists = (dom: DOMUtils, listBlock: HTMLElement): void => 
   }
 };
 
-const updateList = (editor: Editor, list: Element, listName: 'UL' | 'OL' | 'DL', detail: ListDetail): void => {
+const updateList = (
+  editor: Editor,
+  list: Element,
+  listName: "UL" | "OL" | "DL",
+  detail: ListDetail
+): void => {
   if (list.nodeName !== listName) {
     const newList = editor.dom.rename(list, listName);
     updateListWithDetails(editor.dom, newList, detail);
@@ -324,12 +433,17 @@ const updateList = (editor: Editor, list: Element, listName: 'UL' | 'OL' | 'DL',
   }
 };
 
-const updateCustomList = (editor: Editor, list: Element, listName: 'UL' | 'OL' | 'DL', detail: ListDetail): void => {
+const updateCustomList = (
+  editor: Editor,
+  list: Element,
+  listName: "UL" | "OL" | "DL",
+  detail: ListDetail
+): void => {
   list.classList.forEach((cls, _, classList) => {
-    if (cls.startsWith('tox-')) {
+    if (cls.startsWith("tox-")) {
       classList.remove(cls);
       if (classList.length === 0) {
-        list.removeAttribute('class');
+        list.removeAttribute("class");
       }
     }
   });
@@ -343,16 +457,30 @@ const updateCustomList = (editor: Editor, list: Element, listName: 'UL' | 'OL' |
   }
 };
 
-const toggleMultipleLists = (editor: Editor, parentList: HTMLElement | null, lists: HTMLElement[], listName: 'UL' | 'OL' | 'DL', detail: ListDetail): void => {
+const toggleMultipleLists = (
+  editor: Editor,
+  parentList: HTMLElement | null,
+  lists: HTMLElement[],
+  listName: "UL" | "OL" | "DL",
+  detail: ListDetail
+): void => {
   const parentIsList = NodeType.isListNode(parentList);
-  if (parentIsList && parentList.nodeName === listName && !hasListStyleDetail(detail) && !isCustomList(parentList)) {
+  if (
+    parentIsList &&
+    parentList.nodeName === listName &&
+    !hasListStyleDetail(detail) &&
+    !isCustomList(parentList)
+  ) {
     flattenListSelection(editor);
   } else {
     applyList(editor, listName, detail);
-    const bookmark = NodeStructureBookmark.createBookmark(editor.selection.getRng());
-    const allLists = parentIsList ? [ parentList, ...lists ] : lists;
+    const bookmark = NodeStructureBookmark.createBookmark(
+      editor.selection.getRng()
+    );
+    const allLists = parentIsList ? [parentList, ...lists] : lists;
 
-    const updateFunction = (parentIsList && isCustomList(parentList)) ? updateCustomList : updateList;
+    const updateFunction =
+      parentIsList && isCustomList(parentList) ? updateCustomList : updateList;
 
     Tools.each(allLists, (elm) => {
       updateFunction(editor, elm, listName, detail);
@@ -363,25 +491,36 @@ const toggleMultipleLists = (editor: Editor, parentList: HTMLElement | null, lis
 };
 
 const hasListStyleDetail = (detail: ListDetail): boolean => {
-  return 'list-style-type' in detail;
+  return "list-style-type" in detail;
 };
 
-const toggleSingleList = (editor: Editor, parentList: HTMLElement | null, listName: 'UL' | 'OL' | 'DL', detail: ListDetail): void => {
+const toggleSingleList = (
+  editor: Editor,
+  parentList: HTMLElement | null,
+  listName: "UL" | "OL" | "DL",
+  detail: ListDetail
+): void => {
   if (parentList === editor.getBody()) {
     return;
   }
 
   if (parentList) {
-    if (parentList.nodeName === listName && !hasListStyleDetail(detail) && !isCustomList(parentList)) {
+    if (
+      parentList.nodeName === listName &&
+      !hasListStyleDetail(detail) &&
+      !isCustomList(parentList)
+    ) {
       flattenListSelection(editor);
     } else {
-      const bookmark = NodeStructureBookmark.createBookmark(editor.selection.getRng());
+      const bookmark = NodeStructureBookmark.createBookmark(
+        editor.selection.getRng()
+      );
       if (isCustomList(parentList)) {
         parentList.classList.forEach((cls, _, classList) => {
-          if (cls.startsWith('tox-')) {
+          if (cls.startsWith("tox-")) {
             classList.remove(cls);
             if (classList.length === 0) {
-              parentList.removeAttribute('class');
+              parentList.removeAttribute("class");
             }
           }
         });
@@ -399,7 +538,11 @@ const toggleSingleList = (editor: Editor, parentList: HTMLElement | null, listNa
   }
 };
 
-const toggleList = (editor: Editor, listName: 'UL' | 'OL' | 'DL', _detail: ListDetail | null): void => {
+const toggleList = (
+  editor: Editor,
+  listName: "UL" | "OL" | "DL",
+  _detail: ListDetail | null
+): void => {
   const parentList = Selection.getParentList(editor);
   if (isWithinNonEditableList(editor, parentList)) {
     return;
@@ -414,7 +557,4 @@ const toggleList = (editor: Editor, listName: 'UL' | 'OL' | 'DL', _detail: ListD
   }
 };
 
-export {
-  mergeWithAdjacentLists,
-  toggleList
-};
+export { mergeWithAdjacentLists, toggleList };

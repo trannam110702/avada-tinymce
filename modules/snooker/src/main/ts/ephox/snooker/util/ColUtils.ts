@@ -1,15 +1,23 @@
-import { Arr } from '@ephox/katamari';
+import { Arr } from "avada-ephox-katamari";
 
-import type * as Structs from '../api/Structs';
+import type * as Structs from "../api/Structs";
 
-export const uniqueColumns = (details: Structs.DetailExt[]): Structs.DetailExt[] => {
-  const uniqueCheck = (rest: Structs.DetailExt[], detail: Structs.DetailExt) => {
-    const columnExists = Arr.exists(rest, (currentDetail) => currentDetail.column === detail.column);
+export const uniqueColumns = (
+  details: Structs.DetailExt[]
+): Structs.DetailExt[] => {
+  const uniqueCheck = (
+    rest: Structs.DetailExt[],
+    detail: Structs.DetailExt
+  ) => {
+    const columnExists = Arr.exists(
+      rest,
+      (currentDetail) => currentDetail.column === detail.column
+    );
 
-    return columnExists ? rest : rest.concat([ detail ]);
+    return columnExists ? rest : rest.concat([detail]);
   };
 
-  return Arr.foldl(details, uniqueCheck, []).sort((detailA, detailB) =>
-    detailA.column - detailB.column
+  return Arr.foldl(details, uniqueCheck, []).sort(
+    (detailA, detailB) => detailA.column - detailB.column
   );
 };

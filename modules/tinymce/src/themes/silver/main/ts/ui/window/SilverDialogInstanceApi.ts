@@ -1,24 +1,50 @@
-import { type AlloyComponent, AlloyTriggers, Composing, Disabling, Focusing, Form, Reflecting, Representing, TabSection } from '@ephox/alloy';
-import { StructureSchema } from '@ephox/boulder';
-import type { Dialog, DialogManager } from '@ephox/bridge';
-import { type Cell, Merger, Obj, Optional, Type } from '@ephox/katamari';
+import {
+  type AlloyComponent,
+  AlloyTriggers,
+  Composing,
+  Disabling,
+  Focusing,
+  Form,
+  Reflecting,
+  Representing,
+  TabSection,
+} from "avada-ephox-alloy";
+import { StructureSchema } from "@ephox/boulder";
+import type { Dialog, DialogManager } from "avada-ephox-bridge";
+import { type Cell, Merger, Obj, Optional, Type } from "avada-ephox-katamari";
 
-import { formBlockEvent, formCloseEvent, formUnblockEvent } from '../general/FormEvents';
+import {
+  formBlockEvent,
+  formCloseEvent,
+  formUnblockEvent,
+} from "../general/FormEvents";
 
-import { bodyChannel, dialogChannel, footerChannel, titleChannel } from './DialogChannels';
-import * as SilverDialogCommon from './SilverDialogCommon';
-import type { FooterState } from './SilverDialogFooter';
+import {
+  bodyChannel,
+  dialogChannel,
+  footerChannel,
+  titleChannel,
+} from "./DialogChannels";
+import * as SilverDialogCommon from "./SilverDialogCommon";
+import type { FooterState } from "./SilverDialogFooter";
 
-const getCompByName = (access: DialogAccess, name: string): Optional<AlloyComponent> => {
+const getCompByName = (
+  access: DialogAccess,
+  name: string
+): Optional<AlloyComponent> => {
   // TODO: Add API to alloy to find the inner most component of a Composing chain.
   const root = access.getRoot();
   // This is just to avoid throwing errors if the dialog closes before this. We should take it out
   // while developing (probably), and put it back in for the real thing.
   if (root.getSystem().isConnected()) {
-    const form = Composing.getCurrent(access.getFormWrapper()).getOr(access.getFormWrapper());
+    const form = Composing.getCurrent(access.getFormWrapper()).getOr(
+      access.getFormWrapper()
+    );
     return Form.getField(form, name).orThunk(() => {
       const footer = access.getFooter();
-      const footerState: Optional<FooterState> = footer.bind((f) => Reflecting.getState(f).get());
+      const footerState: Optional<FooterState> = footer.bind((f) =>
+        Reflecting.getState(f).get()
+      );
       return footerState.bind((f) => f.lookupByName(name));
     });
   } else {
@@ -26,11 +52,19 @@ const getCompByName = (access: DialogAccess, name: string): Optional<AlloyCompon
   }
 };
 
-const validateData = <T extends Dialog.DialogData>(access: DialogAccess, data: T) => {
+const validateData = <T extends Dialog.DialogData>(
+  access: DialogAccess,
+  data: T
+) => {
   const root = access.getRoot();
-  return Reflecting.getState(root).get().map((dialogState: DialogManager.DialogInit<T>) => StructureSchema.getOrDie(
-    StructureSchema.asRaw('data', dialogState.dataValidator, data)
-  )).getOr(data);
+  return Reflecting.getState(root)
+    .get()
+    .map((dialogState: DialogManager.DialogInit<T>) =>
+      StructureSchema.getOrDie(
+        StructureSchema.asRaw("data", dialogState.dataValidator, data)
+      )
+    )
+    .getOr(data);
 };
 
 export interface DialogAccess {
@@ -56,12 +90,14 @@ const getDialogApi = <T extends Dialog.DialogData>(
 
   const getData = (): T => {
     const root = access.getRoot();
-    const valueComp = root.getSystem().isConnected() ? access.getFormWrapper() : root;
+    const valueComp = root.getSystem().isConnected()
+      ? access.getFormWrapper()
+      : root;
     const representedValues = Representing.getValue(valueComp);
     const menuItemCurrentState = Obj.map(menuItemStates, (cell) => cell.get());
     return {
       ...representedValues,
-      ...menuItemCurrentState
+      ...menuItemCurrentState,
     };
   };
 
@@ -82,7 +118,9 @@ const getDialogApi = <T extends Dialog.DialogData>(
   };
 
   const setEnabled = (name: string, state: boolean) => {
-    getCompByName(access, name).each(state ? Disabling.enable : Disabling.disable);
+    getCompByName(access, name).each(
+      state ? Disabling.enable : Disabling.disable
+    );
   };
 
   const focus = (name: string) => {
@@ -91,7 +129,9 @@ const getDialogApi = <T extends Dialog.DialogData>(
 
   const block = (message: string) => {
     if (!Type.isString(message)) {
-      throw new Error('The dialogInstanceAPI.block function should be passed a blocking message of type string as an argument');
+      throw new Error(
+        "The dialogInstanceAPI.block function should be passed a blocking message of type string as an argument"
+      );
     }
     withRoot((root) => {
       AlloyTriggers.emitWith(root, formBlockEvent, { message });
@@ -120,9 +160,12 @@ const getDialogApi = <T extends Dialog.DialogData>(
     withRoot((root) => {
       const id = access.getId();
       const dialogInit = doRedial(d);
-      const storedMenuButtons = SilverDialogCommon.mapMenuButtons(dialogInit.internalDialog.buttons, menuItemStates);
+      const storedMenuButtons = SilverDialogCommon.mapMenuButtons(
+        dialogInit.internalDialog.buttons,
+        menuItemStates
+      );
       // TINY-9223: We only need to broadcast to the mothership containing the dialog
-      root.getSystem().broadcastOn([ `${dialogChannel}-${id}` ], dialogInit);
+      root.getSystem().broadcastOn([`${dialogChannel}-${id}`], dialogInit);
 
       // NOTE: Reflecting does not have any smart handling of nested reflecting components,
       // and the order of receiving a broadcast is non-deterministic. Here we use separate
@@ -131,11 +174,15 @@ const getDialogApi = <T extends Dialog.DialogData>(
       // doesn't actually change the components ... its Reflecting config just stores state,
       // but these Reflecting configs (title, body, footer) do change the components based on
       // the received broadcasts.
-      root.getSystem().broadcastOn([ `${titleChannel}-${id}` ], dialogInit.internalDialog);
-      root.getSystem().broadcastOn([ `${bodyChannel}-${id}` ], dialogInit.internalDialog);
-      root.getSystem().broadcastOn([ `${footerChannel}-${id}` ], {
+      root
+        .getSystem()
+        .broadcastOn([`${titleChannel}-${id}`], dialogInit.internalDialog);
+      root
+        .getSystem()
+        .broadcastOn([`${bodyChannel}-${id}`], dialogInit.internalDialog);
+      root.getSystem().broadcastOn([`${footerChannel}-${id}`], {
         ...dialogInit.internalDialog,
-        buttons: storedMenuButtons
+        buttons: storedMenuButtons,
       });
 
       instanceApi.setData(dialogInit.initialData as T);
@@ -158,13 +205,10 @@ const getDialogApi = <T extends Dialog.DialogData>(
     showTab,
     redial,
     close,
-    toggleFullscreen: access.toggleFullscreen
+    toggleFullscreen: access.toggleFullscreen,
   };
 
   return instanceApi;
 };
 
-export {
-  getDialogApi,
-  getCompByName
-};
+export { getDialogApi, getCompByName };

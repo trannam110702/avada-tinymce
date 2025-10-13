@@ -1,25 +1,24 @@
-import { Arr, Optional, Type } from '@ephox/katamari';
+import { Arr, Optional, Type } from "avada-ephox-katamari";
 
-import type Editor from 'tinymce/core/api/Editor';
+import type Editor from "tinymce/core/api/Editor";
 
-import * as Options from '../api/Options';
-import { readImageDataFromSelection } from '../core/ImageSelection';
-import { ListUtils } from '../core/ListUtils';
-import * as Utils from '../core/Utils';
+import * as Options from "../api/Options";
+import { readImageDataFromSelection } from "../core/ImageSelection";
+import { ListUtils } from "../core/ListUtils";
+import * as Utils from "../core/Utils";
 
-import type { ImageDialogInfo, ListItem } from './DialogTypes';
+import type { ImageDialogInfo, ListItem } from "./DialogTypes";
 
 const collect = (editor: Editor): Promise<ImageDialogInfo> => {
-  const urlListSanitizer = ListUtils.sanitizer((item) => editor.convertURL(item.value || item.url || '', 'src'));
+  const urlListSanitizer = ListUtils.sanitizer((item) =>
+    editor.convertURL(item.value || item.url || "", "src")
+  );
 
   const futureImageList = new Promise<Optional<ListItem[]>>((completer) => {
     Utils.createImageList(editor, (imageList) => {
       completer(
-        urlListSanitizer(imageList).map(
-          (items) => Arr.flatten([
-            [{ text: 'None', value: '' }],
-            items
-          ])
+        urlListSanitizer(imageList).map((items) =>
+          Arr.flatten([[{ text: "None", value: "" }], items])
         )
       );
     });
@@ -37,27 +36,28 @@ const collect = (editor: Editor): Promise<ImageDialogInfo> => {
   const hasImageCaption = Options.hasImageCaption(editor);
   const hasAccessibilityOptions = Options.showAccessibilityOptions(editor);
   const automaticUploads = Options.isAutomaticUploadsEnabled(editor);
-  const prependURL: Optional<string> = Optional.some(Options.getPrependUrl(editor)).filter(
-    (preUrl) => Type.isString(preUrl) && preUrl.length > 0);
+  const prependURL: Optional<string> = Optional.some(
+    Options.getPrependUrl(editor)
+  ).filter((preUrl) => Type.isString(preUrl) && preUrl.length > 0);
 
-  return futureImageList.then((imageList): ImageDialogInfo => ({
-    image,
-    imageList,
-    classList,
-    hasAdvTab,
-    hasUploadTab,
-    hasUploadUrl,
-    hasUploadHandler,
-    hasDescription,
-    hasImageTitle,
-    hasDimensions,
-    hasImageCaption,
-    prependURL,
-    hasAccessibilityOptions,
-    automaticUploads
-  }));
+  return futureImageList.then(
+    (imageList): ImageDialogInfo => ({
+      image,
+      imageList,
+      classList,
+      hasAdvTab,
+      hasUploadTab,
+      hasUploadUrl,
+      hasUploadHandler,
+      hasDescription,
+      hasImageTitle,
+      hasDimensions,
+      hasImageCaption,
+      prependURL,
+      hasAccessibilityOptions,
+      automaticUploads,
+    })
+  );
 };
 
-export {
-  collect
-};
+export { collect };

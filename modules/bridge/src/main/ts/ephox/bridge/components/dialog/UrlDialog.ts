@@ -1,8 +1,11 @@
-import { FieldSchema, StructureSchema } from '@ephox/boulder';
-import { Fun, type Optional, type Result } from '@ephox/katamari';
+import { FieldSchema, StructureSchema } from "@ephox/boulder";
+import { Fun, type Optional, type Result } from "avada-ephox-katamari";
 
-import { dialogButtonFields } from './Dialog';
-import type { DialogFooterNormalButton, DialogFooterNormalButtonSpec } from './DialogFooterButton';
+import { dialogButtonFields } from "./Dialog";
+import type {
+  DialogFooterNormalButton,
+  DialogFooterNormalButtonSpec,
+} from "./DialogFooterButton";
 
 export interface UrlDialogInstanceApi {
   block: (msg: string) => void;
@@ -22,19 +25,26 @@ export interface UrlDialogMessage {
   [key: string]: any;
 }
 
-export type UrlDialogActionHandler = (api: UrlDialogInstanceApi, actions: UrlDialogActionDetails) => void;
+export type UrlDialogActionHandler = (
+  api: UrlDialogInstanceApi,
+  actions: UrlDialogActionDetails
+) => void;
 export type UrlDialogCloseHandler = () => void;
 export type UrlDialogCancelHandler = (api: UrlDialogInstanceApi) => void;
-export type UrlDialogMessageHandler = (api: UrlDialogInstanceApi, message: UrlDialogMessage) => void;
+export type UrlDialogMessageHandler = (
+  api: UrlDialogInstanceApi,
+  message: UrlDialogMessage
+) => void;
 
 // Allow the same button structure as dialogs, but remove the ability to have submit buttons
-export interface UrlDialogFooterButtonSpec extends DialogFooterNormalButtonSpec {
-  type: 'cancel' | 'custom';
+export interface UrlDialogFooterButtonSpec
+  extends DialogFooterNormalButtonSpec {
+  type: "cancel" | "custom";
 }
 
 // Allow the same button structure as dialogs, but remove the ability to have submit buttons
 export interface UrlDialogFooterButton extends DialogFooterNormalButton {
-  type: 'cancel' | 'custom';
+  type: "cancel" | "custom";
 }
 
 export interface UrlDialogSpec {
@@ -71,21 +81,23 @@ export interface UrlDialog {
 }
 
 export const urlDialogButtonSchema = StructureSchema.objOf([
-  FieldSchema.requiredStringEnum('type', [ 'cancel', 'custom' ]),
-  ...dialogButtonFields
+  FieldSchema.requiredStringEnum("type", ["cancel", "custom"]),
+  ...dialogButtonFields,
 ]);
 
 export const urlDialogSchema = StructureSchema.objOf([
-  FieldSchema.requiredString('title'),
-  FieldSchema.requiredString('url'),
-  FieldSchema.optionNumber('height'),
-  FieldSchema.optionNumber('width'),
-  FieldSchema.optionArrayOf('buttons', urlDialogButtonSchema),
-  FieldSchema.defaultedFunction('onAction', Fun.noop),
-  FieldSchema.defaultedFunction('onCancel', Fun.noop),
-  FieldSchema.defaultedFunction('onClose', Fun.noop),
-  FieldSchema.defaultedFunction('onMessage', Fun.noop)
+  FieldSchema.requiredString("title"),
+  FieldSchema.requiredString("url"),
+  FieldSchema.optionNumber("height"),
+  FieldSchema.optionNumber("width"),
+  FieldSchema.optionArrayOf("buttons", urlDialogButtonSchema),
+  FieldSchema.defaultedFunction("onAction", Fun.noop),
+  FieldSchema.defaultedFunction("onCancel", Fun.noop),
+  FieldSchema.defaultedFunction("onClose", Fun.noop),
+  FieldSchema.defaultedFunction("onMessage", Fun.noop),
 ]);
 
-export const createUrlDialog = (spec: UrlDialogSpec): Result<UrlDialog, StructureSchema.SchemaError<any>> =>
-  StructureSchema.asRaw('dialog', urlDialogSchema, spec);
+export const createUrlDialog = (
+  spec: UrlDialogSpec
+): Result<UrlDialog, StructureSchema.SchemaError<any>> =>
+  StructureSchema.asRaw("dialog", urlDialogSchema, spec);

@@ -1,7 +1,7 @@
-import { Fun } from '@ephox/katamari';
+import { Fun } from "avada-ephox-katamari";
 
-import PluginManager from 'tinymce/core/api/PluginManager';
+import PluginManager from "tinymce/core/api/PluginManager";
 
 export default (): void => {
-  PluginManager.add('nometafake', Fun.noop);
+  PluginManager.add("nometafake", Fun.noop);
 };

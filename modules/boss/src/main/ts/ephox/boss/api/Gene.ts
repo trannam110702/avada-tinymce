@@ -1,4 +1,4 @@
-import { Optional } from '@ephox/katamari';
+import { Optional } from "avada-ephox-katamari";
 
 export interface Gene {
   id: string;
@@ -11,7 +11,14 @@ export interface Gene {
   random?: number;
 }
 
-export const Gene = (id: string, name: string, children: Gene[] = [], css: Record<string, string> = {}, attrs: Record<string, string> = {}, text?: string): Gene => {
+export const Gene = (
+  id: string,
+  name: string,
+  children: Gene[] = [],
+  css: Record<string, string> = {},
+  attrs: Record<string, string> = {},
+  text?: string
+): Gene => {
   const parent = Optional.none<Gene>();
   return {
     id,
@@ -20,6 +27,6 @@ export const Gene = (id: string, name: string, children: Gene[] = [], css: Recor
     css,
     attrs,
     text,
-    parent
+    parent,
   };
 };

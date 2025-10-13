@@ -1,12 +1,16 @@
-import { FieldSchema, StructureSchema, ValueType } from '@ephox/boulder';
-import type { Optional, Result } from '@ephox/katamari';
+import { FieldSchema, StructureSchema, ValueType } from "@ephox/boulder";
+import type { Optional, Result } from "avada-ephox-katamari";
 
-import * as ComponentSchema from '../../core/ComponentSchema';
+import * as ComponentSchema from "../../core/ComponentSchema";
 
-import { type FormComponentWithLabel, formComponentWithLabelFields, type FormComponentWithLabelSpec } from './FormComponent';
+import {
+  type FormComponentWithLabel,
+  formComponentWithLabelFields,
+  type FormComponentWithLabelSpec,
+} from "./FormComponent";
 
 export interface TextAreaSpec extends FormComponentWithLabelSpec {
-  type: 'textarea';
+  type: "textarea";
   placeholder?: string;
   maximized?: boolean;
   enabled?: boolean;
@@ -15,7 +19,7 @@ export interface TextAreaSpec extends FormComponentWithLabelSpec {
 }
 
 export interface TextArea extends FormComponentWithLabel {
-  type: 'textarea';
+  type: "textarea";
   maximized: boolean;
   placeholder: Optional<string>;
   enabled: boolean;
@@ -24,16 +28,18 @@ export interface TextArea extends FormComponentWithLabel {
 }
 
 const textAreaFields = formComponentWithLabelFields.concat([
-  FieldSchema.optionString('placeholder'),
-  FieldSchema.defaultedBoolean('maximized', false),
+  FieldSchema.optionString("placeholder"),
+  FieldSchema.defaultedBoolean("maximized", false),
   ComponentSchema.enabled,
-  FieldSchema.defaultedString('context', 'mode:design'),
-  FieldSchema.optionBoolean('spellcheck'),
+  FieldSchema.defaultedString("context", "mode:design"),
+  FieldSchema.optionBoolean("spellcheck"),
 ]);
 
 export const textAreaSchema = StructureSchema.objOf(textAreaFields);
 
 export const textAreaDataProcessor = ValueType.string;
 
-export const createTextArea = (spec: TextAreaSpec): Result<TextArea, StructureSchema.SchemaError<any>> =>
-  StructureSchema.asRaw<TextArea>('textarea', textAreaSchema, spec);
+export const createTextArea = (
+  spec: TextAreaSpec
+): Result<TextArea, StructureSchema.SchemaError<any>> =>
+  StructureSchema.asRaw<TextArea>("textarea", textAreaSchema, spec);

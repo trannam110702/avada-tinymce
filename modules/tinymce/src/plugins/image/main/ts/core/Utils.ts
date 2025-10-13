@@ -1,13 +1,13 @@
-import { Type } from '@ephox/katamari';
+import { Type } from "avada-ephox-katamari";
 
-import type Editor from 'tinymce/core/api/Editor';
-import type { StyleMap } from 'tinymce/core/api/html/Styles';
-import URI from 'tinymce/core/api/util/URI';
+import type Editor from "tinymce/core/api/Editor";
+import type { StyleMap } from "tinymce/core/api/html/Styles";
+import URI from "tinymce/core/api/util/URI";
 
-import * as Options from '../api/Options';
-import type { UserListItem } from '../ui/DialogTypes';
+import * as Options from "../api/Options";
+import type { UserListItem } from "../ui/DialogTypes";
 
-import type { ImageData } from './ImageData';
+import type { ImageData } from "./ImageData";
 
 export interface ImageDimensions {
   readonly width: number;
@@ -18,80 +18,81 @@ export interface ImageDimensions {
 const parseIntAndGetMax = (val1: any, val2: any): number =>
   Math.max(parseInt(val1, 10), parseInt(val2, 10));
 
-const getImageSize = (url: string): Promise<ImageDimensions> => new Promise((callback) => {
-  const img = document.createElement('img');
+const getImageSize = (url: string): Promise<ImageDimensions> =>
+  new Promise((callback) => {
+    const img = document.createElement("img");
 
-  const done = (dimensions: Promise<ImageDimensions>): void => {
-    if (img.parentNode) {
-      img.parentNode.removeChild(img);
-    }
+    const done = (dimensions: Promise<ImageDimensions>): void => {
+      if (img.parentNode) {
+        img.parentNode.removeChild(img);
+      }
 
-    callback(dimensions);
-  };
+      callback(dimensions);
+    };
 
-  img.addEventListener('load', () => {
-    const width = parseIntAndGetMax(img.width, img.clientWidth);
-    const height = parseIntAndGetMax(img.height, img.clientHeight);
-    const dimensions = { width, height };
-    done(Promise.resolve(dimensions));
+    img.addEventListener("load", () => {
+      const width = parseIntAndGetMax(img.width, img.clientWidth);
+      const height = parseIntAndGetMax(img.height, img.clientHeight);
+      const dimensions = { width, height };
+      done(Promise.resolve(dimensions));
+    });
+
+    img.addEventListener("error", () => {
+      done(Promise.reject(`Failed to get image dimensions for: ${url}`));
+    });
+
+    const style = img.style;
+    style.visibility = "hidden";
+    style.position = "fixed";
+    style.bottom = style.left = "0px";
+    style.width = style.height = "auto";
+
+    document.body.appendChild(img);
+    img.src = url;
   });
-
-  img.addEventListener('error', () => {
-    done(Promise.reject(`Failed to get image dimensions for: ${url}`));
-  });
-
-  const style = img.style;
-  style.visibility = 'hidden';
-  style.position = 'fixed';
-  style.bottom = style.left = '0px';
-  style.width = style.height = 'auto';
-
-  document.body.appendChild(img);
-  img.src = url;
-});
 
 const removePixelSuffix = (value: string): string => {
   if (value) {
-    value = value.replace(/px$/, '');
+    value = value.replace(/px$/, "");
   }
   return value;
 };
 
 const addPixelSuffix = (value: string): string => {
   if (value.length > 0 && /^[0-9]+$/.test(value)) {
-    value += 'px';
+    value += "px";
   }
   return value;
 };
 
 const mergeMargins = (css: StyleMap): StyleMap => {
   if (css.margin) {
-    const splitMargin = String(css.margin).split(' ');
+    const splitMargin = String(css.margin).split(" ");
 
     switch (splitMargin.length) {
       case 1: // margin: toprightbottomleft;
-        css['margin-top'] = css['margin-top'] || splitMargin[0];
-        css['margin-right'] = css['margin-right'] || splitMargin[0];
-        css['margin-bottom'] = css['margin-bottom'] || splitMargin[0];
-        css['margin-left'] = css['margin-left'] || splitMargin[0];
+        css["margin-top"] = css["margin-top"] || splitMargin[0];
+        css["margin-right"] = css["margin-right"] || splitMargin[0];
+        css["margin-bottom"] = css["margin-bottom"] || splitMargin[0];
+        css["margin-left"] = css["margin-left"] || splitMargin[0];
         break;
       case 2: // margin: topbottom rightleft;
-        css['margin-top'] = css['margin-top'] || splitMargin[0];
-        css['margin-right'] = css['margin-right'] || splitMargin[1];
-        css['margin-bottom'] = css['margin-bottom'] || splitMargin[0];
-        css['margin-left'] = css['margin-left'] || splitMargin[1];
+        css["margin-top"] = css["margin-top"] || splitMargin[0];
+        css["margin-right"] = css["margin-right"] || splitMargin[1];
+        css["margin-bottom"] = css["margin-bottom"] || splitMargin[0];
+        css["margin-left"] = css["margin-left"] || splitMargin[1];
         break;
       case 3: // margin: top rightleft bottom;
-        css['margin-top'] = css['margin-top'] || splitMargin[0];
-        css['margin-right'] = css['margin-right'] || splitMargin[1];
-        css['margin-bottom'] = css['margin-bottom'] || splitMargin[2];
-        css['margin-left'] = css['margin-left'] || splitMargin[1];
+        css["margin-top"] = css["margin-top"] || splitMargin[0];
+        css["margin-right"] = css["margin-right"] || splitMargin[1];
+        css["margin-bottom"] = css["margin-bottom"] || splitMargin[2];
+        css["margin-left"] = css["margin-left"] || splitMargin[1];
         break;
       case 4: // margin: top right bottom left;
-        css['margin-top'] = css['margin-top'] || splitMargin[0];
-        css['margin-right'] = css['margin-right'] || splitMargin[1];
-        css['margin-bottom'] = css['margin-bottom'] || splitMargin[2];
-        css['margin-left'] = css['margin-left'] || splitMargin[3];
+        css["margin-top"] = css["margin-top"] || splitMargin[0];
+        css["margin-right"] = css["margin-right"] || splitMargin[1];
+        css["margin-bottom"] = css["margin-bottom"] || splitMargin[2];
+        css["margin-left"] = css["margin-left"] || splitMargin[3];
     }
 
     delete css.margin;
@@ -101,18 +102,20 @@ const mergeMargins = (css: StyleMap): StyleMap => {
 };
 
 // TODO: Input on this callback should really be validated
-const createImageList = (editor: Editor, callback: (imageList: false | UserListItem[]) => void): void => {
+const createImageList = (
+  editor: Editor,
+  callback: (imageList: false | UserListItem[]) => void
+): void => {
   const imageList = Options.getImageList(editor);
 
   if (Type.isString(imageList)) {
     // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    fetch(imageList)
-      .then((res) => {
-        if (res.ok) {
-          // eslint-disable-next-line @typescript-eslint/no-floating-promises
-          res.json().then(callback);
-        }
-      });
+    fetch(imageList).then((res) => {
+      if (res.ok) {
+        // eslint-disable-next-line @typescript-eslint/no-floating-promises
+        res.json().then(callback);
+      }
+    });
   } else if (Type.isFunction(imageList)) {
     imageList(callback);
   } else {
@@ -120,7 +123,11 @@ const createImageList = (editor: Editor, callback: (imageList: false | UserListI
   }
 };
 
-const waitLoadImage = (editor: Editor, data: ImageData, imgElm: HTMLElement): void => {
+const waitLoadImage = (
+  editor: Editor,
+  data: ImageData,
+  imgElm: HTMLElement
+): void => {
   const selectImage = (): void => {
     imgElm.onload = imgElm.onerror = null;
 
@@ -134,7 +141,7 @@ const waitLoadImage = (editor: Editor, data: ImageData, imgElm: HTMLElement): vo
     if (!data.width && !data.height && Options.hasDimensions(editor)) {
       editor.dom.setAttribs(imgElm, {
         width: String(imgElm.clientWidth),
-        height: String(imgElm.clientHeight)
+        height: String(imgElm.clientHeight),
       });
     }
 
@@ -144,26 +151,29 @@ const waitLoadImage = (editor: Editor, data: ImageData, imgElm: HTMLElement): vo
   imgElm.onerror = selectImage;
 };
 
-const blobToDataUri = (blob: Blob): Promise<string> => new Promise((resolve, reject) => {
-  const reader = new FileReader();
-  reader.onload = () => {
-    resolve(reader.result as string);
-  };
-  reader.onerror = () => {
-    reject(reader.error?.message);
-  };
-  reader.readAsDataURL(blob);
-});
+const blobToDataUri = (blob: Blob): Promise<string> =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      resolve(reader.result as string);
+    };
+    reader.onerror = () => {
+      reject(reader.error?.message);
+    };
+    reader.readAsDataURL(blob);
+  });
 
 const isPlaceholderImage = (imgElm: Element): imgElm is HTMLImageElement =>
-  imgElm.nodeName === 'IMG' && (imgElm.hasAttribute('data-mce-object') || imgElm.hasAttribute('data-mce-placeholder'));
+  imgElm.nodeName === "IMG" &&
+  (imgElm.hasAttribute("data-mce-object") ||
+    imgElm.hasAttribute("data-mce-placeholder"));
 
 const isSafeImageUrl = (editor: Editor, src: string): boolean => {
   const getOption = editor.options.get;
-  return URI.isDomSafe(src, 'img', {
-    allow_html_data_urls: getOption('allow_html_data_urls'),
-    allow_script_urls: getOption('allow_script_urls'),
-    allow_svg_data_urls: getOption('allow_svg_data_urls')
+  return URI.isDomSafe(src, "img", {
+    allow_html_data_urls: getOption("allow_html_data_urls"),
+    allow_script_urls: getOption("allow_script_urls"),
+    allow_svg_data_urls: getOption("allow_svg_data_urls"),
   });
 };
 
@@ -176,5 +186,5 @@ export {
   waitLoadImage,
   blobToDataUri,
   isPlaceholderImage,
-  isSafeImageUrl
+  isSafeImageUrl,
 };

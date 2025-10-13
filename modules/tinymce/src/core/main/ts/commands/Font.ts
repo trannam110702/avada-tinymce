@@ -1,10 +1,10 @@
-import { Arr, Strings } from '@ephox/katamari';
-import type { SugarElement } from '@ephox/sugar';
+import { Arr, Strings } from "avada-ephox-katamari";
+import type { SugarElement } from "@ephox/sugar";
 
-import type Editor from '../api/Editor';
-import * as Options from '../api/Options';
-import * as FontInfo from '../fmt/FontInfo';
-import { mapRange } from '../selection/RangeMap';
+import type Editor from "../api/Editor";
+import * as Options from "../api/Options";
+import * as FontInfo from "../fmt/FontInfo";
+import { mapRange } from "../selection/RangeMap";
 
 const fromFontSizeNumber = (editor: Editor, value: string): string => {
   if (/^[0-9.]+$/.test(value)) {
@@ -31,30 +31,37 @@ const fromFontSizeNumber = (editor: Editor, value: string): string => {
 const normalizeFontNames = (font: string): string => {
   const fonts = font.split(/\s*,\s*/);
   return Arr.map(fonts, (font) => {
-    if (font.indexOf(' ') !== -1 && !(Strings.startsWith(font, '"') || Strings.startsWith(font, `'`))) {
+    if (
+      font.indexOf(" ") !== -1 &&
+      !(Strings.startsWith(font, '"') || Strings.startsWith(font, `'`))
+    ) {
       // TINY-3801: The font has spaces, so need to wrap with quotes as the browser sometimes automatically handles this, but not always
       return `'${font}'`;
     } else {
       return font;
     }
-  }).join(',');
+  }).join(",");
 };
 
 export const fontNameAction = (editor: Editor, value: string): void => {
   const font = fromFontSizeNumber(editor, value);
-  editor.formatter.toggle('fontname', { value: normalizeFontNames(font) });
+  editor.formatter.toggle("fontname", { value: normalizeFontNames(font) });
   editor.nodeChanged();
 };
 
-export const fontNameQuery = (editor: Editor): string => mapRange(editor, (elm: SugarElement<Element>) =>
-  FontInfo.getFontFamily(editor.getBody(), elm.dom)
-).getOr('');
+export const fontNameQuery = (editor: Editor): string =>
+  mapRange(editor, (elm: SugarElement<Element>) =>
+    FontInfo.getFontFamily(editor.getBody(), elm.dom)
+  ).getOr("");
 
 export const fontSizeAction = (editor: Editor, value: string): void => {
-  editor.formatter.toggle('fontsize', { value: fromFontSizeNumber(editor, value) });
+  editor.formatter.toggle("fontsize", {
+    value: fromFontSizeNumber(editor, value),
+  });
   editor.nodeChanged();
 };
 
-export const fontSizeQuery = (editor: Editor): string => mapRange(editor, (elm: SugarElement<Element>) =>
-  FontInfo.getFontSize(editor.getBody(), elm.dom)
-).getOr('');
+export const fontSizeQuery = (editor: Editor): string =>
+  mapRange(editor, (elm: SugarElement<Element>) =>
+    FontInfo.getFontSize(editor.getBody(), elm.dom)
+  ).getOr("");

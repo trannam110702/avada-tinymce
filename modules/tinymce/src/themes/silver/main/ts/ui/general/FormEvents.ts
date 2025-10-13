@@ -1,19 +1,15 @@
-import type { CustomEvent } from '@ephox/alloy';
-import { Id } from '@ephox/katamari';
+import type { CustomEvent } from "avada-ephox-alloy";
+import { Id } from "avada-ephox-katamari";
 
 export interface FormChangeEvent<T> extends CustomEvent {
   readonly name: keyof T;
 }
 
 // tslint:disable-next-line:no-empty-interface
-export interface FormCloseEvent extends CustomEvent {
-
-}
+export interface FormCloseEvent extends CustomEvent {}
 
 // tslint:disable-next-line:no-empty-interface
-export interface FormCancelEvent extends CustomEvent {
-
-}
+export interface FormCancelEvent extends CustomEvent {}
 
 export interface FormActionEvent extends CustomEvent {
   readonly name: string;
@@ -21,9 +17,7 @@ export interface FormActionEvent extends CustomEvent {
 }
 
 // tslint:disable-next-line:no-empty-interface
-export interface FormSubmitEvent extends CustomEvent {
-
-}
+export interface FormSubmitEvent extends CustomEvent {}
 
 // tslint:disable-next-line:no-empty-interface
 export interface FormBlockEvent extends CustomEvent {
@@ -31,25 +25,23 @@ export interface FormBlockEvent extends CustomEvent {
 }
 
 // tslint:disable-next-line:no-empty-interface
-export interface FormUnblockEvent extends CustomEvent {
-
-}
+export interface FormUnblockEvent extends CustomEvent {}
 
 export interface FormTabChangeEvent extends CustomEvent {
   readonly name: string;
   readonly oldName: string;
 }
 
-const formChangeEvent = Id.generate('form-component-change');
-const formInputEvent = Id.generate('form-component-input');
-const formCloseEvent = Id.generate('form-close');
-const formCancelEvent = Id.generate('form-cancel');
-const formActionEvent = Id.generate('form-action');
-const formSubmitEvent = Id.generate('form-submit');
-const formBlockEvent = Id.generate('form-block');
-const formUnblockEvent = Id.generate('form-unblock');
-const formTabChangeEvent = Id.generate('form-tabchange');
-const formResizeEvent = Id.generate('form-resize');
+const formChangeEvent = Id.generate("form-component-change");
+const formInputEvent = Id.generate("form-component-input");
+const formCloseEvent = Id.generate("form-close");
+const formCancelEvent = Id.generate("form-cancel");
+const formActionEvent = Id.generate("form-action");
+const formSubmitEvent = Id.generate("form-submit");
+const formBlockEvent = Id.generate("form-block");
+const formUnblockEvent = Id.generate("form-unblock");
+const formTabChangeEvent = Id.generate("form-tabchange");
+const formResizeEvent = Id.generate("form-resize");
 
 export {
   formChangeEvent,
@@ -61,5 +53,5 @@ export {
   formBlockEvent,
   formUnblockEvent,
   formTabChangeEvent,
-  formResizeEvent
+  formResizeEvent,
 };

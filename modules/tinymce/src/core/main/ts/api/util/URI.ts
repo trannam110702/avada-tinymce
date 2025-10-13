@@ -1,24 +1,37 @@
-import { Arr, Type } from '@ephox/katamari';
+import { Arr, Type } from "avada-ephox-katamari";
 
-import Entities from '../html/Entities';
+import Entities from "../html/Entities";
 
-import Tools from './Tools';
+import Tools from "./Tools";
 
 /**
  * This class handles parsing, modification and serialization of URI/URL strings.
  * @class tinymce.util.URI
  */
 
-const each = Tools.each, trim = Tools.trim;
+const each = Tools.each,
+  trim = Tools.trim;
 const queryParts = [
-  'source', 'protocol', 'authority', 'userInfo', 'user', 'password', 'host',
-  'port', 'relative', 'path', 'directory', 'file', 'query', 'anchor'
+  "source",
+  "protocol",
+  "authority",
+  "userInfo",
+  "user",
+  "password",
+  "host",
+  "port",
+  "relative",
+  "path",
+  "directory",
+  "file",
+  "query",
+  "anchor",
 ] as const;
 const DEFAULT_PORTS: Record<string, number> = {
   ftp: 21,
   http: 80,
   https: 443,
-  mailto: 25
+  mailto: 25,
 };
 
 export interface URISettings {
@@ -30,7 +43,12 @@ export interface URIConstructor {
 
   new (url: string, settings?: URISettings): URI;
 
-  getDocumentBaseUrl: (loc: { protocol: string; host?: string; href?: string; pathname?: string }) => string;
+  getDocumentBaseUrl: (loc: {
+    protocol: string;
+    host?: string;
+    href?: string;
+    pathname?: string;
+  }) => string;
   parseDataUri: (uri: string) => { type: string; data: string };
 }
 
@@ -40,14 +58,19 @@ interface SafeUriOptions {
   readonly allow_svg_data_urls?: boolean;
 }
 
-const safeSvgDataUrlElements = [ 'img', 'video' ];
+const safeSvgDataUrlElements = ["img", "video"];
 
-const blockSvgDataUris = (allowSvgDataUrls: boolean | undefined, tagName?: string) => {
+const blockSvgDataUris = (
+  allowSvgDataUrls: boolean | undefined,
+  tagName?: string
+) => {
   if (Type.isNonNullable(allowSvgDataUrls)) {
     return !allowSvgDataUrls;
   } else {
     // Only allow SVGs by default on images/videos since the browser won't execute scripts on those elements
-    return Type.isNonNullable(tagName) ? !Arr.contains(safeSvgDataUrlElements, tagName) : true;
+    return Type.isNonNullable(tagName)
+      ? !Arr.contains(safeSvgDataUrlElements, tagName)
+      : true;
   }
 };
 
@@ -61,30 +84,39 @@ const decodeUri = (encodedUri: string) => {
   }
 };
 
-export const isInvalidUri = (settings: SafeUriOptions, uri: string, tagName?: string): boolean => {
+export const isInvalidUri = (
+  settings: SafeUriOptions,
+  uri: string,
+  tagName?: string
+): boolean => {
   // remove all whitespaces from decoded uri to prevent impact on regex matching
-  const decodedUri = decodeUri(uri).replace(/\s/g, '');
+  const decodedUri = decodeUri(uri).replace(/\s/g, "");
 
   if (settings.allow_script_urls) {
     return false;
-  // Ensure we don't have a javascript URI, as that is not safe since it allows arbitrary JavaScript execution
+    // Ensure we don't have a javascript URI, as that is not safe since it allows arbitrary JavaScript execution
   } else if (/((java|vb)script|mhtml):/i.test(decodedUri)) {
     return true;
   } else if (settings.allow_html_data_urls) {
     return false;
   } else if (/^data:image\//i.test(decodedUri)) {
-    return blockSvgDataUris(settings.allow_svg_data_urls, tagName) && /^data:image\/svg\+xml/i.test(decodedUri);
+    return (
+      blockSvgDataUris(settings.allow_svg_data_urls, tagName) &&
+      /^data:image\/svg\+xml/i.test(decodedUri)
+    );
   } else {
     return /^data:/i.test(decodedUri);
   }
 };
 
 class URI {
-
-  public static parseDataUri(uri: string): { type: string | undefined; data: string } {
+  public static parseDataUri(uri: string): {
+    type: string | undefined;
+    data: string;
+  } {
     let type;
 
-    const uriComponents = decodeURIComponent(uri).split(',');
+    const uriComponents = decodeURIComponent(uri).split(",");
 
     const matches = /data:([^;]+)/.exec(uriComponents[0]);
     if (matches) {
@@ -93,7 +125,7 @@ class URI {
 
     return {
       type,
-      data: uriComponents[1]
+      data: uriComponents[1],
     };
   }
 
@@ -108,30 +140,42 @@ class URI {
    * @param {Object} options An optional set of options to use when determining if the URI is safe.
    * @return {Boolean} True if the URI is safe, otherwise false.
    */
-  public static isDomSafe(uri: string, context?: string, options: SafeUriOptions = {}): boolean {
+  public static isDomSafe(
+    uri: string,
+    context?: string,
+    options: SafeUriOptions = {}
+  ): boolean {
     if (options.allow_script_urls) {
       return true;
     } else {
-      const decodedUri = Entities.decode(uri).replace(/[\s\u0000-\u001F]+/g, '');
+      const decodedUri = Entities.decode(uri).replace(
+        /[\s\u0000-\u001F]+/g,
+        ""
+      );
       return !isInvalidUri(options, decodedUri, context);
     }
   }
 
-  public static getDocumentBaseUrl(loc: { protocol: string; host?: string; href?: string; pathname?: string }): string {
+  public static getDocumentBaseUrl(loc: {
+    protocol: string;
+    host?: string;
+    href?: string;
+    pathname?: string;
+  }): string {
     let baseUrl: string;
 
     // Pass applewebdata:// and other non web protocols though
-    if (loc.protocol.indexOf('http') !== 0 && loc.protocol !== 'file:') {
-      baseUrl = loc.href ?? '';
+    if (loc.protocol.indexOf("http") !== 0 && loc.protocol !== "file:") {
+      baseUrl = loc.href ?? "";
     } else {
-      baseUrl = loc.protocol + '//' + loc.host + loc.pathname;
+      baseUrl = loc.protocol + "//" + loc.host + loc.pathname;
     }
 
     if (/^[^:]+:\/\/\/?[^\/]+\//.test(baseUrl)) {
-      baseUrl = baseUrl.replace(/[\?#].*$/, '').replace(/[\/\\][^\/]+$/, '');
+      baseUrl = baseUrl.replace(/[\?#].*$/, "").replace(/[\/\\][^\/]+$/, "");
 
       if (!/[\/\\]$/.test(baseUrl)) {
-        baseUrl += '/';
+        baseUrl += "/";
       }
     }
 
@@ -147,8 +191,8 @@ class URI {
   public host: string | undefined;
   public port: string | undefined;
   public relative: string | undefined;
-  public path: string = '';
-  public directory: string = '';
+  public path: string = "";
+  public directory: string = "";
   public file: string | undefined;
   public query: string | undefined;
   public anchor: string | undefined;
@@ -175,30 +219,40 @@ class URI {
       return;
     }
 
-    const isProtocolRelative = url.indexOf('//') === 0;
+    const isProtocolRelative = url.indexOf("//") === 0;
 
     // Absolute path with no host, fake host and protocol
-    if (url.indexOf('/') === 0 && !isProtocolRelative) {
-      url = (baseUri ? baseUri.protocol || 'http' : 'http') + '://mce_host' + url;
+    if (url.indexOf("/") === 0 && !isProtocolRelative) {
+      url =
+        (baseUri ? baseUri.protocol || "http" : "http") + "://mce_host" + url;
     }
 
     // Relative path http:// or protocol relative //path
     if (!/^[\w\-]*:?\/\//.test(url)) {
-      const baseUrl = baseUri ? baseUri.path : new URI(document.location.href).directory;
-      if (baseUri?.protocol === '') {
-        url = '//mce_host' + self.toAbsPath(baseUrl, url);
+      const baseUrl = baseUri
+        ? baseUri.path
+        : new URI(document.location.href).directory;
+      if (baseUri?.protocol === "") {
+        url = "//mce_host" + self.toAbsPath(baseUrl, url);
       } else {
         const match = /([^#?]*)([#?]?.*)/.exec(url);
         if (match) {
-          url = ((baseUri && baseUri.protocol) || 'http') + '://mce_host' + self.toAbsPath(baseUrl, match[1]) + match[2];
+          url =
+            ((baseUri && baseUri.protocol) || "http") +
+            "://mce_host" +
+            self.toAbsPath(baseUrl, match[1]) +
+            match[2];
         }
       }
     }
 
     // Parse URL (Credits goes to Steave, http://blog.stevenlevithan.com/archives/parseuri)
-    url = url.replace(/@@/g, '(mce_at)'); // Zope 3 workaround, they use @@something
+    url = url.replace(/@@/g, "(mce_at)"); // Zope 3 workaround, they use @@something
 
-    const urlMatch = /^(?:(?![^:@]+:[^:@\/]*@)([^:\/?#.]+):)?(?:\/\/)?((?:(([^:@\/]*):?([^:@\/]*))?@)?(\[[a-zA-Z0-9:.%]+\]|[^:\/?#]*)(?::(\d*))?)(((\/(?:[^?#](?![^?#\/]*\.[^?#\/.]+(?:[?#]|$)))*\/?)?([^?#\/]*))(?:\?([^#]*))?(?:#(.*))?)/.exec(url);
+    const urlMatch =
+      /^(?:(?![^:@]+:[^:@\/]*@)([^:\/?#.]+):)?(?:\/\/)?((?:(([^:@\/]*):?([^:@\/]*))?@)?(\[[a-zA-Z0-9:.%]+\]|[^:\/?#]*)(?::(\d*))?)(((\/(?:[^?#](?![^?#\/]*\.[^?#\/.]+(?:[?#]|$)))*\/?)?([^?#\/]*))(?:\?([^#]*))?(?:#(.*))?)/.exec(
+        url
+      );
 
     if (urlMatch) {
       each(queryParts, (v, i) => {
@@ -206,7 +260,7 @@ class URI {
 
         // Zope 3 workaround, they use @@something
         if (part) {
-          part = part.replace(/\(mce_at\)/g, '@@');
+          part = part.replace(/\(mce_at\)/g, "@@");
         }
 
         self[v] = part;
@@ -222,19 +276,19 @@ class URI {
         self.userInfo = baseUri.userInfo;
       }
 
-      if (!self.port && self.host === 'mce_host') {
+      if (!self.port && self.host === "mce_host") {
         self.port = baseUri.port;
       }
 
-      if (!self.host || self.host === 'mce_host') {
+      if (!self.host || self.host === "mce_host") {
         self.host = baseUri.host;
       }
 
-      self.source = '';
+      self.source = "";
     }
 
     if (isProtocolRelative) {
-      self.protocol = '';
+      self.protocol = "";
     }
   }
 
@@ -255,7 +309,7 @@ class URI {
     }
 
     // Rebuild source
-    this.source = '';
+    this.source = "";
     this.getURI();
   }
 
@@ -270,22 +324,31 @@ class URI {
    * const url = new tinymce.util.URI('http://www.site.com/dir/').toRelative('http://www.site.com/dir/somedir/somefile.htm');
    */
   public toRelative(uri: string): string {
-    if (uri === './') {
+    if (uri === "./") {
       return uri;
     }
 
     const relativeUri = new URI(uri, { base_uri: this });
 
     // Not on same domain/port or protocol
-    if ((relativeUri.host !== 'mce_host' && this.host !== relativeUri.host && relativeUri.host) || this.port !== relativeUri.port ||
-      (this.protocol !== relativeUri.protocol && relativeUri.protocol !== '')) {
+    if (
+      (relativeUri.host !== "mce_host" &&
+        this.host !== relativeUri.host &&
+        relativeUri.host) ||
+      this.port !== relativeUri.port ||
+      (this.protocol !== relativeUri.protocol && relativeUri.protocol !== "")
+    ) {
       return relativeUri.getURI();
     }
 
-    const tu = this.getURI(), uu = relativeUri.getURI();
+    const tu = this.getURI(),
+      uu = relativeUri.getURI();
 
     // Allow usage of the base_uri when relative_urls = true
-    if (tu === uu || (tu.charAt(tu.length - 1) === '/' && tu.substr(0, tu.length - 1) === uu)) {
+    if (
+      tu === uu ||
+      (tu.charAt(tu.length - 1) === "/" && tu.substr(0, tu.length - 1) === uu)
+    ) {
       return tu;
     }
 
@@ -293,12 +356,12 @@ class URI {
 
     // Add query
     if (relativeUri.query) {
-      output += '?' + relativeUri.query;
+      output += "?" + relativeUri.query;
     }
 
     // Add anchor
     if (relativeUri.anchor) {
-      output += '#' + relativeUri.anchor;
+      output += "#" + relativeUri.anchor;
     }
 
     return output;
@@ -340,7 +403,10 @@ class URI {
 
       const defaultPort = this.protocol ? DEFAULT_PORTS[this.protocol] : null;
       // eslint-disable-next-line eqeqeq
-      if (defaultPort && ((this.port || defaultPort) == (uri.port || defaultPort))) {
+      if (
+        defaultPort &&
+        (this.port || defaultPort) == (uri.port || defaultPort)
+      ) {
         return true;
       }
     }
@@ -356,11 +422,14 @@ class URI {
    * @param {String} path Absolute path to convert into a relative path.
    */
   public toRelPath(base: string, path: string): string {
-    let breakPoint = 0, out = '', i, l;
+    let breakPoint = 0,
+      out = "",
+      i,
+      l;
 
     // Split the paths
-    const normalizedBase = base.substring(0, base.lastIndexOf('/')).split('/');
-    const items = path.split('/');
+    const normalizedBase = base.substring(0, base.lastIndexOf("/")).split("/");
+    const items = path.split("/");
 
     if (normalizedBase.length >= items.length) {
       for (i = 0, l = normalizedBase.length; i < l; i++) {
@@ -385,12 +454,12 @@ class URI {
     }
 
     for (i = 0, l = normalizedBase.length - (breakPoint - 1); i < l; i++) {
-      out += '../';
+      out += "../";
     }
 
     for (i = breakPoint - 1, l = items.length; i < l; i++) {
       if (i !== breakPoint - 1) {
-        out += '/' + items[i];
+        out += "/" + items[i];
       } else {
         out += items[i];
       }
@@ -410,9 +479,9 @@ class URI {
     let nb = 0;
 
     // Split paths
-    const tr = /\/$/.test(path) ? '/' : '';
-    const normalizedBase = base.split('/');
-    const normalizedPath = path.split('/');
+    const tr = /\/$/.test(path) ? "/" : "";
+    const normalizedBase = base.split("/");
+    const normalizedPath = path.split("/");
 
     // Remove empty chunks
     const baseParts: string[] = [];
@@ -426,12 +495,12 @@ class URI {
     const pathParts: string[] = [];
     for (let i = normalizedPath.length - 1; i >= 0; i--) {
       // Ignore empty or .
-      if (normalizedPath[i].length === 0 || normalizedPath[i] === '.') {
+      if (normalizedPath[i].length === 0 || normalizedPath[i] === ".") {
         continue;
       }
 
       // Is parent
-      if (normalizedPath[i] === '..') {
+      if (normalizedPath[i] === "..") {
         nb++;
         continue;
       }
@@ -450,18 +519,21 @@ class URI {
     // If /a/b/c or /
     let outPath: string;
     if (i <= 0) {
-      outPath = Arr.reverse(pathParts).join('/');
+      outPath = Arr.reverse(pathParts).join("/");
     } else {
-      outPath = baseParts.slice(0, i).join('/') + '/' + Arr.reverse(pathParts).join('/');
+      outPath =
+        baseParts.slice(0, i).join("/") +
+        "/" +
+        Arr.reverse(pathParts).join("/");
     }
 
     // Add front / if it's needed
-    if (outPath.indexOf('/') !== 0) {
-      outPath = '/' + outPath;
+    if (outPath.indexOf("/") !== 0) {
+      outPath = "/" + outPath;
     }
 
     // Add trailing / if it's needed
-    if (tr && outPath.lastIndexOf('/') !== outPath.length - 1) {
+    if (tr && outPath.lastIndexOf("/") !== outPath.length - 1) {
       outPath += tr;
     }
 
@@ -479,17 +551,17 @@ class URI {
 
     // Rebuild source
     if (!this.source || noProtoHost) {
-      s = '';
+      s = "";
 
       if (!noProtoHost) {
         if (this.protocol) {
-          s += this.protocol + '://';
+          s += this.protocol + "://";
         } else {
-          s += '//';
+          s += "//";
         }
 
         if (this.userInfo) {
-          s += this.userInfo + '@';
+          s += this.userInfo + "@";
         }
 
         if (this.host) {
@@ -497,7 +569,7 @@ class URI {
         }
 
         if (this.port) {
-          s += ':' + this.port;
+          s += ":" + this.port;
         }
       }
 
@@ -506,11 +578,11 @@ class URI {
       }
 
       if (this.query) {
-        s += '?' + this.query;
+        s += "?" + this.query;
       }
 
       if (this.anchor) {
-        s += '#' + this.anchor;
+        s += "#" + this.anchor;
       }
 
       this.source = s;

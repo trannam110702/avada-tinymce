@@ -1,19 +1,27 @@
-import { Menu as AlloyMenu, type ItemTypes, ItemWidget, type MenuTypes } from '@ephox/alloy';
-import type { Menu } from '@ephox/bridge';
-import { Fun, Id } from '@ephox/katamari';
+import {
+  Menu as AlloyMenu,
+  type ItemTypes,
+  ItemWidget,
+  type MenuTypes,
+} from "avada-ephox-alloy";
+import type { Menu } from "avada-ephox-bridge";
+import { Fun, Id } from "avada-ephox-katamari";
 
-import type { UiFactoryBackstage } from 'tinymce/themes/silver/backstage/Backstage';
+import type { UiFactoryBackstage } from "tinymce/themes/silver/backstage/Backstage";
 
-import { createPartialChoiceMenu } from '../../menu/MenuChoice';
-import { deriveMenuMovement } from '../../menu/MenuMovement';
-import * as MenuParts from '../../menu/MenuParts';
-import ItemResponse from '../ItemResponse';
+import { createPartialChoiceMenu } from "../../menu/MenuChoice";
+import { deriveMenuMovement } from "../../menu/MenuMovement";
+import * as MenuParts from "../../menu/MenuParts";
+import ItemResponse from "../ItemResponse";
 
-const renderImageSelector = (spec: Menu.ImageSelectMenuItem, backstage: UiFactoryBackstage): ItemTypes.WidgetItemSpec => {
-  const presets = 'imageselector';
+const renderImageSelector = (
+  spec: Menu.ImageSelectMenuItem,
+  backstage: UiFactoryBackstage
+): ItemTypes.WidgetItemSpec => {
+  const presets = "imageselector";
   const columns = spec.initData.columns;
   const menuSpec = createPartialChoiceMenu(
-    Id.generate('menu-value'),
+    Id.generate("menu-value"),
     spec.initData.items,
     (value) => {
       spec.onAction({ value });
@@ -30,20 +38,18 @@ const renderImageSelector = (spec: Menu.ImageSelectMenuItem, backstage: UiFactor
     markers: MenuParts.markers(presets),
     movement: deriveMenuMovement(columns, presets),
     // TINY-10806: Avoid duplication of ARIA role="menu" in the accessibility tree for Image Selector menu item.
-    showMenuRole: false
+    showMenuRole: false,
   };
 
   return {
-    type: 'widget',
-    data: { value: Id.generate('widget-id') },
+    type: "widget",
+    data: { value: Id.generate("widget-id") },
     dom: {
-      tag: 'div',
-      classes: [ 'tox-fancymenuitem', 'tox-collection--toolbar' ]
+      tag: "div",
+      classes: ["tox-fancymenuitem", "tox-collection--toolbar"],
     },
     autofocus: true,
-    components: [
-      ItemWidget.parts.widget(AlloyMenu.sketch(widgetSpec))
-    ]
+    components: [ItemWidget.parts.widget(AlloyMenu.sketch(widgetSpec))],
   };
 };
 

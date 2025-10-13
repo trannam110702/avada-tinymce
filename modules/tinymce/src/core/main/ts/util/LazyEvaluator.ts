@@ -1,6 +1,9 @@
-import { Optional } from '@ephox/katamari';
+import { Optional } from "avada-ephox-katamari";
 
-const evaluateUntil = <T extends any[], R>(fns: Array<(...args: T) => Optional<R>>, args: T): Optional<R> => {
+const evaluateUntil = <T extends any[], R>(
+  fns: Array<(...args: T) => Optional<R>>,
+  args: T
+): Optional<R> => {
   for (let i = 0; i < fns.length; i++) {
     const result = fns[i].apply(null, args);
     if (result.isSome()) {
@@ -11,6 +14,4 @@ const evaluateUntil = <T extends any[], R>(fns: Array<(...args: T) => Optional<R
   return Optional.none();
 };
 
-export {
-  evaluateUntil
-};
+export { evaluateUntil };

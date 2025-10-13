@@ -1,10 +1,10 @@
-import { Obj, type Optional } from '@ephox/katamari';
+import { Obj, type Optional } from "avada-ephox-katamari";
 
-import * as Tagger from '../../registry/Tagger';
-import { isSketchSpec } from '../ui/Sketcher';
+import * as Tagger from "../../registry/Tagger";
+import { isSketchSpec } from "../ui/Sketcher";
 
-import type { AlloyComponent } from './ComponentApi';
-import type { SimpleOrSketchSpec } from './SpecTypes';
+import type { AlloyComponent } from "./ComponentApi";
+import type { SimpleOrSketchSpec } from "./SpecTypes";
 
 export interface MementoRecord {
   get: (comp: AlloyComponent) => AlloyComponent;
@@ -13,24 +13,27 @@ export interface MementoRecord {
 }
 
 const record = (spec: SimpleOrSketchSpec): MementoRecord => {
-  const uid = isSketchSpec(spec) && Obj.hasNonNullableKey(spec, 'uid') ? spec.uid : Tagger.generate('memento');
+  const uid =
+    isSketchSpec(spec) && Obj.hasNonNullableKey(spec, "uid")
+      ? spec.uid
+      : Tagger.generate("memento");
 
-  const get = (anyInSystem: AlloyComponent): AlloyComponent => anyInSystem.getSystem().getByUid(uid).getOrDie();
+  const get = (anyInSystem: AlloyComponent): AlloyComponent =>
+    anyInSystem.getSystem().getByUid(uid).getOrDie();
 
-  const getOpt = (anyInSystem: AlloyComponent): Optional<AlloyComponent> => anyInSystem.getSystem().getByUid(uid).toOptional();
+  const getOpt = (anyInSystem: AlloyComponent): Optional<AlloyComponent> =>
+    anyInSystem.getSystem().getByUid(uid).toOptional();
 
   const asSpec = (): SimpleOrSketchSpec => ({
     ...spec,
-    uid
+    uid,
   });
 
   return {
     get,
     getOpt,
-    asSpec
+    asSpec,
   };
 };
 
-export {
-  record
-};
+export { record };

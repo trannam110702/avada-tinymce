@@ -1,20 +1,20 @@
-import { Type } from '@ephox/katamari';
+import { Type } from "avada-ephox-katamari";
 
-import DOMUtils from 'tinymce/core/api/dom/DOMUtils';
-import type Editor from 'tinymce/core/api/Editor';
-import Tools from 'tinymce/core/api/util/Tools';
+import DOMUtils from "tinymce/core/api/dom/DOMUtils";
+import type Editor from "tinymce/core/api/Editor";
+import Tools from "tinymce/core/api/util/Tools";
 
-import * as Options from '../api/Options';
+import * as Options from "../api/Options";
 
 const displayErrorMessage = (editor: Editor, message: string): void => {
   editor.notificationManager.open({
     text: message,
-    type: 'error'
+    type: "error",
   });
 };
 
 const save = (editor: Editor): void => {
-  const formObj = DOMUtils.DOM.getParent(editor.id, 'form');
+  const formObj = DOMUtils.DOM.getParent(editor.id, "form");
 
   if (Options.enableWhenDirty(editor) && !editor.isDirty()) {
     return;
@@ -36,16 +36,16 @@ const save = (editor: Editor): void => {
     // TODO: TINY-6105 this is probably broken, as an event should be passed to `onsubmit`
     // so we need to investigate this at some point
     if (!formObj.onsubmit || (formObj as any).onsubmit()) {
-      if (typeof formObj.submit === 'function') {
+      if (typeof formObj.submit === "function") {
         formObj.submit();
       } else {
-        displayErrorMessage(editor, 'Error: Form submit field collision.');
+        displayErrorMessage(editor, "Error: Form submit field collision.");
       }
     }
 
     editor.nodeChanged();
   } else {
-    displayErrorMessage(editor, 'Error: No form element found.');
+    displayErrorMessage(editor, "Error: No form element found.");
   }
 };
 
@@ -63,7 +63,4 @@ const cancel = (editor: Editor): void => {
   editor.resetContent(h);
 };
 
-export {
-  save,
-  cancel
-};
+export { save, cancel };

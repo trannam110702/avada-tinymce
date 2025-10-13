@@ -1,7 +1,7 @@
-import { DomUniverse } from '@ephox/boss';
-import type { SugarElement } from '@ephox/sugar';
+import { DomUniverse } from "avada-ephox-boss";
+import type { SugarElement } from "@ephox/sugar";
 
-import * as LeftBlock from '../general/LeftBlock';
+import * as LeftBlock from "../general/LeftBlock";
 
 const universe = DomUniverse();
 
@@ -13,7 +13,4 @@ const all = (item: SugarElement): SugarElement[] => {
   return LeftBlock.all(universe, item);
 };
 
-export {
-  top,
-  all
-};
+export { top, all };

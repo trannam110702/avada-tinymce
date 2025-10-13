@@ -1,9 +1,9 @@
 # Description
 `boss` is a project which provides a generic wrapper for document models - DomUniverse vs TestUniverse.
 # Installation
-`boss` is available as an `npm` package.  You can install it via the npm package `@ephox/boss`
+`boss` is available as an `npm` package.  You can install it via the npm package `avada-ephox-boss`
 ## Install from npm
-`npm install @ephox/boss`
+`npm install avada-ephox-boss`
 
 # Usage
 `DomUniverse`: Provides utility functions for dealing with the DOM.

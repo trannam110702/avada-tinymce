@@ -1,5 +1,5 @@
-import { Assertions, Chain, Mouse, Step, UiFinder } from '@ephox/agar';
-import { Arr, Fun } from '@ephox/katamari';
+import { Assertions, Chain, Mouse, Step, UiFinder } from 'avada-ephox-agar';
+import { Arr, Fun } from 'avada-ephox-katamari';
 import { SugarElement, SugarShadowDom, Visibility } from '@ephox/sugar';
 
 import type { Editor } from '../../alien/EditorTypes';

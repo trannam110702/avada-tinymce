@@ -1,14 +1,19 @@
-import { Arr, Cell, Singleton } from '@ephox/katamari';
+import { Arr, Cell, Singleton } from "avada-ephox-katamari";
 
-import type { Bookmark } from '../bookmark/BookmarkTypes';
-import * as GetBookmark from '../bookmark/GetBookmark';
-import * as Rtc from '../Rtc';
-import * as Levels from '../undo/Levels';
-import { addKeyboardShortcuts, registerEvents } from '../undo/Setup';
-import type { Index, Locks, UndoLevel, UndoManager as UndoManagerType } from '../undo/UndoManagerTypes';
+import type { Bookmark } from "../bookmark/BookmarkTypes";
+import * as GetBookmark from "../bookmark/GetBookmark";
+import * as Rtc from "../Rtc";
+import * as Levels from "../undo/Levels";
+import { addKeyboardShortcuts, registerEvents } from "../undo/Setup";
+import type {
+  Index,
+  Locks,
+  UndoLevel,
+  UndoManager as UndoManagerType,
+} from "../undo/UndoManagerTypes";
 
-import type Editor from './Editor';
-import type { EditorEvent } from './util/EventDispatcher';
+import type Editor from "./Editor";
+import type { EditorEvent } from "./util/EventDispatcher";
 
 /**
  * This class handles the undo/redo history levels for the editor. Since the built-in undo/redo has major drawbacks a custom one was needed.
@@ -50,8 +55,19 @@ const UndoManager = (editor: Editor): UndoManagerType => {
      * @param {EditorEvent} event Optional event responsible for the creation of the undo level.
      * @return {Object} Undo level that got added or null if a level wasn't needed.
      */
-    add: (level?: Partial<UndoLevel>, event?: EditorEvent<unknown>): UndoLevel | null => {
-      return Rtc.addUndoLevel(editor, undoManager, index, locks, beforeBookmark, level, event);
+    add: (
+      level?: Partial<UndoLevel>,
+      event?: EditorEvent<unknown>
+    ): UndoLevel | null => {
+      return Rtc.addUndoLevel(
+        editor,
+        undoManager,
+        index,
+        locks,
+        beforeBookmark,
+        level,
+        event
+      );
     },
 
     /**
@@ -63,9 +79,9 @@ const UndoManager = (editor: Editor): UndoManagerType => {
       editor.setDirty(true);
       const level = Levels.createFromEditor(editor) as UndoLevel;
       level.bookmark = GetBookmark.getUndoBookmark(editor.selection);
-      editor.dispatch('change', {
+      editor.dispatch("change", {
         level,
-        lastLevel: Arr.get(undoManager.data, index.get()).getOrUndefined()
+        lastLevel: Arr.get(undoManager.data, index.get()).getOrUndefined(),
       });
     },
 
@@ -164,7 +180,7 @@ const UndoManager = (editor: Editor): UndoManagerType => {
      */
     extra: (callback1: () => void, callback2: () => void) => {
       Rtc.extra(editor, undoManager, index, callback1, callback2);
-    }
+    },
   };
 
   if (!Rtc.isRtc(editor)) {

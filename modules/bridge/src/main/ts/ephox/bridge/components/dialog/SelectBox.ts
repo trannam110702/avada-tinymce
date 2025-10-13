@@ -1,9 +1,18 @@
-import { type FieldProcessor, FieldSchema, StructureSchema, ValueType } from '@ephox/boulder';
-import type { Result } from '@ephox/katamari';
+import {
+  type FieldProcessor,
+  FieldSchema,
+  StructureSchema,
+  ValueType,
+} from "@ephox/boulder";
+import type { Result } from "avada-ephox-katamari";
 
-import * as ComponentSchema from '../../core/ComponentSchema';
+import * as ComponentSchema from "../../core/ComponentSchema";
 
-import { type FormComponentWithLabel, formComponentWithLabelFields, type FormComponentWithLabelSpec } from './FormComponent';
+import {
+  type FormComponentWithLabel,
+  formComponentWithLabelFields,
+  type FormComponentWithLabelSpec,
+} from "./FormComponent";
 
 export interface SelectBoxItemSpec {
   text: string;
@@ -11,7 +20,7 @@ export interface SelectBoxItemSpec {
 }
 
 export interface SelectBoxSpec extends FormComponentWithLabelSpec {
-  type: 'selectbox';
+  type: "selectbox";
   items: SelectBoxItemSpec[];
   size?: number;
   enabled?: boolean;
@@ -24,7 +33,7 @@ export interface SelectBoxItem {
 }
 
 export interface SelectBox extends FormComponentWithLabel {
-  type: 'selectbox';
+  type: "selectbox";
   items: SelectBoxItem[];
   size: number;
   enabled: boolean;
@@ -32,18 +41,20 @@ export interface SelectBox extends FormComponentWithLabel {
 }
 
 const selectBoxFields: FieldProcessor[] = formComponentWithLabelFields.concat([
-  FieldSchema.requiredArrayOfObj('items', [
+  FieldSchema.requiredArrayOfObj("items", [
     ComponentSchema.text,
-    ComponentSchema.value
+    ComponentSchema.value,
   ]),
-  FieldSchema.defaultedNumber('size', 1),
+  FieldSchema.defaultedNumber("size", 1),
   ComponentSchema.enabled,
-  FieldSchema.defaultedString('context', 'mode:design')
+  FieldSchema.defaultedString("context", "mode:design"),
 ]);
 
 export const selectBoxSchema = StructureSchema.objOf(selectBoxFields);
 
 export const selectBoxDataProcessor = ValueType.string;
 
-export const createSelectBox = (spec: SelectBoxSpec): Result<SelectBox, StructureSchema.SchemaError<any>> =>
-  StructureSchema.asRaw<SelectBox>('selectbox', selectBoxSchema, spec);
+export const createSelectBox = (
+  spec: SelectBoxSpec
+): Result<SelectBox, StructureSchema.SchemaError<any>> =>
+  StructureSchema.asRaw<SelectBox>("selectbox", selectBoxSchema, spec);

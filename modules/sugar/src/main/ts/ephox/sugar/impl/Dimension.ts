@@ -1,26 +1,38 @@
-import { Arr, Type } from '@ephox/katamari';
+import { Arr, Type } from "avada-ephox-katamari";
 
-import type { SugarElement } from '../api/node/SugarElement';
-import * as Css from '../api/properties/Css';
+import type { SugarElement } from "../api/node/SugarElement";
+import * as Css from "../api/properties/Css";
 
-import * as Style from './Style';
+import * as Style from "./Style";
 
 export interface Dimension {
   readonly get: (element: SugarElement<HTMLElement>) => number;
   readonly set: (element: SugarElement<Node>, value: number | string) => void;
   readonly getOuter: (element: SugarElement<HTMLElement>) => number;
-  readonly aggregate: (element: SugarElement<Element>, properties: string[]) => number;
-  readonly max: (element: SugarElement<Element>, value: number, properties: string[]) => number;
+  readonly aggregate: (
+    element: SugarElement<Element>,
+    properties: string[]
+  ) => number;
+  readonly max: (
+    element: SugarElement<Element>,
+    value: number,
+    properties: string[]
+  ) => number;
 }
 
-export const Dimension = (name: string, getOffset: (e: SugarElement<HTMLElement>) => number): Dimension => {
+export const Dimension = (
+  name: string,
+  getOffset: (e: SugarElement<HTMLElement>) => number
+): Dimension => {
   const set = (element: SugarElement<Node>, h: number | string) => {
     if (!Type.isNumber(h) && !h.match(/^[0-9]+$/)) {
-      throw new Error(name + '.set accepts only positive integer values. Value was ' + h);
+      throw new Error(
+        name + ".set accepts only positive integer values. Value was " + h
+      );
     }
     const dom = element.dom;
     if (Style.isSupported(dom)) {
-      dom.style[name as any] = h + 'px';
+      dom.style[name as any] = h + "px";
     }
   };
 
@@ -58,7 +70,7 @@ export const Dimension = (name: string, getOffset: (e: SugarElement<HTMLElement>
     const r = getOffset(element);
 
     // zero or null means non-standard or disconnected, fall back to CSS
-    if ( r <= 0 || r === null ) {
+    if (r <= 0 || r === null) {
       const css = Css.get(element, name);
       // ugh this feels dirty, but it saves cycles
       return parseFloat(css) || 0;
@@ -70,16 +82,26 @@ export const Dimension = (name: string, getOffset: (e: SugarElement<HTMLElement>
   // although these calculations only seem relevant for quirks mode, and edge cases TBIO doesn't rely on
   const getOuter = get;
 
-  const aggregate = (element: SugarElement<Element>, properties: string[]) => Arr.foldl(properties, (acc, property) => {
-    const val = Css.get(element, property);
-    const value = val === undefined ? 0 : parseInt(val, 10);
-    return isNaN(value) ? acc : acc + value;
-  }, 0);
+  const aggregate = (element: SugarElement<Element>, properties: string[]) =>
+    Arr.foldl(
+      properties,
+      (acc, property) => {
+        const val = Css.get(element, property);
+        const value = val === undefined ? 0 : parseInt(val, 10);
+        return isNaN(value) ? acc : acc + value;
+      },
+      0
+    );
 
-  const max = (element: SugarElement<Element>, value: number, properties: string[]) => {
+  const max = (
+    element: SugarElement<Element>,
+    value: number,
+    properties: string[]
+  ) => {
     const cumulativeInclusions = aggregate(element, properties);
     // if max-height is 100px and your cumulativeInclusions is 150px, there is no way max-height can be 100px, so we return 0.
-    const absoluteMax = value > cumulativeInclusions ? value - cumulativeInclusions : 0;
+    const absoluteMax =
+      value > cumulativeInclusions ? value - cumulativeInclusions : 0;
     return absoluteMax;
   };
 
@@ -88,6 +110,6 @@ export const Dimension = (name: string, getOffset: (e: SugarElement<HTMLElement>
     get,
     getOuter,
     aggregate,
-    max
+    max,
   };
 };

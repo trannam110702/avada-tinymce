@@ -1,12 +1,12 @@
-import { Arr, Optional, Type } from '@ephox/katamari';
-import { SugarElement } from '@ephox/sugar';
+import { Arr, Optional, Type } from "avada-ephox-katamari";
+import { SugarElement } from "@ephox/sugar";
 
-import type { GeneralKeyingConfig } from './KeyingModeTypes';
-import * as KeyingType from './KeyingType';
+import type { GeneralKeyingConfig } from "./KeyingModeTypes";
+import * as KeyingType from "./KeyingType";
 // import { KeyHandlerApi } from './KeyingType';
-import * as KeyMatch from './KeyMatch';
-import * as KeyRules from './KeyRules';
-import * as Keys from './Keys';
+import * as KeyMatch from "./KeyMatch";
+import * as KeyRules from "./KeyRules";
+import * as Keys from "./Keys";
 
 interface SpecialKeyHandlers {
   readonly onSpace?: () => void;
@@ -34,49 +34,65 @@ interface SpecialKeyRuleHandlers {
   readonly onEscape: () => Optional<boolean>;
 }
 
-export interface SpecialConfig extends SpecialKeyHandlers {
-}
+export interface SpecialConfig extends SpecialKeyHandlers {}
 
-interface FullSpecialKeyRuleHandler extends SpecialKeyRuleHandlers {
-}
+interface FullSpecialKeyRuleHandler extends SpecialKeyRuleHandlers {}
 
-interface FullSpecialConfig extends FullSpecialKeyRuleHandler, GeneralKeyingConfig {}
+interface FullSpecialConfig
+  extends FullSpecialKeyRuleHandler,
+    GeneralKeyingConfig {}
 
-export const create = (source: SugarElement<HTMLElement>, props: SpecialConfig): KeyingType.Handlers => {
-
-  const getKeydownRules = (_component: SugarElement<HTMLElement>, _simulatedEvent: KeyboardEvent, config: FullSpecialConfig): Array<KeyRules.KeyRule<FullSpecialConfig>> => [
+export const create = (
+  source: SugarElement<HTMLElement>,
+  props: SpecialConfig
+): KeyingType.Handlers => {
+  const getKeydownRules = (
+    _component: SugarElement<HTMLElement>,
+    _simulatedEvent: KeyboardEvent,
+    config: FullSpecialConfig
+  ): Array<KeyRules.KeyRule<FullSpecialConfig>> => [
     KeyRules.rule(
-      KeyMatch.and([ KeyMatch.isShift, KeyMatch.inSet(Keys.ENTER) ]), config.onShiftEnter
+      KeyMatch.and([KeyMatch.isShift, KeyMatch.inSet(Keys.ENTER)]),
+      config.onShiftEnter
     ),
     KeyRules.rule(
-      KeyMatch.and([ KeyMatch.isNotShift, KeyMatch.inSet(Keys.ENTER) ]), config.onEnter
+      KeyMatch.and([KeyMatch.isNotShift, KeyMatch.inSet(Keys.ENTER)]),
+      config.onEnter
     ),
     KeyRules.rule(
-      KeyMatch.and([ KeyMatch.isShift, KeyMatch.inSet(Keys.TAB) ]), config.onShiftTab
+      KeyMatch.and([KeyMatch.isShift, KeyMatch.inSet(Keys.TAB)]),
+      config.onShiftTab
     ),
     KeyRules.rule(
-      KeyMatch.and([ KeyMatch.isNotShift, KeyMatch.inSet(Keys.TAB) ]), config.onTab
+      KeyMatch.and([KeyMatch.isNotShift, KeyMatch.inSet(Keys.TAB)]),
+      config.onTab
     ),
     KeyRules.rule(KeyMatch.inSet(Keys.UP), config.onUp),
     KeyRules.rule(KeyMatch.inSet(Keys.DOWN), config.onDown),
     KeyRules.rule(KeyMatch.inSet(Keys.LEFT), config.onLeft),
     KeyRules.rule(KeyMatch.inSet(Keys.RIGHT), config.onRight),
-    KeyRules.rule(KeyMatch.inSet(Keys.SPACE), config.onSpace)
+    KeyRules.rule(KeyMatch.inSet(Keys.SPACE), config.onSpace),
   ];
 
-  const getKeyupRules = (_component: SugarElement<HTMLElement>, _event: Event, config: FullSpecialConfig): Array<KeyRules.KeyRule<FullSpecialConfig>> => [
+  const getKeyupRules = (
+    _component: SugarElement<HTMLElement>,
+    _event: Event,
+    config: FullSpecialConfig
+  ): Array<KeyRules.KeyRule<FullSpecialConfig>> => [
     // ...( [ KeyRules.rule(KeyMatch.inSet(Keys.SPACE), stopEventForFirefox) ] : [ ]),
-    KeyRules.rule(KeyMatch.inSet(Keys.ESCAPE), config.onEscape)
+    KeyRules.rule(KeyMatch.inSet(Keys.ESCAPE), config.onEscape),
   ];
 
-  const toKeyHandler = (fn?: () => any): () => Optional<boolean> => () => {
-    if (Type.isFunction(fn)) {
-      fn();
-      return Optional.some(true);
-    } else {
-      return Optional.none();
-    }
-  };
+  const toKeyHandler =
+    (fn?: () => any): (() => Optional<boolean>) =>
+    () => {
+      if (Type.isFunction(fn)) {
+        fn();
+        return Optional.some(true);
+      } else {
+        return Optional.none();
+      }
+    };
 
   const partialConfig: FullSpecialKeyRuleHandler = {
     onSpace: toKeyHandler(props.onSpace),
@@ -91,23 +107,33 @@ export const create = (source: SugarElement<HTMLElement>, props: SpecialConfig):
     onEscape: toKeyHandler(props.onEscape),
   };
 
-  const keyingHandlers = KeyingType.typical<FullSpecialConfig>(partialConfig, getKeydownRules, getKeyupRules, () => Optional.none());
+  const keyingHandlers = KeyingType.typical<FullSpecialConfig>(
+    partialConfig,
+    getKeydownRules,
+    getKeyupRules,
+    () => Optional.none()
+  );
 
   return {
-    keydown: (event: KeyboardEvent) => keyingHandlers.handleKeydown(source, event),
+    keydown: (event: KeyboardEvent) =>
+      keyingHandlers.handleKeydown(source, event),
     keyup: (event: KeyboardEvent) => keyingHandlers.handleKeyup(source, event),
-    focus: (event: FocusEvent) => keyingHandlers.handleFocus(source, event)
+    focus: (event: FocusEvent) => keyingHandlers.handleFocus(source, event),
   };
 };
 
-export const toBeHandled = (key: KeyboardEvent): boolean => Arr.exists([
-  KeyMatch.and([ KeyMatch.isNotShift, KeyMatch.inSet(Keys.ENTER) ]),
-  KeyMatch.and([ KeyMatch.isShift, KeyMatch.inSet(Keys.ENTER) ]),
-  KeyMatch.and([ KeyMatch.isShift, KeyMatch.inSet(Keys.TAB) ]),
-  KeyMatch.and([ KeyMatch.isNotShift, KeyMatch.inSet(Keys.TAB) ]),
-  KeyMatch.inSet(Keys.UP),
-  KeyMatch.inSet(Keys.DOWN),
-  KeyMatch.inSet(Keys.LEFT),
-  KeyMatch.inSet(Keys.RIGHT),
-  KeyMatch.inSet(Keys.SPACE),
-], (fn) => fn(key));
+export const toBeHandled = (key: KeyboardEvent): boolean =>
+  Arr.exists(
+    [
+      KeyMatch.and([KeyMatch.isNotShift, KeyMatch.inSet(Keys.ENTER)]),
+      KeyMatch.and([KeyMatch.isShift, KeyMatch.inSet(Keys.ENTER)]),
+      KeyMatch.and([KeyMatch.isShift, KeyMatch.inSet(Keys.TAB)]),
+      KeyMatch.and([KeyMatch.isNotShift, KeyMatch.inSet(Keys.TAB)]),
+      KeyMatch.inSet(Keys.UP),
+      KeyMatch.inSet(Keys.DOWN),
+      KeyMatch.inSet(Keys.LEFT),
+      KeyMatch.inSet(Keys.RIGHT),
+      KeyMatch.inSet(Keys.SPACE),
+    ],
+    (fn) => fn(key)
+  );

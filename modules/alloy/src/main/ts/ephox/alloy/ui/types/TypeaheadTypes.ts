@@ -1,15 +1,18 @@
-import type { Cell, Future, Optional, Result } from '@ephox/katamari';
+import type { Cell, Future, Optional, Result } from "avada-ephox-katamari";
 
-import type { AlloyBehaviourRecord } from '../../api/behaviour/Behaviour';
-import type { AlloyComponent } from '../../api/component/ComponentApi';
-import type { SketchBehaviours } from '../../api/component/SketchBehaviours';
-import type { AlloySpec } from '../../api/component/SpecTypes';
-import type { CompositeSketch, CompositeSketchSpec } from '../../api/ui/Sketcher';
+import type { AlloyBehaviourRecord } from "../../api/behaviour/Behaviour";
+import type { AlloyComponent } from "../../api/component/ComponentApi";
+import type { SketchBehaviours } from "../../api/component/SketchBehaviours";
+import type { AlloySpec } from "../../api/component/SpecTypes";
+import type {
+  CompositeSketch,
+  CompositeSketchSpec,
+} from "../../api/ui/Sketcher";
 
-import type { CommonDropdownDetail } from './DropdownTypes';
-import type { InputDetail, InputSpec } from './InputTypes';
-import type { ItemDataTuple } from './ItemTypes';
-import type { TieredData, TieredMenuSpec } from './TieredMenuTypes';
+import type { CommonDropdownDetail } from "./DropdownTypes";
+import type { InputDetail, InputSpec } from "./InputTypes";
+import type { ItemDataTuple } from "./ItemTypes";
+import type { TieredData, TieredMenuSpec } from "./TieredMenuTypes";
 
 /*
  * Typeahead Model types
@@ -40,17 +43,28 @@ export interface TypeaheadModelDetail {
 
 // TODO: CommonDropdownDetail has getHotspot. So all things extending it
 // need to have a schema setting for getHotspot
-export interface TypeaheadDetail extends CommonDropdownDetail<TieredData>, InputDetail {
+export interface TypeaheadDetail
+  extends CommonDropdownDetail<TieredData>,
+    InputDetail {
   uid: string;
-  components: AlloySpec[ ];
+  components: AlloySpec[];
   minChars: number;
   responseTime: number;
 
   model: TypeaheadModelDetail;
 
   typeaheadBehaviours: SketchBehaviours;
-  onExecute: (sandbox: AlloyComponent, item: AlloyComponent, value: any) => void;
-  onItemExecute: (typeahead: AlloyComponent, sandbox: AlloyComponent, item: AlloyComponent, value: any) => void;
+  onExecute: (
+    sandbox: AlloyComponent,
+    item: AlloyComponent,
+    value: any
+  ) => void;
+  onItemExecute: (
+    typeahead: AlloyComponent,
+    sandbox: AlloyComponent,
+    item: AlloyComponent,
+    value: any
+  ) => void;
   dismissOnBlur: boolean;
 
   initialData: Optional<TypeaheadData>;
@@ -101,10 +115,19 @@ export interface TypeaheadSpec extends CompositeSketchSpec, InputSpec {
   };
 
   dismissOnBlur?: boolean;
-  onExecute?: (sandbox: AlloyComponent, item: AlloyComponent, value: any) => void;
-  onItemExecute?: (typeahead: AlloyComponent, sandbox: AlloyComponent, item: AlloyComponent, value: any) => void;
+  onExecute?: (
+    sandbox: AlloyComponent,
+    item: AlloyComponent,
+    value: any
+  ) => void;
+  onItemExecute?: (
+    typeahead: AlloyComponent,
+    sandbox: AlloyComponent,
+    item: AlloyComponent,
+    value: any
+  ) => void;
 
   initialData?: TypeaheadData;
 }
 
-export interface TypeaheadSketcher extends CompositeSketch<TypeaheadSpec> { }
+export interface TypeaheadSketcher extends CompositeSketch<TypeaheadSpec> {}

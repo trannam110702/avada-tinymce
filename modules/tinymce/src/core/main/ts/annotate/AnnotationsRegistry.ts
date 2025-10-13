@@ -1,6 +1,6 @@
-import { Obj, type Optional } from '@ephox/katamari';
+import { Obj, type Optional } from "avada-ephox-katamari";
 
-import type { Decorator } from './Wrapping';
+import type { Decorator } from "./Wrapping";
 
 export interface AnnotatorSettings {
   decorate: Decorator;
@@ -19,12 +19,12 @@ interface Annotation {
 }
 
 const create = (): AnnotationsRegistry => {
-  const annotations: Record<string, Annotation> = { };
+  const annotations: Record<string, Annotation> = {};
 
   const register = (name: string, settings: AnnotatorSettings): void => {
     annotations[name] = {
       name,
-      settings
+      settings,
     };
   };
 
@@ -36,10 +36,8 @@ const create = (): AnnotationsRegistry => {
   return {
     register,
     lookup,
-    getNames
+    getNames,
   };
 };
 
-export {
-  create
-};
+export { create };

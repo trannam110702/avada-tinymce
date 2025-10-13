@@ -1,23 +1,31 @@
-import { Arr, Obj, Optional, Strings, Type } from '@ephox/katamari';
-import { Compare, SugarElement, TransformFind } from '@ephox/sugar';
+import { Arr, Obj, Optional, Strings, Type } from "avada-ephox-katamari";
+import { Compare, SugarElement, TransformFind } from "@ephox/sugar";
 
-import type DOMUtils from '../api/dom/DOMUtils';
-import type Editor from '../api/Editor';
-import * as NodeType from '../dom/NodeType';
-import * as ArrUtils from '../util/ArrUtils';
+import type DOMUtils from "../api/dom/DOMUtils";
+import type Editor from "../api/Editor";
+import * as NodeType from "../dom/NodeType";
+import * as ArrUtils from "../util/ArrUtils";
 
-import type { Format, FormatVars } from './FormatTypes';
-import * as FormatUtils from './FormatUtils';
+import type { Format, FormatVars } from "./FormatTypes";
+import * as FormatUtils from "./FormatUtils";
 
 const isEq = FormatUtils.isEq;
 
-const matchesUnInheritedFormatSelector = (ed: Editor, node: Node, name: string): boolean => {
+const matchesUnInheritedFormatSelector = (
+  ed: Editor,
+  node: Node,
+  name: string
+): boolean => {
   const formatList = ed.formatter.get(name);
 
   if (formatList) {
     for (let i = 0; i < formatList.length; i++) {
       const format = formatList[i];
-      if (FormatUtils.isSelectorFormat(format) && format.inherit === false && ed.dom.is(node, format.selector)) {
+      if (
+        FormatUtils.isSelectorFormat(format) &&
+        format.inherit === false &&
+        ed.dom.is(node, format.selector)
+      ) {
         return true;
       }
     }
@@ -26,7 +34,13 @@ const matchesUnInheritedFormatSelector = (ed: Editor, node: Node, name: string):
   return false;
 };
 
-const matchParents = (editor: Editor, node: Node, name: string, vars?: FormatVars, similar?: boolean): boolean => {
+const matchParents = (
+  editor: Editor,
+  node: Node,
+  name: string,
+  vars?: FormatVars,
+  similar?: boolean
+): boolean => {
   const root = editor.dom.getRoot();
 
   if (node === root) {
@@ -39,14 +53,20 @@ const matchParents = (editor: Editor, node: Node, name: string, vars?: FormatVar
       return true;
     }
 
-    return elm.parentNode === root || !!matchNode(editor, elm, name, vars, true);
+    return (
+      elm.parentNode === root || !!matchNode(editor, elm, name, vars, true)
+    );
   });
 
   // Do an exact check on the similar format element
   return !!matchNode(editor, matchedNode, name, vars, similar);
 };
 
-const matchName = (dom: DOMUtils, node: Node | null | undefined, format: Format): boolean => {
+const matchName = (
+  dom: DOMUtils,
+  node: Node | null | undefined,
+  format: Format
+): boolean => {
   // Check for inline match
   if (FormatUtils.isInlineFormat(format) && isEq(node, format.inline)) {
     return true;
@@ -65,9 +85,16 @@ const matchName = (dom: DOMUtils, node: Node | null | undefined, format: Format)
   return false;
 };
 
-const matchItems = (dom: DOMUtils, node: Element, format: Format, itemName: 'attributes' | 'styles', similar?: boolean, vars?: FormatVars): boolean => {
+const matchItems = (
+  dom: DOMUtils,
+  node: Element,
+  format: Format,
+  itemName: "attributes" | "styles",
+  similar?: boolean,
+  vars?: FormatVars
+): boolean => {
   const items = format[itemName];
-  const matchAttributes = itemName === 'attributes';
+  const matchAttributes = itemName === "attributes";
 
   // Custom match
   if (Type.isFunction(format.onmatch)) {
@@ -81,7 +108,9 @@ const matchItems = (dom: DOMUtils, node: Element, format: Format, itemName: 'att
     if (!ArrUtils.isArrayLike(items)) {
       for (const key in items) {
         if (Obj.has(items, key)) {
-          const value = matchAttributes ? dom.getAttrib(node, key) : FormatUtils.getStyle(dom, node, key);
+          const value = matchAttributes
+            ? dom.getAttrib(node, key)
+            : FormatUtils.getStyle(dom, node, key);
           const expectedValue = FormatUtils.replaceVars(items[key], vars);
           const isEmptyValue = Type.isNullable(value) || Strings.isEmpty(value);
 
@@ -93,7 +122,10 @@ const matchItems = (dom: DOMUtils, node: Element, format: Format, itemName: 'att
             return false;
           }
 
-          if ((!similar || format.exact) && !isEq(value, FormatUtils.normalizeStyleValue(expectedValue, key))) {
+          if (
+            (!similar || format.exact) &&
+            !isEq(value, FormatUtils.normalizeStyleValue(expectedValue, key))
+          ) {
             return false;
           }
         }
@@ -101,7 +133,11 @@ const matchItems = (dom: DOMUtils, node: Element, format: Format, itemName: 'att
     } else {
       // Only one match needed for indexed arrays
       for (let i = 0; i < items.length; i++) {
-        if (matchAttributes ? dom.getAttrib(node, items[i]) : FormatUtils.getStyle(dom, node, items[i])) {
+        if (
+          matchAttributes
+            ? dom.getAttrib(node, items[i])
+            : FormatUtils.getStyle(dom, node, items[i])
+        ) {
           return true;
         }
       }
@@ -111,7 +147,13 @@ const matchItems = (dom: DOMUtils, node: Element, format: Format, itemName: 'att
   return true;
 };
 
-const matchNode = (ed: Editor, node: Node | null, name: string, vars?: FormatVars, similar?: boolean): Format | undefined => {
+const matchNode = (
+  ed: Editor,
+  node: Node | null,
+  name: string,
+  vars?: FormatVars,
+  similar?: boolean
+): Format | undefined => {
   const formatList = ed.formatter.get(name);
   const dom = ed.dom;
 
@@ -121,12 +163,18 @@ const matchNode = (ed: Editor, node: Node | null, name: string, vars?: FormatVar
       const format = formatList[i];
 
       // Name name, attributes, styles and classes
-      if (matchName(ed.dom, node, format) && matchItems(dom, node, format, 'attributes', similar, vars) && matchItems(dom, node, format, 'styles', similar, vars)) {
+      if (
+        matchName(ed.dom, node, format) &&
+        matchItems(dom, node, format, "attributes", similar, vars) &&
+        matchItems(dom, node, format, "styles", similar, vars)
+      ) {
         // Match classes
         const classes = format.classes;
         if (classes) {
           for (let x = 0; x < classes.length; x++) {
-            if (!ed.dom.hasClass(node, FormatUtils.replaceVars(classes[x], vars))) {
+            if (
+              !ed.dom.hasClass(node, FormatUtils.replaceVars(classes[x], vars))
+            ) {
               return;
             }
           }
@@ -140,7 +188,13 @@ const matchNode = (ed: Editor, node: Node | null, name: string, vars?: FormatVar
   return undefined;
 };
 
-const match = (editor: Editor, name: string, vars?: FormatVars, node?: Node, similar?: boolean): boolean => {
+const match = (
+  editor: Editor,
+  name: string,
+  vars?: FormatVars,
+  node?: Node,
+  similar?: boolean
+): boolean => {
   // Check specified node
   if (node) {
     return matchParents(editor, node, name, vars, similar);
@@ -163,32 +217,48 @@ const match = (editor: Editor, name: string, vars?: FormatVars, node?: Node, sim
   return false;
 };
 
-const matchAll = (editor: Editor, names: string[], vars?: FormatVars): string[] => {
+const matchAll = (
+  editor: Editor,
+  names: string[],
+  vars?: FormatVars
+): string[] => {
   const matchedFormatNames: string[] = [];
   const checkedMap: Record<string, boolean> = {};
 
   // Check start of selection for formats
   const startElement = editor.selection.getStart();
-  editor.dom.getParent(startElement, (node) => {
-    for (let i = 0; i < names.length; i++) {
-      const name = names[i];
+  editor.dom.getParent(
+    startElement,
+    (node) => {
+      for (let i = 0; i < names.length; i++) {
+        const name = names[i];
 
-      if (!checkedMap[name] && matchNode(editor, node, name, vars)) {
-        checkedMap[name] = true;
-        matchedFormatNames.push(name);
+        if (!checkedMap[name] && matchNode(editor, node, name, vars)) {
+          checkedMap[name] = true;
+          matchedFormatNames.push(name);
+        }
       }
-    }
-  }, editor.dom.getRoot());
+    },
+    editor.dom.getRoot()
+  );
 
   return matchedFormatNames;
 };
 
 const closest = (editor: Editor, names: string[]): string | null => {
-  const isRoot = (elm: SugarElement<Node>) => Compare.eq(elm, SugarElement.fromDom(editor.getBody()));
-  const match = (elm: SugarElement<Node>, name: string): Optional<string> => matchNode(editor, elm.dom, name) ? Optional.some(name) : Optional.none();
-  return Optional.from(editor.selection.getStart(true)).bind((rawElm) =>
-    TransformFind.closest(SugarElement.fromDom(rawElm), (elm) => Arr.findMap(names, (name) => match(elm, name)), isRoot)
-  ).getOrNull();
+  const isRoot = (elm: SugarElement<Node>) =>
+    Compare.eq(elm, SugarElement.fromDom(editor.getBody()));
+  const match = (elm: SugarElement<Node>, name: string): Optional<string> =>
+    matchNode(editor, elm.dom, name) ? Optional.some(name) : Optional.none();
+  return Optional.from(editor.selection.getStart(true))
+    .bind((rawElm) =>
+      TransformFind.closest(
+        SugarElement.fromDom(rawElm),
+        (elm) => Arr.findMap(names, (name) => match(elm, name)),
+        isRoot
+      )
+    )
+    .getOrNull();
 };
 
 const canApply = (editor: Editor, name: string): boolean => {
@@ -221,15 +291,23 @@ const canApply = (editor: Editor, name: string): boolean => {
 /**
  *  Get all of the format names present on the specified node
  */
-const matchAllOnNode = (editor: Editor, node: Node, formatNames: string[]): string[] =>
-  Arr.foldl(formatNames, (acc, name) => {
-    const matchSimilar = FormatUtils.isVariableFormatName(editor, name);
-    if (editor.formatter.matchNode(node, name, {}, matchSimilar)) {
-      return acc.concat([ name ]);
-    } else {
-      return acc;
-    }
-  }, [] as string[]);
+const matchAllOnNode = (
+  editor: Editor,
+  node: Node,
+  formatNames: string[]
+): string[] =>
+  Arr.foldl(
+    formatNames,
+    (acc, name) => {
+      const matchSimilar = FormatUtils.isVariableFormatName(editor, name);
+      if (editor.formatter.matchNode(node, name, {}, matchSimilar)) {
+        return acc.concat([name]);
+      } else {
+        return acc;
+      }
+    },
+    [] as string[]
+  );
 
 export {
   matchNode,
@@ -239,5 +317,5 @@ export {
   matchAll,
   matchAllOnNode,
   canApply,
-  matchesUnInheritedFormatSelector
+  matchesUnInheritedFormatSelector,
 };

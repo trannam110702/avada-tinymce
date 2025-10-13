@@ -1,10 +1,10 @@
-import type { Universe } from '@ephox/boss';
-import { Arr } from '@ephox/katamari';
+import type { Universe } from "@ephox/boss";
+import { Arr } from "avada-ephox-katamari";
 
-import type { WordScope } from '../data/WordScope';
-import * as Identify from '../words/Identify';
+import type { WordScope } from "../data/WordScope";
+import * as Identify from "../words/Identify";
 
-import type { ZoneDetails } from './LanguageZones';
+import type { ZoneDetails } from "./LanguageZones";
 
 export interface Zone<E> {
   readonly elements: E[];
@@ -16,12 +16,15 @@ export interface Zones<E> {
   readonly zones: Zone<E>[];
 }
 
-export const fromWalking = <E, D>(universe: Universe<E, D>, groups: ZoneDetails<E>[]): Zones<E> => {
+export const fromWalking = <E, D>(
+  universe: Universe<E, D>,
+  groups: ZoneDetails<E>[]
+): Zones<E> => {
   const zones = Arr.map(groups, (group: ZoneDetails<E>) => {
     const details = group.details;
     const lang = group.lang;
 
-    const line = Arr.map(details, (x) => x.text).join('');
+    const line = Arr.map(details, (x) => x.text).join("");
 
     const elements = Arr.map(details, (x) => x.item);
 
@@ -30,11 +33,11 @@ export const fromWalking = <E, D>(universe: Universe<E, D>, groups: ZoneDetails<
     return {
       lang,
       words,
-      elements
+      elements,
     };
   });
 
   return {
-    zones
+    zones,
   };
 };

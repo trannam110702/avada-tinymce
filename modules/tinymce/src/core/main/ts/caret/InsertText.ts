@@ -1,12 +1,15 @@
-import { Fun, Optional, Unicode } from '@ephox/katamari';
-import { Insert, SugarElement } from '@ephox/sugar';
+import { Fun, Optional, Unicode } from "avada-ephox-katamari";
+import { Insert, SugarElement } from "@ephox/sugar";
 
-import * as NodeType from '../dom/NodeType';
+import * as NodeType from "../dom/NodeType";
 
-import { CaretPosition } from './CaretPosition';
-import { getElementFromPosition } from './CaretUtils';
+import { CaretPosition } from "./CaretPosition";
+import { getElementFromPosition } from "./CaretUtils";
 
-const insertTextAtPosition = (text: string, pos: CaretPosition): Optional<CaretPosition> => {
+const insertTextAtPosition = (
+  text: string,
+  pos: CaretPosition
+): Optional<CaretPosition> => {
   const container = pos.container();
   const offset = pos.offset();
 
@@ -29,10 +32,6 @@ const insertTextAtPosition = (text: string, pos: CaretPosition): Optional<CaretP
 };
 
 const insertNbspAtPosition = Fun.curry(insertTextAtPosition, Unicode.nbsp);
-const insertSpaceAtPosition = Fun.curry(insertTextAtPosition, ' ');
+const insertSpaceAtPosition = Fun.curry(insertTextAtPosition, " ");
 
-export {
-  insertTextAtPosition,
-  insertNbspAtPosition,
-  insertSpaceAtPosition
-};
+export { insertTextAtPosition, insertNbspAtPosition, insertSpaceAtPosition };

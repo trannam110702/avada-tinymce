@@ -1,4 +1,4 @@
-import { Generators, PropertySteps, type Step } from '@ephox/agar';
+import { Generators, PropertySteps, type Step } from 'avada-ephox-agar';
 import { Html, type SimRange, SugarElement } from '@ephox/sugar';
 import type * as fc from 'fast-check';
 
